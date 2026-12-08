@@ -11,7 +11,7 @@ DESC = '사업장 정기 청소부터 입주 청소까지. 크크디에서 내 �
 FONT = '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">'
 BASE_CSS = ('html,body{margin:0;padding:0}body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#191f28}'
             '.ccd-top{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;max-width:none;margin:0;height:60px;padding:0 max(20px,calc((100% - 1100px)/2));background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(180%) blur(12px);backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid #F2F4F6}'
-            '.ccd-top nav{display:flex;gap:2px}.ccd-top a{text-decoration:none;color:#4E5968;font-size:15px;font-weight:500;padding:8px 12px;border-radius:8px;transition:background .15s}.ccd-top nav a:hover{background:#F2F4F6;color:#191F28}.ccd-top .lg{display:flex;align-items:center;gap:8px;color:#191F28;font-weight:800;font-size:21px;letter-spacing:-.8px;padding:0}.ccd-top .lgi{width:30px;height:30px;display:block}'
+            '.ccd-top nav{display:flex;gap:2px}.ccd-top a{text-decoration:none;color:#4E5968;font-size:15px;font-weight:500;padding:8px 12px;border-radius:8px;transition:background .15s}.ccd-top nav a:hover{background:#F2F4F6;color:#191F28}.ccd-top .lg{color:#191F28;font-weight:900;font-size:23px;letter-spacing:-1.5px;padding:0}.ccd-top .lg i{font-style:normal;color:#FF5A1F}'
             '.ccd-foot{background:#f2f4f6;color:#8b95a1;font-size:13px;line-height:1.7;padding:26px 20px 90px}.ccd-foot .in{max-width:1100px;margin:0 auto}.ccd-foot a{color:#4e5968;margin-right:12px}'
             '.post{max-width:760px;margin:0 auto;padding:10px 20px 40px;line-height:1.8;font-size:16.5px;word-break:keep-all}.post img{max-width:100%;height:auto}.post h1,.post h2,.post h3{line-height:1.4}'
             '.post .board_summary,.post .btn-gruop-wrap,.post .tools,.post .board_tit{display:none!important}.post table{border-collapse:collapse;width:100%}.post td,.post th{border:1px solid #e5e8eb;padding:8px}'
@@ -44,7 +44,7 @@ def split_parts(txt):
 
 def doc(title, styles, body, scripts, depth, top=True):
     r = '../' * depth or './'
-    topbar = (f'<header class="ccd-top"><a class="lg" href="{r}">' + LOGO_SVG + f'크크디</a><nav><a href="{r}26/">청소 가이드</a><a href="{r}blog/">블로그</a></nav></header>' if top else '')
+    topbar = (f'<header class="ccd-top"><a class="lg" href="{r}">크크디<i>.</i></a><nav><a href="{r}26/">청소 가이드</a><a href="{r}blog/">블로그</a></nav></header>' if top else '')
     foot = (f'<footer class="ccd-foot"><div class="in"><a href="{r}privacy/">개인정보처리방침</a><a href="{r}terms/">이용약관</a><a href="https://pf.kakao.com/_bxdDCn">카카오톡 문의</a><br>'
             '크크디 컴퍼니 · 대표 박혜율 · 사업자등록번호 102-59-00833 · 경기도 남양주시 경춘로 490, 9074호 · ccd240821@gmail.com</div></footer>')
     return ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -59,7 +59,7 @@ COLOR_FIX = [(r'#f15f2a', '#FF5A1F'), (r'rgb\(241, ?95, ?42\)', '#FF5A1F'), (r'r
 
 _LG = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'icon.svg'), encoding='utf-8').read().strip()
 LOGO_SVG = _LG.replace('<svg ', '<svg class="lgi" aria-hidden="true" ', 1)
-HOME_LOGO = '<span style="display:flex;align-items:center;gap:8px">' + _LG.replace('<svg ', '<svg aria-hidden="true" style="display:block;width:30px;height:30px" ', 1) + '<span style="font-size:21px;font-weight:800;letter-spacing:-.8px;color:#191F28">크크디</span></span>'
+HOME_LOGO = '<span style="font-size:23px;font-weight:900;letter-spacing:-1.5px;color:#191F28">크크디<i style="font-style:normal;color:#FF5A1F">.</i></span>'
 
 
 def write(path, content):
