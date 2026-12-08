@@ -62,6 +62,23 @@ LOGO_SVG = _LG.replace('<svg ', '<svg class="lgi" aria-hidden="true" ', 1)
 HOME_LOGO = '<span style="white-space:nowrap;font-size:23px;font-weight:900;letter-spacing:-1.5px;color:#191F28">크크디<i style="font-style:normal;color:#FF5A1F">.</i></span>'
 
 
+# 입주청소: 광고 시작 전까지 홈에서 숨김 (/56 페이지와 폼 원본은 그대로 보관). 다시 켜려면 True
+MOVE_IN_ON = False
+
+
+def hide_move_in(h):
+    n0 = len(h)
+    h = h.replace('<a href="/56">집 입주/이사청소</a>\n', '').replace('<a href="/56/">집 입주/이사청소</a>\n', '')
+    h = re.sub(r'<a href="[^"]*56/?">집 입주/이사청소</a>\s*', '', h)
+    h = re.sub(r'<button type="button" id="ccd-tab-move"[^>]*>[^<]*</button>\s*', '', h)
+    h = re.sub(r'<div id="ccd-scope-move" role="tabpanel"[\s\S]*?(?=<div id="ccd-scope-regular")', '', h)
+    h = h.replace('id="ccd-tab-regular" role="tab" aria-selected="false" aria-controls="ccd-scope-regular" tabindex="-1"',
+                  'id="ccd-tab-regular" role="tab" aria-selected="true" aria-controls="ccd-scope-regular"')
+    h = h.replace('aria-labelledby="ccd-tab-regular" hidden=""', 'aria-labelledby="ccd-tab-regular"')
+    assert len(h) < n0
+    return h
+
+
 def write(path, content):
     content = content.replace('<a class="ks-brand"', '<a class="ks-brand" style="text-decoration:none"')
     content = re.sub(r'<span class="ks-logo-window"><img class="ks-logo-original"[^>]+></span>', lambda m: HOME_LOGO, content)
@@ -90,7 +107,11 @@ def main():
         t = open(os.path.join(ORIG, fn), encoding='utf-8').read()
         st, sc, w, _ = split_parts(t)
         sc = [x.replace("root.scrollIntoView({behavior:'auto'", "root.scrollIntoView({behavior:'smooth'") for x in sc]
-        write(path, doc(title, st, '\n'.join(w), sc, 1 if path else 0, top))
+        body = '\n'.join(w)
+        if path == '' and not MOVE_IN_ON:
+            body = hide_move_in(body)
+            st = st + ['<style>.ccd-inquiry-links{grid-template-columns:1fr!important}</style>']
+        write(path, doc(title, st, body, sc, 1 if path else 0, top))
     # 가이드·블로그
     t = open(os.path.join(ORIG, 'guides-blog.txt'), encoding='utf-8').read()
     posts = []
