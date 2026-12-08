@@ -53,7 +53,13 @@ def doc(title, styles, body, scripts, depth, top=True):
             + '\n'.join(styles) + '</head><body>\n' + topbar + rel(body, depth) + foot + '\n' + rel('\n'.join(scripts), depth) + '\n<script>' + ENH + '</script>\n</body></html>\n')
 
 
+COLOR_FIX = [(r'#f15f2a', '#FF5A1F'), (r'rgb\(241, ?95, ?42\)', '#FF5A1F'), (r'rgb\(232, ?91, ?39\)', '#FF5A1F'), (r'#e85b27', '#FF5A1F'),
+             (r'#fe5417', '#FF5A1F'), (r'#dc4f1d', '#E8470F'), (r'#e94e13', '#E8470F'), (r'rgb\(220, ?79, ?29\)', '#E8470F')]
+
+
 def write(path, content):
+    for a, b in COLOR_FIX:
+        content = re.sub(a, b, content, flags=re.I)
     d = os.path.join(OUT, path)
     os.makedirs(d, exist_ok=True)
     open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(content)

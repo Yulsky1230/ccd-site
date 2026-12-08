@@ -16,15 +16,15 @@ GUIDES = [
  (15,'업체 선택','크크디가 생각하는 좋은 정기청소란?','필요한 범위와 비용, 꾸준한 품질의 균형을 알아봅니다.'),
 ]
 CSS = """
-#gx{--o:#FF5A1F;--o2:#FF8A4C;--ink:#191F28;--t2:#4E5968;--t3:#8B95A1;--ln:#EEF0F3;max-width:1080px;margin:0 auto;padding:28px 20px 120px;font-family:Pretendard,-apple-system,sans-serif;color:var(--ink);word-break:keep-all}
+#gx{--o:#FF5A1F;--o2:#FF5A1F;--ink:#191F28;--t2:#4E5968;--t3:#8B95A1;--ln:#EEF0F3;max-width:1080px;margin:0 auto;padding:28px 20px 120px;font-family:Pretendard,-apple-system,sans-serif;color:var(--ink);word-break:keep-all}
 #gx *{box-sizing:border-box}
 #gx .hero{position:relative;overflow:hidden;border-radius:32px;padding:64px 48px 56px;background:radial-gradient(120% 140% at 100% 0%,#FFE2D3 0%,#FFF4EE 38%,#FFFFFF 70%);border:1px solid #FBE3D7}
-#gx .hero:before{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:linear-gradient(135deg,var(--o),var(--o2));opacity:.9;filter:blur(2px);animation:gxFloat 8s ease-in-out infinite}
+#gx .hero:before{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:var(--o);opacity:.92;animation:gxFloat 8s ease-in-out infinite}
 #gx .hero:after{content:"";position:absolute;right:140px;bottom:-90px;width:180px;height:180px;border-radius:50%;border:28px solid rgba(255,90,31,.10)}
 @keyframes gxFloat{0%,100%{transform:translate(0,0)}50%{transform:translate(-14px,12px)}}
 #gx .badge{position:relative;display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--o);font-weight:800;font-size:14px;padding:8px 14px;border-radius:99px;box-shadow:0 6px 18px rgba(255,90,31,.12)}
 #gx h1{position:relative;font-size:44px;line-height:1.25;letter-spacing:-.05em;margin:18px 0 14px;font-weight:850}
-#gx h1 em{font-style:normal;background:linear-gradient(90deg,var(--o),var(--o2));-webkit-background-clip:text;background-clip:text;color:transparent}
+#gx h1 em{font-style:normal;color:var(--o)}
 #gx .lead{position:relative;color:var(--t2);font-size:18px;line-height:1.7;margin:0;max-width:560px}
 #gx .stats{position:relative;display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
 #gx .stats span{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;color:var(--t2)}
@@ -32,7 +32,7 @@ CSS = """
 #gx .chips{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:18px 2px;margin-top:8px;background:linear-gradient(#fff 75%,rgba(255,255,255,0))}
 #gx .chips::-webkit-scrollbar{display:none}
 #gx .chips button{flex:none;border:1px solid var(--ln);background:#fff;color:var(--t2);font:inherit;font-size:15px;font-weight:700;padding:10px 18px;border-radius:99px;cursor:pointer;transition:all .18s}
-#gx .chips button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+#gx .chips button.on{background:var(--o);border-color:var(--o);color:#fff}
 #gx .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
 #gx .card{position:relative;display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--ln);border-radius:24px;padding:26px 24px 24px;min-height:190px;box-shadow:0 2px 0 rgba(0,0,0,.02);transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s,border-color .22s,opacity .4s}
 #gx .card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(25,31,40,.08);border-color:#FFD3BF}
