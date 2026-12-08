@@ -44,7 +44,8 @@ def split_parts(txt):
 
 def doc(title, styles, body, scripts, depth, top=True):
     r = '../' * depth or './'
-    topbar = (f'<header class="ccd-top"><a class="lg" href="{r}">크크디<i>.</i></a><nav><a href="{r}26/">청소 가이드</a><a href="{r}blog/">블로그</a></nav></header>' if top else '')
+    nav = '' if top == 'form' else f'<nav><a href="{r}26/">청소 가이드</a><a href="{r}blog/">블로그</a></nav>'
+    topbar = (f'<header class="ccd-top"><a class="lg" href="{r}">크크디<i>.</i></a>' + nav + '</header>' if top else '')
     foot = (f'<footer class="ccd-foot"><div class="in"><a href="{r}privacy/">개인정보처리방침</a><a href="{r}terms/">이용약관</a><a href="https://pf.kakao.com/_bxdDCn">카카오톡 문의</a><br>'
             '크크디 컴퍼니 · 대표 박혜율 · 사업자등록번호 102-59-00833 · 경기도 남양주시 경춘로 490, 9074호 · ccd240821@gmail.com</div></footer>')
     return ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -103,7 +104,7 @@ def main():
     load_extra()
     # 홈(자체 헤더 포함), 입주·이사 문의
     for fn, path, title, top in (('home.html', '', '크크디 | 청소업체 비교·선별 전문 서비스', False),
-                                 ('f56.html', '56', '입주·이사청소 무료 견적 비교 — 크크디', True)):
+                                 ('f56.html', '56', '입주·이사청소 무료 견적 비교 — 크크디', 'form')):
         t = open(os.path.join(ORIG, fn), encoding='utf-8').read()
         st, sc, w, _ = split_parts(t)
         sc = [x.replace("root.scrollIntoView({behavior:'auto'", "root.scrollIntoView({behavior:'smooth'") for x in sc]
@@ -141,7 +142,7 @@ def main():
     write('26', doc('정기청소 가이드 — 크크디', [], gi.body(), [], 1))
     # 정기청소 문의: 최종 확정한 v2 폼 (문자 인증, 동의 분리)
     f50 = open(os.path.join(B, 'forms', 'form-50.html'), encoding='utf-8').read()
-    write('50', doc('사업장 정기청소 무료 견적 비교 — 크크디', [], '<div style="background:#F2F4F6">' + f50 + '</div>', [], 1))
+    write('50', doc('사업장 정기청소 무료 견적 비교 — 크크디', [], '<div style="background:#F2F4F6">' + f50 + '</div>', [], 1, 'form'))
     print('assembled', len(posts), 'posts')
 
 

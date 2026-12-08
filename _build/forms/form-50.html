@@ -193,7 +193,7 @@ function areaUI(B,q){var f=el('div','fld'),i=el('input');i.inputMode='decimal';i
  var b=btnEl('btn');b.textContent='확인';i.oninput=function(){i.value=i.value.replace(/[^\d.]/g,'');er.textContent='';};i.onkeydown=function(e){if(e.key==='Enter')b.click();};
  b.onclick=function(){var v=parseFloat(i.value);if(!(v>0)||v>5000){er.textContent='평수를 숫자로 입력해 주세요';return;}set(q,String(v));};B.appendChild(b);}
 function scopeUI(B,q){if(!D.scope)D.scope=(a.scope||BASE.map(function(x){return x[0];})).slice();var hint=el('p','hint');
- function upd(){hint.textContent=D.scope.length?scopeText(D.scope)+' 청소해요':'하나 이상 골라주세요';}
+ function upd(){var t=D.scope.length?scopeText(D.scope):'';hint.textContent=!D.scope.length?'하나 이상 골라주세요':(t==='기본 청소'?'':t+' 청소해요');hint.style.display=hint.textContent?'':'none';}
  function row(x){var n=x[0],d=x[1],on=D.scope.indexOf(n)>=0;var b=btnEl('li'+(on?' s':''));var t='<span class="nm">'+esc(n)+(POPULAR[n]?'<span class="tag">많이 찾아요</span>':'')+(d?'<small>'+esc(d)+'</small>':'')+'</span><span class="ck">'+svg('check')+'</span>';b.innerHTML=t;
   b.onclick=function(){var i=D.scope.indexOf(n);if(i>=0)D.scope.splice(i,1);else D.scope.push(n);b.classList.toggle('s',i<0);upd();};return b;}
  var g1=el('div','gh');g1.innerHTML='<b>기본 청소</b><span>정기청소 기본 가격</span>';B.appendChild(g1);var l1=el('div','lst');BASE.forEach(function(x){l1.appendChild(row(x));});B.appendChild(l1);
