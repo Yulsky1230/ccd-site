@@ -272,12 +272,20 @@ function otpApi(body){if(!CFG.OTP_URL){return Promise.resolve(IS_TEST?(body.acti
 /* ===== 접수 전송 (기존 접수 스크립트 형식에 맞춰 연결 예정) ===== */
 var SCOPE_MAP={'바닥':'바닥 청소','쓰레기·재활용 배출':'일반쓰레기·재활용 배출','표면 닦기':'기본 표면 청소','화장실':'화장실 청소','복도·계단':'복도·계단 청소'};
 function uuid(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():'ccd-'+Date.now()+'-'+Math.random().toString(36).slice(2);}
-function payload(reqId,token){var sc=[],other=[];a.scope.forEach(function(x){if(SCOPE_MAP[x])sc.push(SCOPE_MAP[x]);else other.push(x);});if(other.length)sc.push('기타 요청사항');
+var CAT={'음식점':['restaurant','음식점'],'카페':['cafe','카페'],'사무실':['office','사무실'],'병원':['hospital','병원'],'학원':['academy','학원'],'스터디카페':['study_cafe','스터디카페'],'운동·레슨':['exercise',''],'뷰티':['beauty',''],'스튜디오':['photo_studio','스튜디오'],'건물':['building','건물'],'기타':['other','다른 업종']};
+var DET={'운동·레슨':{'헬스장':'gym','PT샵':'pt','필라테스·요가':'pilates_yoga','골프':'golf','댄스·발레':'dance_ballet','기타':'other'},'뷰티':{'미용실':'hair','네일샵':'nail','피부관리':'skin_esthetic','왁싱샵':'waxing','기타':'other'}};
+function legacy(){var c=CAT[a.ind]||['unknown',typeText()],cat=c[0],det='',t=c[1],other='';
+ if(DET[a.ind]){det=DET[a.ind][a.sub]||'other';t=(det==='gym')?'헬스장':(det==='hair'?'헤어샵':'다른 업종');if(t==='다른 업종')other=a.sub==='기타'?(a.etc||''):a.sub;}
+ else if(cat==='photo_studio')det='photo_studio';
+ else if(cat==='hospital'&&a.sub)other=a.sub==='기타'?(a.etc||''):a.sub;
+ else if(cat==='other')other=a.etc||'';
+ return {cat:cat,det:det,type:t,other:other};}
+function payload(reqId,token){var lg=legacy();var sc=[],other=[];a.scope.forEach(function(x){if(SCOPE_MAP[x])sc.push(SCOPE_MAP[x]);else other.push(x);});if(other.length)sc.push('기타 요청사항');
  var req=['청소 시간: '+a.time];if(D.budget)req.push('월 예산: '+D.budget+'만원');if(D.req.trim())req.push(D.req.trim());
  return {formKey:'ccd-step-lead-v2',source:'크크디 홈페이지 단계형 신청',formVersion:CFG.FORM_VERSION,layoutVersion:'ccd-site',metadataVersion:'1',
   sessionId:SESSION,requestId:reqId,receiptToken:token,testMode:IS_TEST?'1':'0',
   utmSource:params.get('utm_source')||'',utmMedium:params.get('utm_medium')||'',utmCampaign:params.get('utm_campaign')||'',utmContent:params.get('utm_content')||'',utmTerm:params.get('utm_term')||'',
-  type:typeText(),typeOther:a.etc||'',industryCategory:a.ind,industryCategoryLabel:a.ind,industryDetail:a.sub||'',industryDetailLabel:a.sub||'',
+  type:lg.type,typeOther:lg.other,industryCategory:lg.cat,industryCategoryLabel:a.ind,industryDetail:lg.det,industryDetailLabel:a.sub||'',
   frequency:a.freq,area:a.area,location:[a.pv,a.city,a.gu,a.dg].filter(Boolean).join(' '),
   scope:sc.join(', '),scopeOther:other.join(', '),preferredDays:D.days.length?daysSorted().map(function(d){return d+'요일';}).join(', '):'요일 협의 가능',
   parkingSupport:D.park==='무료주차 가능'?'무료주차 가능':(D.park?'주차 지원 불가':''),additionalRequest:req.join('\n'),
