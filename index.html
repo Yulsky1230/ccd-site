@@ -1920,7 +1920,7 @@ var home=document.getElementById('ccd-home-v1');
 var original=document.getElementById('doz_header_wrap');
 if(!home||document.getElementById('kkd-service-header'))return;
 var header=document.createElement('header');header.id='kkd-service-header';
-header.innerHTML='<div class="ks-inner"><a class="ks-brand" href="./"><span style="font-size:23px;font-weight:900;letter-spacing:-1.5px;color:#191F28">크크디<i style="font-style:normal;color:#FF5A1F">.</i></span></a><div class="ks-right"><details><summary aria-label="청소 가이드와 블로그 메뉴"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><nav class="ks-dropdown" aria-label="추가 메뉴"><a href="./26/">정기 청소 가이드</a><a href="./blog/">블로그</a></nav></details></div></div>';
+header.innerHTML='<div class="ks-inner"><a class="ks-brand" style="text-decoration:none" href="./"><span style="font-size:23px;font-weight:900;letter-spacing:-1.5px;color:#191F28">크크디<i style="font-style:normal;color:#FF5A1F">.</i></span></a><div class="ks-right"><details><summary aria-label="청소 가이드와 블로그 메뉴"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><nav class="ks-dropdown" aria-label="추가 메뉴"><a href="./26/">정기 청소 가이드</a><a href="./blog/">블로그</a></nav></details></div></div>';
 if(original)original.insertAdjacentElement('afterend',header);
 else home.insertAdjacentElement('beforebegin',header);
 document.documentElement.classList.add('kkd-regular-nav-ready');

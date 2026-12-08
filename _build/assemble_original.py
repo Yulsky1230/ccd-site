@@ -63,6 +63,7 @@ HOME_LOGO = '<span style="font-size:23px;font-weight:900;letter-spacing:-1.5px;c
 
 
 def write(path, content):
+    content = content.replace('<a class="ks-brand"', '<a class="ks-brand" style="text-decoration:none"')
     content = re.sub(r'<span class="ks-logo-window"><img class="ks-logo-original"[^>]+></span>', lambda m: HOME_LOGO, content)
     for a, b in COLOR_FIX:
         content = re.sub(a, b, content, flags=re.I)
