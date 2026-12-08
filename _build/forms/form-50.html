@@ -229,7 +229,7 @@ function extraUI(B,q){B.appendChild(el('p','lb first','월 예산'));var f=el('d
 /* ===== 연락처 + 인증 ===== */
 var otpTimer=null,otpLeft=0,otpAbort=null;
 function contactUI(B,q){
- var cl=el('p','lb first');cl.innerHTML='<b style="color:#191F28;font-size:16px">사업장 이름</b> <span style="color:#8B95A1">(가게·회사 이름)</span>';B.appendChild(cl);var c=el('div','fld'),ci=el('input');ci.autocomplete='organization';ci.maxLength=60;ci.placeholder='예) 크크디카페 강남점';ci.value=D.company;ci.oninput=function(){D.company=ci.value;er.textContent='';};c.appendChild(ci);B.appendChild(c);
+ var cl=el('p','lb first');cl.innerHTML='<b style="color:#191F28;font-size:16px">사업장 이름</b>';B.appendChild(cl);var c=el('div','fld'),ci=el('input');ci.autocomplete='organization';ci.maxLength=60;ci.placeholder='예) 크크디카페 강남점';ci.value=D.company;ci.oninput=function(){D.company=ci.value;er.textContent='';};c.appendChild(ci);B.appendChild(c);
  var pl=el('p','lb');pl.innerHTML='<b style="color:#191F28;font-size:16px">휴대폰 번호</b>';pl.style.marginTop='18px';B.appendChild(pl);var p=el('div','fld');var pi=el('input');pi.type='tel';pi.inputMode='tel';pi.autocomplete='tel';pi.placeholder='휴대폰 번호';pi.value=D.phone;p.appendChild(pi);
  var sendB=btnEl('otpbtn');sendB.textContent=D.otpState?'다시 받기':'인증번호 받기';p.appendChild(sendB);B.appendChild(p);
  var o=el('div','fld');o.style.marginTop='10px';o.style.display=D.otpState?'flex':'none';var oi=el('input');oi.inputMode='numeric';oi.autocomplete='one-time-code';oi.maxLength=6;oi.placeholder='인증번호 6자리';oi.value=D.otp;o.appendChild(oi);var st=el('span','ok');o.appendChild(st);B.appendChild(o);
