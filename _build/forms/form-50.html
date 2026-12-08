@@ -262,23 +262,35 @@ function contactUI(B,q){
   if(!verified()){er.textContent=D.otpState?'인증번호를 입력해 주세요':'인증번호를 받아주세요';return;}
   if(!D.agree1||!D.agree2){er.textContent='필수 항목에 모두 동의해 주세요';return;}
   if(sending)return;sending=true;sub.disabled=true;sub.textContent='접수하는 중…';
-  submitLead().then(function(ok){sending=false;if(ok){complete('contact');complete('consent');complete('submit');done=true;draw();}else{sub.disabled=false;sub.textContent='무료 견적 받기';er.textContent='접수하지 못했어요. 잠시 후 다시 눌러주세요.';}});};
+  submitLead().then(function(ok){sending=false;if(ok===true){complete('contact');complete('consent');complete('submit');done=true;draw();}else{sub.disabled=false;sub.textContent='무료 견적 받기';er.textContent=(ok&&ok.msg==='timeout')?'접수 확인이 늦어지고 있어요. 이미 접수됐을 수 있으니 다시 누르지 말고 카카오톡으로 확인해 주세요.':((ok&&ok.msg)||'접수하지 못했어요. 잠시 후 다시 눌러주세요.');}});};
  paintOtp();}
 function listenWebOtp(input){if(!('OTPCredential' in window))return;try{if(otpAbort)otpAbort.abort();otpAbort=new AbortController();
  navigator.credentials.get({otp:{transport:['sms']},signal:otpAbort.signal}).then(function(c){if(c&&c.code){input.value=c.code;input.dispatchEvent(new Event('input'));}}).catch(function(){});}catch(e){}}
 function otpApi(body){if(!CFG.OTP_URL){return Promise.resolve(IS_TEST?(body.action==='send'?{ok:true}:{ok:body.code==='000000',token:'TEST',message:'테스트 모드: 000000을 입력하세요'}):{ok:false,message:'인증 서버 준비 중이에요'});}
  return fetch(CFG.OTP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();}).catch(function(){return {ok:false};});}
 /* ===== 접수 전송 (기존 접수 스크립트 형식에 맞춰 연결 예정) ===== */
-function payload(){var extra=a.scope.filter(function(x){return !baseSet()[x];});
- return {formKey:'regular',source:'kkd_homepage_regular_v2',formVersion:CFG.FORM_VERSION,sessionId:SESSION,requestId:'WEB-'+(crypto.randomUUID?crypto.randomUUID():Date.now()),isTest:IS_TEST?'O':'',
+var SCOPE_MAP={'바닥':'바닥 청소','쓰레기·재활용 배출':'일반쓰레기·재활용 배출','표면 닦기':'기본 표면 청소','화장실':'화장실 청소','복도·계단':'복도·계단 청소'};
+function uuid(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():'ccd-'+Date.now()+'-'+Math.random().toString(36).slice(2);}
+function payload(reqId,token){var sc=[],other=[];a.scope.forEach(function(x){if(SCOPE_MAP[x])sc.push(SCOPE_MAP[x]);else other.push(x);});if(other.length)sc.push('기타 요청사항');
+ var req=['청소 시간: '+a.time];if(D.budget)req.push('월 예산: '+D.budget+'만원');if(D.req.trim())req.push(D.req.trim());
+ return {formKey:'ccd-step-lead-v2',source:'크크디 홈페이지 단계형 신청',formVersion:CFG.FORM_VERSION,layoutVersion:'ccd-site',metadataVersion:'1',
+  sessionId:SESSION,requestId:reqId,receiptToken:token,testMode:IS_TEST?'1':'0',
   utmSource:params.get('utm_source')||'',utmMedium:params.get('utm_medium')||'',utmCampaign:params.get('utm_campaign')||'',utmContent:params.get('utm_content')||'',utmTerm:params.get('utm_term')||'',
-  industryCategoryLabel:a.ind,industryDetailLabel:a.sub||'',type:typeText(),industryEtc:a.etc||'',
-  location:[a.pv,a.city,a.gu,a.dg].filter(Boolean).join(' '),area:a.area,frequency:a.freq,days:D.days.length?daysSorted().join(', '):'요일 협의 가능',parking:D.park,
-  scopeBase:a.scope.filter(function(x){return baseSet()[x];}).join(', '),scopeExtra:extra.join(', '),scope:a.scope.join(', '),
-  cleaningTime:a.time,budget:D.budget?D.budget+'만원':'',additionalRequest:D.req.trim(),company:D.company.trim(),phone:D.phone,otpToken:D.otpToken,privacy:'Y',thirdParty:'Y'};}
-function submitLead(){var body=payload();
- return fetch(CFG.SUBMIT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();}).then(function(j){return !!(j&&(j.ok||j.success||j.status==='ok'));}).catch(function(){return false;})
- .then(function(ok){if(ok&&!IS_TEST){try{if(window.fbq)fbq('track','Lead');}catch(e){}try{if(window.karrotPixel)karrotPixel.track('SubmitApplication');}catch(e){}try{if(window.gtag)gtag('event','generate_lead',{form_version:CFG.FORM_VERSION});}catch(e){}}return ok;});}
+  type:typeText(),typeOther:a.etc||'',industryCategory:a.ind,industryCategoryLabel:a.ind,industryDetail:a.sub||'',industryDetailLabel:a.sub||'',
+  frequency:a.freq,area:a.area,location:[a.pv,a.city,a.gu,a.dg].filter(Boolean).join(' '),
+  scope:sc.join(', '),scopeOther:other.join(', '),preferredDays:D.days.length?daysSorted().map(function(d){return d+'요일';}).join(', '):'요일 협의 가능',
+  parkingSupport:D.park==='무료주차 가능'?'무료주차 가능':(D.park?'주차 지원 불가':''),additionalRequest:req.join('\n'),
+  currentProviderStatus:'',currentProviderName:'',company:D.company.trim(),phone:D.phone,otpToken:D.otpToken,website:''};}
+function originOk(o){return o==='https://script.google.com'||o==='https://script.googleusercontent.com'||/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(o);}
+function submitLead(){var reqId=uuid(),token=uuid(),body=payload(reqId,token);
+ return new Promise(function(res){var fr=document.createElement('iframe');fr.name='ccdf'+Date.now();fr.style.display='none';document.body.appendChild(fr);
+  var f=document.createElement('form');f.method='post';f.action=CFG.SUBMIT_URL;f.target=fr.name;f.acceptCharset='UTF-8';f.style.display='none';
+  Object.keys(body).forEach(function(k){var i=document.createElement('input');i.type='hidden';i.name=k;i.value=body[k]==null?'':String(body[k]);f.appendChild(i);});
+  document.body.appendChild(f);var fin=false;
+  function done(v){if(fin)return;fin=true;window.removeEventListener('message',on);clearTimeout(t);res(v);}
+  function on(ev){var d=ev.data;if(!d||typeof d!=='object'||d.type!=='ccd-step-form-result'||!originOk(ev.origin)||d.requestId!==reqId)return;if(d.receiptToken&&d.receiptToken!==token)return;done(d.success===true?true:{msg:d.message||''});}
+  window.addEventListener('message',on);var t=setTimeout(function(){done({msg:'timeout'});},45000);f.submit();})
+ .then(function(r){var ok=r===true;if(ok&&!IS_TEST){try{if(window.fbq)fbq('track','Lead');}catch(e){}try{if(window.karrotPixel)karrotPixel.track('SubmitApplication');}catch(e){}try{if(window.gtag)gtag('event','generate_lead',{form_version:CFG.FORM_VERSION});}catch(e){}}return ok?true:r;});}
 /* ===== 그리기 ===== */
 function draw(){root.innerHTML='';var qs=Q.filter(vis),answered=qs.filter(function(q){return has(q.k);}).length;
  var top=el('div','cd');top.appendChild(el('p','ey','정기청소 무료 견적 비교'));top.appendChild(el('h3','h',done?'접수됐어요':'우리 사업장에 맞는\n업체 2곳을 찾아드려요'));
