@@ -6,7 +6,7 @@ function go(el,off){var r=el.getBoundingClientRect();window.scrollTo({top:window
 if(!reduce&&'IntersectionObserver' in window){
  var css=document.createElement('style');css.textContent='.ccd-rv{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease}.ccd-rv.ccd-in{opacity:1;transform:none}';document.head.appendChild(css);
  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('ccd-in');io.unobserve(e.target);}});},{rootMargin:'0px 0px -8% 0px'});
- var sel='[id^="ccd-"] section, [id^="ccd-"] h2, .ccd-svc section, .ccd-body > div, .ccd-hero, .blist li';
+ var sel='[id^="ccd-"] section, [id^="ccd-"] h2, .ccd-svc section, .ccd-body > div, .ccd-hero';
  document.querySelectorAll(sel).forEach(function(el){
   if(el.closest('form,#kkdrf,[id^="kf"],.ccd-guide-card,.ccd-logo-marquee'))return;
   if(el.getBoundingClientRect().top<window.innerHeight)return;

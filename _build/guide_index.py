@@ -18,11 +18,8 @@ GUIDES = [
 CSS = """
 #gx{--o:#FF5A1F;--o2:#FF5A1F;--ink:#191F28;--t2:#4E5968;--t3:#8B95A1;--ln:#EEF0F3;max-width:1080px;margin:0 auto;padding:28px 20px 120px;font-family:Pretendard,-apple-system,sans-serif;color:var(--ink);word-break:keep-all}
 #gx *{box-sizing:border-box}
-#gx .hero{position:relative;overflow:hidden;border-radius:32px;padding:64px 48px 56px;background:radial-gradient(120% 140% at 100% 0%,#FFE2D3 0%,#FFF4EE 38%,#FFFFFF 70%);border:1px solid #FBE3D7}
-#gx .hero:before{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:var(--o);opacity:.92;animation:gxFloat 8s ease-in-out infinite}
-#gx .hero:after{content:"";position:absolute;right:140px;bottom:-90px;width:180px;height:180px;border-radius:50%;border:28px solid rgba(255,90,31,.10)}
-@keyframes gxFloat{0%,100%{transform:translate(0,0)}50%{transform:translate(-14px,12px)}}
-#gx .badge{position:relative;display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--o);font-weight:800;font-size:14px;padding:8px 14px;border-radius:99px;box-shadow:0 6px 18px rgba(255,90,31,.12)}
+#gx .hero{position:relative;border-radius:28px;padding:56px 48px 48px;background:#F9FAFB}
+#gx .badge{display:inline-block;color:var(--o);font-weight:700;font-size:15px}
 #gx h1{position:relative;font-size:44px;line-height:1.25;letter-spacing:-.05em;margin:18px 0 14px;font-weight:850}
 #gx h1 em{font-style:normal;color:var(--o)}
 #gx .lead{position:relative;color:var(--t2);font-size:18px;line-height:1.7;margin:0;max-width:560px}
@@ -51,7 +48,7 @@ CSS = """
 #gx .btn{display:inline-flex;align-items:center;gap:8px;background:var(--o);color:#fff;text-decoration:none;font-weight:800;font-size:16px;padding:16px 24px;border-radius:16px;transition:transform .15s,background .15s}
 #gx .btn:hover{background:#E8470F;transform:translateY(-2px)}
 #gx .fab{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;box-shadow:0 12px 30px rgba(255,90,31,.35)}
-@media(max-width:720px){#gx{padding:14px 14px 110px}#gx .hero{padding:44px 22px 36px;border-radius:24px}#gx .hero:before{width:170px;height:170px;right:-50px;top:-50px}#gx h1{font-size:31px}#gx .lead{font-size:16px}#gx .grid{grid-template-columns:1fr;gap:12px}#gx .card{min-height:0;padding:22px 20px}#gx .card h2{font-size:18px}#gx .cta{padding:30px 22px}}
+@media(max-width:720px){#gx{padding:14px 14px 110px}#gx .hero{padding:36px 22px 30px;border-radius:22px}#gx h1{font-size:31px}#gx .lead{font-size:16px}#gx .grid{grid-template-columns:1fr;gap:12px}#gx .card{min-height:0;padding:22px 20px}#gx .card h2{font-size:18px}#gx .cta{padding:30px 22px}}
 """
 JS = """(function(){var r=document.getElementById('gx');var bs=r.querySelectorAll('.chips button'),cs=r.querySelectorAll('.card');
 bs.forEach(function(b){b.onclick=function(){bs.forEach(function(x){x.classList.toggle('on',x===b);});var c=b.dataset.c;
@@ -62,7 +59,7 @@ def body():
     chips = ''.join(f'<button type="button" data-c="{"all" if c=="전체" else html.escape(c)}"{" class=\"on\"" if c=="전체" else ""}>{c}</button>' for c in cats)
     cards = ''.join(f'<a class="card" data-c="{html.escape(c)}" href="../{n}/"><div class="top"><span class="num">{i+1:02d}</span><span class="cat">{html.escape(c)}</span></div>'
                     f'<h2>{html.escape(t)}</h2><p>{html.escape(d)}</p><span class="go">읽어보기 <i>→</i></span></a>' for i,(n,c,t,d) in enumerate(GUIDES))
-    return (f'<style>{CSS}</style><div id="gx"><section class="hero"><span class="badge">✦ 크크디 정기청소 가이드</span>'
+    return (f'<style>{CSS}</style><div id="gx"><section class="hero"><span class="badge">크크디 정기청소 가이드</span>'
             f'<h1>업체를 고르기 전에<br><em>꼭 알아둘 기준</em></h1><p class="lead">비용부터 작업 범위와 품질까지, 정기청소 업체를 비교할 때 필요한 내용만 짧게 정리했어요.</p>'
             f'<div class="stats"><span>가이드 <b>{len(GUIDES)}</b>편</span><span>읽는 데 <b>3분</b></span><span>무료 매칭 <b>2곳</b></span></div></section>'
             f'<nav class="chips">{chips}</nav><div class="grid">{cards}</div>'
