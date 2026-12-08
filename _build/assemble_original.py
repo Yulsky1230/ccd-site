@@ -101,6 +101,10 @@ def main():
     lst = '<ul class="blist">' + ''.join(f'<li><a href="./{i}/"><small>정기청소 가이드</small><b>{html.escape(tt)}</b></a></li>' for i, tt in posts) + '</ul>'
     redirect_js = ("<script>(function(){var m=location.search.match(/[?&]idx=(\\d+)/);if(m&&/bmode=view/.test(location.search))location.replace('./'+m[1]+'/');})()</script>")
     write('blog', doc('블로그 — 크크디', st, '\n'.join(w) + lst, sc + [redirect_js], 1))
+    # 청소 가이드 목록: 새 카드형 디자인
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('gi', os.path.join(B, 'guide_index.py')); gi = importlib.util.module_from_spec(spec); spec.loader.exec_module(gi)
+    write('26', doc('정기청소 가이드 — 크크디', [], gi.body(), [], 1))
     # 정기청소 문의: 최종 확정한 v2 폼 (문자 인증, 동의 분리)
     f50 = open(os.path.join(B, 'forms', 'form-50.html'), encoding='utf-8').read()
     write('50', doc('사업장 정기청소 무료 견적 비교 — 크크디', [], '<div style="background:#F2F4F6">' + f50 + '</div>', [], 1))
