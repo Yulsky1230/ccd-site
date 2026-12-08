@@ -312,7 +312,7 @@ function submitLead(){var reqId=uuid(),token=uuid(),body=payload(reqId,token);
 /* ===== 그리기 ===== */
 function draw(){root.innerHTML='';var qs=Q.filter(vis),answered=qs.filter(function(q){return has(q.k);}).length;
  var top=el('div','cd');top.appendChild(el('p','ey','정기청소 무료 견적 비교'));top.appendChild(el('h3','h',done?'접수됐어요':'우리 사업장에 맞는\n업체 2곳을 찾아드려요'));
- if(done){var dn=el('div','dn');dn.appendChild(el('p','','조건에 맞는 업체 최대 2곳이 곧 연락드릴게요.'));dn.appendChild(el('p','','접수 확인은 카카오톡 알림톡으로 보내드려요.'));top.appendChild(dn);}
+ if(done){var dn=el('div','dn');dn.appendChild(el('p','','조건에 맞는 업체 최대 2곳이 곧 연락드릴게요.'));top.appendChild(dn);}
  var bar=el('div','bar'),bi=el('i');bi.style.width=(done?100:Math.max(4,Math.round(answered/qs.length*100)))+'%';bar.appendChild(bi);top.appendChild(bar);
  var rows=ROWS.filter(function(r){return r.ready();});
  if(rows.length){var rw=el('div','rws');rows.forEach(function(r){var on=editing&&r.keys.indexOf(editing)>=0;var w=el('div','rw');w.appendChild(el('span','v',r.text()));
