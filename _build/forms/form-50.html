@@ -121,6 +121,10 @@ function svg(n){return '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" 
 var a={},editing=null,ggAll=false,done=false,sending=false;
 var D={scope:null,tf:'',tt:'',nego:false,budget:'',more:false,days:[],park:'',req:'',company:'',phone:'',otp:'',otpToken:'',otpState:'',agree1:false,agree2:false,t1:false,t2:false};
 var root=document.getElementById('kkdrf');
+/* 키보드가 입력칸을 가리지 않게: 입력칸을 누르면 화면 가운데로 올림 */
+function keepVisible(t){if(!t||!/^(INPUT|TEXTAREA)$/.test(t.tagName)||t.type==='hidden')return;var go=function(){var r=t.getBoundingClientRect(),vh=(window.visualViewport?window.visualViewport.height:window.innerHeight);if(r.top<80||r.bottom>vh-24)t.scrollIntoView({block:'center',behavior:'smooth'});};setTimeout(go,250);setTimeout(go,600);}
+root.addEventListener('focusin',function(e){keepVisible(e.target);});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){var a=document.activeElement;if(a&&root.contains(a))keepVisible(a);});
 var params=new URLSearchParams(location.search);
 var IS_TEST=params.get('kkd_test')==='1';
 var SESSION=(function(){try{var k='kkdrf_sid',v=sessionStorage.getItem(k);if(!v){v='S'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);sessionStorage.setItem(k,v);}return v;}catch(e){return 'S'+Date.now().toString(36);}})();
