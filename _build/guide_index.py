@@ -29,7 +29,7 @@ CSS = """
 #gx .stats{position:relative;display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
 #gx .stats span{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;color:var(--t2)}
 #gx .stats b{color:var(--o)}
-#gx .chips{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:18px 2px;margin-top:8px;background:linear-gradient(#fff 75%,rgba(255,255,255,0))}
+#gx .chips{position:sticky;top:60px;z-index:5;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:18px 2px;margin-top:8px;background:linear-gradient(#fff 75%,rgba(255,255,255,0))}
 #gx .chips::-webkit-scrollbar{display:none}
 #gx .chips button{flex:none;border:1px solid var(--ln);background:#fff;color:var(--t2);font:inherit;font-size:15px;font-weight:700;padding:10px 18px;border-radius:99px;cursor:pointer;transition:all .18s}
 #gx .chips button.on{background:var(--o);border-color:var(--o);color:#fff}

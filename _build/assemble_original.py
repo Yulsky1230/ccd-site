@@ -10,8 +10,8 @@ ORIG = os.path.join(B, 'original')
 DESC = '사업장 정기 청소부터 입주 청소까지. 크크디에서 내 공간과 일정, 청소 조건에 맞는 전문 업체를 만나고 견적을 비교해보세요'
 FONT = '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">'
 BASE_CSS = ('html,body{margin:0;padding:0}body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#191f28}'
-            '.ccd-top{display:flex;align-items:center;justify-content:space-between;max-width:1100px;margin:0 auto;padding:12px 20px}'
-            '.ccd-top a{text-decoration:none;color:#4e5968;font-size:15px;margin-left:16px}.ccd-top .lg{display:flex;align-items:center;gap:8px;color:#FF5A1F;font-weight:900;font-size:23px;letter-spacing:-1px;margin:0}.ccd-top .lgi{width:30px;height:auto;display:block}'
+            '.ccd-top{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;max-width:none;margin:0;height:60px;padding:0 max(20px,calc((100% - 1100px)/2));background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(180%) blur(12px);backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid #F2F4F6}'
+            '.ccd-top nav{display:flex;gap:2px}.ccd-top a{text-decoration:none;color:#4E5968;font-size:15px;font-weight:500;padding:8px 12px;border-radius:8px;transition:background .15s}.ccd-top nav a:hover{background:#F2F4F6;color:#191F28}.ccd-top .lg{display:flex;align-items:center;gap:8px;color:#191F28;font-weight:800;font-size:21px;letter-spacing:-.8px;padding:0}.ccd-top .lgi{width:30px;height:30px;display:block}'
             '.ccd-foot{background:#f2f4f6;color:#8b95a1;font-size:13px;line-height:1.7;padding:26px 20px 90px}.ccd-foot .in{max-width:1100px;margin:0 auto}.ccd-foot a{color:#4e5968;margin-right:12px}'
             '.post{max-width:760px;margin:0 auto;padding:10px 20px 40px;line-height:1.8;font-size:16.5px;word-break:keep-all}.post img{max-width:100%;height:auto}.post h1,.post h2,.post h3{line-height:1.4}'
             '.post .board_summary,.post .btn-gruop-wrap,.post .tools,.post .board_tit{display:none!important}.post table{border-collapse:collapse;width:100%}.post td,.post th{border:1px solid #e5e8eb;padding:8px}'
@@ -57,9 +57,9 @@ COLOR_FIX = [(r'#f15f2a', '#FF5A1F'), (r'rgb\(241, ?95, ?42\)', '#FF5A1F'), (r'r
              (r'#fe5417', '#FF5A1F'), (r'#dc4f1d', '#E8470F'), (r'#e94e13', '#E8470F'), (r'rgb\(220, ?79, ?29\)', '#E8470F')]
 
 
-_LG = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'logo.svg'), encoding='utf-8').read().strip()
+_LG = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'icon.svg'), encoding='utf-8').read().strip()
 LOGO_SVG = _LG.replace('<svg ', '<svg class="lgi" aria-hidden="true" ', 1)
-HOME_LOGO = _LG.replace('<svg ', '<svg role="img" aria-label="크크디" style="display:block;width:44px;height:auto" ', 1)
+HOME_LOGO = '<span style="display:flex;align-items:center;gap:8px">' + _LG.replace('<svg ', '<svg aria-hidden="true" style="display:block;width:30px;height:30px" ', 1) + '<span style="font-size:21px;font-weight:800;letter-spacing:-.8px;color:#191F28">크크디</span></span>'
 
 
 def write(path, content):
