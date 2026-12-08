@@ -16,7 +16,8 @@ BASE_CSS = ('html,body{margin:0;padding:0}body{font-family:Pretendard,-apple-sys
             '.post{max-width:760px;margin:0 auto;padding:10px 20px 40px;line-height:1.8;font-size:16.5px;word-break:keep-all}.post img{max-width:100%;height:auto}.post h1,.post h2,.post h3{line-height:1.4}'
             '.post table{border-collapse:collapse;width:100%}.post td,.post th{border:1px solid #e5e8eb;padding:8px}'
             '.blist{max-width:760px;margin:0 auto;padding:10px 20px 40px;list-style:none}.blist a{display:block;text-decoration:none;color:#191f28;padding:18px 0;border-bottom:1px solid #e5e8eb}'
-            '.blist small{color:#ff5a1f;font-weight:700;display:block}.blist b{font-size:17px}')
+            '.blist small{color:#ff5a1f;font-weight:700;display:block}.blist b{font-size:17px}'
+            '.blist{max-width:1120px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}.blist li a{height:100%;border:1px solid #e7e3e0;border-radius:22px;padding:24px;box-shadow:0 7px 24px rgba(39,33,30,.04)}')
 
 
 def rel(s, depth):
@@ -58,7 +59,17 @@ def write(path, content):
     open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(content)
 
 
+EXTRA = {}
+def load_extra():
+    t = open(os.path.join(ORIG, 'extra-css.txt'), encoding='utf-8').read()
+    for pg in t.split('@@@@@@'):
+        m = re.search(r'@@@PAGE (\S+)\n?(.*)', pg.strip(), re.S)
+        if m and m.group(2).strip():
+            EXTRA[m.group(1)] = '<style>' + m.group(2) + '</style>'
+
+
 def main():
+    load_extra()
     # 홈(자체 헤더 포함), 입주·이사 문의
     for fn, path, title, top in (('home.html', '', '크크디 | 청소업체 비교·선별 전문 서비스', False),
                                  ('f56.html', '56', '입주·이사청소 무료 견적 비교 — 크크디', True)):
@@ -72,6 +83,7 @@ def main():
         m = re.search(r'@@@PAGE (\S+) @@@TITLE (.*)', pg)
         p, title = m.group(1), m.group(2).strip()
         st, sc, w, board = split_parts(pg)
+        if p in EXTRA: st = st + [EXTRA[p]]
         if p.startswith('/blog/?'):
             idx = re.search(r'idx=(\d+)', p).group(1)
             ptitle = title.split(' : ')[0]
