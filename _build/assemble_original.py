@@ -14,7 +14,7 @@ BASE_CSS = ('html,body{margin:0;padding:0}body{font-family:Pretendard,-apple-sys
             '.ccd-top a{text-decoration:none;color:#4e5968;font-size:15px;margin-left:16px}.ccd-top .lg{color:#ff5a1f;font-weight:800;font-size:21px;margin:0}'
             '.ccd-foot{background:#f2f4f6;color:#8b95a1;font-size:13px;line-height:1.7;padding:26px 20px 90px}.ccd-foot .in{max-width:1100px;margin:0 auto}.ccd-foot a{color:#4e5968;margin-right:12px}'
             '.post{max-width:760px;margin:0 auto;padding:10px 20px 40px;line-height:1.8;font-size:16.5px;word-break:keep-all}.post img{max-width:100%;height:auto}.post h1,.post h2,.post h3{line-height:1.4}'
-            '.post table{border-collapse:collapse;width:100%}.post td,.post th{border:1px solid #e5e8eb;padding:8px}'
+            '.post .board_summary,.post .btn-gruop-wrap,.post .tools,.post .board_tit{display:none!important}.post table{border-collapse:collapse;width:100%}.post td,.post th{border:1px solid #e5e8eb;padding:8px}'
             '.blist{max-width:760px;margin:0 auto;padding:10px 20px 40px;list-style:none}.blist a{display:block;text-decoration:none;color:#191f28;padding:18px 0;border-bottom:1px solid #e5e8eb}'
             '.blist small{color:#ff5a1f;font-weight:700;display:block}.blist b{font-size:17px}'
             '.blist{max-width:1120px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}.blist li a{height:100%;border:1px solid #e7e3e0;border-radius:22px;padding:24px;box-shadow:0 7px 24px rgba(39,33,30,.04)}')
