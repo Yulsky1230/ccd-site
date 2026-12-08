@@ -11,7 +11,7 @@ DESC = '사업장 정기 청소부터 입주 청소까지. 크크디에서 내 �
 FONT = '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">'
 BASE_CSS = ('html,body{margin:0;padding:0}body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#191f28}'
             '.ccd-top{display:flex;align-items:center;justify-content:space-between;max-width:1100px;margin:0 auto;padding:12px 20px}'
-            '.ccd-top a{text-decoration:none;color:#4e5968;font-size:15px;margin-left:16px}.ccd-top .lg{color:#ff5a1f;font-weight:800;font-size:21px;margin:0}'
+            '.ccd-top a{text-decoration:none;color:#4e5968;font-size:15px;margin-left:16px}.ccd-top .lg{display:flex;align-items:center;gap:8px;color:#FF5A1F;font-weight:900;font-size:23px;letter-spacing:-1px;margin:0}.ccd-top .lgi{width:30px;height:auto;display:block}'
             '.ccd-foot{background:#f2f4f6;color:#8b95a1;font-size:13px;line-height:1.7;padding:26px 20px 90px}.ccd-foot .in{max-width:1100px;margin:0 auto}.ccd-foot a{color:#4e5968;margin-right:12px}'
             '.post{max-width:760px;margin:0 auto;padding:10px 20px 40px;line-height:1.8;font-size:16.5px;word-break:keep-all}.post img{max-width:100%;height:auto}.post h1,.post h2,.post h3{line-height:1.4}'
             '.post .board_summary,.post .btn-gruop-wrap,.post .tools,.post .board_tit{display:none!important}.post table{border-collapse:collapse;width:100%}.post td,.post th{border:1px solid #e5e8eb;padding:8px}'
@@ -44,7 +44,7 @@ def split_parts(txt):
 
 def doc(title, styles, body, scripts, depth, top=True):
     r = '../' * depth or './'
-    topbar = (f'<header class="ccd-top"><a class="lg" href="{r}">크크디</a><nav><a href="{r}26/">청소 가이드</a><a href="{r}blog/">블로그</a></nav></header>' if top else '')
+    topbar = (f'<header class="ccd-top"><a class="lg" href="{r}">' + LOGO_SVG + f'크크디</a><nav><a href="{r}26/">청소 가이드</a><a href="{r}blog/">블로그</a></nav></header>' if top else '')
     foot = (f'<footer class="ccd-foot"><div class="in"><a href="{r}privacy/">개인정보처리방침</a><a href="{r}terms/">이용약관</a><a href="https://pf.kakao.com/_bxdDCn">카카오톡 문의</a><br>'
             '크크디 컴퍼니 · 대표 박혜율 · 사업자등록번호 102-59-00833 · 경기도 남양주시 경춘로 490, 9074호 · ccd240821@gmail.com</div></footer>')
     return ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -57,7 +57,13 @@ COLOR_FIX = [(r'#f15f2a', '#FF5A1F'), (r'rgb\(241, ?95, ?42\)', '#FF5A1F'), (r'r
              (r'#fe5417', '#FF5A1F'), (r'#dc4f1d', '#E8470F'), (r'#e94e13', '#E8470F'), (r'rgb\(220, ?79, ?29\)', '#E8470F')]
 
 
+_LG = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'logo.svg'), encoding='utf-8').read().strip()
+LOGO_SVG = _LG.replace('<svg ', '<svg class="lgi" aria-hidden="true" ', 1)
+HOME_LOGO = _LG.replace('<svg ', '<svg role="img" aria-label="크크디" style="display:block;width:44px;height:auto" ', 1)
+
+
 def write(path, content):
+    content = re.sub(r'<span class="ks-logo-window"><img class="ks-logo-original"[^>]+></span>', lambda m: HOME_LOGO, content)
     for a, b in COLOR_FIX:
         content = re.sub(a, b, content, flags=re.I)
     d = os.path.join(OUT, path)
