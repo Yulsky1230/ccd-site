@@ -12,7 +12,7 @@
 #kkdrf .cd{background:#fff;border-radius:24px;padding:26px 22px;margin-bottom:12px;animation:kkdrfUp .35s cubic-bezier(.2,.8,.2,1)}
 #kkdrf .ey{font-size:14px;color:var(--t3);margin:0 0 8px}
 #kkdrf .h{font-size:22px;font-weight:700;margin:0;letter-spacing:-.5px;line-height:1.4;white-space:pre-line}
-#kkdrf .sub{font-size:14px;color:var(--t2);margin:8px 0 0;line-height:1.5}
+#kkdrf .sub{font-size:14px;color:var(--t2);margin:8px 0 0;line-height:1.5}#kkdrf .dn p{font-size:17px;font-weight:600;color:#191F28;line-height:1.55;margin:12px 0 0}
 #kkdrf .bar{height:4px;border-radius:4px;background:var(--bg);overflow:hidden;margin-top:18px}
 #kkdrf .bar i{display:block;height:100%;background:var(--o);border-radius:4px;transition:width .35s}
 #kkdrf .rws{margin-top:16px}
@@ -62,7 +62,7 @@
 #kkdrf .tm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 #kkdrf .sel{position:relative;background:var(--bg);border-radius:14px;padding:13px 16px}
 #kkdrf .sel small{display:block;font-size:12px;color:var(--t3);margin-bottom:2px}
-#kkdrf .sel span{font-size:16px;font-weight:600}
+#kkdrf .sel span{font-size:16px;font-weight:600}#kkdrf .sel.big{padding:18px 16px;text-align:center}#kkdrf .sel.big span{font-size:17px;font-weight:700;color:#191F28}#kkdrf .sel.big span.ph{color:#191F28}
 #kkdrf .sel select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 #kkdrf .btn{display:flex;align-items:center;justify-content:center;width:100%;height:56px;background:var(--o);color:#fff;border-radius:16px;font-size:17px;font-weight:700;margin-top:24px;transition:transform .12s,opacity .15s}
 #kkdrf .btn:active{transform:scale(.98)}
@@ -120,7 +120,7 @@ var SVG={check:'<path d="M5 12l5 5L20 7"/>',search:'<circle cx="11" cy="11" r="7
 function svg(n){return '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(SVG[n]||'')+'</svg>';}
 /* ===== 상태 ===== */
 var a={},editing=null,ggAll=false,done=false,sending=false;
-var D={scope:null,tf:'',tt:'',budget:'',more:false,days:[],park:'',req:'',company:'',phone:'',otp:'',otpToken:'',otpState:'',agree1:false,agree2:false,t1:false,t2:false};
+var D={scope:null,tf:'',tt:'',nego:false,budget:'',more:false,days:[],park:'',req:'',company:'',phone:'',otp:'',otpToken:'',otpState:'',agree1:false,agree2:false,t1:false,t2:false};
 var root=document.getElementById('kkdrf');
 var params=new URLSearchParams(location.search);
 var IS_TEST=params.get('kkd_test')==='1';
@@ -155,7 +155,7 @@ var Q=[
  {k:'gu',t:function(){return a.city+' 어느 구인가요?';},c:function(){return a.pv==='경기'&&a.city&&GG[a.city]&&GG[a.city].length;},ui:function(B,q){B.appendChild(pick1(GG[a.city],a.gu,function(o){set(q,o);}));}},
  {k:'dg',t:'동네까지 알려주세요',h:'구가 없는 지역은 동네까지 알아야 가까운 업체를 찾을 수 있어요.',c:function(){return a.pv==='경기'&&a.city&&DONG[a.city];},ui:function(B,q){B.appendChild(pick1(DONG[a.city].split('|'),a.dg,function(o){set(q,o);}));}},
  {k:'area',t:'몇 평인가요?',h:'대략이면 돼요. 정확할수록 가견적이 정확해져요.',ui:areaUI},
- {k:'freq',t:'얼마나 자주 청소할까요?',ui:function(B,q){B.appendChild(pick1(FREQ,a.freq,function(o){if(o!==a.freq)D.days=[];set(q,o,['days']);}));}},
+ {k:'freq',t:'얼마나 자주 청소할까요?',ui:function(B,q){B.appendChild(pick1(FREQ,a.freq,function(o){if(o!==a.freq){D.days=[];D.nego=false;}set(q,o,['days']);}));}},
  {k:'days',t:'어느 요일에 청소할까요?',c:function(){return has('freq')&&dayMax()<7;},ui:daysStepUI},
  {k:'scope',t:'어디까지 청소할까요?',h:'기본 청소는 골라뒀어요. 더 필요한 곳만 추가해 주세요.',ui:scopeUI},
  {k:'extra',t:'더 알려줄 게 있나요?',h:'없으면 그냥 다음을 눌러주세요.',ui:extraUI},
@@ -207,23 +207,23 @@ function dayMax(){var f=a.freq||'',m=f.match(/(\d)/);if(f==='매일')return 7;re
 function dayUI(B,onNego){var mx=dayMax();
  if(mx>=7){B.appendChild(el('p','hint','매일 청소라 요일은 고르지 않아도 돼요.'));return;}
  D.days=D.days.filter(function(d){return WEEK.indexOf(d)>=0;}).slice(-mx);
- var hint=el('p','hint');function upd(){hint.textContent=(/^월/.test(a.freq)?a.freq+'라 ':a.freq+' 청소라 ')+mx+'개까지 고를 수 있어요 · 고른 요일 '+D.days.length+'개';}
  var w=el('div','grid g7');w.style.gridTemplateColumns='repeat(7,minmax(0,1fr))';
- WEEK.forEach(function(d){var b=btnEl('ch'+(D.days.indexOf(d)>=0?' s':''));b.textContent=d;b.onclick=function(){var i=D.days.indexOf(d);
-  if(i>=0)D.days.splice(i,1);else{D.days.push(d);if(D.days.length>mx)D.days.shift();}
-[].forEach.call(w.children,function(c){c.classList.toggle('s',D.days.indexOf(c.textContent)>=0);});upd();};w.appendChild(b);});
- B.appendChild(w);upd();B.appendChild(hint);
- var c=btnEl('lk');c.textContent='요일은 업체와 협의할게요';c.onclick=function(){D.days=[];[].forEach.call(w.children,function(x){x.classList.remove('s');});upd();if(onNego)onNego();};B.appendChild(c);}
-function daysStepUI(B,q){dayUI(B,function(){set(q,'협의');});var b=btnEl('btn');b.textContent='확인';b.onclick=function(){set(q,D.days.length?daysSorted().join('·'):'협의');};B.appendChild(b);}
-function limitUI(B){var on=!!(D.tf||D.tt);var t=btnEl('ch'+(on?' s':''));t.textContent='건물 출입·청소 시간이 정해져 있어요';t.style.width='100%';
- t.onclick=function(){if(on){D.tf='';D.tt='';}else{D.tf='상관없음';D.tt='상관없음';}draw();};B.appendChild(t);if(!on)return;
- var opts=['상관없음'].concat(TIMES);var g=el('div','tm');[['몇 시부터 들어갈 수 있나요','tf'],['몇 시까지 끝나야 하나요','tt']].forEach(function(x){var s=el('div','sel');s.appendChild(el('small','',x[0]));var sp=el('span','',D[x[1]]);s.appendChild(sp);var se=el('select');opts.forEach(function(v){var o=el('option','',v);o.value=v;if(v===D[x[1]])o.selected=true;se.appendChild(o);});se.onchange=function(){D[x[1]]=se.value;sp.textContent=se.value;};s.appendChild(se);g.appendChild(s);});B.appendChild(g);}
-function limitText(){if(!D.tf&&!D.tt)return '';var a1=D.tf&&D.tf!=='상관없음'?D.tf+'부터 출입 가능':'',a2=D.tt&&D.tt!=='상관없음'?D.tt+'까지 완료':'';return [a1,a2].filter(Boolean).join(', ');}
+ var n=btnEl('ch'+(D.nego?' s':''));n.textContent='요일 협의 가능';n.style.cssText='width:100%;margin-top:10px';
+ function paint(){[].forEach.call(w.children,function(c){c.classList.toggle('s',D.days.indexOf(c.textContent)>=0);});n.classList.toggle('s',!!D.nego);}
+ WEEK.forEach(function(d){var b=btnEl('ch');b.textContent=d;b.onclick=function(){var i=D.days.indexOf(d);D.nego=false;
+  if(i>=0)D.days.splice(i,1);else{D.days.push(d);if(D.days.length>mx)D.days.shift();}paint();};w.appendChild(b);});
+ n.onclick=function(){D.nego=!D.nego;if(D.nego)D.days=[];paint();if(D.nego&&onNego)setTimeout(onNego,150);};
+ B.appendChild(w);B.appendChild(n);paint();}
+function daysStepUI(B,q){dayUI(B,function(){set(q,'협의');});var er=el('p','er');B.appendChild(er);var b=btnEl('btn');b.textContent='확인';b.onclick=function(){if(!D.days.length&&!D.nego){er.textContent='요일을 고르거나 요일 협의 가능을 눌러주세요';return;}set(q,D.days.length?daysSorted().join('·'):'협의');};B.appendChild(b);}
+function limitUI(B){var on=!!D.lim;var t=btnEl('ch'+(on?' s':''));t.textContent='건물 출입·청소 시간이 정해져 있어요';t.style.width='100%';
+ t.onclick=function(){D.lim=!on;if(on){D.tf='';D.tt='';}draw();};B.appendChild(t);if(!on)return;
+ var g=el('div','tm');[['몇 시부터','tf'],['몇 시까지','tt']].forEach(function(x){var s=el('div','sel big');var sp=el('span','',D[x[1]]||x[0]);if(!D[x[1]])sp.className='ph';s.appendChild(sp);var se=el('select');var o0=el('option','',x[0]+' (선택 안 함)');o0.value='';se.appendChild(o0);TIMES.forEach(function(v){var o=el('option','',v);o.value=v;if(v===D[x[1]])o.selected=true;se.appendChild(o);});se.onchange=function(){D[x[1]]=se.value;sp.textContent=se.value?(x[0]==='몇 시부터'?se.value+'부터':se.value+'까지'):x[0];sp.className=se.value?'':'ph';};if(D[x[1]])sp.textContent=x[0]==='몇 시부터'?D[x[1]]+'부터':D[x[1]]+'까지';s.appendChild(se);g.appendChild(s);});B.appendChild(g);}
+function limitText(){if(!D.tf&&!D.tt)return '';var a1=D.tf?D.tf+'부터 출입 가능':'',a2=D.tt?D.tt+'까지 완료':'';return [a1,a2].filter(Boolean).join(', ');}
 function extraUI(B,q){B.appendChild(el('p','lb first','월 예산'));var f=el('div','fld'),bi=el('input');bi.inputMode='numeric';bi.placeholder='모르면 비워두세요';bi.value=D.budget;bi.oninput=function(){bi.value=bi.value.replace(/\D/g,'');D.budget=bi.value;};f.appendChild(bi);f.appendChild(el('b','','만원'));B.appendChild(f);
  if(D.more){
   B.appendChild(el('p','lb','시간 제한'));limitUI(B);
   B.appendChild(el('p','lb','주차'));B.appendChild(pick1(['무료주차 가능','주차 어려워요'],D.park,function(o){D.park=o;draw();},'g2'));
-  B.appendChild(el('p','lb','요청사항'));var r=el('div','fld'),ri=el('input');ri.maxLength=300;ri.placeholder='예) 건물이 밤 11시에 닫혀요, 문자 연락 선호';ri.value=D.req;ri.oninput=function(){D.req=ri.value;};r.appendChild(ri);B.appendChild(r);
+  B.appendChild(el('p','lb','요청사항'));var r=el('div','fld'),ri=el('input');ri.maxLength=300;ri.placeholder='예) 문자로 연락 주세요, 카펫 바닥이 있어요';ri.value=D.req;ri.oninput=function(){D.req=ri.value;};r.appendChild(ri);B.appendChild(r);
  }else{var m=btnEl('lk or',svg('plus')+'주차 · 시간 제한 · 요청사항 추가');m.querySelector('svg').style.cssText='width:16px;height:16px;stroke:currentColor';m.onclick=function(){D.more=true;draw();};B.appendChild(m);}
  var b=btnEl('btn');b.textContent='다음';b.onclick=function(){var p=[];if(D.budget)p.push('월 '+D.budget+'만원');if(limitText())p.push(limitText());if(D.park)p.push(D.park);if(D.req.trim())p.push('요청 있음');set(q,p.length?p.join(' · '):'추가 조건 없음');};B.appendChild(b);}
 /* ===== 연락처 + 인증 ===== */
@@ -254,7 +254,7 @@ function contactUI(B,q){
    if(!r||!r.ok){er.textContent=(r&&r.message)||'인증번호를 보내지 못했어요. 잠시 후 다시 눌러주세요.';sendB.textContent='인증번호 받기';return;}
    D.otpState='sent';D.otp='';D.otpToken='';oi.value='';oi.disabled=false;o.style.display='flex';sendB.textContent='다시 받기';
    otpLeft=CFG.OTP_SECONDS;clearInterval(otpTimer);otpTimer=setInterval(function(){otpLeft--;paintOtp();if(otpLeft<=0)clearInterval(otpTimer);},1000);paintOtp();
-   oi.focus();listenWebOtp(oi);
+   oi.focus();
   });};
  oi.oninput=function(){oi.value=oi.value.replace(/\D/g,'').slice(0,6);D.otp=oi.value;er.textContent='';if(oi.value.length===6)verify();};
  function verify(){if(verified()||otpLeft<=0)return;st.textContent='확인 중…';
@@ -308,7 +308,7 @@ function submitLead(){var reqId=uuid(),token=uuid(),body=payload(reqId,token);
 /* ===== 그리기 ===== */
 function draw(){root.innerHTML='';var qs=Q.filter(vis),answered=qs.filter(function(q){return has(q.k);}).length;
  var top=el('div','cd');top.appendChild(el('p','ey','정기청소 무료 견적 비교'));top.appendChild(el('h3','h',done?'접수됐어요':'우리 사업장에 맞는\n업체 2곳을 찾아드려요'));
- if(done){top.appendChild(el('p','sub','조건에 맞는 업체 최대 2곳이 곧 연락드릴게요. 접수 확인은 카카오톡 알림톡으로 보내드려요.'));}
+ if(done){var dn=el('div','dn');dn.appendChild(el('p','','조건에 맞는 업체 최대 2곳이 곧 연락드릴게요.'));dn.appendChild(el('p','','접수 확인은 카카오톡 알림톡으로 보내드려요.'));top.appendChild(dn);}
  var bar=el('div','bar'),bi=el('i');bi.style.width=(done?100:Math.max(4,Math.round(answered/qs.length*100)))+'%';bar.appendChild(bi);top.appendChild(bar);
  var rows=ROWS.filter(function(r){return r.ready();});
  if(rows.length){var rw=el('div','rws');rows.forEach(function(r){var on=editing&&r.keys.indexOf(editing)>=0;var w=el('div','rw');w.appendChild(el('span','v',r.text()));
