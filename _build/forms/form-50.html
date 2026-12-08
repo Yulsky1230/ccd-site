@@ -185,7 +185,7 @@ function cityUI(B,q){
   res.appendChild(pick1(ggAll?Object.keys(GG).sort():GG_TOP,a.city,function(o){go(o);}));
   var l=btnEl('lk',(ggAll?'접기':'전체 지역 보기')+svg(ggAll?'up':'down'));l.querySelector('svg').style.cssText='width:16px;height:16px;stroke:currentColor';l.onclick=function(){ggAll=!ggAll;paint();};res.appendChild(l);}
  si.oninput=paint;paint();}
-function areaUI(B,q){var f=el('div','fld'),i=el('input');i.inputMode='decimal';i.placeholder='38';i.value=a.area||'';f.appendChild(i);f.appendChild(el('b','','평'));B.appendChild(f);var er=el('p','er');B.appendChild(er);
+function areaUI(B,q){var f=el('div','fld'),i=el('input');i.inputMode='decimal';i.placeholder='70';i.value=a.area||'';f.appendChild(i);f.appendChild(el('b','','평'));B.appendChild(f);var er=el('p','er');B.appendChild(er);
  var b=btnEl('btn');b.textContent='확인';i.oninput=function(){i.value=i.value.replace(/[^\d.]/g,'');er.textContent='';};i.onkeydown=function(e){if(e.key==='Enter')b.click();};
  b.onclick=function(){var v=parseFloat(i.value);if(!(v>0)||v>5000){er.textContent='평수를 숫자로 입력해 주세요';return;}set(q,String(v));};B.appendChild(b);}
 function scopeUI(B,q){if(!D.scope)D.scope=(a.scope||BASE.map(function(x){return x[0];})).slice();var hint=el('p','hint');
