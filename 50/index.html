@@ -157,7 +157,7 @@ var Q=[
  {k:'area',t:'몇 평인가요?',h:'대략이면 돼요. 정확할수록 가견적이 정확해져요.',ui:areaUI},
  {k:'freq',t:'얼마나 자주 청소할까요?',ui:function(B,q){B.appendChild(pick1(FREQ,a.freq,function(o){set(q,o);}));}},
  {k:'scope',t:'어디까지 청소할까요?',h:'기본 청소는 골라뒀어요. 더 필요한 곳만 추가해 주세요.',ui:scopeUI},
- {k:'time',t:'언제 청소하면 좋을까요?',h:'대략이면 돼요. 정확한 시간은 업체와 정해요.',ui:timeUI},
+ {k:'time',t:'언제 청소하면 좋을까요?',h:'고른 뒤 시간을 바꿀 수 있어요.',ui:timeUI},
  {k:'extra',t:'더 알려줄 게 있나요?',h:'없으면 그냥 다음을 눌러주세요.',ui:extraUI},
  {k:'contact',t:'견적 받을 연락처를\n알려주세요',h:'선별한 업체 최대 2곳에서만 연락드려요.',ui:contactUI}
 ];
@@ -197,9 +197,10 @@ function scopeUI(B,q){if(!D.scope)D.scope=(a.scope||BASE.map(function(x){return 
  var g2=el('div','gh ex');g2.innerHTML='<b>추가 청소</b>';B.appendChild(g2);var l2=el('div','lst');extraList().forEach(function(x){l2.appendChild(row(x));});B.appendChild(l2);
  upd();B.appendChild(hint);var ok=btnEl('btn');ok.textContent='확인';ok.onclick=function(){if(!D.scope.length)return;var v=D.scope.slice();D.scope=null;set(q,v);};B.appendChild(ok);}
 function timeUI(B,q){var l=el('div','lst');l.style.marginTop='12px';
- var OPT=[['이른 아침','오전 6~9시','sun'],['낮','오전 9시~오후 6시','sun'],['저녁','오후 6~10시','moon'],['심야','밤 10시 이후','moon'],['아무 때나 괜찮아요','업체와 맞춰요','check']];
- OPT.forEach(function(x){var v=x[0]+(x[2]==='check'?'':' ('+x[1]+')');var b=btnEl('li'+(a.time===v?' s':''),svg(x[2])+'<span class="nm">'+x[0]+'<small>'+x[1]+'</small></span><span class="go">›</span>');
-  b.onclick=function(){b.className+=' s';setTimeout(function(){set(q,x[2]==='check'?'시간 협의 가능':v);},150);};l.appendChild(b);});B.appendChild(l);}
+ [['오전','sun','am'],['저녁·심야','moon','pm']].forEach(function(x){var b=btnEl('li'+(D.tmode===x[2]?' s':''),svg(x[1])+'<span class="nm">'+x[0]+'</span><span class="go">›</span>');
+  b.onclick=function(){D.tmode=x[2];D.tf=x[2]==='am'?'오전 7:00':'오후 10:00';D.tt=x[2]==='am'?'오전 10:00':'오전 1:00';draw();};l.appendChild(b);});B.appendChild(l);
+ if(!D.tmode)return;var g=el('div','tm');[['몇 시부터','tf'],['몇 시까지 완료','tt']].forEach(function(x){var s=el('div','sel');s.appendChild(el('small','',x[0]));var sp=el('span','',D[x[1]]);s.appendChild(sp);var se=el('select');TIMES.forEach(function(t){var o=el('option','',t);o.value=t;if(t===D[x[1]])o.selected=true;se.appendChild(o);});se.onchange=function(){D[x[1]]=se.value;sp.textContent=se.value;};s.appendChild(se);g.appendChild(s);});B.appendChild(g);
+ var b=btnEl('btn');b.textContent='확인';b.onclick=function(){set(q,D.tf+' ~ '+D.tt);};B.appendChild(b);}
 function extraUI(B,q){B.appendChild(el('p','lb first','월 예산'));var f=el('div','fld'),bi=el('input');bi.inputMode='numeric';bi.placeholder='모르면 비워두세요';bi.value=D.budget;bi.oninput=function(){bi.value=bi.value.replace(/\D/g,'');D.budget=bi.value;};f.appendChild(bi);f.appendChild(el('b','','만원'));B.appendChild(f);
  if(D.more){
   B.appendChild(el('p','lb','요일'));B.appendChild(pick1(['협의 가능','월','화','수','목','금','토','일'],D.day,function(o){D.day=o;draw();}));
