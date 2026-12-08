@@ -178,8 +178,7 @@ def build():
     redirect('barunorder-privacy', 'https://barunorder.com/privacy')
     redirect('barunorder-support', 'https://barunorder.com/legal/support.html')
     redirect('barunorder-delete-account', 'https://barunorder.com/legal/delete-account.html')
-    build_home()
-    build_forms()
+    # 홈·문의폼은 기존 아임웹 디자인 원본(_build/original/)을 그대로 쓴다 — assemble_original.py
     open(os.path.join(OUT, '.nojekyll'), 'w').close()
 
 
