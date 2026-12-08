@@ -119,7 +119,7 @@ var SVG={check:'<path d="M5 12l5 5L20 7"/>',search:'<circle cx="11" cy="11" r="7
 function svg(n){return '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(SVG[n]||'')+'</svg>';}
 /* ===== 상태 ===== */
 var a={},editing=null,ggAll=false,done=false,sending=false;
-var D={scope:null,tmode:null,tf:'',tt:'',budget:'',more:false,day:'협의 가능',park:'',req:'',company:'',phone:'',otp:'',otpToken:'',otpState:'',agree1:false,agree2:false,t1:false,t2:false};
+var D={scope:null,tmode:null,tf:'',tt:'',budget:'',more:false,days:[],park:'',req:'',company:'',phone:'',otp:'',otpToken:'',otpState:'',agree1:false,agree2:false,t1:false,t2:false};
 var root=document.getElementById('kkdrf');
 var params=new URLSearchParams(location.search);
 var IS_TEST=params.get('kkd_test')==='1';
@@ -200,13 +200,26 @@ function timeUI(B,q){var l=el('div','lst');l.style.marginTop='12px';
   b.onclick=function(){D.tmode=x[2];D.tf=x[2]==='am'?'오전 7:00':'오후 10:00';D.tt=x[2]==='am'?'오전 10:00':'오전 1:00';draw();};l.appendChild(b);});B.appendChild(l);
  if(!D.tmode)return;var g=el('div','tm');[['몇 시부터','tf'],['몇 시까지 완료','tt']].forEach(function(x){var s=el('div','sel');s.appendChild(el('small','',x[0]));var sp=el('span','',D[x[1]]);s.appendChild(sp);var se=el('select');TIMES.forEach(function(t){var o=el('option','',t);o.value=t;if(t===D[x[1]])o.selected=true;se.appendChild(o);});se.onchange=function(){D[x[1]]=se.value;sp.textContent=se.value;};s.appendChild(se);g.appendChild(s);});B.appendChild(g);
  var b=btnEl('btn');b.textContent='확인';b.onclick=function(){set(q,D.tf+' ~ '+D.tt);};B.appendChild(b);}
+var WEEK=['월','화','수','목','금','토','일'];
+function daysSorted(){return D.days.slice().sort(function(x,y){return WEEK.indexOf(x)-WEEK.indexOf(y);});}
+function dayMax(){var f=a.freq||'',m=f.match(/(\d)/);if(f==='매일')return 7;return m?+m[1]:7;}
+function dayUI(B){var mx=dayMax();
+ if(mx>=7){B.appendChild(el('p','hint','매일 청소라 요일은 고르지 않아도 돼요.'));return;}
+ D.days=D.days.filter(function(d){return WEEK.indexOf(d)>=0;}).slice(-mx);
+ var hint=el('p','hint');function upd(){hint.textContent=(/^월/.test(a.freq)?a.freq+'라 ':a.freq+' 청소라 ')+mx+'개까지 고를 수 있어요 · 고른 요일 '+D.days.length+'개';}
+ var w=el('div','grid g7');w.style.gridTemplateColumns='repeat(7,minmax(0,1fr))';
+ WEEK.forEach(function(d){var b=btnEl('ch'+(D.days.indexOf(d)>=0?' s':''));b.textContent=d;b.onclick=function(){var i=D.days.indexOf(d);
+  if(i>=0)D.days.splice(i,1);else{D.days.push(d);if(D.days.length>mx)D.days.shift();}
+[].forEach.call(w.children,function(c){c.classList.toggle('s',D.days.indexOf(c.textContent)>=0);});upd();};w.appendChild(b);});
+ B.appendChild(w);upd();B.appendChild(hint);
+ var c=btnEl('lk');c.textContent='요일은 협의할게요';c.onclick=function(){D.days=[];[].forEach.call(w.children,function(x){x.classList.remove('s');});upd();};B.appendChild(c);}
 function extraUI(B,q){B.appendChild(el('p','lb first','월 예산'));var f=el('div','fld'),bi=el('input');bi.inputMode='numeric';bi.placeholder='모르면 비워두세요';bi.value=D.budget;bi.oninput=function(){bi.value=bi.value.replace(/\D/g,'');D.budget=bi.value;};f.appendChild(bi);f.appendChild(el('b','','만원'));B.appendChild(f);
  if(D.more){
-  B.appendChild(el('p','lb','요일'));B.appendChild(pick1(['협의 가능','월','화','수','목','금','토','일'],D.day,function(o){D.day=o;draw();}));
+  B.appendChild(el('p','lb','요일'));dayUI(B);
   B.appendChild(el('p','lb','주차'));B.appendChild(pick1(['무료주차 가능','주차 어려워요'],D.park,function(o){D.park=o;draw();},'g2'));
   B.appendChild(el('p','lb','요청사항'));var r=el('div','fld'),ri=el('input');ri.maxLength=300;ri.placeholder='예) 문자 연락 선호, 지금 업체 제외';ri.value=D.req;ri.oninput=function(){D.req=ri.value;};r.appendChild(ri);B.appendChild(r);
  }else{var m=btnEl('lk or',svg('plus')+'요일 · 주차 · 요청사항 추가');m.querySelector('svg').style.cssText='width:16px;height:16px;stroke:currentColor';m.onclick=function(){D.more=true;draw();};B.appendChild(m);}
- var b=btnEl('btn');b.textContent='다음';b.onclick=function(){var p=[];if(D.budget)p.push('월 '+D.budget+'만원');if(D.day&&D.day!=='협의 가능')p.push(D.day+'요일');if(D.park)p.push(D.park);if(D.req.trim())p.push('요청 있음');set(q,p.length?p.join(' · '):'추가 조건 없음');};B.appendChild(b);}
+ var b=btnEl('btn');b.textContent='다음';b.onclick=function(){var p=[];if(D.budget)p.push('월 '+D.budget+'만원');if(D.days.length)p.push(daysSorted().join('·')+'요일');if(D.park)p.push(D.park);if(D.req.trim())p.push('요청 있음');set(q,p.length?p.join(' · '):'추가 조건 없음');};B.appendChild(b);}
 /* ===== 연락처 + 인증 ===== */
 var otpTimer=null,otpLeft=0,otpAbort=null;
 function contactUI(B,q){
@@ -260,7 +273,7 @@ function payload(){var extra=a.scope.filter(function(x){return !baseSet()[x];});
  return {formKey:'regular',source:'kkd_homepage_regular_v2',formVersion:CFG.FORM_VERSION,sessionId:SESSION,requestId:'WEB-'+(crypto.randomUUID?crypto.randomUUID():Date.now()),isTest:IS_TEST?'O':'',
   utmSource:params.get('utm_source')||'',utmMedium:params.get('utm_medium')||'',utmCampaign:params.get('utm_campaign')||'',utmContent:params.get('utm_content')||'',utmTerm:params.get('utm_term')||'',
   industryCategoryLabel:a.ind,industryDetailLabel:a.sub||'',type:typeText(),industryEtc:a.etc||'',
-  location:[a.pv,a.city,a.gu,a.dg].filter(Boolean).join(' '),area:a.area,frequency:a.freq,days:D.day,parking:D.park,
+  location:[a.pv,a.city,a.gu,a.dg].filter(Boolean).join(' '),area:a.area,frequency:a.freq,days:D.days.length?daysSorted().join(', '):'요일 협의 가능',parking:D.park,
   scopeBase:a.scope.filter(function(x){return baseSet()[x];}).join(', '),scopeExtra:extra.join(', '),scope:a.scope.join(', '),
   cleaningTime:a.time,budget:D.budget?D.budget+'만원':'',additionalRequest:D.req.trim(),company:D.company.trim(),phone:D.phone,otpToken:D.otpToken,privacy:'Y',thirdParty:'Y'};}
 function submitLead(){var body=payload();
