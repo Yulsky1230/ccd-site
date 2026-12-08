@@ -165,8 +165,8 @@ var ROWS=[
  {keys:['pv','city','gu','dg'],edit:'pv',text:function(){return [a.pv,a.city,a.gu,a.dg].filter(Boolean).join(' ');},ready:function(){return has('city');}},
  {keys:['area'],edit:'area',text:function(){return a.area+'평';},ready:function(){return has('area');}},
  {keys:['freq'],edit:'freq',text:function(){return a.freq+' 청소';},ready:function(){return has('freq');}},
- {keys:['scope'],edit:'scope',text:function(){return scopeText(a.scope);},ready:function(){return has('scope');}},
  {keys:['days'],edit:'days',text:function(){return a.days==='협의'?'요일 협의':a.days+'요일';},ready:function(){return has('days');}},
+ {keys:['scope'],edit:'scope',text:function(){return scopeText(a.scope);},ready:function(){return has('scope');}},
  {keys:['extra'],edit:'extra',text:function(){return a.extra;},ready:function(){return has('extra');}}
 ];
 function needEtc(){return a.ind==='기타'||a.sub==='기타';}
