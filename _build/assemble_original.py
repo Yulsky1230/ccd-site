@@ -50,7 +50,7 @@ def doc(title, styles, body, scripts, depth, top=True):
     return ('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{html.escape(title)}</title><meta name="description" content="{DESC}"><meta property="og:title" content="{html.escape(title)}">'
             f'<meta property="og:description" content="{DESC}"><meta name="theme-color" content="#fe5417">{FONT}<style>{BASE_CSS}</style>'
-            + '\n'.join(styles) + '</head><body>\n' + topbar + rel(body, depth) + foot + '\n' + rel('\n'.join(scripts), depth) + '\n</body></html>\n')
+            + '\n'.join(styles) + '</head><body>\n' + topbar + rel(body, depth) + foot + '\n' + rel('\n'.join(scripts), depth) + '\n<script>' + ENH + '</script>\n</body></html>\n')
 
 
 def write(path, content):
@@ -59,6 +59,7 @@ def write(path, content):
     open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(content)
 
 
+ENH = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'enhance.js'), encoding='utf-8').read()
 EXTRA = {}
 def load_extra():
     t = open(os.path.join(ORIG, 'extra-css.txt'), encoding='utf-8').read()
@@ -75,6 +76,7 @@ def main():
                                  ('f56.html', '56', '입주·이사청소 무료 견적 비교 — 크크디', True)):
         t = open(os.path.join(ORIG, fn), encoding='utf-8').read()
         st, sc, w, _ = split_parts(t)
+        sc = [x.replace("root.scrollIntoView({behavior:'auto'", "root.scrollIntoView({behavior:'smooth'") for x in sc]
         write(path, doc(title, st, '\n'.join(w), sc, 1 if path else 0, top))
     # 가이드·블로그
     t = open(os.path.join(ORIG, 'guides-blog.txt'), encoding='utf-8').read()
