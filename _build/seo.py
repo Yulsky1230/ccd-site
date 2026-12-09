@@ -5,6 +5,7 @@ import os, re, datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'https://www.xn--2z1bn23ca.com'  # www.크크디.com
 NAVER = 'd63fc5ee7f60a405eaddb23741e1efa4a17c0eda'
+NAVER_WWW = '503e25edfbb27036139009b4fe75a148fa3dacf3'  # https://www.크크디.com (2026-12-09 등록)
 OG_IMAGE = 'https://cdn.imweb.me/upload/S2024122381d606ff7679b/c3bbc6929b92b.png'  # 아임웹 해지 전 사이트로 옮겨야 함
 SKIP = {'_build', '.git'}
 NOINDEX = {'56'}  # 입주청소는 광고 전까지 검색 제외
@@ -22,7 +23,7 @@ for d, dirs, files in os.walk(ROOT):
     path = '/' if rel == '.' else '/' + rel + '/'
     url = BASE + path
     h = re.sub(r'<link rel="canonical"[^>]*>|<meta name="naver-site-verification"[^>]*>|<meta property="og:(url|image|site_name)"[^>]*>|<meta name="robots"[^>]*>', '', h)
-    tags = (f'<link rel="canonical" href="{url}"><meta name="naver-site-verification" content="{NAVER}">'
+    tags = (f'<link rel="canonical" href="{url}"><meta name="naver-site-verification" content="{NAVER}"><meta name="naver-site-verification" content="{NAVER_WWW}">'
             f'<meta property="og:url" content="{url}"><meta property="og:site_name" content="크크디">'
             f'<meta property="og:image" content="{OG_IMAGE}">')
     if rel in NOINDEX:
