@@ -14788,7 +14788,7 @@ width: 100% !important;
 
 <h1 class="view_tit"><a href="/blog/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&amp;category=7Uk30W04U3"><span class="category" style="padding-right:10px;">[업체 선택·비교 ]</span></a>정기청소 업체 여러 곳의 견적을 받았다면 무엇부터 비교해야 할까요?</h1>
 </div>
-<div class="cover_image" style="background-image: url(https://cdn.imweb.me/thumbnail/20260823/79952d74630eb.png); filter:progid:DXImageTransform.Microsoft.AlphaImageLoader(src=" https:="" cdn.imweb.me="" thumbnail="" 20260823="" 79952d74630eb.png',="" sizingmethod="scale" )'=""></div>
+<div class="cover_image" style="background-image: url(/img/blog-regular-quote.jpg); filter:progid:DXImageTransform.Microsoft.AlphaImageLoader(src=" https:="" cdn.imweb.me="" thumbnail="" 20260823="" 79952d74630eb.png',="" sizingmethod="scale" )'=""></div>
 </div>
 <div class="board_summary hidden-xs hiddens-sm ">
 <div class="clearfix">
@@ -14847,7 +14847,7 @@ width: 100% !important;
 
 <h1 class="view_tit"><a href="/blog/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&amp;category=7Uk30W04U3"><span class="category" style="padding-right:10px;">[업체 선택·비교 ]</span></a>정기청소 업체 여러 곳의 견적을 받았다면 무엇부터 비교해야 할까요?</h1>
 </div>
-<div class="cover_image" style="background-image: url(https://cdn.imweb.me/thumbnail/20260823/79952d74630eb.png); filter:progid:DXImageTransform.Microsoft.AlphaImageLoader(src=" https:="" cdn.imweb.me="" thumbnail="" 20260823="" 79952d74630eb.png',="" sizingmethod="scale" )'=""></div>
+<div class="cover_image" style="background-image: url(/img/blog-regular-quote.jpg); filter:progid:DXImageTransform.Microsoft.AlphaImageLoader(src=" https:="" cdn.imweb.me="" thumbnail="" 20260823="" 79952d74630eb.png',="" sizingmethod="scale" )'=""></div>
 </div>
 <div class="board_summary hidden-xs hiddens-sm ">
 <div class="clearfix">
@@ -15641,7 +15641,7 @@ width: 100% !important;
 
 <h1 class="view_tit"><a href="/blog/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&amp;category=J5c65WxMh7"><span class="category" style="padding-right:10px;">[업종별 정기청소]</span></a>150평 피부과 정기청소, 주 3회와 주 5회 중 어떤 것이 적합할까요?</h1>
 </div>
-<div class="cover_image" style="background-image: url(https://cdn.imweb.me/thumbnail/20260823/83314aea46f55.png); filter:progid:DXImageTransform.Microsoft.AlphaImageLoader(src=" https:="" cdn.imweb.me="" thumbnail="" 20260823="" 83314aea46f55.png',="" sizingmethod="scale" )'=""></div>
+<div class="cover_image" style="background-image: url(/img/blog-150-derm.jpg); filter:progid:DXImageTransform.Microsoft.AlphaImageLoader(src=" https:="" cdn.imweb.me="" thumbnail="" 20260823="" 83314aea46f55.png',="" sizingmethod="scale" )'=""></div>
 </div>
 <div class="board_summary hidden-xs hiddens-sm ">
 <div class="clearfix">
@@ -15700,7 +15700,7 @@ width: 100% !important;
 
 <h1 class="view_tit"><a href="/blog/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&amp;category=J5c65WxMh7"><span class="category" style="padding-right:10px;">[업종별 정기청소]</span></a>150평 피부과 정기청소, 주 3회와 주 5회 중 어떤 것이 적합할까요?</h1>
 </div>
-<div class="cover_image" style="background-image: url(https://cdn.imweb.me/thumbnail/20260823/83314aea46f55.png); filter:progid:DXImageTransform.Microsoft.AlphaImageLoader(src=" https:="" cdn.imweb.me="" thumbnail="" 20260823="" 83314aea46f55.png',="" sizingmethod="scale" )'=""></div>
+<div class="cover_image" style="background-image: url(/img/blog-150-derm.jpg); filter:progid:DXImageTransform.Microsoft.AlphaImageLoader(src=" https:="" cdn.imweb.me="" thumbnail="" 20260823="" 83314aea46f55.png',="" sizingmethod="scale" )'=""></div>
 </div>
 <div class="board_summary hidden-xs hiddens-sm ">
 <div class="clearfix">
@@ -16494,7 +16494,7 @@ width: 100% !important;
 
 <h1 class="view_tit"><a href="/blog/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&amp;category=J5c65WxMh7"><span class="category" style="padding-right:10px;">[업종별 정기청소]</span></a>100평 피부과 정기청소 비용은 어떻게 결정될까요?</h1>
 </div>
-<div class="cover_image" style="background-image: url(https://cdn.imweb.me/thumbnail/20260823/fdbb91193c5bb.png); filter:progid:DXImageTransform.Microsoft.AlphaImageLoader(src=" https:="" cdn.imweb.me="" thumbnail="" 20260823="" fdbb91193c5bb.png',="" sizingmethod="scale" )'=""></div>
+<div class="cover_image" style="background-image: url(/img/blog-100-derm.jpg); filter:progid:DXImageTransform.Microsoft.AlphaImageLoader(src=" https:="" cdn.imweb.me="" thumbnail="" 20260823="" fdbb91193c5bb.png',="" sizingmethod="scale" )'=""></div>
 </div>
 <div class="board_summary hidden-xs hiddens-sm ">
 <div class="clearfix">
@@ -16553,7 +16553,7 @@ width: 100% !important;
 
 <h1 class="view_tit"><a href="/blog/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&amp;category=J5c65WxMh7"><span class="category" style="padding-right:10px;">[업종별 정기청소]</span></a>100평 피부과 정기청소 비용은 어떻게 결정될까요?</h1>
 </div>
-<div class="cover_image" style="background-image: url(https://cdn.imweb.me/thumbnail/20260823/fdbb91193c5bb.png); filter:progid:DXImageTransform.Microsoft.AlphaImageLoader(src=" https:="" cdn.imweb.me="" thumbnail="" 20260823="" fdbb91193c5bb.png',="" sizingmethod="scale" )'=""></div>
+<div class="cover_image" style="background-image: url(/img/blog-100-derm.jpg); filter:progid:DXImageTransform.Microsoft.AlphaImageLoader(src=" https:="" cdn.imweb.me="" thumbnail="" 20260823="" fdbb91193c5bb.png',="" sizingmethod="scale" )'=""></div>
 </div>
 <div class="board_summary hidden-xs hiddens-sm ">
 <div class="clearfix">

@@ -796,7 +796,7 @@ body.ccd-blog-redesign .widget.board .card-body { height: auto !important; min-h
 body.ccd-blog-redesign .widget.board .title { font-size: 17px !important; }
 body.ccd-blog-redesign .widget.board .li_footer { padding-top: 38px !important; }
 body.ccd-blog-detail main > .inside { padding-top: 30px !important; }
-}</style><link rel="canonical" href="https://www.xn--2z1bn23ca.com/blog/"><meta name="naver-site-verification" content="d63fc5ee7f60a405eaddb23741e1efa4a17c0eda"><meta name="naver-site-verification" content="503e25edfbb27036139009b4fe75a148fa3dacf3"><meta property="og:url" content="https://www.xn--2z1bn23ca.com/blog/"><meta property="og:site_name" content="크크디"><meta property="og:image" content="https://cdn.imweb.me/upload/S2024122381d606ff7679b/c3bbc6929b92b.png"></head><body>
+}</style><link rel="canonical" href="https://www.xn--2z1bn23ca.com/blog/"><meta name="naver-site-verification" content="d63fc5ee7f60a405eaddb23741e1efa4a17c0eda"><meta name="naver-site-verification" content="503e25edfbb27036139009b4fe75a148fa3dacf3"><meta property="og:url" content="https://www.xn--2z1bn23ca.com/blog/"><meta property="og:site_name" content="크크디"><meta property="og:image" content="https://www.xn--2z1bn23ca.com/img/og.jpg"></head><body>
 <header class="ccd-top"><a class="lg" href="../">크크디<i>.</i></a><nav><a href="../26/">청소 가이드</a><a href="../blog/">블로그</a></nav></header>
 <section id="ccd-blog-app">
 <div class="ccd-blog-hero">
@@ -926,123 +926,6 @@ filterCards('');
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
 else start();
 })();
-
-;
-
-(function(){
-// 이 조각은 자기 스코프 안에서 쓰는 값을 **스스로 전부 선언한다**(다른 파일의 심볼을 받지 않는다).
-// BO 배너와 겹치는 것은 아래 두 저장소 키의 **문자열 값**뿐이고, 선언은 양쪽이 따로 갖는다.
-// `const` 로 선언하는 이유도 같다 — 배포 원자성 검사가 소비자의 자립을 `const NAME` 으로 확인한다
-// (`.github/scripts/deploy-atomicity-additions.sh` 는 인라인 JS 의 const 를 PHP const 와 구분하지 못한다).
-// FO 인라인 classic script 의 const 선례: html/site/index.cm 의 bfcache 로그인 상태 비교 스크립트.
-const siteCode = "S2024122381d606ff7679b";
-const notice = document.getElementById('fo_board_spam_guard_notice');
-const closeButton = document.getElementById('fo_board_spam_guard_notice_close');
-// 스팸가드 홍보 배너를 쓰는 모든 화면(BO 레거시 PHP·MFE·이 화면)이 공유하는 세션 닫기 표식.
-const DISMISSED_KEY = 'imweb:post-spam-guard-banner-dismissed';
-// BO 배너(html/site/admin/contents/post_spam_guard_banner.sub)가 구독 조회 결과를 남기는 키.
-const SUBSCRIBED_KEY = 'imweb:post-spam-guard-subscribed:' + siteCode;
-// 아임웹 계정(IO) 세션 표식 쿠키. 값이 빈 문자열인 경우는 보유로 보지 않는다.
-const ADMIN_HINT_COOKIE = /(?:^|;\s*)ilc_io=[^;\s]/;
-
-// 스토리지·쿠키 읽기는 차단 환경(쿠키 차단·프라이빗 모드)에서 던질 수 있어 전부 try/catch 안에서만 만진다.
-function hasAdminHint() {
-try {
-return ADMIN_HINT_COOKIE.test(document.cookie || '');
-} catch (e) {
-return false;
-}
-}
-
-// 읽기가 막힌 환경은 '닫지 않음'으로 보고 나머지 판단을 계속한다.
-function isDismissed() {
-try {
-return window.sessionStorage.getItem(DISMISSED_KEY) === 'true';
-} catch (e) {
-return false;
-}
-}
-
-// 표식 없음·JSON 깨짐·읽기 차단은 전부 '구독 중 아님'으로 본다(기본값은 띄우는 쪽).
-function isSubscribed() {
-let raw = null;
-try {
-raw = window.localStorage.getItem(SUBSCRIBED_KEY);
-} catch (e) {
-return false;
-}
-if (!raw) return false;
-try {
-const mark = JSON.parse(raw);
-return !!mark && mark.subscribed === true;
-} catch (e) {
-return false;
-}
-}
-
-if (!notice || !closeButton) return;
-if (siteCode === '') return;
-// 방문자(관리자 세션 표식 없음)는 여기서 끝난다.
-if (!hasAdminHint()) return;
-if (isDismissed()) return;
-if (isSubscribed()) return;
-
-notice.style.display = '';
-closeButton.addEventListener('click', function(){
-// 쓰기가 막힌 환경은 이번 화면에서만 숨긴다(다음 로드에 다시 보인다).
-try {
-window.sessionStorage.setItem(DISMISSED_KEY, 'true');
-} catch (e) {}
-notice.style.display = 'none';
-});
-})();
-
-;
-
-var post_like_reaction = new ARTICLE_REACTION();
-
-function clickLike(post_code){
-event.stopPropagation();
-var like_token_key = $("#like_token_key_"+post_code).val();
-var like_token = $("#like_token_"+post_code).val();
-post_like_reaction.init('post', post_code, $('#like_btn_' + post_code), $('#like_count_' + post_code));
-post_like_reaction.checkLikeToken(like_token_key, like_token, post_code);
-post_like_reaction.toggleLike();
-}
-
-$(window).off('keydown').on('keydown', function(key){
-if(isEsc(key)){
-$.cocoaDialog.close();
-}
-});
-
-;
-
-new POST_INIT_LIST('b202608052578605487e28',{"design_type":"grid","design_sub_type":"grid_02","list_gutter":"10","grid_gutter":"15","grid_mobile_col_count":"2","grid_extend_fix":"Y","list_notice_fix":"N","list_text_title":"14","list_text_etc":"12","row_title_font_size":"14","grid_title_font_size":"18","overlay_title_font_size":"14","row_title_color":"#000","grid_title_color":"#000","overlay_title_color":"#fff","row_body_font_size":"12","grid_body_font_size":"12","overlay_body_font_size":"12","row_body_color":"#000","grid_body_color":"#757575","overlay_body_color":"#fff","row_text_margin":"20","grid_text_margin":"20","overlay_text_margin":"20","row_text_align":"50% 50%","grid_text_align":"0 50%","overlay_text_align":"50% 50%","background_color":"#fff","border_radius":0,"border_width":"1","border_color":"#eee","img_ratio":"133","grid_row_count":"3","grid_col_count":"3","overlay_color":"rgba(0, 0, 0, 0.5)","accordion_margin":"14","accordion_title":"16","accordion_body":"14","accordion_button":"bt01","show_sns_share":"N","show_print":"N","show_contents":"N","grid_body_display_option":"text_length","max_width":980,"document_margin":10});
-//POST.init_list('b202608052578605487e28',{"design_type":"grid","design_sub_type":"grid_02","list_gutter":"10","grid_gutter":"15","grid_mobile_col_count":"2","grid_extend_fix":"Y","list_notice_fix":"N","list_text_title":"14","list_text_etc":"12","row_title_font_size":"14","grid_title_font_size":"18","overlay_title_font_size":"14","row_title_color":"#000","grid_title_color":"#000","overlay_title_color":"#fff","row_body_font_size":"12","grid_body_font_size":"12","overlay_body_font_size":"12","row_body_color":"#000","grid_body_color":"#757575","overlay_body_color":"#fff","row_text_margin":"20","grid_text_margin":"20","overlay_text_margin":"20","row_text_align":"50% 50%","grid_text_align":"0 50%","overlay_text_align":"50% 50%","background_color":"#fff","border_radius":0,"border_width":"1","border_color":"#eee","img_ratio":"133","grid_row_count":"3","grid_col_count":"3","overlay_color":"rgba(0, 0, 0, 0.5)","accordion_margin":"14","accordion_title":"16","accordion_body":"14","accordion_button":"bt01","show_sns_share":"N","show_print":"N","show_contents":"N","grid_body_display_option":"text_length","max_width":980,"document_margin":10});
-
-;
-
-var widget_code = 'w202608057ebbce9b02b28';
-SECRET_ARTICLE.init(widget_code);
-
-$(function () {
-$('.image_cmt_lightbox').find('img').each(function(){
-$(this).attr('data-src',$(this).attr('src')).data('src',$(this).attr('src')).addClass('_image_cmt');
-});
-$('.image_cmt_lightbox').lightGallery({
-selector: '._image_cmt',
-speed: 200
-});
-
-window.addEventListener('load', function(){
-if(typeof window.BrandScope !== 'undefined'){
-window.BrandScope.track('view_component_post_list', {"action":"view","target":"component","content":"post_list","where":null,"board_code":"b202608052578605487e28","post_design_sub_type":"grid_02"});
-}
-});
-});
-
-;
 
 </script>
 <script>(function(){var m=location.search.match(/[?&]idx=(\d+)/);if(m&&/bmode=view/.test(location.search))location.replace('./'+m[1]+'/');})()</script>
