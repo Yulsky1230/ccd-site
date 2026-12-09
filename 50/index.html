@@ -140,8 +140,12 @@ var SESSION=(function(){try{var k='kkdrf_sid',v=sessionStorage.getItem(k);if(!v)
 var STAGE={ind:'type',sub:'type',etc:'type',pv:'location',city:'location',gu:'location',dg:'location',area:'area',freq:'frequency',days:'frequency',scope:'scope',extra:'request',contact:'contact'};
 var sentStage={};
 function track(kind,stage){if(IS_TEST)return;try{if(window.gtag)gtag('event','kkd_regular_'+kind,{form_stage:stage+'_regular_v1',form_version:'regular_v1_stats',form_layout:CFG.FORM_VERSION});}catch(e){}}
-function reach(stage){if(!stage||sentStage['r'+stage])return;sentStage['r'+stage]=1;if(stage==='form')track('form_view','intro');else track('step_view',stage);}
-function complete(stage){if(!stage||sentStage['c'+stage])return;sentStage['c'+stage]=1;if(stage==='submit')track('submit_success','success');else track('step_complete',stage);}
+// 바른오더 관리자센터 문의폼 통계(Funnel)로 단계 기록을 직접 보내요. 공개용 publishable 키만 쓰고, 실패해도 폼은 그대로 동작해요.
+var BO_FUNNEL='https://ermhotfporehahfbuptt.supabase.co/rest/v1/rpc/form_funnel_log',BO_PUB='sb_publishable_MKasfsG9VVK-9TsBhDhMOw_sviELJHT';
+var BO_SRC=(function(){try{var u=params.get('utm_source');if(u)return u.slice(0,60);var r=document.referrer?new URL(document.referrer).hostname:'';return r&&r!==location.hostname?r.slice(0,60):'';}catch(e){return '';}})();
+function boLog(kind,stage){if(IS_TEST)return;try{fetch(BO_FUNNEL,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:BO_PUB},body:JSON.stringify({p_form:'regular',p_version:CFG.FORM_VERSION,p_stage:stage,p_kind:kind,p_session:String(SESSION).replace(/[^A-Za-z0-9_-]/g,'').slice(0,40),p_source:BO_SRC||null})}).catch(function(){});}catch(e){}}
+function reach(stage){if(!stage||sentStage['r'+stage])return;sentStage['r'+stage]=1;boLog('view',stage);if(stage==='form')track('form_view','intro');else track('step_view',stage);}
+function complete(stage){if(!stage||sentStage['c'+stage])return;sentStage['c'+stage]=1;boLog('complete',stage);if(stage==='submit')track('submit_success','success');else track('step_complete',stage);}
 /* ===== 유틸 ===== */
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
 function btnEl(c,html){var b=el('button',c);b.type='button';if(html!=null)b.innerHTML=html;return b;}
