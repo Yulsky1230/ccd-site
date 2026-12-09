@@ -236,7 +236,7 @@ function contactUI(B,q){
  var cl=el('p','lb first');cl.innerHTML='<b style="color:#191F28;font-size:16px">사업장 이름</b>';B.appendChild(cl);var c=el('div','fld'),ci=el('input');ci.autocomplete='organization';ci.maxLength=60;ci.placeholder='예) 크크디카페 강남점';ci.value=D.company;ci.oninput=function(){D.company=ci.value;er.textContent='';};c.appendChild(ci);B.appendChild(c);
  var pl=el('p','lb');pl.innerHTML='<b style="color:#191F28;font-size:16px">휴대폰 번호</b>';pl.style.marginTop='18px';B.appendChild(pl);var p=el('div','fld');var pi=el('input');pi.type='tel';pi.inputMode='tel';pi.autocomplete='tel';pi.placeholder='휴대폰 번호';pi.value=D.phone;p.appendChild(pi);
  var sendB=btnEl('otpbtn');sendB.textContent=D.otpState?'다시 받기':'인증번호 받기';p.appendChild(sendB);B.appendChild(p);
- var o=el('div','fld');o.style.marginTop='10px';o.style.display=D.otpState?'flex':'none';var oi=el('input');oi.inputMode='numeric';oi.autocomplete='one-time-code';oi.maxLength=6;oi.placeholder='인증번호 6자리';oi.value=D.otp;o.appendChild(oi);var st=el('span','ok');o.appendChild(st);B.appendChild(o);
+ var o=el('div','fld');o.style.marginTop='10px';o.style.display=D.otpState?'flex':'none';var oi=el('input');oi.inputMode='numeric';oi.autocomplete='off';oi.maxLength=6;oi.placeholder='인증번호 6자리';oi.value=D.otp;o.appendChild(oi);var st=el('span','ok');o.appendChild(st);B.appendChild(o);
  var er=el('p','er');B.appendChild(er);
 
  var agAll=btnEl('ag agall'+(D.agree1&&D.agree2?' s':''),'<span class="ck">'+svg('check')+'</span><span><b>필수 항목 전체 동의</b></span>');B.appendChild(agAll);
@@ -274,8 +274,6 @@ function contactUI(B,q){
   if(sending)return;sending=true;sub.disabled=true;sub.textContent='접수하는 중…';
   submitLead().then(function(ok){sending=false;if(ok===true){complete('contact');complete('consent');complete('submit');done=true;draw();}else{sub.disabled=false;sub.textContent='무료 견적 받기';er.textContent=(ok&&ok.msg==='timeout')?'접수 확인이 늦어지고 있어요. 이미 접수됐을 수 있으니 다시 누르지 말고 카카오톡으로 확인해 주세요.':((ok&&ok.msg)||'접수하지 못했어요. 잠시 후 다시 눌러주세요.');}});};
  paintOtp();}
-function listenWebOtp(input){if(!('OTPCredential' in window))return;try{if(otpAbort)otpAbort.abort();otpAbort=new AbortController();
- navigator.credentials.get({otp:{transport:['sms']},signal:otpAbort.signal}).then(function(c){if(c&&c.code){input.value=c.code;input.dispatchEvent(new Event('input'));}}).catch(function(){});}catch(e){}}
 function otpApi(body){if(!CFG.OTP_URL){return Promise.resolve(IS_TEST?(body.action==='send'?{ok:true}:{ok:body.code==='000000',token:'TEST',message:'테스트 모드: 000000을 입력하세요'}):{ok:false,message:'인증 서버 준비 중이에요'});}
  return fetch(CFG.OTP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();}).catch(function(){return {ok:false};});}
 /* ===== 접수 전송 (기존 접수 스크립트 형식에 맞춰 연결 예정) ===== */
