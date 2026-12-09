@@ -309,7 +309,7 @@ function submitLead(){var reqId=uuid(),token=uuid(),body=payload(reqId,token);
   function done(v){if(fin)return;fin=true;window.removeEventListener('message',on);clearTimeout(t);res(v);}
   function on(ev){var d=ev.data;if(!d||typeof d!=='object'||d.type!=='ccd-step-form-result'||!originOk(ev.origin)||d.requestId!==reqId)return;if(d.receiptToken&&d.receiptToken!==token)return;done(d.success===true?true:{msg:d.message||''});}
   window.addEventListener('message',on);var t=setTimeout(function(){done({msg:'timeout'});},45000);f.submit();})
- .then(function(r){var ok=r===true;if(ok&&!IS_TEST){try{if(window.fbq)fbq('track','Lead');}catch(e){}try{if(window.karrotPixel)karrotPixel.track('SubmitApplication');}catch(e){}try{if(window.gtag)gtag('event','generate_lead',{form_version:CFG.FORM_VERSION});}catch(e){}}return ok?true:r;});}
+ .then(function(r){var ok=r===true;if(ok&&!IS_TEST){try{if(window.fbq)fbq('track','Lead',{},{eventID:'WEB-'+reqId});}catch(e){}try{if(window.karrotPixel)karrotPixel.track('SubmitApplication');}catch(e){}try{if(window.gtag)gtag('event','generate_lead',{form_version:CFG.FORM_VERSION});}catch(e){}}return ok?true:r;});}
 /* ===== 그리기 ===== */
 function draw(){root.innerHTML='';var qs=Q.filter(vis),answered=qs.filter(function(q){return has(q.k);}).length;
  var top=el('div','cd');top.appendChild(el('p','ey','정기청소 무료 견적 비교'));top.appendChild(el('h3','h',done?'접수됐어요':'우리 사업장에 맞는\n업체 2곳을 찾아드려요'));
