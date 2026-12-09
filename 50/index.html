@@ -131,7 +131,7 @@ var IS_TEST=params.get('kkd_test')==='1';
 /* ===== 광고 유입 전용 첫 화면 (utm_content로 판별, 그 외 유입은 기존 화면) ===== */
 var ADS={
  restaurant_cafe_owner_v1:{ey:'음식점·카페 사장님',h:'마감 후 1시간,\n이제 청소는 맡기세요',s:'마감 청소 대신 퇴근하세요. 우리 동네 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'restaurant',k:'그 1시간, 이제 퇴근 시간으로 바꾸세요',t:['밤 11시','다음 날 아침']},
- office_owner_v1:{ey:'사무실 대표님',h:'퇴근 후 청소,\n직원에게 맡기지 마세요',s:'직원 청소 당번 없이 출근하면 깨끗한 사무실. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'office',k:'청소 당번 눈치 싸움, 이번 달로 끝내세요',t:['퇴근 후','다음 날 출근'],ind:'사무실'},
+ office_owner_v1:{ey:'사무실 대표님',h:'퇴근 후 청소,\n직원에게 맡기지 마세요',s:'직원 청소 당번 없이 출근하면 깨끗한 사무실. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'office',k:'대표님, 직원 월급으로 청소 시키고 계신가요?',t:['퇴근 후','다음 날 출근'],ind:'사무실'},
  clinic_owner_v1:{ey:'병원·의원 원장님',h:'진료 끝난 뒤 청소,\n전문 업체에 맡기세요',s:'환자가 먼저 느끼는 위생. 병원 청소 경험 있는 업체 2곳의 견적을 비교해 드려요.',img:'clinic',k:'환자는 대기실 바닥부터 봅니다',t:['진료 후','다음 날 진료 전'],ind:'병원'}
 };
 var AD=null,userAct=false;(function(){var uc=params.get('utm_content')||'';Object.keys(ADS).some(function(k){if(uc.indexOf(k)===0){AD=ADS[k];return true;}return false;});if(AD&&AD.ind)a.ind=AD.ind;})();
