@@ -12,7 +12,7 @@
 #kkdrf .cd{background:#fff;border-radius:24px;padding:26px 22px;margin-bottom:12px;animation:kkdrfUp .35s cubic-bezier(.2,.8,.2,1)}
 #kkdrf .ey{font-size:14px;color:var(--t3);margin:0 0 8px}
 #kkdrf .h{font-size:22px;font-weight:700;margin:0;letter-spacing:-.5px;line-height:1.4;white-space:pre-line}
-#kkdrf .sub{font-size:14px;color:var(--t2);margin:8px 0 0;line-height:1.5}#kkdrf .adey{display:inline-block;background:var(--ot);color:var(--o);font-weight:700;font-size:13px;padding:5px 10px;border-radius:99px;margin:0 0 10px}#kkdrf .adrow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}#kkdrf .adrow .adey{margin:0}#kkdrf .adok{font-size:14px;font-weight:600;color:var(--t2);margin:12px 0 0}#kkdrf .adfree{display:inline-block;background:var(--o);color:#fff;font-weight:800;font-size:13px;padding:5px 10px;border-radius:99px}#kkdrf .adh{font-size:24px;line-height:1.35}#kkdrf .adba{position:relative;margin-top:14px;border-radius:14px;overflow:hidden;aspect-ratio:720/392;background:var(--bg)}#kkdrf .adba img{display:block;width:100%;height:100%;object-fit:cover}#kkdrf .adtg{position:absolute;top:8px;font-size:12px;font-weight:700;color:#fff;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:6px}#kkdrf .adtg.l{left:8px}#kkdrf .adtg.r{right:8px;background:var(--o)}#kkdrf .adch{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}#kkdrf .adch span{font-size:12.5px;background:var(--bg);border-radius:8px;padding:6px 9px;font-weight:600;color:var(--t1)}#kkdrf .dn p{font-size:17px;font-weight:600;color:#191F28;line-height:1.55;margin:12px 0 0}
+#kkdrf .sub{font-size:14px;color:var(--t2);margin:8px 0 0;line-height:1.5}#kkdrf .adey{display:inline-block;background:var(--ot);color:var(--o);font-weight:700;font-size:13px;padding:5px 10px;border-radius:99px;margin:0 0 10px}#kkdrf .adrow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}#kkdrf .adrow .adey{margin:0}#kkdrf .adok{font-size:16px;font-weight:700;color:var(--t1,#191f28);margin:12px 0 0}#kkdrf .adfree{display:inline-block;background:var(--o);color:#fff;font-weight:800;font-size:13px;padding:5px 10px;border-radius:99px}#kkdrf .adh{font-size:24px;line-height:1.35}#kkdrf .adba{position:relative;margin-top:14px;border-radius:14px;overflow:hidden;aspect-ratio:720/392;background:var(--bg)}#kkdrf .adba img{display:block;width:100%;height:100%;object-fit:cover}#kkdrf .adtg{position:absolute;top:8px;font-size:12px;font-weight:700;color:#fff;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:6px}#kkdrf .adtg.l{left:8px}#kkdrf .adtg.r{right:8px;background:var(--o)}#kkdrf .adch{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}#kkdrf .adch span{font-size:12.5px;background:var(--bg);border-radius:8px;padding:6px 9px;font-weight:600;color:var(--t1)}#kkdrf .dn p{font-size:17px;font-weight:600;color:#191F28;line-height:1.55;margin:12px 0 0}
 #kkdrf .bar{height:4px;border-radius:4px;background:var(--bg);overflow:hidden;margin-top:18px}
 #kkdrf .bar i{display:block;height:100%;background:var(--o);border-radius:4px;transition:width .35s}
 #kkdrf .rws{margin-top:16px}
@@ -130,9 +130,9 @@ var params=new URLSearchParams(location.search);
 var IS_TEST=params.get('kkd_test')==='1';
 /* ===== 광고 유입 전용 첫 화면 (utm_content로 판별, 그 외 유입은 기존 화면) ===== */
 var ADS={
- restaurant_cafe_owner_v1:{ey:'음식점·카페 사장님',h:'마감 후 1시간,\n이제 청소는 맡기세요',s:'마감 청소 대신 퇴근하세요. 우리 동네 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'restaurant',t:['밤 11시','다음 날 아침']},
- office_owner_v1:{ey:'사무실 대표님',h:'퇴근 후 청소,\n직원에게 맡기지 마세요',s:'직원 청소 당번 없이 출근하면 깨끗한 사무실. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'office',t:['퇴근 후','다음 날 출근'],ind:'사무실'},
- clinic_owner_v1:{ey:'병원·의원 원장님',h:'진료 끝난 뒤 청소,\n전문 업체에 맡기세요',s:'환자가 먼저 느끼는 위생. 병원 청소 경험 있는 업체 2곳의 견적을 비교해 드려요.',img:'clinic',t:['진료 후','다음 날 진료 전'],ind:'병원'}
+ restaurant_cafe_owner_v1:{ey:'음식점·카페 사장님',h:'마감 후 1시간,\n이제 청소는 맡기세요',s:'마감 청소 대신 퇴근하세요. 우리 동네 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'restaurant',k:'그 1시간, 이제 퇴근 시간으로 바꾸세요',t:['밤 11시','다음 날 아침']},
+ office_owner_v1:{ey:'사무실 대표님',h:'퇴근 후 청소,\n직원에게 맡기지 마세요',s:'직원 청소 당번 없이 출근하면 깨끗한 사무실. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'office',k:'청소 당번 눈치 싸움, 이번 달로 끝내세요',t:['퇴근 후','다음 날 출근'],ind:'사무실'},
+ clinic_owner_v1:{ey:'병원·의원 원장님',h:'진료 끝난 뒤 청소,\n전문 업체에 맡기세요',s:'환자가 먼저 느끼는 위생. 병원 청소 경험 있는 업체 2곳의 견적을 비교해 드려요.',img:'clinic',k:'환자는 대기실 바닥부터 봅니다',t:['진료 후','다음 날 진료 전'],ind:'병원'}
 };
 var AD=null,userAct=false;(function(){var uc=params.get('utm_content')||'';Object.keys(ADS).some(function(k){if(uc.indexOf(k)===0){AD=ADS[k];return true;}return false;});if(AD&&AD.ind)a.ind=AD.ind;})();
 var SESSION=(function(){try{var k='kkdrf_sid',v=sessionStorage.getItem(k);if(!v){v='S'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);sessionStorage.setItem(k,v);}return v;}catch(e){return 'S'+Date.now().toString(36);}})();
@@ -319,7 +319,7 @@ function submitLead(){var reqId=uuid(),token=uuid(),body=payload(reqId,token);
 function draw(){root.innerHTML='';var qs=Q.filter(vis),answered=qs.filter(function(q){return has(q.k);}).length;
  var top=el('div','cd');if(AD&&!done){var ar=el('div','adrow');ar.appendChild(el('span','adfree','무료 견적 비교'));top.appendChild(ar);top.appendChild(el('h3','h adh',AD.h));
   if(!userAct&&!editing){var ba=el('div','adba'),im=el('img');im.src='../img/hero/'+AD.img+'.webp';im.alt='';im.width=720;im.height=392;ba.appendChild(im);ba.appendChild(el('span','adtg l',AD.t[0]));ba.appendChild(el('span','adtg r',AD.t[1]));top.appendChild(ba);
-   top.appendChild(el('p','adok','✓ 1분이면 끝 · 계약 의무 없어요'));}}
+   top.appendChild(el('p','adok',AD.k));}}
  else{top.appendChild(el('p','ey','정기청소 무료 견적 비교'));top.appendChild(el('h3','h',done?'접수됐어요':'우리 사업장에 맞는\n업체 2곳을 찾아드려요'));}
  if(done){var dn=el('div','dn');dn.appendChild(el('p','','조건에 맞는 업체 최대 2곳이 곧 연락드릴게요.'));top.appendChild(dn);}
  var bar=el('div','bar'),bi=el('i');bi.style.width=(done?100:Math.max(4,Math.round(answered/qs.length*100)))+'%';bar.appendChild(bi);top.appendChild(bar);
