@@ -127,6 +127,8 @@ function keepVisible(t){if(!t||!/^(INPUT|TEXTAREA)$/.test(t.tagName)||t.type==='
 root.addEventListener('focusin',function(e){keepVisible(e.target);});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){var a=document.activeElement;if(a&&root.contains(a))keepVisible(a);});
 var params=new URLSearchParams(location.search);
+/* 광고 표시(utm) 7일 보관: 사이트 안에서 다른 페이지를 다녀와도 광고 출처가 빠지지 않게 (2026-12-10) */
+(function(){try{var K='kkd_utm',ks=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];if(ks.some(function(k){return params.get(k);})){var o={t:Date.now()};ks.forEach(function(k){o[k]=params.get(k)||'';});localStorage.setItem(K,JSON.stringify(o));}else{var o2=JSON.parse(localStorage.getItem(K)||'null');if(o2&&Date.now()-o2.t<7*864e5){ks.forEach(function(k){if(o2[k])params.set(k,o2[k]);});}}}catch(e){}})();
 var IS_TEST=params.get('kkd_test')==='1';
 /* ===== 광고 유입 전용 첫 화면 (utm_content로 판별, 그 외 유입은 기존 화면) ===== */
 var ADS={
