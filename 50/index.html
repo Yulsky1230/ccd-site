@@ -135,9 +135,10 @@ var ADS={
  restaurant_cafe_owner_v1:{ey:'음식점·카페 사장님',h:'마감 끝난 뒤 청소,\n전문 업체에 맡기세요',s:'마감 청소 대신 퇴근하세요. 우리 동네 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'restaurant',k:'메가커피·명륜진사갈비',t:['밤 11시','다음 날 아침']},
  office_owner_v1:{ey:'학원·스터디카페 원장님',h:'수업 끝난 뒤 청소,\n전문 업체에 맡기세요',s:'학생과 학부모가 먼저 보는 청결. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'studycafe',k:'청담어학원·작심',t:['수업 끝난 뒤','다음 날 오픈 전']},
  office_monday_v1:{ey:'사무실 정기청소',h:'월요일 아침 청소,\n이제 업체에 맡기세요',s:'월 1회부터 맡길 수 있어요. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'office',t:['금요일 퇴근 후','월요일 출근 전'],ind:'사무실',k:'현0로보틱스·삼0증권'},
+ home_v2:{h:'우리 사업장 정기청소,\n전문 업체에 맡기세요',k:'메가커피·블리비의원·작심'},
  clinic_owner_v1:{ey:'병원·의원 원장님',h:'진료 끝난 뒤 청소,\n전문 업체에 맡기세요',s:'환자가 먼저 느끼는 위생. 병원 청소 경험 있는 업체 2곳의 견적을 비교해 드려요.',img:'clinic',k:'블리비의원·유앤아이의원',t:['진료 후','다음 날 진료 전'],ind:'병원'}
 };
-var AD=null,userAct=false;(function(){var uc=params.get('utm_content')||'';Object.keys(ADS).some(function(k){if(uc.indexOf(k)===0){AD=ADS[k];return true;}return false;});if(AD&&AD.ind)a.ind=AD.ind;})();
+var AD=null,userAct=false;(function(){var uc=params.get('utm_content')||'';Object.keys(ADS).some(function(k){if(uc.indexOf(k)===0){AD=ADS[k];return true;}return false;});if(!AD&&params.get('hero')==='v2')AD=ADS.home_v2;if(AD&&AD.ind)a.ind=AD.ind;})();
 var SESSION=(function(){try{var k='kkdrf_sid',v=sessionStorage.getItem(k);if(!v){v='S'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);sessionStorage.setItem(k,v);}return v;}catch(e){return 'S'+Date.now().toString(36);}})();
 /* ===== 통계 (기존 regular_v1_stats 단계 이름 유지) ===== */
 var STAGE={ind:'type',sub:'type',etc:'type',pv:'location',city:'location',gu:'location',dg:'location',area:'area',freq:'frequency',days:'frequency',scope:'scope',extra:'request',contact:'contact'};
@@ -325,7 +326,7 @@ function submitLead(){var reqId=uuid(),token=uuid(),body=payload(reqId,token);
 /* ===== 그리기 ===== */
 function draw(){root.innerHTML='';var qs=Q.filter(vis),answered=qs.filter(function(q){return has(q.k);}).length;
  var top=el('div','cd');if(AD&&!done){var ar=el('div','adrow');ar.appendChild(el('span','adfree','무료 견적 비교'));top.appendChild(ar);top.appendChild(el('h3','h adh',AD.h));
-  if(!userAct&&!editing){var ba=el('div','adba'),im=el('img');im.src='../img/hero/'+AD.img+'.webp';im.alt='';im.width=720;im.height=392;ba.appendChild(im);ba.appendChild(el('span','adtg l',AD.t[0]));ba.appendChild(el('span','adtg r',AD.t[1]));top.appendChild(ba);
+  if(!userAct&&!editing){if(AD.img){var ba=el('div','adba'),im=el('img');im.src='../img/hero/'+AD.img+'.webp';im.alt='';im.width=720;im.height=392;ba.appendChild(im);ba.appendChild(el('span','adtg l',AD.t[0]));ba.appendChild(el('span','adtg r',AD.t[1]));top.appendChild(ba);}
    var ok=el('p','adok');ok.innerHTML=(AD.k?'<b>'+AD.k+'</b>도 크크디로 찾았어요<br>':'')+'누적 10만 건 · 정기청소 전문 매칭';top.appendChild(ok);}}
  else{top.appendChild(el('p','ey','정기청소 무료 견적 비교'));top.appendChild(el('h3','h',done?'접수됐어요':'우리 사업장에 맞는\n업체 2곳을 찾아드려요'));}
  if(done){var dn=el('div','dn');dn.appendChild(el('p','','조건에 맞는 업체 최대 2곳이 곧 연락드릴게요.'));top.appendChild(dn);}
