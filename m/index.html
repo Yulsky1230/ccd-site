@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>크크디 · 매칭 진행 상황</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:480px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:120px}
+.hd{background:#fff;height:56px;padding:0 22px;display:flex;align-items:center;font-size:21px;font-weight:800;letter-spacing:-1px}
+.hd i{color:#FF5C00;font-style:normal}
+.sc{padding:14px}
+.card{background:#fff;border-radius:22px;padding:22px 20px;margin-bottom:12px}
+.pill{display:inline-block;background:#FF5C00;color:#fff;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:20px}
+h1{font-size:23px;line-height:1.38;margin:12px 0 6px;letter-spacing:-.5px;font-weight:800}
+.mu{color:#8B95A1;font-size:14px;line-height:1.55}
+.step{display:flex;gap:12px;align-items:flex-start;margin:0 0 16px}.step:last-child{margin:0}
+.dt{width:22px;height:22px;border-radius:50%;background:#FF5C00;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.dt.off{background:#E5E8EB;color:#B0B8C1}
+.step b{font-size:15px}.step .s{font-size:12.5px;color:#8B95A1;margin-top:2px}
+.off-t{color:#B0B8C1}
+.lab{font-size:13px;color:#8B95A1;margin-bottom:12px;font-weight:700}
+.co{display:flex;align-items:center;gap:12px}.co+.co{margin-top:16px}
+.lg{width:44px;height:44px;border-radius:14px;background:#FFF1E8;color:#FF5C00;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.co b{font-size:16px}.co .mu{font-size:13px;margin-top:2px}
+.call{margin-left:auto;background:#F2F4F6;color:#333D4B;font-size:13.5px;font-weight:700;padding:9px 14px;border-radius:12px;text-decoration:none;flex:none}
+.tags{margin-top:12px;display:flex;gap:6px;flex-wrap:wrap}.tags span{background:#F2F4F6;color:#4E5968;font-size:12.5px;padding:5px 9px;border-radius:8px}
+.kv{display:flex;justify-content:space-between;gap:16px;font-size:15px;padding:7px 0}.kv span{color:#8B95A1;flex:none}.kv em{font-style:normal;text-align:right}
+.bt{position:fixed;left:0;right:0;bottom:0;padding:26px 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(rgba(242,244,246,0),#F2F4F6 32%)}
+.bt .in{max-width:448px;margin:0 auto}
+.btn{display:block;background:#FF5C00;color:#fff;text-align:center;font-size:17px;font-weight:700;padding:16px;border-radius:16px;text-decoration:none;border:0;width:100%;font-family:inherit;cursor:pointer}
+.btn.sub{background:#fff;color:#4E5968;margin-top:8px}
+.cen{text-align:center;padding:64px 10px 0}
+.ic{width:68px;height:68px;border-radius:50%;margin:0 auto 22px;display:flex;align-items:center;justify-content:center;font-size:32px;color:#fff;font-weight:800;background:#FF5C00}
+.ic.dark{background:#191F28}
+.cen h1{font-size:24px}.cen p{color:#4E5968;font-size:15.5px;line-height:1.6;margin:8px 0 0}
+.load{padding:120px 20px;text-align:center;color:#8B95A1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">크크디<i>.</i></div>
+  <div id="app"><div class="load">불러오는 중이에요</div></div>
+</div>
+<script>
+(function(){
+  // Apps Script 웹앱 주소 ("크크디 통합DB 매칭 자동화" → 배포 → 웹 앱)
+  var API = 'https://script.google.com/macros/s/AKfycbxQ7xeRzypNo7gcA0xXA4ysa6FCntOoFsR8ITRdLDLzwHqPuexzOMLFRqQWwz6PY8zsDQ/exec';
+  var q = new URLSearchParams(location.search), t = q.get('t') || '', a = q.get('a') || '';
+  var app = document.getElementById('app');
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function tel(p){return 'tel:'+String(p||'').replace(/[^0-9]/g,'');}
+  function fmt(p){p=String(p||'').replace(/[^0-9]/g,'');return p.length===11?p.slice(0,3)+'-'+p.slice(3,7)+'-'+p.slice(7):p;}
+  function bottom(html){var d=document.createElement('div');d.className='bt';d.innerHTML='<div class="in">'+html+'</div>';document.body.appendChild(d);}
+  function companyRow(c){return '<div class="co"><div class="lg">'+esc((c.name||'').replace(/^\(주\)|^주식회사\s*/,'').charAt(0))+'</div><div><b>'+esc(c.name)+'</b><div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call" href="'+tel(c.phone)+'">전화</a></div>';}
+  function tags(c){var x=[];if(c.career)x.push('업력 '+c.career);if(c.exp)x.push(c.industry+' '+c.exp);if(c.tax)x.push('세금계산서 발행');return x.length?'<div class="tags">'+x.map(function(v){return '<span>'+esc(v)+'</span>';}).join('')+'</div>':'';}
+  function fail(msg){app.innerHTML='<div class="cen"><div class="ic dark">!</div><h1>'+esc(msg)+'</h1><p>알림톡의 버튼으로 다시 열어주세요</p></div>';}
+  if(!t){fail('링크가 올바르지 않아요');return;}
+
+  fetch(API+'?t='+encodeURIComponent(t)+(a?'&a='+encodeURIComponent(a):''),{redirect:'follow'})
+  .then(function(r){return r.json();})
+  .then(function(d){
+    if(!d||!d.ok){fail('문의를 찾을 수 없어요');return;}
+    var cs=d.companies||[], first=cs[0];
+    if(a==='ok'){
+      app.innerHTML='<div class="cen"><div class="ic">✓</div><h1>확인해 주셔서<br>감사해요</h1><p>무료 방문 견적으로 정확한 금액을<br>받아보시고 편한 업체와 진행하세요</p></div><div class="sc" style="padding-top:28px">'+cs.map(function(c){return '<div class="card">'+companyRow(c)+'</div>';}).join('')+'</div>';
+      bottom('<a class="btn" href="?t='+encodeURIComponent(t)+'">확인</a>');return;
+    }
+    if(a==='no'){
+      var who=first?first.name:'업체';
+      app.innerHTML='<div class="cen"><div class="ic dark">!</div><h1>불편을 드려<br>죄송해요</h1><p>'+esc(who)+'에 지금 바로 연락하도록<br>다시 요청했어요</p></div>'+(first?'<div class="sc" style="padding-top:28px"><div class="card"><div class="lab">직접 연락해 보셔도 돼요</div>'+companyRow(first)+'</div></div>':'');
+      bottom((first?'<a class="btn" href="'+tel(first.phone)+'">'+esc(first.name)+'에 전화하기</a>':'')+'<a class="btn sub" href="?t='+encodeURIComponent(t)+'">닫기</a>');return;
+    }
+    if(a==='again'||a==='stop'){
+      var stop=a==='stop';
+      app.innerHTML='<div class="cen"><div class="ic">✓</div><h1>'+(stop?'알림을 받지 않도록<br>바꿨어요':'맞는 업체가 생기면<br>먼저 알려드릴게요')+'</h1><p>'+esc(d.region)+' · '+esc(d.industry)+' 정기청소'+(stop?'':'<br>조건에 맞는 업체가 생기면<br>알림톡으로 안내해 드려요')+'</p></div>';
+      bottom('<a class="btn" href="?t='+encodeURIComponent(t)+'">확인</a>'+(stop?'':'<a class="btn sub" href="?t='+encodeURIComponent(t)+'&a=stop">알림 받지 않기</a>'));return;
+    }
+    // 기본: 내 문의 · 진행 상황
+    var n=cs.length, head, pill='매칭 진행 중';
+    if(n>=2) head='업체 2곳이<br>모두 연결됐어요';
+    else if(n===1) head='업체 1곳이<br>연결됐어요';
+    else if(d.state==='closed'){head='지금은 맞는 업체를<br>찾지 못했어요';pill='매칭 종료';}
+    else head='맞는 업체를<br>찾고 있어요';
+    var h='<div class="sc"><div class="card"><span class="pill">'+pill+'</span><h1>'+esc(d.name)+' 고객님,<br>'+head+'</h1><div class="mu">'+(n>=2?'무료 방문 견적으로 비교해 보세요':'최대 2곳까지 연결해 드려요')+'</div></div>';
+    h+='<div class="card"><div class="step"><div class="dt">✓</div><div><b>문의 접수</b><div class="s">'+esc(d.created)+'</div></div></div>';
+    for(var i=0;i<2;i++){var c=cs[i];h+=c?'<div class="step"><div class="dt">✓</div><div><b>'+(i===0?'업체 1곳 연결':'업체 2곳 연결')+'</b><div class="s">'+esc(c.at)+'</div></div></div>':'<div class="step"><div class="dt off">'+(i+1)+'</div><div><b class="off-t">'+(i===n&&d.state!=='closed'?(i===0?'업체 찾는 중':'두 번째 업체 찾는 중'):(i===0?'업체 연결':'업체 2곳 연결'))+'</b></div></div>';}
+    h+='</div>';
+    if(n){h+='<div class="card"><div class="lab">연결된 업체</div>'+cs.map(function(c){return companyRow(c)+tags(c);}).join('<div style="height:16px"></div>')+'</div>';}
+    var f=d.form||[];
+    if(f.length){h+='<div class="card"><div class="lab">내가 남긴 문의</div>'+f.map(function(r){return '<div class="kv"><span>'+esc(r[0])+'</span><em>'+esc(r[1])+'</em></div>';}).join('')+'</div>';}
+    h+='</div>';
+    app.innerHTML=h;
+    if(first) bottom('<a class="btn" href="'+tel(first.phone)+'">'+esc(first.name)+'에 전화하기</a>');
+  })
+  .catch(function(){fail('잠시 후 다시 열어주세요');});
+})();
+</script>
+</body>
+</html>
