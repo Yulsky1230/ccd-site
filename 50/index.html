@@ -138,7 +138,23 @@ var ADS={
  home_v2:{h:'우리 사업장 정기청소,\n전문 업체에 맡기세요',k:'메가커피',rot:['메가커피','준오헤어','청담어학원','BBQ','블리비의원','유앤아이의원','작심','명륜진사갈비','에이블짐']},
  clinic_owner_v1:{ey:'병원·의원 원장님',h:'진료 끝난 뒤 청소,\n전문 업체에 맡기세요',s:'환자가 먼저 느끼는 위생. 병원 청소 경험 있는 업체 2곳의 견적을 비교해 드려요.',img:'clinic',k:'블리비의원·유앤아이의원',t:['진료 후','다음 날 진료 전'],ind:'병원'}
 };
-var AD=null,userAct=false,ROTI=0,ROTT=0;(function(){var uc=params.get('utm_content')||'';Object.keys(ADS).some(function(k){if(uc.indexOf(k)===0){AD=ADS[k];return true;}return false;});if(!AD)AD=ADS.home_v2;if(AD&&AD.ind)a.ind=AD.ind;})();
+/* 콜톡 업종별 링크(utm_source=coltalk, utm_content=업종 코드 정확히 일치) */
+var CT=(function(){var B='영업 끝난 뒤 청소,\n전문 업체에 맡기세요',G='에이블짐·커브스',H='준오헤어·더부띠끄';return {
+ hospital:ADS.clinic_owner_v1,
+ academy:{h:'수업 끝난 뒤 청소,\n전문 업체에 맡기세요',img:'studycafe',k:'청담어학원·작심',t:['수업 끝난 뒤','다음 날 오픈 전'],ind:'학원'},
+ cafe:{h:'마감 끝난 뒤 청소,\n전문 업체에 맡기세요',img:'restaurant',k:'메가커피·백소정',t:['마감 후','다음 날 오픈 전'],ind:'카페'},
+ restaurant:{h:'마감 끝난 뒤 청소,\n전문 업체에 맡기세요',img:'restaurant',k:'명륜진사갈비·BBQ',t:['밤 11시','다음 날 아침'],ind:'음식점'},
+ business_ex_hospital:{h:'퇴근한 뒤 청소,\n전문 업체에 맡기세요',img:'office',k:'현0로보틱스·삼0증권',t:['퇴근 후','다음 날 출근 전'],ind:'사무실'},
+ hair:{h:B,k:H,ind:'뷰티',sub:'미용실'},
+ nail:{h:B,k:H,ind:'뷰티',sub:'네일샵'},
+ waxing:{h:B,k:H,ind:'뷰티',sub:'왁싱샵'},
+ gym:{h:B,k:G,ind:'운동·레슨',sub:'헬스장'},
+ pt:{h:B,k:G,ind:'운동·레슨',sub:'PT샵'},
+ pilates:{h:B,k:G,ind:'운동·레슨',sub:'필라테스·요가'},
+ golf:{h:B,k:G,ind:'운동·레슨',sub:'골프'},
+ studio:{h:'촬영 끝난 뒤 청소,\n전문 업체에 맡기세요',k:ADS.home_v2.k,rot:ADS.home_v2.rot,ind:'스튜디오'}
+};})();
+var AD=null,userAct=false,ROTI=0,ROTT=0;(function(){var uc=params.get('utm_content')||'';if((params.get('utm_source')||'')==='coltalk'&&CT.hasOwnProperty(uc))AD=CT[uc];if(!AD)Object.keys(ADS).some(function(k){if(uc.indexOf(k)===0){AD=ADS[k];return true;}return false;});if(!AD)AD=ADS.home_v2;if(AD&&AD.ind)a.ind=AD.ind;if(AD&&AD.sub)a.sub=AD.sub;})();
 var SESSION=(function(){try{var k='kkdrf_sid',v=sessionStorage.getItem(k);if(!v){v='S'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);sessionStorage.setItem(k,v);}return v;}catch(e){return 'S'+Date.now().toString(36);}})();
 /* ===== 통계 (기존 regular_v1_stats 단계 이름 유지) ===== */
 var STAGE={ind:'type',sub:'type',etc:'type',pv:'location',city:'location',gu:'location',dg:'location',area:'area',freq:'frequency',days:'frequency',scope:'scope',extra:'request',contact:'contact'};
