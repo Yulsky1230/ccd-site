@@ -194,7 +194,7 @@ var Q=[
  {k:'days',t:'어느 요일에 청소할까요?',c:function(){return has('freq')&&dayMax()<7;},ui:daysStepUI},
  {k:'scope',t:'어디까지 청소할까요?',h:'기본 청소는 골라뒀어요. 더 필요한 곳만 추가해 주세요.',ui:scopeUI},
  {k:'extra',t:'더 알려줄 게 있나요?',h:'없으면 그냥 다음을 눌러주세요.',ui:extraUI},
- {k:'contact',t:'견적 받을 연락처를\n알려주세요',h:'전화 영업 없이, 크크디가 고른 업체 2곳만 연락드려요.',ui:contactUI}
+ {k:'contact',t:'견적 받을 연락처를\n알려주세요',h:'크크디가 고른 업체 최대 2곳에서만 연락드려요.',ui:contactUI}
 ];
 var ROWS=[
  {keys:['ind','sub','etc'],edit:'ind',text:typeText,ready:function(){return has('ind')&&(!SUBI[a.ind]||has('sub'))&&(!needEtc()||has('etc'));}},
