@@ -102,7 +102,7 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
   var API = 'https://script.google.com/macros/s/AKfycbxQ7xeRzypNo7gcA0xXA4ysa6FCntOoFsR8ITRdLDLzwHqPuexzOMLFRqQWwz6PY8zsDQ/exec';
   var q = new URLSearchParams(location.search), t = q.get('t') || '', a = q.get('a') || '', ci = q.get('c'), s = q.get('s') || '';
   // 관리자 보기 전용(v=admin): 고객 화면 그대로 보되, 눌러도 고객에게 반영되지 않음
-  var V = q.get('v') === 'admin'; if (V) { a = ''; ci = null; }
+  var V = q.get('v') === 'admin' || /-adm$/.test(t); if (V) { a = ''; ci = null; }
   var app = document.getElementById('app');
   if (V) { var vb=document.createElement('div'); vb.style.cssText='position:sticky;top:0;z-index:50;background:#191F28;color:#fff;font-size:13px;padding:8px 16px;text-align:center'; vb.textContent='관리자 보기 · 눌러도 고객에게 반영되지 않아요'; document.body.insertBefore(vb, document.body.firstChild); }
   var CHECK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
