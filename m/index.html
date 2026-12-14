@@ -7,95 +7,160 @@
 <meta name="referrer" content="no-referrer">
 <title>크크디 · 매칭 진행 상황</title>
 <link rel="icon" href="/favicon.ico">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.wrap{max-width:480px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:120px}
+.wrap{max-width:480px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:130px}
 .hd{background:#fff;height:56px;padding:0 22px;display:flex;align-items:center;font-size:21px;font-weight:800;letter-spacing:-1px}
 .hd i{color:#FF5C00;font-style:normal}
-.sc{padding:14px}
+/* 상단 */
+.top{background:#fff;padding:18px 24px 28px;border-radius:0 0 28px 28px}
+.eyebrow{font-size:14px;color:#6B7684;font-weight:600}
+.top h1{font-size:26px;line-height:1.36;margin:8px 0 0;letter-spacing:-.6px;font-weight:800}
+.top .mu{margin-top:8px}
+.bar{display:flex;gap:6px;margin-top:22px}
+.bar i{flex:1;height:6px;border-radius:6px;background:#E5E8EB;overflow:hidden;position:relative}
+.bar i b{position:absolute;inset:0;background:#FF5C00;transform:scaleX(0);transform-origin:left;animation:fill .7s cubic-bezier(.2,.8,.2,1) forwards}
+.bar i.now b{background:linear-gradient(90deg,#FF5C00 0,#FFB07F 50%,#FF5C00 100%);background-size:200% 100%;transform:scaleX(.55);animation:fillHalf .7s cubic-bezier(.2,.8,.2,1) both,shine 1.6s linear infinite}
+.barl{display:flex;justify-content:space-between;font-size:12.5px;color:#8B95A1;margin-top:8px}
+.barl .on{color:#FF5C00;font-weight:700}
+@keyframes fill{to{transform:scaleX(1)}}
+@keyframes fillHalf{from{transform:scaleX(0)}}
+@keyframes shine{to{background-position:-200% 0}}
+.mu{color:#6B7684;font-size:15px;line-height:1.55}
+.sc{padding:12px 14px 0}
 .card{background:#fff;border-radius:22px;padding:22px 20px;margin-bottom:12px}
-.pill{display:inline-block;background:#FF5C00;color:#fff;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:20px}
-h1{font-size:23px;line-height:1.38;margin:12px 0 6px;letter-spacing:-.5px;font-weight:800}
-.mu{color:#8B95A1;font-size:14px;line-height:1.55}
-.step{display:flex;gap:12px;align-items:flex-start;margin:0 0 16px}.step:last-child{margin:0}
-.dt{width:22px;height:22px;border-radius:50%;background:#FF5C00;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
-.dt.off{background:#E5E8EB;color:#B0B8C1}
-.step b{font-size:15px}.step .s{font-size:12.5px;color:#8B95A1;margin-top:2px}
+.lab{font-size:14px;color:#6B7684;margin-bottom:14px;font-weight:700}
+/* 타임라인 */
+.tl{position:relative}
+.st{display:flex;gap:14px;position:relative;padding-bottom:20px}.st:last-child{padding-bottom:0}
+.st:not(:last-child)::after{content:"";position:absolute;left:11px;top:26px;bottom:2px;width:2px;background:#E5E8EB}
+.st.done:not(:last-child)::after{background:#FF5C00}
+.dt{width:24px;height:24px;border-radius:50%;background:#FF5C00;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none;position:relative;z-index:1}
+.dt svg{width:13px;height:13px}
+.dt.off{background:#fff;border:2px solid #E5E8EB;color:#B0B8C1}
+.dt.now{background:#fff;border:2px solid #FF5C00}
+.dt.now::before{content:"";width:8px;height:8px;border-radius:50%;background:#FF5C00}
+.dt.now::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid #FF5C00;opacity:0;animation:ping 1.6s ease-out infinite}
+@keyframes ping{0%{transform:scale(.6);opacity:.5}100%{transform:scale(1.25);opacity:0}}
+.st b{font-size:16px;display:block;margin-top:1px}.st .s{font-size:13px;color:#8B95A1;margin-top:3px}
 .off-t{color:#B0B8C1}
-.lab{font-size:13px;color:#8B95A1;margin-bottom:12px;font-weight:700}
-.co{display:flex;align-items:center;gap:12px}.co+.co{margin-top:16px}
-.lg{width:44px;height:44px;border-radius:14px;background:#FFF1E8;color:#FF5C00;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
-.co b{font-size:16px}.co .mu{font-size:13px;margin-top:2px}
-.call{margin-left:auto;background:#F2F4F6;color:#333D4B;font-size:13.5px;font-weight:700;padding:9px 14px;border-radius:12px;text-decoration:none;flex:none}
-.tags{margin-top:12px;display:flex;gap:6px;flex-wrap:wrap}.tags span{background:#F2F4F6;color:#4E5968;font-size:12.5px;padding:5px 9px;border-radius:8px}
-.kv{display:flex;justify-content:space-between;gap:16px;font-size:15px;padding:7px 0}.kv span{color:#8B95A1;flex:none}.kv em{font-style:normal;text-align:right}
-.bt{position:fixed;left:0;right:0;bottom:0;padding:26px 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(rgba(242,244,246,0),#F2F4F6 32%)}
+.dots i{display:inline-block;width:4px;height:4px;border-radius:50%;background:currentColor;margin-left:3px;animation:dot 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,60%,100%{opacity:.2}30%{opacity:1}}
+/* 업체 */
+.co{display:flex;align-items:center;gap:12px}
+.lg{width:46px;height:46px;border-radius:16px;background:#FFF1E8;color:#FF5C00;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.co b{font-size:17px}.co .mu{font-size:14px;margin-top:2px}
+.call{margin-left:auto;background:#F2F4F6;color:#333D4B;font-size:14px;font-weight:700;padding:10px 15px;border-radius:12px;text-decoration:none;flex:none;transition:transform .1s}
+.call:active,.btn:active{transform:scale(.96)}
+.tags{margin-top:12px;display:flex;gap:6px;flex-wrap:wrap}.tags span{background:#F2F4F6;color:#4E5968;font-size:13px;padding:6px 10px;border-radius:9px}
+.sep{height:1px;background:#F2F4F6;margin:18px 0}
+.kv{display:flex;justify-content:space-between;gap:16px;font-size:15px;padding:7px 0}.kv span{color:#8B95A1;flex:none}.kv em{font-style:normal;text-align:right;font-weight:600}
+.tip{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.55;color:#4E5968}
+.tip .n{width:22px;height:22px;border-radius:50%;background:#FFF1E8;color:#FF5C00;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.tip+.tip{margin-top:10px}
+/* 하단 버튼 */
+.bt{position:fixed;left:0;right:0;bottom:0;padding:26px 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(rgba(242,244,246,0),#F2F4F6 32%);animation:up .5s .35s cubic-bezier(.2,.8,.2,1) both}
 .bt .in{max-width:448px;margin:0 auto}
-.btn{display:block;background:#FF5C00;color:#fff;text-align:center;font-size:17px;font-weight:700;padding:16px;border-radius:16px;text-decoration:none;border:0;width:100%;font-family:inherit;cursor:pointer}
+.btn{display:block;background:#FF5C00;color:#fff;text-align:center;font-size:17px;font-weight:700;padding:17px;border-radius:16px;text-decoration:none;border:0;width:100%;font-family:inherit;cursor:pointer;transition:transform .1s}
 .btn.sub{background:#fff;color:#4E5968;margin-top:8px}
-.cen{text-align:center;padding:64px 10px 0}
-.ic{width:68px;height:68px;border-radius:50%;margin:0 auto 22px;display:flex;align-items:center;justify-content:center;font-size:32px;color:#fff;font-weight:800;background:#FF5C00}
-.ic.dark{background:#191F28}
-.cen h1{font-size:24px}.cen p{color:#4E5968;font-size:15.5px;line-height:1.6;margin:8px 0 0}
-.load{padding:120px 20px;text-align:center;color:#8B95A1}
+/* 결과 화면 */
+.cen{text-align:center;padding:60px 18px 0}
+.ic{width:76px;height:76px;margin:0 auto 24px;animation:pop .5s cubic-bezier(.3,1.5,.5,1) both}
+.ic circle{fill:#FF5C00}
+.ic path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:draw .4s .3s ease-out forwards}
+.ic.warn circle{fill:#FFF1E8}.ic.warn path{stroke:#FF5C00}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.cen h1{font-size:25px;line-height:1.38;margin:0;letter-spacing:-.6px}.cen p{color:#4E5968;font-size:16px;line-height:1.6;margin:10px 0 0}
+/* 등장 애니메이션 */
+.in-up{animation:up .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+/* 로딩 */
+.sk{background:#fff;border-radius:22px;padding:22px 20px;margin:12px 14px}
+.sk i{display:block;height:16px;border-radius:8px;margin-bottom:12px;background:linear-gradient(90deg,#F2F4F6 0,#E5E8EB 50%,#F2F4F6 100%);background-size:200% 100%;animation:shine 1.2s linear infinite}
+.sk i:last-child{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.bar i b{transform:scaleX(1)}.bar i.now b{transform:scaleX(.55)}.ic path{stroke-dashoffset:0}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="hd">크크디<i>.</i></div>
-  <div id="app"><div class="load">불러오는 중이에요</div></div>
+  <div id="app"><div class="sk"><i style="width:40%"></i><i style="width:75%;height:24px"></i><i style="width:60%"></i></div><div class="sk"><i style="width:55%"></i><i style="width:80%"></i></div></div>
 </div>
 <script>
 (function(){
   // Apps Script 웹앱 주소 ("크크디 통합DB 매칭 자동화" → 배포 → 웹 앱)
   var API = 'https://script.google.com/macros/s/AKfycbxQ7xeRzypNo7gcA0xXA4ysa6FCntOoFsR8ITRdLDLzwHqPuexzOMLFRqQWwz6PY8zsDQ/exec';
-  var q = new URLSearchParams(location.search), t = q.get('t') || '', a = q.get('a') || '';
+  var q = new URLSearchParams(location.search), t = q.get('t') || '', a = q.get('a') || '', s = q.get('s') || '';
   var app = document.getElementById('app');
-  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  var CHECK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function icon(warn){return '<svg class="ic'+(warn?' warn':'')+'" viewBox="0 0 76 76"><circle cx="38" cy="38" r="38"/>'+(warn?'<path d="M38 22v20M38 53v.5" style="stroke-width:6"/>':'<path d="M24 39l9 9 19-19"/>')+'</svg>';}
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function tel(p){return 'tel:'+String(p||'').replace(/[^0-9]/g,'');}
   function fmt(p){p=String(p||'').replace(/[^0-9]/g,'');return p.length===11?p.slice(0,3)+'-'+p.slice(3,7)+'-'+p.slice(7):p;}
+  function self(x){return '?t='+encodeURIComponent(t)+(s?'&s='+encodeURIComponent(s):'')+(x?'&a='+x:'');}
+  function stagger(){var els=app.querySelectorAll('.in-up');for(var i=0;i<els.length;i++)els[i].style.animationDelay=(i*0.08)+'s';}
   function bottom(html){var d=document.createElement('div');d.className='bt';d.innerHTML='<div class="in">'+html+'</div>';document.body.appendChild(d);}
-  function companyRow(c){return '<div class="co"><div class="lg">'+esc((c.name||'').replace(/^\(주\)|^주식회사\s*/,'').charAt(0))+'</div><div><b>'+esc(c.name)+'</b><div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call" href="'+tel(c.phone)+'">전화</a></div>';}
+  function short(n){return String(n||'').replace(/^\(주\)|^주식회사\s*/,'');}
+  function companyRow(c){return '<div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b><div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call" href="'+tel(c.phone)+'">전화</a></div>';}
   function tags(c){var x=[];if(c.career)x.push('업력 '+c.career);if(c.exp)x.push(c.industry+' '+c.exp);if(c.tax)x.push('세금계산서 발행');return x.length?'<div class="tags">'+x.map(function(v){return '<span>'+esc(v)+'</span>';}).join('')+'</div>':'';}
-  function fail(msg){app.innerHTML='<div class="cen"><div class="ic dark">!</div><h1>'+esc(msg)+'</h1><p>알림톡의 버튼으로 다시 열어주세요</p></div>';}
+  function fail(msg){app.innerHTML='<div class="cen in-up">'+icon(true)+'<h1>'+esc(msg)+'</h1><p>알림톡의 버튼으로 다시 열어주세요</p></div>';}
   if(!t){fail('링크가 올바르지 않아요');return;}
 
-  fetch(API+'?t='+encodeURIComponent(t)+(a?'&a='+encodeURIComponent(a):''),{redirect:'follow'})
-  .then(function(r){return r.json();})
+  // 미리보기용 예시 (t=test… / demo…): 실제 고객 데이터 없이 화면만 보여줌
+  var DEMO={name:'테스트카페',region:'서울 마포구',industry:'카페',created:'12월 14일 오후 2:10',state:'open',
+    form:[['업종','카페'],['지역','서울 마포구'],['평수','25평'],['청소 주기','주 2회']],
+    all:[{name:'샘플클린',phone:'01012345678',career:'5~10년',exp:'정기관리 중',tax:true,industry:'카페',at:'12월 14일 오후 4:20'},
+         {name:'크린코리아',phone:'01023456789',career:'3~5년',exp:'다수 경험',tax:true,industry:'카페',at:'12월 14일 오후 5:05'}]};
+  function demoData(){var k=s||'match2',d=JSON.parse(JSON.stringify(DEMO));d.ok=true;
+    d.companies=k==='wait'||k==='closed'?[]:k==='match1'?d.all.slice(0,1):d.all;if(k==='closed')d.state='closed';return d;}
+
+  (/^(demo|test)/.test(t)?new Promise(function(r){setTimeout(function(){r(demoData());},500);})
+   :fetch(API+'?t='+encodeURIComponent(t)+(a?'&a='+encodeURIComponent(a):''),{redirect:'follow'}).then(function(r){return r.json();}))
   .then(function(d){
     if(!d||!d.ok){fail('문의를 찾을 수 없어요');return;}
     var cs=d.companies||[], first=cs[0];
     if(a==='ok'){
-      app.innerHTML='<div class="cen"><div class="ic">✓</div><h1>확인해 주셔서<br>감사해요</h1><p>무료 방문 견적으로 정확한 금액을<br>받아보시고 편한 업체와 진행하세요</p></div><div class="sc" style="padding-top:28px">'+cs.map(function(c){return '<div class="card">'+companyRow(c)+'</div>';}).join('')+'</div>';
-      bottom('<a class="btn" href="?t='+encodeURIComponent(t)+'">확인</a>');return;
+      app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">확인해 주셔서<br>감사해요</h1><p class="in-up">무료 방문 견적으로 정확한 금액을 받아보고<br>편한 업체와 진행하세요</p></div><div class="sc" style="padding-top:32px">'+cs.map(function(c){return '<div class="card in-up">'+companyRow(c)+'</div>';}).join('')+'</div>';
+      stagger();bottom('<a class="btn" href="'+self()+'">진행 상황 보기</a>');return;
     }
     if(a==='no'){
       var who=first?first.name:'업체';
-      app.innerHTML='<div class="cen"><div class="ic dark">!</div><h1>불편을 드려<br>죄송해요</h1><p>'+esc(who)+'에 지금 바로 연락하도록<br>다시 요청했어요</p></div>'+(first?'<div class="sc" style="padding-top:28px"><div class="card"><div class="lab">직접 연락해 보셔도 돼요</div>'+companyRow(first)+'</div></div>':'');
-      bottom((first?'<a class="btn" href="'+tel(first.phone)+'">'+esc(first.name)+'에 전화하기</a>':'')+'<a class="btn sub" href="?t='+encodeURIComponent(t)+'">닫기</a>');return;
+      app.innerHTML='<div class="cen">'+icon(true)+'<h1 class="in-up">불편을 드려<br>죄송해요</h1><p class="in-up">'+esc(who)+'에 바로 연락드리도록<br>다시 요청했어요</p></div>'+(first?'<div class="sc" style="padding-top:32px"><div class="card in-up"><div class="lab">직접 연락해 보셔도 돼요</div>'+companyRow(first)+'</div></div>':'');
+      stagger();bottom((first?'<a class="btn" href="'+tel(first.phone)+'">'+esc(first.name)+'에 전화하기</a>':'')+'<a class="btn sub" href="'+self()+'">진행 상황 보기</a>');return;
     }
     if(a==='again'||a==='stop'){
       var stop=a==='stop';
-      app.innerHTML='<div class="cen"><div class="ic">✓</div><h1>'+(stop?'알림을 받지 않도록<br>바꿨어요':'맞는 업체가 생기면<br>먼저 알려드릴게요')+'</h1><p>'+esc(d.region)+' · '+esc(d.industry)+' 정기청소'+(stop?'':'<br>조건에 맞는 업체가 생기면<br>알림톡으로 안내해 드려요')+'</p></div>';
-      bottom('<a class="btn" href="?t='+encodeURIComponent(t)+'">확인</a>'+(stop?'':'<a class="btn sub" href="?t='+encodeURIComponent(t)+'&a=stop">알림 받지 않기</a>'));return;
+      app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">'+(stop?'알림을 받지 않도록<br>바꿨어요':'맞는 업체가 생기면<br>먼저 알려드릴게요')+'</h1><p class="in-up">'+esc(d.region)+' · '+esc(d.industry)+' 정기청소'+(stop?'':'<br>알림톡으로 바로 안내해 드려요')+'</p></div>';
+      stagger();bottom('<a class="btn" href="'+self()+'">진행 상황 보기</a>'+(stop?'':'<a class="btn sub" href="'+self('stop')+'">알림 받지 않기</a>'));return;
     }
     // 기본: 내 문의 · 진행 상황
-    var n=cs.length, head, pill='매칭 진행 중';
-    if(n>=2) head='업체 2곳이<br>모두 연결됐어요';
-    else if(n===1) head='업체 1곳이<br>연결됐어요';
-    else if(d.state==='closed'){head='지금은 맞는 업체를<br>찾지 못했어요';pill='매칭 종료';}
-    else head='맞는 업체를<br>찾고 있어요';
-    var h='<div class="sc"><div class="card"><span class="pill">'+pill+'</span><h1>'+esc(d.name)+' 고객님,<br>'+head+'</h1><div class="mu">'+(n>=2?'무료 방문 견적으로 비교해 보세요':'최대 2곳까지 연결해 드려요')+'</div></div>';
-    h+='<div class="card"><div class="step"><div class="dt">✓</div><div><b>문의 접수</b><div class="s">'+esc(d.created)+'</div></div></div>';
-    for(var i=0;i<2;i++){var c=cs[i];h+=c?'<div class="step"><div class="dt">✓</div><div><b>'+(i===0?'업체 1곳 연결':'업체 2곳 연결')+'</b><div class="s">'+esc(c.at)+'</div></div></div>':'<div class="step"><div class="dt off">'+(i+1)+'</div><div><b class="off-t">'+(i===n&&d.state!=='closed'?(i===0?'업체 찾는 중':'두 번째 업체 찾는 중'):(i===0?'업체 연결':'업체 2곳 연결'))+'</b></div></div>';}
-    h+='</div>';
-    if(n){h+='<div class="card"><div class="lab">연결된 업체</div>'+cs.map(function(c){return companyRow(c)+tags(c);}).join('<div style="height:16px"></div>')+'</div>';}
+    var n=Math.min(cs.length,2), closed=d.state==='closed', head, sub;
+    if(n>=2){head='업체 2곳이<br>모두 연결됐어요';sub='두 곳 모두 무료 방문 견적을 받아 비교해 보세요';}
+    else if(n===1){head=esc(first.name)+'에서<br>곧 연락드려요';sub='한 곳 더 찾고 있어요. 정해지면 바로 알려드릴게요';}
+    else if(closed){head='지금은 맞는 업체를<br>찾지 못했어요';sub='조건에 맞는 업체가 생기면 알려드릴게요';}
+    else{head='맞는 업체를<br>찾고 있어요';sub=esc(d.region)+' 근처 업체들이 문의를 보고 있어요';}
+    var segs=['접수','1곳 연결','2곳 연결'].map(function(l,i){return {l:l,done:i<=n};});
+    var nowIdx=closed||n>=2?-1:n+1;
+    var h='<div class="top"><div class="eyebrow in-up">'+esc(d.name)+' 고객님 · '+esc(d.industry)+' 정기청소</div><h1 class="in-up">'+head+'</h1><div class="mu in-up">'+sub+'</div>';
+    h+='<div class="bar in-up">'+segs.map(function(g,i){return '<i class="'+(i===nowIdx?'now':'')+'">'+(g.done||i===nowIdx?'<b style="animation-delay:'+(0.25+i*0.25)+'s"></b>':'')+'</i>';}).join('')+'</div>';
+    h+='<div class="barl in-up">'+segs.map(function(g,i){return '<span class="'+(g.done||i===nowIdx?'on':'')+'">'+g.l+'</span>';}).join('')+'</div></div><div class="sc">';
+    if(n){h+='<div class="card in-up"><div class="lab">연결된 업체</div>'+cs.slice(0,2).map(function(c){return companyRow(c)+tags(c);}).join('<div class="sep"></div>')+'</div>';}
+    if(n){h+='<div class="card in-up"><div class="lab">이렇게 진행하세요</div><div class="tip"><span class="n">1</span><span>업체에서 오는 전화를 받아주세요</span></div><div class="tip"><span class="n">2</span><span>무료 방문 견적 날짜를 잡아요</span></div><div class="tip"><span class="n">3</span><span>현장을 보고 받은 금액으로 편한 곳과 진행해요</span></div></div>';}
+    h+='<div class="card in-up"><div class="lab">진행 기록</div><div class="tl">';
+    h+='<div class="st done"><div class="dt">'+CHECK+'</div><div><b>문의 접수</b><div class="s">'+esc(d.created)+'</div></div></div>';
+    for(var i=0;i<2;i++){var c=cs[i],lbl=i===0?'첫 번째 업체 연결':'두 번째 업체 연결';
+      if(c)h+='<div class="st done"><div class="dt">'+CHECK+'</div><div><b>'+lbl+'</b><div class="s">'+esc(c.name)+' · '+esc(c.at)+'</div></div></div>';
+      else if(i===n&&!closed)h+='<div class="st"><div class="dt now"></div><div><b>'+(i===0?'업체 찾는 중':'두 번째 업체 찾는 중')+'<span class="dots"><i></i><i></i><i></i></span></b><div class="s">정해지면 알림톡으로 바로 알려드려요</div></div></div>';
+      else h+='<div class="st"><div class="dt off">'+(i+2)+'</div><div><b class="off-t">'+lbl+'</b></div></div>';}
+    h+='</div></div>';
     var f=d.form||[];
-    if(f.length){h+='<div class="card"><div class="lab">내가 남긴 문의</div>'+f.map(function(r){return '<div class="kv"><span>'+esc(r[0])+'</span><em>'+esc(r[1])+'</em></div>';}).join('')+'</div>';}
+    if(f.length){h+='<div class="card in-up"><div class="lab">내가 남긴 문의</div>'+f.map(function(r){return '<div class="kv"><span>'+esc(r[0])+'</span><em>'+esc(r[1])+'</em></div>';}).join('')+'</div>';}
     h+='</div>';
-    app.innerHTML=h;
+    app.innerHTML=h;stagger();
     if(first) bottom('<a class="btn" href="'+tel(first.phone)+'">'+esc(first.name)+'에 전화하기</a>');
   })
   .catch(function(){fail('잠시 후 다시 열어주세요');});
