@@ -162,8 +162,12 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
   // 12/14 SKY "반응이 너무 느려": 저장해 둔 화면을 먼저 바로 보여주고, 서버 응답이 오면 조용히 맞춤
   var cached=null;if(!a&&!V&&!DEM)try{cached=JSON.parse(localStorage.getItem(CK)||'null');}catch(e){}
   if(cached&&cached.ok)show(cached);
+  // 12/14 바른오더 DB 복사본(0.2초)으로 먼저 그리고, 구글 서버 응답(1~3초)은 뒤에서 맞춤
+  var SB='https://ermhotfporehahfbuptt.supabase.co', SBK='sb_publishable_MKasfsG9VVK-9TsBhDhMOw_sviELJHT', FRESH=false;
+  if(!a&&!DEM)fetch(SB+'/rest/v1/rpc/kkd_status_get_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t.replace(/-adm$/,'')})})
+    .then(function(r){return r.json();}).then(function(d){if(FRESH||!d||!d.ok)return;if(D&&strip(d)===SIG)return;show(d,!!D);}).catch(function(){});
   (DEM?new Promise(function(r){setTimeout(function(){r(demoData());},150);}):api(a,ci))
-  .then(function(d){if(cached&&cached.ok&&d&&d.ok&&strip(d)===SIG&&!d.acted)return;show(d,!!(cached&&cached.ok));})
+  .then(function(d){FRESH=true;if(D&&d&&d.ok&&strip(d)===SIG&&!d.acted)return;show(d,!!D);})
   .catch(function(){if(!D)fail('잠시 후 다시 열어주세요');});
   // 업체별 버튼(왔어요·아직이요·좋았어요·아쉬웠어요): 누르는 즉시 화면을 바꾸고, 저장은 뒤에서
   document.addEventListener('click',function(e){
