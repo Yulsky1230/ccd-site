@@ -104,7 +104,7 @@ var IND=[["음식점","restaurant"],["카페","cafe"],["사무실","office"],["�
 var SUBI={"운동·레슨":["헬스장","PT샵","필라테스·요가","골프","댄스·발레","기타"],"뷰티":["미용실","네일샵","피부관리","왁싱샵","기타"],"병원":["치과","의원","한의원","동물병원","기타"]};
 var BASE=[["바닥","청소기·물걸레"],["쓰레기·재활용 배출","분리수거까지"],["표면 닦기","책상·선반·세면대"]];
 var POPULAR={"주방":1,"샤워실":1,"유리문·창문":1};
-var FREQ=["월 1회","월 2회","주 1회","주 2회","주 3회","주 4회","주 5회","주 6회","매일"];
+var FREQ=["월 1회","월 2회","주 1회","주 2회","주 3회","주 4회","주 5회","주 6회","주 7일"];
 var TIMES=[];for(var h=5;h<=29;h++){[0,30].forEach(function(m){var H=h%24;TIMES.push((H<12?'오전 ':'오후 ')+((H%12)||12)+':'+(m?'30':'00'));});}
 function indScope(){var i=a.ind,s=a.sub;
   if(i==='음식점')return[["주방",""],["후드·덕트","기름때 제거"],["튀김기·그릴",""]];
@@ -240,9 +240,9 @@ function timeUI(B,q){var l=el('div','lst');l.style.marginTop='12px';
  var b=btnEl('btn');b.textContent='확인';b.onclick=function(){set(q,D.tf+' ~ '+D.tt);};B.appendChild(b);}
 var WEEK=['월','화','수','목','금','토','일'];
 function daysSorted(){return D.days.slice().sort(function(x,y){return WEEK.indexOf(x)-WEEK.indexOf(y);});}
-function dayMax(){var f=a.freq||'',m=f.match(/(\d)/);if(f==='매일')return 7;return m?+m[1]:7;}
+function dayMax(){var f=a.freq||'',m=f.match(/(\d)/);if(f==='매일'||f==='주 7일')return 7;return m?+m[1]:7;}
 function dayUI(B,onNego){var mx=dayMax();
- if(mx>=7){B.appendChild(el('p','hint','매일 청소라 요일은 고르지 않아도 돼요.'));return;}
+ if(mx>=7){B.appendChild(el('p','hint','주 7일 청소라 요일은 고르지 않아도 돼요.'));return;}
  D.days=D.days.filter(function(d){return WEEK.indexOf(d)>=0;}).slice(-mx);
  var w=el('div','grid g7');w.style.gridTemplateColumns='repeat(7,minmax(0,1fr))';
  var n=btnEl('ch'+(D.nego?' s':''));n.textContent='요일 협의 가능';n.style.cssText='width:100%;margin-top:10px';
@@ -327,7 +327,7 @@ function payload(reqId,token){var lg=legacy();var sc=[],other=[];a.scope.forEach
   utmSource:params.get('utm_source')||'',utmMedium:params.get('utm_medium')||'',utmCampaign:params.get('utm_campaign')||'',utmContent:params.get('utm_content')||'',utmTerm:params.get('utm_term')||'',
   type:lg.type,typeOther:lg.other,industryCategory:lg.cat,industryCategoryLabel:a.ind,industryDetail:lg.det,industryDetailLabel:a.sub||'',
   frequency:a.freq,area:a.area,location:[a.pv,a.city,a.gu,a.dg].filter(Boolean).join(' '),
-  scope:sc.join(', '),scopeOther:other.join(', '),preferredDays:a.freq==='매일'?'매일':(D.days.length?daysSorted().map(function(d){return d+'요일';}).join(', '):'요일 협의 가능'),
+  scope:sc.join(', '),scopeOther:other.join(', '),preferredDays:a.freq==='주 7일'?'주 7일':(D.days.length?daysSorted().map(function(d){return d+'요일';}).join(', '):'요일 협의 가능'),
   parkingSupport:D.park==='무료주차 가능'?'무료주차 가능':(D.park?'주차 지원 불가':''),additionalRequest:req.join('\n'),
   currentProviderStatus:'',currentProviderName:'',company:D.company.trim(),phone:D.phone,otpToken:D.otpToken,website:''};}
 function originOk(o){return o==='https://script.google.com'||o==='https://script.googleusercontent.com'||/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(o);}
