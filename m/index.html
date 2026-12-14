@@ -63,6 +63,7 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
 .tip+.tip{margin-top:10px}
 /* 하단 버튼 */
 .bt{position:fixed;left:0;right:0;bottom:0;padding:26px 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(rgba(242,244,246,0),#F2F4F6 32%);animation:up .5s .35s cubic-bezier(.2,.8,.2,1) both}
+.na .in-up{animation:none!important;opacity:1!important;transform:none!important}.na .bar b{animation-duration:.01s!important}
 .dim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;animation:fd .25s both}@keyframes fd{from{opacity:0}}.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;background:#fff;border-radius:24px 24px 0 0;padding:28px 22px calc(20px + env(safe-area-inset-bottom));animation:up .35s cubic-bezier(.2,.8,.2,1) both;max-width:480px;margin:0 auto}.sheet h2{font-size:21px;line-height:1.4;margin:0}.sheet p{font-size:14px;color:#6B7684;line-height:1.55;margin:8px 0 22px}.sheet .row{display:flex;gap:8px}.sheet .row a{flex:1;text-align:center;padding:16px 0;border-radius:14px;font-size:16px;font-weight:700;text-decoration:none;background:#F2F4F6;color:#333D4B}.sheet .row a.y{background:#FF5C00;color:#fff}.sheet .later{display:block;text-align:center;margin-top:14px;font-size:14px;color:#8B95A1;background:none;border:0;width:100%;font-family:inherit}
 .bt .in{max-width:448px;margin:0 auto}
 .btn{display:block;background:#FF5C00;color:#fff;text-align:center;font-size:17px;font-weight:700;padding:17px;border-radius:16px;text-decoration:none;border:0;width:100%;font-family:inherit;cursor:pointer;transition:transform .1s}
@@ -154,14 +155,37 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
     if(a==='enough'&&d.companies.length===1){d.second=a;d.acted={a:a};}
     return d;}
 
-  (/^(demo|test)/.test(t)?new Promise(function(r){setTimeout(function(){r(demoData());},400);})
-   :fetch(API+'?t='+encodeURIComponent(t)+(a?'&a='+encodeURIComponent(a):'')+(ci!=null?'&c='+encodeURIComponent(ci):'')+(V?'&v=admin':''),{redirect:'follow'}).then(function(r){return r.json();}))
-  .then(function(d){
-    if(!d||!d.ok){fail('문의를 찾을 수 없어요');return;}
+  var DEM=/^(demo|test)/.test(t), CK='kkd_m_'+t, D=null, SIG='';
+  function api(x,c){return fetch(API+'?t='+encodeURIComponent(t)+(x?'&a='+encodeURIComponent(x):'')+(c!=null?'&c='+encodeURIComponent(c):'')+(V?'&v=admin':''),{redirect:'follow'}).then(function(r){return r.json();});}
+  function strip(d){var x=JSON.parse(JSON.stringify(d));delete x.acted;return JSON.stringify(x);}
+  function show(d,quiet){if(!d||!d.ok){fail('문의를 찾을 수 없어요');return;}D=d;SIG=strip(d);if(quiet)app.classList.add('na');else app.classList.remove('na');render(d);if(!V&&!DEM)try{localStorage.setItem(CK,SIG);}catch(e){}}
+  // 12/14 SKY "반응이 너무 느려": 저장해 둔 화면을 먼저 바로 보여주고, 서버 응답이 오면 조용히 맞춤
+  var cached=null;if(!a&&!V&&!DEM)try{cached=JSON.parse(localStorage.getItem(CK)||'null');}catch(e){}
+  if(cached&&cached.ok)show(cached);
+  (DEM?new Promise(function(r){setTimeout(function(){r(demoData());},150);}):api(a,ci))
+  .then(function(d){if(cached&&cached.ok&&d&&d.ok&&strip(d)===SIG&&!d.acted)return;show(d,!!(cached&&cached.ok));})
+  .catch(function(){if(!D)fail('잠시 후 다시 열어주세요');});
+  // 업체별 버튼(왔어요·아직이요·좋았어요·아쉬웠어요): 누르는 즉시 화면을 바꾸고, 저장은 뒤에서
+  document.addEventListener('click',function(e){
+    var el=e.target.closest&&e.target.closest('a[href^="?"]');if(!el||!D)return;
+    var u=new URLSearchParams(el.getAttribute('href')),x=u.get('a'),c=u.get('c');
+    if(['ok','no','good','bad'].indexOf(x)<0||c==null||!D.companies||!D.companies[+c])return;
+    e.preventDefault();var sh=document.querySelector('.sheet'),dm=document.querySelector('.dim');if(sh)sh.remove();if(dm)dm.remove();
+    var d=JSON.parse(JSON.stringify(D)),co=d.companies[+c];
+    if(x==='ok'){if(co.st==='ok')return;co.st='ok';}
+    if(x==='no'){if(co.st)return;co.st='no';var n=new Date();co.noAt=(n.getHours()<12?'오전 ':'오후 ')+((n.getHours()%12)||12)+':'+('0'+n.getMinutes()).slice(-2);}
+    if(x==='good'||x==='bad'){if(co.rv)return;co.st='ok';co.rv=x;}
+    d.acted={a:x,c:+c};a='';ci=null;if(history.replaceState)history.replaceState(null,'',self());
+    show(d,true);
+    if(!V&&!DEM)api(x,c).then(function(r){if(r&&r.ok){var y=JSON.parse(JSON.stringify(r));delete y.acted;D=y;SIG=strip(y);try{localStorage.setItem(CK,SIG);}catch(e){}}}).catch(function(){toast('저장이 안 됐어요. 잠시 후 다시 눌러주세요');});
+  });
+  function render(d){
+    [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
     var cs=(d.companies||[]).slice(0,2), n=cs.length, closed=d.state==='closed';
     ONE=n===1; MORE=d.second||'';
     // 한 번 누른 뒤 새로고침해도 다시 눌리지 않게 주소에서 버튼 값 지우기
     if(a&&history.replaceState)history.replaceState(null,'',self());
+    if(D===d)D=JSON.parse(JSON.stringify(d)),delete D.acted;
     if(a==='done'||d.state==='done'){
       app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">업체를 정하셨군요<br>축하드려요</h1><p class="in-up">이제 매칭 알림은 더 보내지 않을게요<br>청소하시다 궁금한 점은 업체에 바로 물어보세요</p></div>'+(n?'<div class="sc" style="padding-top:32px"><div class="card in-up"><div class="lab">연결된 업체</div>'+cs.map(function(c){return '<div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b><div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call" href="'+tel(c.phone)+'">전화</a></div>';}).join('<div class="sep"></div>')+'</div></div>':'');
       stagger();return;
@@ -216,8 +240,7 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
       var close=function(){dm.remove();sh.remove();};dm.onclick=close;sh.querySelector('.later').onclick=close;
       setTimeout(function(){document.body.appendChild(dm);document.body.appendChild(sh);},500);d.acted=null;}
     if(d.acted){var nm=cs[d.acted.c]?cs[d.acted.c].name:'업체';toast(d.acted.a==='good'||d.acted.a==='bad'?(d.acted.a==='good'?'소중한 후기 감사합니다':'말씀 감사합니다. '+nm+'에 전달드릴게요'):d.acted.a==='ok'?nm+' 연락 받음으로 표시했어요':d.acted.a==='wait2'?'두 번째 업체도 계속 찾을게요':d.acted.a==='enough'?'한 곳으로 진행할게요':nm+'에 바로 연락하라고 전했어요');}
-  })
-  .catch(function(){fail('잠시 후 다시 열어주세요');});
+  }
 })();
 </script>
 </body>
