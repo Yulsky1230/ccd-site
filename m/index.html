@@ -101,13 +101,16 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
   // Apps Script 웹앱 주소 ("크크디 통합DB 매칭 자동화" → 배포 → 웹 앱)
   var API = 'https://script.google.com/macros/s/AKfycbxQ7xeRzypNo7gcA0xXA4ysa6FCntOoFsR8ITRdLDLzwHqPuexzOMLFRqQWwz6PY8zsDQ/exec';
   var q = new URLSearchParams(location.search), t = q.get('t') || '', a = q.get('a') || '', ci = q.get('c'), s = q.get('s') || '';
+  // 관리자 보기 전용(v=admin): 고객 화면 그대로 보되, 눌러도 고객에게 반영되지 않음
+  var V = q.get('v') === 'admin'; if (V) { a = ''; ci = null; }
   var app = document.getElementById('app');
+  if (V) { var vb=document.createElement('div'); vb.style.cssText='position:sticky;top:0;z-index:50;background:#191F28;color:#fff;font-size:13px;padding:8px 16px;text-align:center'; vb.textContent='관리자 보기 · 눌러도 고객에게 반영되지 않아요'; document.body.insertBefore(vb, document.body.firstChild); }
   var CHECK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function icon(warn){return '<svg class="ic'+(warn?' warn':'')+'" viewBox="0 0 76 76"><circle cx="38" cy="38" r="38"/>'+(warn?'<path d="M38 22v20M38 53v.5" style="stroke-width:6"/>':'<path d="M24 39l9 9 19-19"/>')+'</svg>';}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function tel(p){return 'tel:'+String(p||'').replace(/[^0-9]/g,'');}
   function fmt(p){p=String(p||'').replace(/[^0-9]/g,'');return p.length===11?p.slice(0,3)+'-'+p.slice(3,7)+'-'+p.slice(7):p;}
-  function self(x,c){return '?t='+encodeURIComponent(t)+(s?'&s='+encodeURIComponent(s):'')+(x?'&a='+x:'')+(c!=null?'&c='+c:'');}
+  function self(x,c){return '?t='+encodeURIComponent(t)+(s?'&s='+encodeURIComponent(s):'')+(x?'&a='+x:'')+(c!=null?'&c='+c:'')+(V?'&v=admin':'');}
   function stagger(){var els=app.querySelectorAll('.in-up');for(var i=0;i<els.length;i++)els[i].style.animationDelay=(i*0.08)+'s';}
   function bottom(html){var d=document.createElement('div');d.className='bt';d.innerHTML='<div class="in">'+html+'</div>';document.body.appendChild(d);}
   function toast(msg){var d=document.createElement('div');d.className='toast';d.textContent=msg;document.body.appendChild(d);setTimeout(function(){d.classList.add('out');},2600);}
@@ -139,7 +142,7 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
     return d;}
 
   (/^(demo|test)/.test(t)?new Promise(function(r){setTimeout(function(){r(demoData());},400);})
-   :fetch(API+'?t='+encodeURIComponent(t)+(a?'&a='+encodeURIComponent(a):'')+(ci!=null?'&c='+encodeURIComponent(ci):''),{redirect:'follow'}).then(function(r){return r.json();}))
+   :fetch(API+'?t='+encodeURIComponent(t)+(a?'&a='+encodeURIComponent(a):'')+(ci!=null?'&c='+encodeURIComponent(ci):'')+(V?'&v=admin':''),{redirect:'follow'}).then(function(r){return r.json();}))
   .then(function(d){
     if(!d||!d.ok){fail('문의를 찾을 수 없어요');return;}
     var cs=(d.companies||[]).slice(0,2), n=cs.length, closed=d.state==='closed';
