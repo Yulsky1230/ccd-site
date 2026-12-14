@@ -63,6 +63,7 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
 .tip+.tip{margin-top:10px}
 /* 하단 버튼 */
 .bt{position:fixed;left:0;right:0;bottom:0;padding:26px 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(rgba(242,244,246,0),#F2F4F6 32%);animation:up .5s .35s cubic-bezier(.2,.8,.2,1) both}
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;animation:fd .25s both}@keyframes fd{from{opacity:0}}.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;background:#fff;border-radius:24px 24px 0 0;padding:28px 22px calc(20px + env(safe-area-inset-bottom));animation:up .35s cubic-bezier(.2,.8,.2,1) both;max-width:480px;margin:0 auto}.sheet h2{font-size:21px;line-height:1.4;margin:0}.sheet p{font-size:14px;color:#6B7684;line-height:1.55;margin:8px 0 22px}.sheet .row{display:flex;gap:8px}.sheet .row a{flex:1;text-align:center;padding:16px 0;border-radius:14px;font-size:16px;font-weight:700;text-decoration:none;background:#F2F4F6;color:#333D4B}.sheet .row a.y{background:#FF5C00;color:#fff}.sheet .later{display:block;text-align:center;margin-top:14px;font-size:14px;color:#8B95A1;background:none;border:0;width:100%;font-family:inherit}
 .bt .in{max-width:448px;margin:0 auto}
 .btn{display:block;background:#FF5C00;color:#fff;text-align:center;font-size:17px;font-weight:700;padding:17px;border-radius:16px;text-decoration:none;border:0;width:100%;font-family:inherit;cursor:pointer;transition:transform .1s}
 .btn.sub{background:#fff;color:#4E5968;margin-top:8px}
@@ -125,7 +126,8 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
   function gwa(w){var c=String(w||'').charCodeAt(String(w||'').length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'과':'와';}
   function company(c,i,ask){
     var st=c.st||'', h='<div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b><div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call" href="'+tel(c.phone)+'">전화</a></div>'+tags(c);
-    if(st==='ok') h+='<div class="ask"><span class="ok">'+CHECK+'연락 받았어요</span></div>';
+    if(st==='ok'&&c.rv) h+='<div class="ask"><span class="ok">'+CHECK+(c.rv==='good'?'소중한 후기 감사합니다':'말씀 감사합니다. 업체에 전달드릴게요')+'</span></div>';
+    else if(st==='ok') h+='<div class="ask"><span>상담은 어떠셨어요?</span><a class="y" href="'+self('good',i)+'">좋았어요</a><a href="'+self('bad',i)+'">아쉬웠어요</a></div>';
     else if(st==='swap') h='<div class="co off"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b></div></div><div class="state sw">이 업체 대신 다른 업체를 찾고 있어요</div>';
     else if(st==='no') h+='<div class="ask"><span>연락 요청 보냄'+(c.noAt?' · '+esc(c.noAt):'')+'</span><a class="y" href="'+self('ok',i)+'">이제 왔어요</a></div>';
     else h+='<div class="ask'+(ask?' hl':'')+'"><span>연락 왔나요?</span><a class="y" href="'+self('ok',i)+'">왔어요</a><a href="'+self('no',i)+'">아직이요</a></div>';
@@ -147,6 +149,7 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
     if(k==='done'){d.state='done';}
     var i=ci!=null?+ci:(d.companies.length===1?0:-1);
     if(i>=0&&d.companies[i]&&(a==='ok'||a==='no')){d.companies[i].st=a;if(a==='no')d.companies[i].noAt='오후 4:30';d.acted={a:a,c:i};}
+    if(i>=0&&d.companies[i]&&(a==='good'||a==='bad')){d.companies[i].st='ok';d.companies[i].rv=a;d.acted={a:a,c:i};}
     if(a==='done')d.state='done';
     if(a==='enough'&&d.companies.length===1){d.second=a;d.acted={a:a};}
     return d;}
@@ -206,7 +209,13 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
     h+='</div>';
     app.innerHTML=h;stagger();
     if(closed) bottom('<a class="btn" href="'+self('again')+'">맞는 업체 생기면 연락받기</a>');
-    if(d.acted){var nm=cs[d.acted.c]?cs[d.acted.c].name:'업체';toast(d.acted.a==='ok'?nm+' 연락 받음으로 표시했어요':d.acted.a==='wait2'?'두 번째 업체도 계속 찾을게요':d.acted.a==='enough'?'한 곳으로 진행할게요':nm+'에 바로 연락하라고 전했어요');}
+    // 12/14 후기 유도: [연락 왔어요]를 누른 순간 아래에서 시트로 바로 물어봄
+    if(d.acted&&d.acted.a==='ok'&&cs[d.acted.c]&&!cs[d.acted.c].rv){var rc=cs[d.acted.c],ri=d.acted.c;
+      var dm=document.createElement('div');dm.className='dim';var sh=document.createElement('div');sh.className='sheet';
+      sh.innerHTML='<h2>'+esc(rc.name)+'<br>상담은 어떠셨어요?</h2><p>남겨주신 후기는 다음 고객 매칭에 반영하고,<br>아쉬운 점은 크크디가 업체에 직접 전달해요.</p><div class="row"><a class="y" href="'+self('good',ri)+'">좋았어요</a><a href="'+self('bad',ri)+'">아쉬웠어요</a></div><button class="later" type="button">나중에 할게요</button>';
+      var close=function(){dm.remove();sh.remove();};dm.onclick=close;sh.querySelector('.later').onclick=close;
+      setTimeout(function(){document.body.appendChild(dm);document.body.appendChild(sh);},500);d.acted=null;}
+    if(d.acted){var nm=cs[d.acted.c]?cs[d.acted.c].name:'업체';toast(d.acted.a==='good'||d.acted.a==='bad'?(d.acted.a==='good'?'소중한 후기 감사합니다':'말씀 감사합니다. '+nm+'에 전달드릴게요'):d.acted.a==='ok'?nm+' 연락 받음으로 표시했어요':d.acted.a==='wait2'?'두 번째 업체도 계속 찾을게요':d.acted.a==='enough'?'한 곳으로 진행할게요':nm+'에 바로 연락하라고 전했어요');}
   })
   .catch(function(){fail('잠시 후 다시 열어주세요');});
 })();
