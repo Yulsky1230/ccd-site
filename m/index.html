@@ -82,6 +82,12 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
 .sk{background:#fff;border-radius:22px;padding:22px 20px;margin:12px 14px}
 .sk i{display:block;height:16px;border-radius:8px;margin-bottom:12px;background:linear-gradient(90deg,#F2F4F6 0,#E5E8EB 50%,#F2F4F6 100%);background-size:200% 100%;animation:shine 1.2s linear infinite}
 .sk i:last-child{margin:0}
+/* 업체별 연락 여부 */
+.q{margin-top:16px;font-size:14px;color:#4E5968;font-weight:600}.q.hl{color:#FF5C00}
+.two{display:flex;gap:8px;margin-top:10px}.two a{flex:1;text-align:center;background:#F2F4F6;color:#333D4B;font-size:15px;font-weight:700;padding:13px 8px;border-radius:12px;text-decoration:none;transition:transform .1s}.two a:first-child{background:#FFF1E8;color:#FF5C00}.two a:active{transform:scale(.96)}
+.state{margin-top:14px;font-size:14px;color:#4E5968;background:#F2F4F6;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:6px;animation:up .4s both}.state.ok{color:#FF5C00;background:#FFF1E8;font-weight:700}.state svg{width:16px;height:16px}
+.done-link{display:block;text-align:center;color:#6B7684;font-size:15px;padding:14px;text-decoration:underline;text-underline-offset:3px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#191F28;color:#fff;font-size:15px;font-weight:600;padding:13px 18px;border-radius:14px;max-width:calc(100% - 32px);animation:up .4s both;z-index:9;transition:opacity .4s}.toast.out{opacity:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.bar i b{transform:scaleX(1)}.bar i.now b{transform:scaleX(.55)}.ic path{stroke-dashoffset:0}}
 </style>
 </head>
@@ -94,19 +100,27 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
 (function(){
   // Apps Script 웹앱 주소 ("크크디 통합DB 매칭 자동화" → 배포 → 웹 앱)
   var API = 'https://script.google.com/macros/s/AKfycbxQ7xeRzypNo7gcA0xXA4ysa6FCntOoFsR8ITRdLDLzwHqPuexzOMLFRqQWwz6PY8zsDQ/exec';
-  var q = new URLSearchParams(location.search), t = q.get('t') || '', a = q.get('a') || '', s = q.get('s') || '';
+  var q = new URLSearchParams(location.search), t = q.get('t') || '', a = q.get('a') || '', ci = q.get('c'), s = q.get('s') || '';
   var app = document.getElementById('app');
-  var CHECK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var CHECK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function icon(warn){return '<svg class="ic'+(warn?' warn':'')+'" viewBox="0 0 76 76"><circle cx="38" cy="38" r="38"/>'+(warn?'<path d="M38 22v20M38 53v.5" style="stroke-width:6"/>':'<path d="M24 39l9 9 19-19"/>')+'</svg>';}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function tel(p){return 'tel:'+String(p||'').replace(/[^0-9]/g,'');}
   function fmt(p){p=String(p||'').replace(/[^0-9]/g,'');return p.length===11?p.slice(0,3)+'-'+p.slice(3,7)+'-'+p.slice(7):p;}
-  function self(x){return '?t='+encodeURIComponent(t)+(s?'&s='+encodeURIComponent(s):'')+(x?'&a='+x:'');}
+  function self(x,c){return '?t='+encodeURIComponent(t)+(s?'&s='+encodeURIComponent(s):'')+(x?'&a='+x:'')+(c!=null?'&c='+c:'');}
   function stagger(){var els=app.querySelectorAll('.in-up');for(var i=0;i<els.length;i++)els[i].style.animationDelay=(i*0.08)+'s';}
   function bottom(html){var d=document.createElement('div');d.className='bt';d.innerHTML='<div class="in">'+html+'</div>';document.body.appendChild(d);}
+  function toast(msg){var d=document.createElement('div');d.className='toast';d.textContent=msg;document.body.appendChild(d);setTimeout(function(){d.classList.add('out');},2600);}
   function short(n){return String(n||'').replace(/^\(주\)|^주식회사\s*/,'');}
-  function companyRow(c){return '<div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b><div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call" href="'+tel(c.phone)+'">전화</a></div>';}
   function tags(c){var x=[];if(c.career)x.push('업력 '+c.career);if(c.exp)x.push(c.industry+' '+c.exp);if(c.tax)x.push('세금계산서 발행');return x.length?'<div class="tags">'+x.map(function(v){return '<span>'+esc(v)+'</span>';}).join('')+'</div>':'';}
+  // 업체 한 곳: 이름·번호·전화 + 연락 여부를 업체별로
+  function company(c,i,ask){
+    var st=c.st||'', h='<div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b><div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call" href="'+tel(c.phone)+'">전화</a></div>'+tags(c);
+    if(st==='ok') h+='<div class="state ok">'+CHECK+'연락 받았어요</div>';
+    else if(st==='no') h+='<div class="state">업체에 바로 연락하라고 전했어요'+(c.noAt?' · '+esc(c.noAt):'')+'</div><div class="two one"><a href="'+self('ok',i)+'">이제 연락 왔어요</a></div>';
+    else h+='<div class="q'+(ask?' hl':'')+'">이 업체에서 연락이 왔나요?</div><div class="two"><a href="'+self('ok',i)+'">연락 왔어요</a><a href="'+self('no',i)+'">아직 없어요</a></div>';
+    return h;
+  }
   function fail(msg){app.innerHTML='<div class="cen in-up">'+icon(true)+'<h1>'+esc(msg)+'</h1><p>알림톡의 버튼으로 다시 열어주세요</p></div>';}
   if(!t){fail('링크가 올바르지 않아요');return;}
 
@@ -116,52 +130,62 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
     all:[{name:'샘플클린',phone:'01012345678',career:'5~10년',exp:'정기관리 중',tax:true,industry:'카페',at:'12월 14일 오후 4:20'},
          {name:'크린코리아',phone:'01023456789',career:'3~5년',exp:'다수 경험',tax:true,industry:'카페',at:'12월 14일 오후 5:05'}]};
   function demoData(){var k=s||'match2',d=JSON.parse(JSON.stringify(DEMO));d.ok=true;
-    d.companies=k==='wait'||k==='closed'?[]:k==='match1'?d.all.slice(0,1):d.all;if(k==='closed')d.state='closed';return d;}
+    d.companies=k==='wait'||k==='closed'?[]:k==='match1'?d.all.slice(0,1):d.all;if(k==='closed')d.state='closed';
+    if(k==='mixed'){d.companies[0].st='ok';}
+    if(k==='done'){d.state='done';}
+    var i=ci!=null?+ci:(d.companies.length===1?0:-1);
+    if(i>=0&&d.companies[i]&&(a==='ok'||a==='no')){d.companies[i].st=a;if(a==='no')d.companies[i].noAt='오후 4:30';d.acted={a:a,c:i};}
+    if(a==='done')d.state='done';
+    return d;}
 
-  (/^(demo|test)/.test(t)?new Promise(function(r){setTimeout(function(){r(demoData());},500);})
-   :fetch(API+'?t='+encodeURIComponent(t)+(a?'&a='+encodeURIComponent(a):''),{redirect:'follow'}).then(function(r){return r.json();}))
+  (/^(demo|test)/.test(t)?new Promise(function(r){setTimeout(function(){r(demoData());},400);})
+   :fetch(API+'?t='+encodeURIComponent(t)+(a?'&a='+encodeURIComponent(a):'')+(ci!=null?'&c='+encodeURIComponent(ci):''),{redirect:'follow'}).then(function(r){return r.json();}))
   .then(function(d){
     if(!d||!d.ok){fail('문의를 찾을 수 없어요');return;}
-    var cs=d.companies||[], first=cs[0];
-    if(a==='ok'){
-      app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">확인해 주셔서<br>감사해요</h1><p class="in-up">무료 방문 견적으로 정확한 금액을 받아보고<br>편한 업체와 진행하세요</p></div><div class="sc" style="padding-top:32px">'+cs.map(function(c){return '<div class="card in-up">'+companyRow(c)+'</div>';}).join('')+'</div>';
-      stagger();bottom('<a class="btn" href="'+self()+'">진행 상황 보기</a>');return;
-    }
-    if(a==='no'){
-      var who=first?first.name:'업체';
-      app.innerHTML='<div class="cen">'+icon(true)+'<h1 class="in-up">불편을 드려<br>죄송해요</h1><p class="in-up">'+esc(who)+'에 바로 연락드리도록<br>다시 요청했어요</p></div>'+(first?'<div class="sc" style="padding-top:32px"><div class="card in-up"><div class="lab">직접 연락해 보셔도 돼요</div>'+companyRow(first)+'</div></div>':'');
-      stagger();bottom((first?'<a class="btn" href="'+tel(first.phone)+'">'+esc(first.name)+'에 전화하기</a>':'')+'<a class="btn sub" href="'+self()+'">진행 상황 보기</a>');return;
+    var cs=(d.companies||[]).slice(0,2), n=cs.length, closed=d.state==='closed';
+    // 한 번 누른 뒤 새로고침해도 다시 눌리지 않게 주소에서 버튼 값 지우기
+    if(a&&history.replaceState)history.replaceState(null,'',self());
+    if(a==='done'||d.state==='done'){
+      app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">업체를 정하셨군요<br>축하드려요</h1><p class="in-up">이제 매칭 알림은 더 보내지 않을게요<br>청소하시다 궁금한 점은 업체에 바로 물어보세요</p></div>'+(n?'<div class="sc" style="padding-top:32px"><div class="card in-up"><div class="lab">연결된 업체</div>'+cs.map(function(c){return '<div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b><div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call" href="'+tel(c.phone)+'">전화</a></div>';}).join('<div class="sep"></div>')+'</div></div>':'');
+      stagger();return;
     }
     if(a==='again'||a==='stop'){
       var stop=a==='stop';
       app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">'+(stop?'알림을 받지 않도록<br>바꿨어요':'맞는 업체가 생기면<br>먼저 알려드릴게요')+'</h1><p class="in-up">'+esc(d.region)+' · '+esc(d.industry)+' 정기청소'+(stop?'':'<br>알림톡으로 바로 안내해 드려요')+'</p></div>';
       stagger();bottom('<a class="btn" href="'+self()+'">진행 상황 보기</a>'+(stop?'':'<a class="btn sub" href="'+self('stop')+'">알림 받지 않기</a>'));return;
     }
-    // 기본: 내 문의 · 진행 상황
-    var n=Math.min(cs.length,2), closed=d.state==='closed', head, sub;
-    if(n>=2){head='업체 2곳이<br>모두 연결됐어요';sub='두 곳 모두 무료 방문 견적을 받아 비교해 보세요';}
-    else if(n===1){head=esc(first.name)+'에서<br>곧 연락드려요';sub='한 곳 더 찾고 있어요. 정해지면 바로 알려드릴게요';}
-    else if(closed){head='지금은 맞는 업체를<br>찾지 못했어요';sub='조건에 맞는 업체가 생기면 알려드릴게요';}
-    else{head='맞는 업체를<br>찾고 있어요';sub=esc(d.region)+' 근처 업체들이 문의를 보고 있어요';}
-    var segs=['접수','1곳 연결','2곳 연결'].map(function(l,i){return {l:l,done:i<=n};});
-    var nowIdx=closed||n>=2?-1:n+1;
+    // 알림톡 '연락 확인' 버튼으로 왔는데 업체가 2곳이면, 업체별로 고르게
+    var ask=(a==='ok'||a==='no')&&!d.acted&&ci==null&&n>1;
+    var pend=cs.filter(function(c){return !c.st;}).length, noC=cs.filter(function(c){return c.st==='no';}).length, okC=cs.filter(function(c){return c.st==='ok';}).length;
+    var head, sub;
+    if(ask){head='연락 온 업체를<br>알려주세요';sub='업체마다 따로 눌러 주시면 연락 없는 곳만 챙길게요';}
+    else if(n>=2&&okC===2){head='두 업체 모두<br>연락이 닿았어요';sub='무료 방문 견적을 받아보고 편한 곳과 진행하세요';}
+    else if(noC){head='연락 없는 업체에<br>바로 전했어요';sub='업체에 문자로 고객님께 바로 연락하라고 요청했어요';}
+    else if(n>=2){head='업체 2곳이<br>모두 연결됐어요';sub='두 곳 모두 무료 방문 견적을 받아 비교해 보세요';}
+    else if(n===1){head=esc(cs[0].name)+'에서<br>곧 연락드려요';sub='한 곳 더 꼼꼼히 찾고 있어요. 정해지면 바로 알려드릴게요';}
+    else if(closed){head='지금은 맞는 업체를<br>찾지 못했어요';sub='오래 기다리시게 해서 죄송해요';}
+    else{head='꼼꼼하게 맞는 업체를<br>고르고 있어요';sub=esc(d.region)+' 근처 업체들이 문의를 보고 있어요. 꼼꼼히 고르다 보니 하루 정도 걸릴 수 있어요';}
+    var segs=['접수','1곳 연결','2곳 연결'], nowIdx=closed||n>=2?-1:n+1;
     var h='<div class="top"><div class="eyebrow in-up">'+esc(d.name)+' 고객님 · '+esc(d.industry)+' 정기청소</div><h1 class="in-up">'+head+'</h1><div class="mu in-up">'+sub+'</div>';
-    h+='<div class="bar in-up">'+segs.map(function(g,i){return '<i class="'+(i===nowIdx?'now':'')+'">'+(g.done||i===nowIdx?'<b style="animation-delay:'+(0.25+i*0.25)+'s"></b>':'')+'</i>';}).join('')+'</div>';
-    h+='<div class="barl in-up">'+segs.map(function(g,i){return '<span class="'+(g.done||i===nowIdx?'on':'')+'">'+g.l+'</span>';}).join('')+'</div></div><div class="sc">';
-    if(n){h+='<div class="card in-up"><div class="lab">연결된 업체</div>'+cs.slice(0,2).map(function(c){return companyRow(c)+tags(c);}).join('<div class="sep"></div>')+'</div>';}
-    if(n){h+='<div class="card in-up"><div class="lab">이렇게 진행하세요</div><div class="tip"><span class="n">1</span><span>업체에서 오는 전화를 받아주세요</span></div><div class="tip"><span class="n">2</span><span>무료 방문 견적 날짜를 잡아요</span></div><div class="tip"><span class="n">3</span><span>현장을 보고 받은 금액으로 편한 곳과 진행해요</span></div></div>';}
+    h+='<div class="bar in-up">'+segs.map(function(l,i){return '<i class="'+(i===nowIdx?'now':'')+'">'+(i<=n||i===nowIdx?'<b style="animation-delay:'+(0.25+i*0.25)+'s"></b>':'')+'</i>';}).join('')+'</div>';
+    h+='<div class="barl in-up">'+segs.map(function(l,i){return '<span class="'+(i<=n||i===nowIdx?'on':'')+'">'+l+'</span>';}).join('')+'</div></div><div class="sc">';
+    if(n){h+='<div class="card in-up"><div class="lab">연결된 업체</div>'+cs.map(function(c,i){return company(c,i,ask);}).join('<div class="sep"></div>')+'</div>';}
+    if(n&&!noC&&!ask){h+='<div class="card in-up"><div class="lab">이렇게 진행하세요</div><div class="tip"><span class="n">1</span><span>업체에서 오는 전화를 받아주세요</span></div><div class="tip"><span class="n">2</span><span>무료 방문 견적 날짜를 잡아요</span></div><div class="tip"><span class="n">3</span><span>현장을 보고 받은 금액으로 편한 곳과 진행해요</span></div></div>';}
+    if(!n&&!closed){h+='<div class="card in-up"><div class="lab">기다리시는 동안</div><div class="tip"><span class="n">1</span><span>업체가 정해지면 업체명·연락처·업력을 알림톡으로 바로 보내드려요</span></div><div class="tip"><span class="n">2</span><span>이 페이지에서 언제든 진행 상황을 볼 수 있어요</span></div><div class="tip"><span class="n">3</span><span>조금만 기다려 주세요. 맞는 업체를 꼭 찾아드릴게요</span></div></div>';}
     h+='<div class="card in-up"><div class="lab">진행 기록</div><div class="tl">';
     h+='<div class="st done"><div class="dt">'+CHECK+'</div><div><b>문의 접수</b><div class="s">'+esc(d.created)+'</div></div></div>';
     for(var i=0;i<2;i++){var c=cs[i],lbl=i===0?'첫 번째 업체 연결':'두 번째 업체 연결';
       if(c)h+='<div class="st done"><div class="dt">'+CHECK+'</div><div><b>'+lbl+'</b><div class="s">'+esc(c.name)+' · '+esc(c.at)+'</div></div></div>';
-      else if(i===n&&!closed)h+='<div class="st"><div class="dt now"></div><div><b>'+(i===0?'업체 찾는 중':'두 번째 업체 찾는 중')+'<span class="dots"><i></i><i></i><i></i></span></b><div class="s">정해지면 알림톡으로 바로 알려드려요</div></div></div>';
+      else if(i===n&&!closed)h+='<div class="st"><div class="dt now"></div><div><b>'+(i===0?'업체 찾는 중':'두 번째 업체 찾는 중')+'<span class="dots"><i></i><i></i><i></i></span></b><div class="s">하루 정도 걸릴 수 있어요. 정해지면 알림톡으로 알려드려요</div></div></div>';
       else h+='<div class="st"><div class="dt off">'+(i+2)+'</div><div><b class="off-t">'+lbl+'</b></div></div>';}
     h+='</div></div>';
     var f=d.form||[];
     if(f.length){h+='<div class="card in-up"><div class="lab">내가 남긴 문의</div>'+f.map(function(r){return '<div class="kv"><span>'+esc(r[0])+'</span><em>'+esc(r[1])+'</em></div>';}).join('')+'</div>';}
+    if(n&&!closed)h+='<a class="done-link in-up" href="'+self('done')+'">이미 업체를 정했어요</a>';
     h+='</div>';
     app.innerHTML=h;stagger();
-    if(first) bottom('<a class="btn" href="'+tel(first.phone)+'">'+esc(first.name)+'에 전화하기</a>');
+    if(closed) bottom('<a class="btn" href="'+self('again')+'">맞는 업체 생기면 연락받기</a>');
+    if(d.acted){var nm=cs[d.acted.c]?cs[d.acted.c].name:'업체';toast(d.acted.a==='ok'?nm+' 연락 받음으로 표시했어요':nm+'에 바로 연락하라고 전했어요');}
   })
   .catch(function(){fail('잠시 후 다시 열어주세요');});
 })();
