@@ -196,7 +196,7 @@ var Q=[
  {k:'days',t:'어느 요일에 청소할까요?',c:function(){return has('freq')&&dayMax()<7;},ui:daysStepUI},
  {k:'scope',t:'어디까지 청소할까요?',h:'기본 청소는 골라뒀어요. 더 필요한 곳만 추가해 주세요.',ui:scopeUI},
  {k:'extra',t:'더 알려줄 게 있나요?',h:'없으면 그냥 다음을 눌러주세요.',ui:extraUI},
- {k:'contact',t:'견적 받을 번호를\n알려주세요',h:'업체 2곳에만 전달돼요. 광고 문자는 없어요.',ui:contactUI}
+ {k:'contact',t:'견적 받을 번호를\n알려주세요',h:'업체 2곳이 연락드려요. 광고 문자는 없어요.',ui:contactUI}
 ];
 var ROWS=[
  {keys:['ind','sub','etc'],edit:'ind',text:typeText,ready:function(){return has('ind')&&(!SUBI[a.ind]||has('sub'))&&(!needEtc()||has('etc'));}},
@@ -347,7 +347,7 @@ function draw(){root.innerHTML='';var qs=Q.filter(vis),answered=qs.filter(functi
   if(!userAct&&!editing){if(AD.img){var ba=el('div','adba'),im=el('img');im.src='../img/hero/'+AD.img+'.webp';im.alt='';im.width=720;im.height=392;ba.appendChild(im);ba.appendChild(el('span','adtg l',AD.t[0]));ba.appendChild(el('span','adtg r',AD.t[1]));top.appendChild(ba);}
    var ok=el('p','adok');ok.innerHTML=(AD.k?'<b class="adrot">'+(AD.rot?AD.rot[ROTI%AD.rot.length]:AD.k)+'</b>도 크크디로 찾았어요':'누적 10만 건 · 정기청소 전문 매칭');top.appendChild(ok);if(AD.rot&&!ROTT){ROTT=setInterval(function(){var r=document.querySelector('#kkdrf .adrot');if(!r)return;r.classList.add('out');setTimeout(function(){ROTI++;r.textContent=AD.rot[ROTI%AD.rot.length];r.classList.remove('out');},250);},2200);}}}
  else{top.appendChild(el('p','ey','정기청소 무료 견적 비교'));top.appendChild(el('h3','h',done?'접수됐어요':'우리 사업장에 맞는\n업체 2곳을 찾아드려요'));}
- if(done){var dn=el('div','dn');dn.appendChild(el('p','','조건에 맞는 업체 최대 2곳이 곧 연락드릴게요.'));top.appendChild(dn);}
+ if(done){var dn=el('div','dn');dn.appendChild(el('p','','조건에 맞는 업체 최대 2곳이 곧 연락드릴게요. 연락드릴 업체 정보는 알림톡으로 알려드려요.'));top.appendChild(dn);}
  var bar=el('div','bar'),bi=el('i');bi.style.width=(done?100:Math.max(4,Math.round(answered/qs.length*100)))+'%';bar.appendChild(bi);top.appendChild(bar);
  var rows=ROWS.filter(function(r){return r.ready();});
  if(rows.length){var rw=el('div','rws');rows.forEach(function(r){var on=editing&&r.keys.indexOf(editing)>=0;var w=el('div','rw');w.appendChild(el('span','v',r.text()));
