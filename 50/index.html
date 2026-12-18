@@ -156,7 +156,7 @@ var CT=(function(){var B='영업 끝난 뒤 청소,\n전문 업체에 맡기세�
  golf:{h:B,k:G,ind:'운동·레슨',sub:'골프'},
  studio:{h:'촬영 끝난 뒤 청소,\n전문 업체에 맡기세요',k:ADS.home_v2.k,rot:ADS.home_v2.rot,ind:'스튜디오'}
 };})();
-var AD=null,userAct=false,ROTI=0,ROTT=0;(function(){var uc=params.get('utm_content')||'';if((params.get('utm_source')||'')==='coltalk'&&CT.hasOwnProperty(uc))AD=CT[uc];if(!AD)Object.keys(ADS).some(function(k){if(uc.indexOf(k)===0){AD=ADS[k];return true;}return false;});if(!AD)AD=ADS.home_v2;if(AD&&AD.ind)a.ind=AD.ind;if(AD&&AD.sub)a.sub=AD.sub;})();
+var AD=null,ADK='home',userAct=false,ROTI=0,ROTT=0;(function(){var uc=params.get('utm_content')||'';if((params.get('utm_source')||'')==='coltalk'&&CT.hasOwnProperty(uc)){AD=CT[uc];ADK='ct_'+uc;}if(!AD)Object.keys(ADS).some(function(k){if(uc.indexOf(k)===0){AD=ADS[k];ADK=k.replace(/_owner|_v\d+$/g,'');return true;}return false;});if(!AD)AD=ADS.home_v2;if(AD&&AD.ind)a.ind=AD.ind;if(AD&&AD.sub)a.sub=AD.sub;})();
 var SESSION=(function(){try{var k='kkdrf_sid',v=sessionStorage.getItem(k);if(!v){v='S'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);sessionStorage.setItem(k,v);}return v;}catch(e){return 'S'+Date.now().toString(36);}})();
 /* ===== 통계 (기존 regular_v1_stats 단계 이름 유지) ===== */
 var STAGE={ind:'type',sub:'type',etc:'type',pv:'location',city:'location',gu:'location',dg:'location',area:'area',freq:'frequency',days:'frequency',scope:'scope',extra:'request',contact:'contact'};
@@ -165,7 +165,7 @@ function track(kind,stage){if(IS_TEST)return;try{if(window.gtag)gtag('event','kk
 // 바른오더 관리자센터 문의폼 통계(Funnel)로 단계 기록을 직접 보내요. 공개용 publishable 키만 쓰고, 실패해도 폼은 그대로 동작해요.
 var BO_FUNNEL='https://ermhotfporehahfbuptt.supabase.co/rest/v1/rpc/form_funnel_log',BO_PUB='sb_publishable_MKasfsG9VVK-9TsBhDhMOw_sviELJHT';
 var BO_SRC=(function(){try{var u=params.get('utm_source');if(u)return u.slice(0,60);var r=document.referrer?new URL(document.referrer).hostname:'';return r&&r!==location.hostname?r.slice(0,60):'';}catch(e){return '';}})();
-function boLog(kind,stage){if(IS_TEST)return;try{fetch(BO_FUNNEL,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:BO_PUB},body:JSON.stringify({p_form:'regular',p_version:CFG.FORM_VERSION,p_stage:stage,p_kind:kind,p_session:String(SESSION).replace(/[^A-Za-z0-9_-]/g,'').slice(0,40),p_source:BO_SRC||null})}).catch(function(){});}catch(e){}}
+/* 단계 기록 version = v2__업종__광고 (SKY 12/19: 업종·광고별 이탈 보기) */function boVer(){var i='none';IND.some(function(x){if(x[0]===a.ind){i=x[1];return true;}return false;});return ('v2__'+i+'__'+ADK).toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,30);}function boLog(kind,stage){if(IS_TEST)return;try{fetch(BO_FUNNEL,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:BO_PUB},body:JSON.stringify({p_form:'regular',p_version:boVer(),p_stage:stage,p_kind:kind,p_session:String(SESSION).replace(/[^A-Za-z0-9_-]/g,'').slice(0,40),p_source:BO_SRC||null})}).catch(function(){});}catch(e){}}
 function reach(stage){if(!stage||sentStage['r'+stage])return;sentStage['r'+stage]=1;boLog('view',stage);if(stage==='form')track('form_view','intro');else track('step_view',stage);}
 function complete(stage){if(!stage||sentStage['c'+stage])return;sentStage['c'+stage]=1;boLog('complete',stage);if(stage==='submit')track('submit_success','success');else track('step_complete',stage);}
 /* ===== 유틸 ===== */
