@@ -1,0 +1,6 @@
+<!doctype html><meta name="robots" content="noindex"><title>relay</title>
+<script>
+fetch('clinic_price_b.jpg').then(r=>r.blob()).then(b=>{
+  if(window.opener){window.opener.postMessage({kkdimg:b},'https://adsmanager.facebook.com');document.title='sent';setTimeout(()=>window.close(),500);}
+});
+</script>
