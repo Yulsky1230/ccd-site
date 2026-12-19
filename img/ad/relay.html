@@ -1,0 +1,7 @@
+<!doctype html><meta name="robots" content="noindex"><title>relay</title>
+<script>
+var f=(new URLSearchParams(location.search).get('f')||'').replace(/[^a-z_]/g,'');
+fetch(f+'.jpg').then(r=>r.blob()).then(b=>{
+  if(window.opener){window.opener.postMessage({kkdimg:b,name:f},'https://adsmanager.facebook.com');document.title='sent';setTimeout(()=>window.close(),500);}
+});
+</script>
