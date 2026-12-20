@@ -180,7 +180,8 @@ var Q=[
  {k:'contact',t:'견적 받을 번호를 알려주세요',h:'업체 2곳에만 전달돼요. 광고 문자는 없어요.',ui:contactUI}
 ];
 var ROWS=[
- {keys:['home','area'],edit:'home',text:function(){return a.home+(a.area?' · '+areaText():'');},ready:function(){return has('home');}},
+ {keys:['home'],edit:'home',text:function(){return a.home;},ready:function(){return has('home');}},
+ {keys:['area'],edit:'area',text:function(){return areaText();},ready:function(){return has('area');}},
  {keys:['date'],edit:'date',text:function(){return dateText(a.date);},ready:function(){return has('date');}},
  {keys:['time'],edit:'time',text:function(){return timeText();},ready:function(){return has('time');}},
  {keys:['addr'],edit:'addr',text:function(){return a.addr+(D.detail?' '+D.detail:'');},ready:function(){return has('addr');}}
