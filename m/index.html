@@ -209,7 +209,9 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
       if(pk.choice==='picked'){h=esc(nm)+gwa(nm)+'<br>하기로 하셨군요';p='알려 주셔서 고마워요.';}
       else if(pk.choice==='deciding'){h='천천히 정하세요';p='알려 주셔서 고마워요.<br>일주일 뒤에 한 번만 더 여쭤볼게요.';}
       else{h='알려 주셔서 고마워요';p='더 좋은 업체를 찾는 데 쓸게요.';}
-      app.innerHTML='<div class="pkd">'+(pk.choice==='picked'?'<img class="in-up" src="'+(location.protocol==='file:'?'u1F389.svg':'/m/u1F389.svg')+'" alt="">':'')+'<h1 class="in-up">'+h+'</h1><p class="in-up">'+p+'</p></div>';
+      // 10분 안에는 '잘못 눌렀어요'로 다시 고를 수 있어요 (업체 알림은 10분 뒤에 가요, SKY 12/20)
+      var at=Date.parse(pk.at||''), fresh=!V&&(isNaN(at)||Date.now()-at<9.5*60000);
+      app.innerHTML='<div class="pkd">'+(pk.choice==='picked'?'<img class="in-up" src="'+(location.protocol==='file:'?'u1F389.svg':'/m/u1F389.svg')+'" alt="">':'')+'<h1 class="in-up">'+h+'</h1><p class="in-up">'+p+'</p>'+(fresh?'<button type="button" class="pkn in-up" data-undo="1" style="margin-top:28px">잘못 눌렀어요</button>':'')+'</div>';
       stagger();try{window.scrollTo(0,0);}catch(x){}return;
     }
     // [아직 연락 없어요]를 누른 업체는 목록에서 빼요(모두 그렇다면 다 보여요) — 데이터 분석 3번
@@ -221,9 +223,10 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
     app.innerHTML=h;stagger();
   }
   document.addEventListener('click',function(e){
+    var un=e.target.closest&&e.target.closest('[data-undo]');if(un&&D&&D.pick){var w=JSON.parse(JSON.stringify(D));delete w.pick;D=w;SIG=strip(w);renderPick(w);try{window.scrollTo(0,0);}catch(x){}return;}
     var el=e.target.closest&&e.target.closest('[data-pick]');if(!el||!D||D.pick)return;
     var ch=el.getAttribute('data-pick'),c=ch==='picked'?+el.getAttribute('data-c'):null,cs=D.companies||[];
-    var d=JSON.parse(JSON.stringify(D));d.pick={choice:ch,c:c,name:c!=null&&cs[c]?cs[c].name:''};D=d;SIG=strip(d);renderPick(d);
+    var d=JSON.parse(JSON.stringify(D));d.pick={choice:ch,c:c,name:c!=null&&cs[c]?cs[c].name:'',at:new Date().toISOString()};D=d;SIG=strip(d);renderPick(d);
     if(V||DEM)return;
     try{localStorage.setItem(CK,SIG);}catch(x){}
     fetch(SB+'/rest/v1/rpc/kkd_customer_pick_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_choice:ch,p_idx:c})})
