@@ -251,10 +251,10 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
       app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">'+(st0?'알겠습니다':'계속 찾아볼게요')+'</h1><p class="in-up">'+(st0?'더는 연락드리지 않을게요<br>오래 기다리시게 해서 죄송합니다':'업체가 정해지면 바로<br>알림톡으로 알려 드릴게요')+'</p></div>';
       stagger();bottom(st0?'<a class="btn sub" href="/50/">다시 신청하기</a>':'<a class="btn" href="'+self()+'">진행 상황 보기</a>');return;
     }
+    // 12/20 SKY: 마감 뒤 [연락받기]/[알림 받지 않기]는 실제로 아무 일도 안 해서 없앰 → 옛 알림톡 버튼으로 와도 같은 안내(다시 신청하기)
     if(a==='again'||a==='stop'){
-      var stop=a==='stop';
-      app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">'+(stop?'알림을 받지 않도록<br>바꿨어요':'맞는 업체가 생기면<br>먼저 알려드릴게요')+'</h1><p class="in-up">'+esc(d.region)+' · '+esc(d.industry)+' 정기청소'+(stop?'':'<br>알림톡으로 바로 안내해 드려요')+'</p></div>';
-      stagger();bottom('<a class="btn" href="'+self()+'">진행 상황 보기</a>'+(stop?'':'<a class="btn sub" href="'+self('stop')+'">알림 받지 않기</a>'));return;
+      app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">알겠습니다</h1><p class="in-up">'+esc(d.region)+' · '+esc(d.industry)+' 정기청소<br>이번에는 연결해 드리지 못했어요<br>필요하실 때 다시 신청해 주세요</p></div>';
+      stagger();bottom('<a class="btn" href="/50/">다시 신청하기</a><a class="btn sub" href="'+self()+'">진행 상황 보기</a>');return;
     }
     // 업체 바꾸기 확인 화면
     if(a==='swapask'&&ci!=null&&cs[+ci]){var sc=cs[+ci];
@@ -293,7 +293,7 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
     if(n&&!closed)h+='<a class="done-link in-up" href="'+self('done')+'">이미 업체를 정했어요</a>';
     h+='</div>';
     app.innerHTML=h;stagger();
-    if(closed) bottom('<a class="btn" href="'+self('again')+'">맞는 업체 생기면 연락받기</a>');
+    if(closed) bottom('<a class="btn" href="/50/">다시 신청하기</a>');
     // 12/14 후기 유도: [연락 왔어요]를 누른 순간 아래에서 시트로 바로 물어봄
     if(d.acted&&d.acted.a==='ok'&&cs[d.acted.c]&&!cs[d.acted.c].rv){var rc=cs[d.acted.c],ri=d.acted.c;
       var dm=document.createElement('div');dm.className='dim';var sh=document.createElement('div');sh.className='sheet';
