@@ -126,6 +126,11 @@ SVG.swap='<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>';
 SVG.any='<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>';
 function svg(n){return '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(SVG[n]||'')+'</svg>';}
 var root=document.getElementById('kkdrf');
+/* 키보드가 입력칸을 가리지 않게 (12/20 개선): 입력칸을 화면 위쪽(헤더 아래)으로 올리고, 아래에 여백을 둬서 다음 칸·버튼까지 보이게 */
+function keepVisible(t){if(!t||!/^(INPUT|TEXTAREA)$/.test(t.tagName)||t.type==='hidden'||t.readOnly)return;root.style.paddingBottom='60vh';var go=function(){var r=t.getBoundingClientRect(),vv=window.visualViewport,vh=vv?vv.height:window.innerHeight,off=vv?vv.offsetTop:0;if(r.top-off<76||r.bottom-off>vh*0.45){window.scrollTo({top:window.scrollY+r.top-off-96,behavior:'smooth'});}};setTimeout(go,120);setTimeout(go,400);setTimeout(go,800);}
+root.addEventListener('focusin',function(e){keepVisible(e.target);});
+root.addEventListener('focusout',function(){setTimeout(function(){var x=document.activeElement;if(!x||!root.contains(x)||!/^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName))root.style.paddingBottom='';},500);});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){var x=document.activeElement;if(x&&root.contains(x))keepVisible(x);});
 var params=new URLSearchParams(location.search);
 /* 광고 표시(utm) 7일 보관 (정기청소와 같은 저장소 사용) */
 (function(){try{var K='kkd_utm',ks=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];if(ks.some(function(k){return params.get(k);})){var o={t:Date.now()};ks.forEach(function(k){o[k]=params.get(k)||'';});localStorage.setItem(K,JSON.stringify(o));}else{var o2=JSON.parse(localStorage.getItem(K)||'null');if(o2&&Date.now()-o2.t<7*864e5){ks.forEach(function(k){if(o2[k])params.set(k,o2[k]);});}}}catch(e){}})();
@@ -168,7 +173,7 @@ var HOMES=[['아파트','apt'],['빌라·주택','house'],['오피스텔','ofs']
 var Q=[
  {k:'home',t:'어떤 집을 청소할까요?',ui:function(B,q){var w=el('div','grid g2');HOMES.forEach(function(x){var b=btnEl('ch lf'+(a.home===x[0]?' s':''),svg(x[1])+'<span>'+x[0]+'</span>');b.onclick=function(){b.className+=' s';setTimeout(function(){set(q,x[0]);},150);};w.appendChild(b);});B.appendChild(w);}},
  {k:'area',t:'몇 평인가요?',h:'분양 평수(공급면적) 기준이에요.',ui:areaUI},
- {k:'date',t:'언제 청소할까요?',h:'모레부터 고를 수 있어요.',ui:dateUI},
+ {k:'date',t:'언제 청소할까요?',h:'오늘만 빼고 내일부터 고를 수 있어요.',ui:dateUI},
  {k:'time',t:'몇 시쯤이 좋을까요?',ui:timeUI},
  {k:'addr',t:'청소할 집 주소를 알려주세요',h:'동·호수는 업체가 정해진 뒤 알려주셔도 돼요.',ui:addrUI},
  {k:'contact',t:'견적 받을 번호를 알려주세요',h:'업체 2곳에만 전달돼요. 광고 문자는 없어요.',ui:contactUI}
@@ -188,7 +193,7 @@ function areaUI(B,q){var w=el('div','grid g2');BANDS.forEach(function(x){var b=b
  var er=el('p','er');box.appendChild(er);var b=btnEl('btn');b.textContent='확인';box.appendChild(b);
  i.oninput=function(){i.value=i.value.replace(/\D/g,'').slice(0,3);er.textContent='';};i.onkeydown=function(e){if(e.key==='Enter')b.click();};
  b.onclick=function(){var v=parseInt(i.value,10);if(!(v>=3&&v<=200)){er.textContent='평수를 숫자로 입력해 주세요';i.focus();return;}delete a.band;set(q,String(v));};}
-function dateUI(B,q){var min=new Date();min.setHours(0,0,0,0);min.setDate(min.getDate()+2);var max=new Date(min);max.setDate(max.getDate()+120);
+function dateUI(B,q){var min=new Date();min.setHours(0,0,0,0);min.setDate(min.getDate()+1);var max=new Date(min);max.setDate(max.getDate()+120);
  if(!D.month){var base=a.date?new Date(a.date+'T00:00:00'):min;D.month=new Date(base.getFullYear(),base.getMonth(),1);}
  var cal=el('div','cal');var hd=el('div','calh');var pv=btnEl('calnav','‹'),nx=btnEl('calnav','›');var tt=el('b','',D.month.getFullYear()+'년 '+(D.month.getMonth()+1)+'월');hd.appendChild(pv);hd.appendChild(tt);hd.appendChild(nx);cal.appendChild(hd);
  var firstM=new Date(min.getFullYear(),min.getMonth(),1),lastM=new Date(max.getFullYear(),max.getMonth(),1);pv.disabled=D.month<=firstM;nx.disabled=D.month>=lastM;
@@ -240,7 +245,7 @@ function contactUI(B,q){
  var hp=el('input','hp');hp.name='website';hp.tabIndex=-1;hp.autocomplete='off';B.appendChild(hp);
  function verified(){return !!D.otpToken;}
  function paintOtp(){if(verified()){st.textContent='✓ 인증됐어요';st.style.color='#03B26C';oi.disabled=true;}else if(otpLeft>0){st.textContent=Math.floor(otpLeft/60)+':'+pad(otpLeft%60);st.style.color='#8B95A1';}else if(D.otpState){st.textContent='시간 초과';st.style.color='#F04452';}}
- ni.oninput=function(){D.name=ni.value;er.textContent='';};
+ ni.oninput=function(){D.name=ni.value;er.textContent='';};ni.enterKeyHint='next';ni.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();pi.focus();}};
  pi.oninput=function(){pi.value=phoneFmt(pi.value);if(pi.value!==D.phone){D.phone=pi.value;D.otpToken='';}er.textContent='';if(!D.otpState&&pi.value.replace(/\D/g,'').length===11&&phoneOk(pi.value))sendB.onclick();};
  sendB.onclick=function(){if(!phoneOk(pi.value)){er.textContent='휴대폰 번호를 확인해 주세요';return;}er.textContent='';sendB.textContent='보내는 중…';
   otpApi({action:'send',phone:pi.value.replace(/\D/g,''),session:SESSION,host:location.hostname}).then(function(r){
