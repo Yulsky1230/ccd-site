@@ -245,6 +245,12 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
       app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">업체를 정하셨군요<br>축하드려요</h1><p class="in-up">이제 매칭 알림은 더 보내지 않을게요<br>청소하시다 궁금한 점은 업체에 바로 물어보세요</p></div>'+(n?'<div class="sc" style="padding-top:32px"><div class="card in-up"><div class="lab">연결된 업체</div>'+cs.map(function(c){return '<div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b><div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call" href="'+tel(c.phone)+'">전화</a></div>';}).join('<div class="sep"></div>')+'</div></div>':'');
       stagger();return;
     }
+    // 12/20 SKY: 업체 0곳 2일째 알림톡 [조금 더 찾아볼게요]/[이번엔 괜찮아요] (시안 kkd-zero-applicant-v1)
+    if(a==='more0'||a==='stop0'){
+      var st0=a==='stop0';
+      app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">'+(st0?'알겠습니다':'계속 찾아볼게요')+'</h1><p class="in-up">'+(st0?'더는 연락드리지 않을게요<br>오래 기다리시게 해서 죄송합니다':'업체가 정해지면 바로<br>알림톡으로 알려 드릴게요')+'</p></div>';
+      stagger();bottom(st0?'<a class="btn sub" href="/50/">다시 신청하기</a>':'<a class="btn" href="'+self()+'">진행 상황 보기</a>');return;
+    }
     if(a==='again'||a==='stop'){
       var stop=a==='stop';
       app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">'+(stop?'알림을 받지 않도록<br>바꿨어요':'맞는 업체가 생기면<br>먼저 알려드릴게요')+'</h1><p class="in-up">'+esc(d.region)+' · '+esc(d.industry)+' 정기청소'+(stop?'':'<br>알림톡으로 바로 안내해 드려요')+'</p></div>';
