@@ -181,7 +181,7 @@ var Q=[
 var ROWS=[
  {keys:['home','area'],edit:'home',text:function(){return a.home+(a.area?' · '+areaText():'');},ready:function(){return has('home');}},
  {keys:['date','time'],edit:'date',text:function(){return dateText(a.date)+(a.time?' · '+timeText():'');},ready:function(){return has('date');}},
- {keys:['addr'],edit:'addr',text:function(){return a.addr+(D.detail?' '+D.detail:'')+(D.name?' · '+D.name+'님':'');},ready:function(){return has('addr');}}
+ {keys:['addr'],edit:'addr',text:function(){return a.addr+(D.detail?' '+D.detail:'');},ready:function(){return has('addr');}}
 ];
 function timeText(){return a.time==='사이청소'?'사이청소 '+D.out.replace(/:00/,'시')+'~'+D.in.replace(/:00/,'시'):a.time;}
 var BANDS=[['10평대 이하','15'],['20평대','25'],['30평대','35'],['40평대','45'],['50평대','55'],['60평대','65'],['70평 이상','']];
@@ -220,11 +220,10 @@ function openPostcode(onPick){var ov=el('div','pcov'),bx=el('div','pcbx'),hd=el(
  .catch(function(){st.textContent='주소 검색을 불러오지 못했어요. 닫고 주소를 직접 입력해 주세요.';D.manual=true;});}
 function addrUI(B,q){var f=el('div','fld'),i=el('input');i.placeholder='주소 검색';i.readOnly=!D.manual;i.value=D.addr||a.addr||'';f.appendChild(i);var sb=btnEl('otpbtn');sb.innerHTML=svg('search');sb.querySelector('svg').style.cssText='width:20px;height:20px;stroke:#8B95A1';f.appendChild(sb);B.appendChild(f);
  var df=el('div','fld');df.style.marginTop='10px';var di=el('input');di.placeholder='동·호수 (선택)';di.maxLength=60;di.value=D.detail||'';df.appendChild(di);B.appendChild(df);
- var nl=el('p','lb');nl.innerHTML='<b style="color:#191F28;font-size:16px">받으실 분 이름</b>';nl.style.marginTop='18px';nl.style.marginBottom='0';B.appendChild(nl);var nf=el('div','fld');nf.style.marginTop='10px';var ni=el('input');ni.autocomplete='name';ni.maxLength=20;ni.placeholder='예) 김크크';ni.value=D.name||'';nf.appendChild(ni);B.appendChild(nf);
  var er=el('p','er');B.appendChild(er);var b=btnEl('btn');b.textContent='확인';
  function search(){if(D.manual){i.readOnly=false;i.focus();return;}openPostcode(function(r){D.addr=r.addr;D.zip=r.zip;i.value=r.addr;er.textContent='';reach('addr_pick');di.focus();});}
- i.onclick=function(){if(!D.manual)search();};sb.onclick=search;i.oninput=function(){D.addr=i.value;D.zip='';er.textContent='';};di.oninput=function(){D.detail=di.value;};di.enterKeyHint='next';di.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();ni.focus();}};ni.oninput=function(){D.name=ni.value;er.textContent='';};ni.onkeydown=function(e){if(e.key==='Enter')b.click();};
- b.onclick=function(){var v=(i.value||'').trim();if(v.length<5){er.textContent='주소를 검색해 주세요';return;}var nm=ni.value.trim();if(!nm){er.textContent='받으실 분 이름을 입력해 주세요';ni.focus();return;}D.addr=v;D.detail=di.value.trim();D.name=nm;set(q,v);};B.appendChild(b);}
+ i.onclick=function(){if(!D.manual)search();};sb.onclick=search;i.oninput=function(){D.addr=i.value;D.zip='';er.textContent='';};di.oninput=function(){D.detail=di.value;};di.onkeydown=function(e){if(e.key==='Enter')b.click();};
+ b.onclick=function(){var v=(i.value||'').trim();if(v.length<5){er.textContent='주소를 검색해 주세요';return;}D.addr=v;D.detail=di.value.trim();set(q,v);};B.appendChild(b);}
 function otpApi(body){if(IS_TEST)return Promise.resolve(body.action==='send'?{ok:true}:{ok:body.code==='000000',token:'TEST',message:'테스트 화면: 000000을 입력하세요'});
  return fetch(CFG.OTP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();}).catch(function(){return {ok:false};});}
 function contactUI(B,q){
@@ -279,7 +278,7 @@ function moveRpc(action,payload){return new Promise(function(res){var id=uuid(),
  window.addEventListener('message',on);var t=setTimeout(function(){end({ok:false,message:'접수 확인이 늦어지고 있어요. 이미 접수됐을 수 있으니 다시 누르지 말고 카카오톡으로 확인해 주세요.'});},45000);
  HTMLFormElement.prototype.submit.call(f);});}
 function payload(){var ks=['utm_source','utm_medium','utm_campaign','utm_content'],att={};ks.forEach(function(k){att[k]=params.get(k)||'';});
- var p={customer:D.name.trim(),phone:D.phone.replace(/\D/g,''),address:a.addr,addressDetail:D.detail||'',postcode:D.zip||'',home:a.home==='빌라·주택'?'주택/빌라':a.home,pets:'',rooms:'',unit:'평',
+ var p={customer:'고객',phone:D.phone.replace(/\D/g,''),address:a.addr,addressDetail:D.detail||'',postcode:D.zip||'',home:a.home==='빌라·주택'?'주택/빌라':a.home,pets:'',rooms:'',unit:'평',
   cleaningTime:a.time,moveOutTime:a.time==='사이청소'?to24(D.out):'',moveInTime:a.time==='사이청소'?to24(D.in):'',area:+a.area,cleaningDate:a.date,
   privacy:true,thirdParty:true,consentVersion:CFG.CONSENT_VERSION,extras:[],livingWindows:0,roomWindows:0,fridge:0,washer:0,ac:0,dishwasher:0,oven:0,ceilingAc:0,wallAc:0,standingAc:0,mold:0,sticker:0,insulation:0,nicotine:0,attribution:att,phoneConfirmed:true,service:'입주·이사청소',idempotencyKey:idemKey};
  return p;}
