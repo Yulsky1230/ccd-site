@@ -167,23 +167,27 @@ function to24(t){var m=t.match(/(오전|오후) (\d+):(\d+)/);var H=+m[2]%12+(m[
 var HOMES=[['아파트','apt'],['빌라·주택','house'],['오피스텔','ofs']];
 var Q=[
  {k:'home',t:'어떤 집을 청소할까요?',ui:function(B,q){var w=el('div','grid g2');HOMES.forEach(function(x){var b=btnEl('ch lf'+(a.home===x[0]?' s':''),svg(x[1])+'<span>'+x[0]+'</span>');b.onclick=function(){b.className+=' s';setTimeout(function(){set(q,x[0]);},150);};w.appendChild(b);});B.appendChild(w);}},
- {k:'area',t:'몇 평인가요?',h:'분양 평수(공급면적) 기준, 대략이면 돼요.',ui:areaUI},
+ {k:'area',t:'몇 평인가요?',h:'분양 평수(공급면적) 기준이에요.',ui:areaUI},
  {k:'date',t:'언제 청소할까요?',h:'모레부터 고를 수 있어요.',ui:dateUI},
  {k:'time',t:'몇 시쯤이 좋을까요?',ui:timeUI},
  {k:'addr',t:'청소할 집 주소를 알려주세요',h:'동·호수는 업체가 정해진 뒤 알려주셔도 돼요.',ui:addrUI},
  {k:'contact',t:'견적 받을 번호를 알려주세요',h:'업체 2곳에만 전달돼요. 광고 문자는 없어요.',ui:contactUI}
 ];
 var ROWS=[
- {keys:['home','area'],edit:'home',text:function(){return a.home+(a.area?' · '+a.area+'평':'');},ready:function(){return has('home');}},
+ {keys:['home','area'],edit:'home',text:function(){return a.home+(a.area?' · '+areaText():'');},ready:function(){return has('home');}},
  {keys:['date','time'],edit:'date',text:function(){return dateText(a.date)+(a.time?' · '+timeText():'');},ready:function(){return has('date');}},
  {keys:['addr'],edit:'addr',text:function(){return a.addr+(D.detail?' '+D.detail:'');},ready:function(){return has('addr');}}
 ];
 function timeText(){return a.time==='사이청소'?'사이청소 '+D.out.replace(/:00/,'시')+'~'+D.in.replace(/:00/,'시'):a.time;}
-function areaUI(B,q){var f=el('div','fld'),i=el('input');i.inputMode='numeric';i.placeholder='32';i.value=a.area||'';f.appendChild(i);f.appendChild(el('b','','평'));B.appendChild(f);
- var chips=el('div','chips');[['원룸·투룸','15'],['20평대','25'],['30평대','34'],['40평 이상','45']].forEach(function(x){var c=btnEl('chip');c.textContent=x[0];c.onclick=function(){i.value=x[1];er.textContent='';[].forEach.call(chips.children,function(z){z.classList.toggle('s',z===c);});};chips.appendChild(c);});B.appendChild(chips);
- var er=el('p','er');B.appendChild(er);var b=btnEl('btn');b.textContent='확인';
- i.oninput=function(){i.value=i.value.replace(/\D/g,'').slice(0,3);er.textContent='';[].forEach.call(chips.children,function(z){z.classList.remove('s');});};i.onkeydown=function(e){if(e.key==='Enter')b.click();};
- b.onclick=function(){var v=parseInt(i.value,10);if(!(v>=3&&v<=200)){er.textContent='평수를 숫자로 입력해 주세요';i.focus();return;}set(q,String(v));};B.appendChild(b);}
+var BANDS=[['10평대 이하','15'],['20평대','25'],['30평대','35'],['40평대','45'],['50평 이상','55']];
+function areaText(){return a.band||a.area+'평';}
+function areaUI(B,q){var w=el('div','grid g2');BANDS.forEach(function(x){var b=btnEl('ch'+(a.band===x[0]?' s':''));b.textContent=x[0];b.onclick=function(){b.className+=' s';setTimeout(function(){a.band=x[0];set(q,x[1]);},150);};w.appendChild(b);});B.appendChild(w);
+ var lk=btnEl('morei','정확한 평수 입력하기');B.appendChild(lk);var box=el('div','');box.style.display=D.exact?'block':'none';B.appendChild(box);
+ lk.onclick=function(){D.exact=!D.exact;box.style.display=D.exact?'block':'none';if(D.exact)i.focus();};
+ var f=el('div','fld'),i=el('input');f.style.marginTop='4px';i.inputMode='numeric';i.placeholder='예) 32';i.value=(a.area&&!a.band)?a.area:'';f.appendChild(i);f.appendChild(el('b','','평'));box.appendChild(f);
+ var er=el('p','er');box.appendChild(er);var b=btnEl('btn');b.textContent='확인';box.appendChild(b);
+ i.oninput=function(){i.value=i.value.replace(/\D/g,'').slice(0,3);er.textContent='';};i.onkeydown=function(e){if(e.key==='Enter')b.click();};
+ b.onclick=function(){var v=parseInt(i.value,10);if(!(v>=3&&v<=200)){er.textContent='평수를 숫자로 입력해 주세요';i.focus();return;}delete a.band;set(q,String(v));};}
 function dateUI(B,q){var min=new Date();min.setHours(0,0,0,0);min.setDate(min.getDate()+2);var max=new Date(min);max.setDate(max.getDate()+120);
  if(!D.month){var base=a.date?new Date(a.date+'T00:00:00'):min;D.month=new Date(base.getFullYear(),base.getMonth(),1);}
  var cal=el('div','cal');var hd=el('div','calh');var pv=btnEl('calnav','‹'),nx=btnEl('calnav','›');var tt=el('b','',D.month.getFullYear()+'년 '+(D.month.getMonth()+1)+'월');hd.appendChild(pv);hd.appendChild(tt);hd.appendChild(nx);cal.appendChild(hd);
