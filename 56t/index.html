@@ -172,7 +172,7 @@ function to24(t){var m=t.match(/(오전|오후) (\d+):(\d+)/);var H=+m[2]%12+(m[
 /* ===== 질문 ===== */
 /* 많이 고르는 것을 엄지가 닿는 오른쪽에 (SKY 12/20) */var HOMES=[['빌라·주택','house'],['아파트','apt'],['오피스텔','ofs']];
 var Q=[
- {k:'home',t:'어떤 집을 청소할까요?',ui:function(B,q){var w=el('div','grid g2');HOMES.forEach(function(x){var b=btnEl('ch lf'+(a.home===x[0]?' s':''),svg(x[1])+'<span>'+x[0]+'</span>');if(x[0]==='오피스텔')b.style.gridColumn='2';b.onclick=function(){b.className+=' s';setTimeout(function(){set(q,x[0]);},150);};w.appendChild(b);});B.appendChild(w);}},
+ {k:'home',t:'어떤 집을 청소할까요?',ui:function(B,q){var w=el('div','grid g2');HOMES.forEach(function(x){var b=btnEl('ch lf'+(a.home===x[0]?' s':''),svg(x[1])+'<span>'+x[0]+'</span>');b.onclick=function(){b.className+=' s';setTimeout(function(){set(q,x[0]);},150);};w.appendChild(b);});B.appendChild(w);}},
  {k:'area',t:'몇 평인가요?',h:'분양 평수(공급면적) 기준이에요.',ui:areaUI},
  {k:'date',t:'언제 청소할까요?',h:'오늘만 빼고 내일부터 고를 수 있어요.',ui:dateUI},
  {k:'time',t:'몇 시쯤이 좋을까요?',ui:timeUI},
