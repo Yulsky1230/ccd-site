@@ -179,9 +179,9 @@ var ROWS=[
  {keys:['addr'],edit:'addr',text:function(){return a.addr+(D.detail?' '+D.detail:'');},ready:function(){return has('addr');}}
 ];
 function timeText(){return a.time==='사이청소'?'사이청소 '+D.out.replace(/:00/,'시')+'~'+D.in.replace(/:00/,'시'):a.time;}
-var BANDS=[['10평대 이하','15'],['20평대','25'],['30평대','35'],['40평대','45'],['50평 이상','55']];
+var BANDS=[['10평대 이하','15'],['20평대','25'],['30평대','35'],['40평대','45'],['50평대','55'],['60평대','65'],['70평 이상','']];
 function areaText(){return a.band||a.area+'평';}
-function areaUI(B,q){var w=el('div','grid g2');BANDS.forEach(function(x){var b=btnEl('ch'+(a.band===x[0]?' s':''));b.textContent=x[0];b.onclick=function(){b.className+=' s';setTimeout(function(){a.band=x[0];set(q,x[1]);},150);};w.appendChild(b);});B.appendChild(w);
+function areaUI(B,q){var w=el('div','grid g2');BANDS.forEach(function(x){var b=btnEl('ch'+(a.band===x[0]?' s':''));b.textContent=x[0];b.onclick=function(){if(!x[1]){D.exact=true;box.style.display='block';i.focus();return;}b.className+=' s';setTimeout(function(){a.band=x[0];set(q,x[1]);},150);};w.appendChild(b);});B.appendChild(w);
  var lk=btnEl('morei','정확한 평수 입력하기');B.appendChild(lk);var box=el('div','');box.style.display=D.exact?'block':'none';B.appendChild(box);
  lk.onclick=function(){D.exact=!D.exact;box.style.display=D.exact?'block':'none';if(D.exact)i.focus();};
  var f=el('div','fld'),i=el('input');f.style.marginTop='4px';i.inputMode='numeric';i.placeholder='예) 32';i.value=(a.area&&!a.band)?a.area:'';f.appendChild(i);f.appendChild(el('b','','평'));box.appendChild(f);
