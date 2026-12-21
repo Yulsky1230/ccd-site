@@ -137,7 +137,7 @@ function renderStart(){
   var OPT=twoTimes(),addr='서울 마포구 월드컵북로 12',park='',POP=-1,shown=false,undoT=null;
   api({vt:'ostats',ind:IND}).then(function(r){if(r&&r.ok&&r.s){POP=r.s.pop;if(shown)drawT();}}).catch(function(){});
   app.innerHTML='';var w=el('div','one');app.appendChild(w);
-  var top=el('div','top');top.appendChild(el('div','ok','✓ 접수됐어요'));top.appendChild(el('h1','','마지막으로,<br>방문 견적 받을 곳을 확인해 주세요'));w.appendChild(top);
+  var top=el('div','top');top.appendChild(el('div','ok','✓ 접수됐어요'));top.appendChild(el('h1','','마지막으로,<br>방문할 곳이 맞나요?'));w.appendChild(top);
   var sc=el('div','sc');w.appendChild(sc);
   var c2=el('div','card');sc.appendChild(c2);
   c2.appendChild(el('div','found','✨ 알려 주신 가게 이름으로 주소를 찾았어요.<br>맞으면 층·호수만 적어 주세요.'));
