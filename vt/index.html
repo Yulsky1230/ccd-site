@@ -254,6 +254,9 @@ function renderC(){
     top.appendChild(el('h1','',esc(s.ind)+' 12곳을 청소하는\n7년차 업체예요'));
     top.appendChild(el('div','badges','<span>✓ 사업자 확인</span><span>✓ 크크디가 고른 업체</span>'));
     var me=el('div','cobox','<div class="bc">명함</div><div><b>'+esc(s.co)+'</b><small>대표 김○○ · 테스트 숫자예요</small></div>');top.appendChild(me);
+    /* 실제로는 바른오더 업체 프로필 값(업력·세금계산서·업종 경험)이 있을 때만 칩을 보여 줌. 시험은 예시 값 */
+    var CO=s.cinfo||{years:7,tax:1,count:12},chs=[];if(CO.years)chs.push(CO.years+'년차');if(CO.tax)chs.push('세금계산서 발행');if(CO.count)chs.push(esc(s.ind)+' '+CO.count+'곳 청소 중');
+    if(chs.length){var cw=el('div','');cw.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-top:10px';chs.forEach(function(t){var c=el('span','',t);c.style.cssText='background:#F2F4F6;color:#4E5968;font-size:13px;font-weight:600;padding:6px 10px;border-radius:8px';cw.appendChild(c);});top.appendChild(cw);}
     sc.appendChild(el('div','gain','<b>방문 견적을 받으면 좋아요</b><p>✓ 현장을 봐야 정확한 가격이 나와요<br>✓ 가격이 더 내려갈 수 있어요<br>✓ 무료예요</p>'));
     sc.appendChild(el('div','lab','편한 시간을 골라 주세요')).style.margin='18px 6px 10px';
     var c3=el('div','card list');var fst=s.slots.filter(function(x){return x>=Date.now()+H2;})[0];s.slots.forEach(function(x){var off=x<Date.now()+H2;var b=el('button','slot'+(off?' off':''),'<span class="d">'+esc(dayLabel(x))+'</span><b>'+esc(hourLabel(x))+'</b><i>'+(off?'지난 시간':x===fst?'<span style="background:#FFF1EB;color:#FF5A1F;font-style:normal;font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px">가장 빨라요</span>':'')+'</i>');b.type='button';if(!off)b.onclick=function(){if(PV){toast('고객님이 보는 화면이에요 (보기만 돼요)');return;}pickSheet(x);};c3.appendChild(b);});
