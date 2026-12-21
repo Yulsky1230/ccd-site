@@ -327,7 +327,7 @@ function render(){if(!O)return;
 }
 
 /* 고객: 위 = 카카오톡 알림톡, 아래 = 진행 상황 페이지 */
-function answered(m){var b=String(m.btn);if(/네, 있어요/.test(b))return !!(O.here||O.hard);if(/맞아요/.test(b))return !claimK();if(/견적 비교/.test(b))return Object.keys(O.cos).some(function(k){return O.cos[k].st==='result';});return false;}
+function answered(m){var b=String(m.btn);if(/네, 있어요/.test(b))return !!(O.here||O.hard);if(/맞아요/.test(b))return !claimK();if(/견적 비교|업체 고르기/.test(b))return Object.keys(O.cos).some(function(k){return O.cos[k].st==='result';});return false;}
 function claimK(){return Object.keys(O.cos).filter(function(k){var c=O.cos[k];return c.claim&&!c.claim.done;})[0];}
 function cust(s){
   s.appendChild(el('div','cap','카카오톡 · 크크디 알림톡'));
@@ -421,18 +421,20 @@ function co(s,k){var c=O.cos[k],first=sorted()[0];
     cant:['이 방문은 취소했어요','다른 지원 업체에 자리를 넘겼어요'],noshow:['노쇼로 기록됐어요','고객님이 업체가 오지 않았다고 하셨어요'],
     canceled:['고객님이 방문 견적을 취소하셨어요',''],refunded:['연결비를 환불해 드렸어요','']}[c.st]||[c.st,''];
   card.appendChild(el('h2','',esc(T[0])));if(T[1])card.appendChild(el('p','mu',esc(T[1])));
-  if(c.st==='result'&&c.res==='yes')card.appendChild(btn('고객에게 전화하기','btn',function(){act({vt:'ocall',k:k},'시험이라 전화는 걸리지 않아요 (통화 기록만 남겨요)');}));
+  if(c.st==='result'&&c.res==='yes'){if(c.contacted)card.appendChild(el('div','stat','계약 안내를 보냈어요 ✓'));else{card.appendChild(btn('계약 안내 문자 보내기','btn',function(){smsSheet(k);}));card.appendChild(btn('고객에게 전화하기 ›','lk',function(){act({vt:'ocontact',k:k,how:'call'},'시험이라 전화는 걸리지 않아요 (연락한 것으로 기록해요)');}));}}
   co2(s,k);
 }
 function co2(s,k){
   var ms=O.msgs.map(function(m,i){m.i=i;return m;}).filter(function(m){return m.to==='b:'+k||m.to==='lab:'+k;});
   s.appendChild(el('div','cap','오더 자동 메시지 · 알림톡'+(ms.length?'':' (아직 없음)')));
-  var lastB=ms.filter(function(m){return m.btn;}).slice(-1)[0],c0=O.cos[k],stOk=c0&&['confirmed','go','applied','ask'].indexOf(c0.st)>=0;
+  var lastB=ms.filter(function(m){return m.btn;}).slice(-1)[0],c0=O.cos[k],stOk=c0&&(['confirmed','go','applied','ask'].indexOf(c0.st)>=0||(c0.res==='yes'&&!c0.contacted));
   ms.slice().reverse().forEach(function(m){var lab=m.to.indexOf('lab:')===0,d=el('div','sys'+(lab?' lab':''));
     d.appendChild(el('div','h',(lab?'LAB 채팅 기록 · ':'바른오더 자동 알림 · ')+esc(fmt(m.at))));d.appendChild(el('div','',esc(m.text)));
     if(m.btn&&m===lastB&&stOk)String(m.btn).split('|').forEach(function(t){d.appendChild(btn(t,'',function(){coBtn(k,t);}));});s.appendChild(d);});
 }
 function coBtn(k,t){var c=O.cos[k];
+  if(t==='계약 안내 문자 보내기'){smsSheet(k);return;}
+  if(t==='고객에게 전화하기'&&c&&c.res==='yes'){act({vt:'ocontact',k:k,how:'call'},'시험이라 전화는 걸리지 않아요 (연락한 것으로 기록해요)');return;}
   if(/전화/.test(t)){act({vt:'ocall',k:k},'시험이라 전화는 걸리지 않아요 (통화 기록만 남겨요)');return;}
   if(t==='출발했어요'){act({vt:'ogo',k:k});return;}
   if(t==='늦어요'){if(c)lateSheet(k,cat(c));return;}
@@ -440,6 +442,9 @@ function coBtn(k,t){var c=O.cos[k];
   if(t==='이 시간에 갈게요'){act({vt:'opay',k:k},'입금 확인됐어요');return;}
   toast('위 오더 카드에서 볼 수 있어요');
 }
+function smsSheet(k){var c=O.cos[k];sheet(function(sh){sh.appendChild(el('h3','','계약 안내 문자'));sh.appendChild(el('p','mu','문자 앱이 열리고 아래 글이 미리 들어가요. 고쳐서 보내셔도 돼요.'));
+  var tx=el('div','nx');tx.style.whiteSpace='pre-line';tx.textContent=O.biz+' 사장님, '+c.name+'입니다. 저희로 정해 주셔서 감사해요.\n견적: '+(c.price||'')+'\n계약서와 첫 청소 날짜를 안내해 드릴게요. 편하실 때 답 주세요.';sh.appendChild(tx);
+  sh.appendChild(btn('문자 앱 열기','btn',function(){act({vt:'ocontact',k:k,how:'sms'},'문자 앱이 열려요 (시험) · 보낸 것으로 기록했어요');}));});}
 function lateSheet(k,at){sheet(function(sh){sh.appendChild(el('h3','','얼마나 늦으세요?'));sh.appendChild(el('p','mu','LAB 채팅에 기록하고, 고객님께는 직접 전화로 알려 주세요.'));
   [10,20,30,60].forEach(function(mn){sh.appendChild(btn('','opt',function(){act({vt:'olate',k:k,min:mn});})).innerHTML='<span>'+(mn===60?'1시간':mn+'분')+'</span><i>'+esc(hour(at+mn*M))+'쯤 도착</i>';});});}
 function cantSheet(k){sheet(function(sh){sh.appendChild(el('h3','','이 방문에 못 가시나요?'));sh.appendChild(el('p','mu','다른 지원 업체에 자리를 넘기고, 고객님께 알려 드려요.'));
