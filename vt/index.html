@@ -280,7 +280,7 @@ function phoneSheet(){
     for(var m=7*60;m<=22*60;m+=30){var o2=el('option','',esc(hourLabel(kms(2026,0,1,Math.floor(m/60),m%60))));o2.value=m;if(m===14*60)o2.selected=true;hs.appendChild(o2);}
     own.appendChild(ds);own.appendChild(hs);i.appendChild(own);
     var ok=btn('','',function(){act({vt:'phone',at:val()},'고객님께 확정 알림톡을 보냈어요');EDIT=false;SEL=[];});ok.style.marginTop='20px';
-    function val(){return Number(ds.value)+Number(hs.value)*60000;}function upd(){ok.textContent=fmt(val())+'로 확정';}ds.onchange=hs.onchange=upd;upd();i.appendChild(ok);
+    function val(){return Number(ds.value)+Number(hs.value)*60000;}function upd(){ok.textContent=ro(fmt(val()))+' 확정';}ds.onchange=hs.onchange=upd;upd();i.appendChild(ok);
     i.appendChild(el('p','hint','고객님께 확정 알림톡이 가요. 주소가 없으면 고객님께 주소를 받아 보내 드려요.')).style.marginTop='12px';});
 }
 function doneSheet(nv){
