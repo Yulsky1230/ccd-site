@@ -152,6 +152,15 @@ input.in.need{box-shadow:inset 0 0 0 2px #FF5A1F;background:#FFF8F5}
 .ck2{width:56px;height:56px;font-size:28px;margin-bottom:20px}
 .dt{font-size:22px;line-height:31px;font-weight:700;letter-spacing:-0.025em}
 .nx1{font-size:15px;line-height:22.5px;color:#6B7684;margin-top:8px}
+/* 주소 화면은 SKY 12/21 '바꾸기 전이 더 나아' → 예전 디자인 유지 */
+.v1 .ts-h{font-size:26px;line-height:normal;font-weight:800;letter-spacing:-.6px;margin:6px 0 0}
+.v1 .ts-sub{color:#8B95A1;line-height:1.5}.v1 .ts-st{font-weight:700}
+.v1 .ts-f{margin-top:30px}.v1 .ts-f label{font-weight:600;color:#8B95A1;margin-bottom:6px}
+.v1 .ts-v,.v1 .ts-in{min-height:0;padding:10px 0;border-bottom-width:1.5px}
+.v1 .ts-v span,.v1 .ts-in{font-size:18px;line-height:normal}.v1 .ts-v em{font-size:14px;font-weight:600}
+.ts-bt{padding:12px 20px 22px}.ts-bt .btn{height:auto;padding:15px;border-radius:14px;font-size:16px;font-weight:700}
+.ts-bt .btn:disabled{background:#FFD3C2;opacity:1}
+.sm.pick{background:#FF5A1F;color:#fff;padding:10px 16px;font-size:14px}
 </style>
 </head>
 <body>
@@ -221,7 +230,7 @@ function renderStart(){
     if(n===1)s1(nw);if(n===2)s2(nw);if(n===3)s3(nw);
     pane.innerHTML='';pane.appendChild(nw);requestAnimationFrame(function(){nw.classList.add('on');});window.scrollTo(0,0);}
   function head(nw,st,h,sub){if(st)nw.appendChild(el('div','ts-st',st));nw.appendChild(el('h1','ts-h',h));if(sub)nw.appendChild(el('p','ts-sub',sub));}
-  function s1(nw){
+  function s1(nw){nw.classList.add('v1');
     head(nw,'접수됐어요 · 3가지만 확인할게요','주소를 확인해 주세요',found()+(a2v?'':' 층·호수만 적어 주세요.'));
     var f1=el('div','ts-f');f1.appendChild(el('label','','주소'));
     var adv=el('button','ts-v','<span>'+esc(a1v)+'</span><em>변경</em>');adv.type='button';f1.appendChild(adv);
@@ -231,7 +240,7 @@ function renderStart(){
     var a2=el('input','ts-in');a2.placeholder='예: 2층 201호';a2.value=a2v;f2.appendChild(a2);nw.appendChild(f2);
     function upd(){a1v=a1.value.trim();a2v=a2.value.trim();go.disabled=!(a1v&&a2v);}
     a1.oninput=a2.oninput=upd;a2.onkeydown=function(e){if(e.key==='Enter'&&!go.disabled)go.onclick();};
-    go.textContent=a2v?'이 주소가 맞아요':'다음';bt.style.display='block';go.onclick=function(){upd();if(go.disabled)return;show(2);};upd();
+    go.textContent=a2v?'맞아요':'다음';bt.style.display='block';go.onclick=function(){upd();if(go.disabled)return;show(2);};upd();
     if(!a2v)setTimeout(function(){a2.focus();},350);}
   function s2(nw){bt.style.display='none';
     head(nw,'2/3','방문 견적, 언제가 편하세요?','무료예요 · 5분이면 끝나요\n알려 주신 내용은 업체가 미리 알고 와요.\n현장만 잠깐 보고 바로 가요.');nw.querySelector('.ts-sub').style.whiteSpace='pre-line';
@@ -319,7 +328,7 @@ function cust(s){
   if(!ms.length)kk.appendChild(el('div','none','아직 받은 알림톡이 없어요'));
   ms.forEach(function(m){var b=el('div','bub'+(seen[m.i]?'':' new'));b.appendChild(el('div','h','알림톡 도착'));
     b.appendChild(el('div','x',esc(m.text)));
-    if(m.btn){var bt=el('div','bt');String(m.btn).split('|').forEach(function(t){bt.appendChild(btn(t,'',function(){custBtn(t,m);}));});b.appendChild(bt);}
+    if(m.btn){var bt=el('div','bt');String(m.btn).split('|').forEach(function(t){bt.appendChild(btn(t==='견적 비교해 보기'?'업체 고르기':t,'',function(){custBtn(t,m);}));});b.appendChild(bt);}
     b.appendChild(el('div','tm',esc(fmt(m.at))+(m.held?' · 밤이라 아침 9시에 보내요':'')));kk.appendChild(b);});
   setTimeout(function(){kk.scrollTop=kk.scrollHeight;},0);
   s.appendChild(el('div','cap','진행 상황 페이지'));
@@ -330,20 +339,22 @@ function cust(s){
   var list=sorted(),ask=Object.keys(O.cos).filter(function(k){return O.cos[k].st==='ask';});
   if(!list.length&&!ask.length){c.appendChild(el('h2','','업체를 찾고 있어요'));c.appendChild(el('p','mu',esc(fmt(O.T))+' 방문 견적이에요.<br>정해지면 알림톡으로 바로 알려 드려요.'));}
   else{var anyV=list.some(function(k){return O.cos[k].st==='visited';}),picked=list.some(function(k){return O.cos[k].res==='yes';});
-    c.appendChild(el('h2','',picked?'업체를 정했어요':anyV?'마음에 드는 곳만 고르세요':list.length>=2?'방문 견적 일정 2곳':'방문 견적 일정'));
+    var pk=list.filter(function(k){return O.cos[k].res==='yes';})[0];
+    if(pk){c.appendChild(el('h2','',esc(O.cos[pk].name)+'로 정했어요 ✓'));c.appendChild(el('p','',esc(O.cos[pk].name)+'가 오늘 안에 계약 안내 문자를 드려요.'));c.appendChild(el('p','mu','다른 업체에는 크크디가 알렸어요. 따로 연락 오지 않아요.'));}
+    else c.appendChild(el('h2','',picked?'업체를 정했어요':anyV?'마음에 드는 곳만 고르세요':list.length>=2?'방문 견적 일정 2곳':'방문 견적 일정'));
     if(anyV&&!picked)c.appendChild(el('p','mu','나머지 업체에는 크크디가 대신 알려 드려요. 따로 연락하지 않으셔도 돼요.'));
-    list.forEach(function(k){var x=O.cos[k],r=el('div','row'),at=cat(x),eta=at+(x.late?x.late.min*M:0);
+    list.forEach(function(k){if(pk)return;var x=O.cos[k],r=el('div','row'),at=cat(x),eta=at+(x.late?x.late.min*M:0);
       var st={confirmed:'정해졌어요',go:'출발했어요 · '+hour(eta)+'쯤 도착',visited:'견적: '+(x.price||'확인 중'),result:{yes:'이 업체로 정했어요',think:'조금 더 보기로 했어요',no:'이번엔 안 하기로 했어요',other:'다른 업체로 정했어요 · 크크디가 알려 드렸어요'}[x.res]||''}[x.st]||'';
       if(x.late&&(x.st==='confirmed'||x.st==='go'))st=(x.late.min===60?'1시간':x.late.min+'분')+'쯤 늦어요 · '+hour(eta)+'쯤 도착';
       if(x.arrivedAt&&x.st!=='visited'&&x.st!=='result')st='도착했어요';
       var info=el('div','');info.appendChild(el('div','nm',esc(x.name)));info.appendChild(el('div','st'+(x.late?' o':''),esc(st)));
       if(x.st==='confirmed'||x.st==='go'){info.appendChild(btn(x.name+'에 전화하기','sm',function(){toast('시험이라 전화는 걸리지 않아요');}));
         if(now()>=eta+20*M&&!x.arrivedAt)info.appendChild(btn('업체가 안 왔어요 ›','lk',function(){act({vt:'onoshow',k:k});}));}
-      if(x.st==='visited'){info.appendChild(btn('이 업체로 할게요','sm',function(){act({vt:'oresult',k:k,r:'yes'},'다른 업체에는 크크디가 알려 드렸어요');}));}
+      if(x.st==='visited'){info.appendChild(btn('이 업체로 할게요','sm pick',function(){act({vt:'oresult',k:k,r:'yes'},'다른 업체에는 크크디가 알려 드렸어요');}));}
       r.appendChild(el('div','tm',esc(hour(at))));r.appendChild(info);c.appendChild(r);});
     ask.forEach(function(k){var x=O.cos[k],r=el('div','row');r.appendChild(el('div','tm','시간 고르기'));var info=el('div','');info.appendChild(el('div','nm',esc(x.name)));
       x.opts.forEach(function(t,i){info.appendChild(btn((i?'② ':'① ')+fmt(t),'sm',function(){act({vt:'opick',k:k,t:t},'정해졌어요. 업체에도 알렸어요');}));});r.appendChild(info);c.appendChild(r);});
-    c.appendChild(el('div','kv','<span>주소</span><em>'+esc(O.addr+' '+O.addr2)+'</em>'));}
+  }
   var busyCo=Object.keys(O.cos).some(function(k){return ['go','visited','result'].indexOf(O.cos[k].st)>=0;});
   if(!busyCo)s.appendChild(btn('방문 견적 취소 ›','lk',function(){sheet(function(sh){sh.appendChild(el('h3','','방문 견적을 취소할까요?'));
     sh.appendChild(el('p','mu','직접 보고 내는 견적이 가장 정확해요. 방문 견적은 무료예요.'));
