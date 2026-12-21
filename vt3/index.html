@@ -79,7 +79,7 @@ select.in{width:100%;border:0;background:#F2F4F6;border-radius:12px;padding:14px
 input.in.need{box-shadow:inset 0 0 0 2px #FF5A1F;background:#FFF8F5}
 .pick i{font-size:24px;color:#B0B8C1;font-weight:600}
 .found{font-size:13.5px;line-height:1.55;color:#4E5968;background:#F9FAFB;border-radius:12px;padding:10px 12px;margin-bottom:12px}
-.adv{font-size:17px;font-weight:700;padding:4px 2px}
+.adv{display:flex;align-items:center;gap:12px;width:100%;border:0;background:#F2F4F6;border-radius:12px;padding:15px 14px;cursor:pointer;text-align:left;font-family:inherit}.adv span{flex:1;font-size:16px;font-weight:700;color:#191F28}.adv em{font-style:normal;font-size:14px;font-weight:700;color:#4E5968;flex:none}.adv:active{background:#E5E8EB}
 .step2{opacity:0;transform:translateY(12px);transition:opacity .45s,transform .45s}.step2.on{opacity:1;transform:none}
 .bd{font-style:normal;display:inline-block;margin-left:6px;background:#FFF1EB;color:#FF5A1F;font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:6px}
 .done{position:fixed;inset:0;background:#fff;z-index:50;display:flex;align-items:center;justify-content:center}
@@ -141,9 +141,10 @@ function renderStart(){
   var sc=el('div','sc');w.appendChild(sc);
   var c2=el('div','card');sc.appendChild(c2);
   c2.appendChild(el('div','found','✨ 알려 주신 가게 이름으로 주소를 찾았어요.<br>맞으면 층·호수만 적어 주세요.'));
-  var adv=el('div','adv',esc(addr));c2.appendChild(adv);
+  // 주소 = 회색 한 줄 카드 + 오른쪽 '변경' (카드 전체를 눌러도 변경)
+  var adv=el('button','adv','<span>'+esc(addr)+'</span><em>변경</em>');adv.type='button';c2.appendChild(adv);
   var a1=el('input','in');a1.value=addr;a1.style.display='none';c2.appendChild(a1);
-  var chg=btn('주소 바꾸기 ›','lk',function(){adv.style.display='none';chg.style.display='none';a1.style.display='block';a1.focus();a1.select();});c2.appendChild(chg);
+  adv.onclick=function(){adv.style.display='none';a1.style.display='block';a1.focus();a1.select();};
   var a2=el('input','in');a2.placeholder='층·호수 (예: 2층 201호)';c2.appendChild(a2);
   // 장소 검색 결과에 층·호수까지 있으면 미리 채우고 바로 시간 버튼 (시험: ?fl=2층%20201호)
   var FL=Q.get('fl')||'';if(FL){a2.value=FL;c2.firstChild.innerHTML='✨ 알려 주신 가게 이름으로 주소와 층·호수를 찾았어요.<br>맞으면 바로 시간을 골라 주세요.';}
