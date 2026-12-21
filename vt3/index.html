@@ -119,6 +119,39 @@ input.in.need{box-shadow:inset 0 0 0 2px #FF5A1F;background:#FFF8F5}
 .nx1{margin-top:14px;font-size:15px;line-height:1.6;color:#6B7684}.sl{font-size:13px;font-weight:700;color:#8B95A1;margin:16px 0 2px}.cr{display:flex;flex-wrap:wrap}.cr .chip{margin:8px 6px 0 0}.chip.on{background:#191F28;color:#fff;box-shadow:none}
 .chip{display:inline-block;border:0;background:#F2F4F6;border-radius:10px;padding:9px 12px;font-weight:700;font-size:14px;margin:8px 6px 0 0;cursor:pointer;color:#4E5968}
 .chip.on{background:#FFF1EB;color:#FF5A1F;box-shadow:inset 0 0 0 1.5px #FF5A1F}
+/* ===== 토스 디자인 규칙(TDS 공개 값) 맞춤 — 색은 크크디(#FF5A1F, 회색 #191F28~#F9FAFB) =====
+   제목 T3 22/31 700 · 본문 T5 17/25.5 · 보조 T6 15/22.5 · 캡션 T7 13/19.5 · 좌우 24 · 리스트 행 세로 16 · 하단 버튼 56 높이 r16 · 시트 위 r24 */
+.ts,.sheet,.done{letter-spacing:-0.02em;-webkit-font-smoothing:antialiased}
+.ts{padding:56px 24px 120px}
+.ts-st{font-size:13px;line-height:19.5px;font-weight:600;color:#8B95A1;margin:0}
+.ts-h{font-size:22px;line-height:31px;font-weight:700;letter-spacing:-0.025em;margin:4px 0 0}
+.ts-sub{font-size:15px;line-height:22.5px;color:#6B7684;margin:8px 0 0}
+.ts-f{margin-top:32px}.ts-f label{font-size:13px;line-height:19.5px;font-weight:500;color:#6B7684;margin-bottom:4px}
+.ts-v,.ts-in{min-height:52px;padding:12px 0;border-bottom:2px solid #E5E8EB}
+.ts-v span,.ts-in{font-size:17px;line-height:25.5px;font-weight:600}
+.ts-v em{font-size:15px;font-weight:500;color:#6B7684}
+.ts-list{margin:20px -24px 0}
+.ts-row{background:none;border-radius:0;padding:16px 24px;margin:0}
+.ts-row:active{background:#F9FAFB}
+.ts-row b{font-size:17px;line-height:25.5px;font-weight:600;letter-spacing:-0.02em}
+.ts-row small{font-size:13px;line-height:19.5px;font-weight:500;color:#8B95A1;margin-top:2px}
+.ts-row i{color:#B0B8C1;font-size:20px}
+.ts-other{font-size:15px;line-height:22.5px;font-weight:500;color:#6B7684;margin:16px auto 0}
+.ts-note{font-size:13px;line-height:19.5px;color:#8B95A1}
+.ts-bt{padding:12px 24px calc(16px + env(safe-area-inset-bottom))}
+.ts-bt .btn,.sheet .btn{height:56px;padding:0 20px;border-radius:16px;font-size:17px;font-weight:600;letter-spacing:-0.02em}
+.ts-bt .btn:disabled{background:#FF5A1F;opacity:.3}
+.sheet .btn.gray{background:#F2F4F6;color:#4E5968;margin-top:8px}
+.sheet{border-radius:24px 24px 0 0;padding:28px 24px calc(16px + env(safe-area-inset-bottom))}
+.sheet h3{font-size:20px;line-height:29px;font-weight:700;letter-spacing:-0.025em;margin:0 0 4px}
+.sheet .ts-list{margin:12px -24px 4px}
+.sheet .chip{height:36px;padding:0 14px;border-radius:18px;font-size:15px;font-weight:600}
+.sheet .chip.on{background:#191F28;color:#fff;box-shadow:none}
+.ts-pg{padding:10px 24px 10px 12px}.ts-pg i{height:3px}
+.done .dc{padding:24px}
+.ck2{width:56px;height:56px;font-size:28px;margin-bottom:20px}
+.dt{font-size:22px;line-height:31px;font-weight:700;letter-spacing:-0.025em}
+.nx1{font-size:15px;line-height:22.5px;color:#6B7684;margin-top:8px}
 </style>
 </head>
 <body>
@@ -198,7 +231,7 @@ function renderStart(){
     var a2=el('input','ts-in');a2.placeholder='예: 2층 201호';a2.value=a2v;f2.appendChild(a2);nw.appendChild(f2);
     function upd(){a1v=a1.value.trim();a2v=a2.value.trim();go.disabled=!(a1v&&a2v);}
     a1.oninput=a2.oninput=upd;a2.onkeydown=function(e){if(e.key==='Enter'&&!go.disabled)go.onclick();};
-    go.textContent=a2v?'맞아요':'다음';bt.style.display='block';go.onclick=function(){upd();if(go.disabled)return;show(2);};upd();
+    go.textContent=a2v?'이 주소가 맞아요':'다음';bt.style.display='block';go.onclick=function(){upd();if(go.disabled)return;show(2);};upd();
     if(!a2v)setTimeout(function(){a2.focus();},350);}
   function s2(nw){bt.style.display='none';
     head(nw,'2/3','방문 견적, 언제가 편하세요?','무료예요 · 5분이면 끝나요\n알려 주신 내용은 업체가 미리 알고 와요.\n현장만 잠깐 보고 바로 가요.');nw.querySelector('.ts-sub').style.whiteSpace='pre-line';
