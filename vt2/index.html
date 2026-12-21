@@ -573,11 +573,16 @@ function renderPref(){app.innerHTML='';app.appendChild(hd());var LV=Q.get('live'
   function lab(b0,h,m){return dayLabel(b0)+' '+hourLabel(kms(2026,0,1,h,m||0));}
   var first=days[0];
   var sc=el('div','sc');
-  var top=el('div','top');top.appendChild(el('div','eyebrow','문의 완료 화면 (시험)'));top.appendChild(el('h1','','방문 견적,\n이때 괜찮으세요?'));app.appendChild(top);
+  var top=el('div','top');top.appendChild(el('div','eyebrow','✓ 접수됐어요'));top.appendChild(el('h1','','마지막으로,\n방문 견적 때를 확인해 주세요'));app.appendChild(top);
   var card=el('div','card');card.style.cssText='padding:26px 22px;text-align:center';
   card.appendChild(el('div','','<div style="font-size:30px;font-weight:800;letter-spacing:-.5px;color:#191F28;line-height:1.3">'+esc(dayLabel(first))+'<br>오후 12시</div>'));
   card.appendChild(el('p','hint','방문 견적은 무료예요. 직접 보면 가격이 더 내려갈 수 있어요.')).style.cssText='margin:12px 0 22px;color:#6B7684;font-size:15px;line-height:1.5';
-  var ok=btn('이 시간으로 할게요','',function(){go(dk(first),tm(first,12));});card.appendChild(ok);
+  /* 주소: 문의 때 받은 구·업체명으로 미리 채움(시험은 예시), 고객은 층·호수만 */
+  var GU=Q.get('gu')||'마포구',BIZ=Q.get('biz')||'시험카페';
+  var ad=el('div','');ad.style.cssText='text-align:left;background:#F9FAFB;border-radius:14px;padding:14px 16px;margin:0 0 16px';
+  ad.innerHTML='<div style="font-size:13px;color:#6B7684;font-weight:600">방문할 주소가 맞나요?</div><div style="font-size:16px;font-weight:700;color:#191F28;margin:4px 0 10px;line-height:1.4">서울 '+esc(GU)+' 월드컵북로 12<br><span style="font-weight:500;color:#6B7684;font-size:14px">'+esc(BIZ)+'</span></div>';
+  var fl=el('input','');fl.placeholder='층·호수 (예: 2층 201호)';fl.style.cssText='width:100%;box-sizing:border-box;border:1.5px solid #E5E8EB;border-radius:12px;padding:13px 14px;font:inherit;font-size:16px;background:#fff';ad.appendChild(fl);card.appendChild(ad);
+  var ok=btn('이 시간으로 할게요','',function(){if(!fl.value.trim()){toast('층·호수를 적어 주세요');fl.focus();return;}go(dk(first),tm(first,12));});card.appendChild(ok);
   var ot=el('button','','다른 시간이 좋아요 ›');ot.type='button';ot.style.cssText='display:block;margin:16px auto 0;background:none;border:0;color:#6B7684;font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-decoration:underline';
   ot.onclick=function(){openSheet(function(i){i.appendChild(el('h2','','다른 시간'));
     var opts=[[days[1]||first,12,0],[first,15,0],[first,18,0]];
@@ -589,7 +594,13 @@ function renderPref(){app.innerHTML='';app.appendChild(hd());var LV=Q.get('live'
       own.appendChild(ds);own.appendChild(hs);j.appendChild(own);
       var ok2=btn('이 시간으로 정하기','',function(){var b0=Number(ds.value),mm2=Number(hs.value);closeSheet();go(dk(b0),tm(b0,Math.floor(mm2/60),mm2%60));});ok2.style.marginTop='16px';j.appendChild(ok2);});};
     i.appendChild(dt);});};
-  card.appendChild(ot);sc.appendChild(card);
+  card.appendChild(ot);
+  var cx=el('button','','방문 견적 취소 ›');cx.type='button';cx.style.cssText='display:block;margin:10px auto 0;background:none;border:0;color:#B0B8C1;font:inherit;font-size:14px;cursor:pointer';
+  cx.onclick=function(){openSheet(function(i){i.appendChild(el('h2','','방문 견적을 취소할까요?'));
+    var ul=el('div','');ul.style.cssText='margin:6px 0 18px;font-size:16px;line-height:1.7;color:#333D4B';ul.innerHTML='· 직접 보고 내는 정확한 견적을 못 받아요<br>· 가격이 더 내려갈 기회가 사라져요<br>· 방문 견적은 무료예요';i.appendChild(ul);
+    i.appendChild(btn('방문 견적 계속 받을게요','',function(){closeSheet();}));
+    var cc=btn('그래도 취소할게요','gray',function(){closeSheet();app.innerHTML='';app.appendChild(hd());var d=el('div','sc');d.appendChild(el('div','card','<div style="padding:30px 22px;text-align:center"><div style="font-size:22px;font-weight:800;color:#191F28;line-height:1.4">방문 견적을 취소했어요</div><p style="color:#6B7684;font-size:15px;line-height:1.5;margin:10px 0 0">업체가 연결되면 전화로 편한 때를 정해 드려요.<br>마음이 바뀌면 알림톡에서 다시 정할 수 있어요.</p></div>'));app.appendChild(d);});cc.style.marginTop='10px';i.appendChild(cc);});};
+  card.appendChild(cx);sc.appendChild(card);
   sc.appendChild(el('p','hint','두 업체가 되도록 같은 날 와서, 한 번에 비교할 수 있게 할게요.'));
   if(LV)sc.appendChild(el('p','hint','실제 폰 시험 · 고객 알림은 010-2681-3292로 문자가 가요'));app.appendChild(sc);}
 function stepText(s){
