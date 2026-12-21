@@ -114,7 +114,7 @@ function kkdVtAct_(p) {
     };
     // SKY 12/21 v10: 바른오더 LAB 채팅 입금 확인 카드에서 업체가 방문 시간 2개(필수) + [고객에게 보내기] 하나 → 고객 알림톡 한 통
     st.stage = 'pre'; st.gu = String(p.gu || '마포구').slice(0, 10); st.cphone = '010-1234-5678(테스트)';
-    kkdVtMsg_(st, 'b', '입금이 확인됐어요. 고객 정보가 왔어요.\n\n■ 고객사: ' + st.biz + ' (' + st.ind + ')\n■ 지역: ' + st.gu + '\n\n방문 견적 시간 2개를 골라 고객에게 보내 주세요.', '방문 시간 보내기');
+    kkdVtMsg_(st, 'b', '입금이 확인됐어요. 고객 정보가 왔어요.\n\n■ 고객사: ' + st.biz + ' (' + st.ind + ')\n■ 지역: ' + st.gu + '\n\n방문 견적 시간 3개를 골라 고객에게 보내 주세요.', '방문 시간 보내기');
     kkdVtSave_(st);
     return { ok: true, st: st };
   }
