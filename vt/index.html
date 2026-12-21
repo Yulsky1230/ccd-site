@@ -214,8 +214,8 @@ function renderC(){
       if(late&&!late.ok)btns.push(btn('괜찮아요','',function(){act({vt:'lateok'},'업체에 전해 드렸어요');}));
     }
   }else if(s.stage==='proposed'&&live.length){
-    top.appendChild(el('h1','','편한 시간을\n골라 주세요'));
-    top.appendChild(el('div','mu',esc(s.co)+' 업체가 방문 견적 시간을 보냈어요.'));
+    top.appendChild(el('h1','','방문 견적 시간을\n하나만 골라 주세요'));
+    top.appendChild(el('div','mu','정확한 견적을 드리려고 '+esc(s.co)+' 업체가 보낸 시간이에요. 방문 견적은 무료예요.'));
     var c3=el('div','card list');s.slots.forEach(function(x){var off=x<Date.now()+H2;var b=el('button','slot'+(off?' off':''),'<span class="d">'+esc(dayLabel(x))+'</span><b>'+esc(hourLabel(x))+'</b><i>'+(off?'지난 시간':'')+'</i>');b.type='button';if(!off)b.onclick=function(){pickSheet(x);};c3.appendChild(b);});
     sc.appendChild(c3);var o=el('button','link','다른 시간이 좋아요');o.type='button';o.onclick=function(){act({vt:'other'},'업체가 전화로 정해 드려요');};sc.appendChild(o);
   }else if(s.stage==='proposed'||s.stage==='other'){
@@ -259,9 +259,11 @@ function recChips(ind){var r=REC[ind]||['',[10,14,18]],out=[],t=kst(Date.now());
   for(var dd=0;dd<5&&out.length<6;dd++){var base=kms(t.y,t.mo,t.d+dd,0);var wd=kst(base).wd;if(wd===0)continue;
     r[1].forEach(function(h){var ms=base+Math.floor(h)*3600000+(h%1?1800000:0);if(ms>=Date.now()+H2&&out.length<6)out.push(ms);});}
   return{hint:r[0],list:out};}
-var SEL=[],EDIT=false;
+var SEL=[],EDIT=false,SELTOUCH=false;
 function slotPicker(sc){
-  var c=el('div','card');c.appendChild(el('div','lab','방문 견적 시간 고르기 (최대 3개)'));var rc=recChips(ST.ind);if(rc.hint)c.appendChild(el('p','hint',esc(rc.hint)));
+  var c=el('div','card');c.appendChild(el('div','lab','방문 가능한 시간 2~3개'));var rc=recChips(ST.ind);
+  /* 토스식: 추천 시간 2개(되도록 다른 날)를 미리 골라 둠 → 맞으면 바로 보내기 */
+  if(!SELTOUCH&&!SEL.length&&rc.list.length){var f=rc.list[0],s2=rc.list.filter(function(x){return dayLabel(x)!==dayLabel(f);})[0]||rc.list[1];SEL=[f];if(s2)SEL.push(s2);}if(rc.hint)c.appendChild(el('p','hint',esc(rc.hint)));
   var ch=el('div','chips');rc.list.forEach(function(ms){var on=SEL.indexOf(ms)>=0;var b=el('button','chip tm'+(on?' on':''),'<small>'+esc(dayLabel(ms))+'</small>'+esc(hourLabel(ms)));b.type='button';
     b.onclick=function(){toggle(ms);};ch.appendChild(b);});c.appendChild(ch);
   // 직접 고르기
@@ -273,7 +275,7 @@ function slotPicker(sc){
   if(SEL.length){var pk=el('div','picked');SEL.slice().sort(function(a,b){return a-b;}).forEach(function(ms,i){var r=el('div','row',esc('①②③'.charAt(i)+' '+fmt(ms)));var x=el('button','','빼기');x.type='button';x.onclick=function(){toggle(ms);};r.appendChild(x);pk.appendChild(r);});c.appendChild(pk);}
   sc.appendChild(c);
 }
-function toggle(ms){var i=SEL.indexOf(ms);if(i>=0)SEL.splice(i,1);else{if(SEL.length>=3){toast('3개까지 보낼 수 있어요');return;}SEL.push(ms);}render();}
+function toggle(ms){SELTOUCH=true;var i=SEL.indexOf(ms);if(i>=0)SEL.splice(i,1);else{if(SEL.length>=3){toast('3개까지 보낼 수 있어요');return;}SEL.push(ms);}render();}
 function phoneSheet(){
   openSheet(function(i){i.appendChild(el('h2','','통화로 정한 시간을\n알려 주세요'));var own=el('div','own'),ds=el('select'),hs=el('select'),t=kst(Date.now());
     for(var d=0;d<14;d++){var b0=kms(t.y,t.mo,t.d+d,0);var o=el('option','',esc(dayLabel(b0)));o.value=b0;ds.appendChild(o);}
@@ -311,10 +313,10 @@ function renderB(){
     if(!s.go){var dn=el('button','link','방문 견적 마쳤어요');dn.type='button';dn.onclick=function(){doneSheet(false);};sc.appendChild(dn);}
   }else if(picking){
     top.appendChild(el('h1','',s.stage==='other'?'고객님이 다른 시간을 원해요.\n전화로 정해 주세요':s.expired&&s.stage==='proposed'?'보낸 시간이 다 지났어요.\n전화로 정해 주세요':'방문 견적 시간을\n보내 주세요'));
-    top.appendChild(el('div','mu',s.stage==='other'||s.expired?'통화로 정했으면 [통화로 이미 정했어요]를 눌러 주세요.':'고객님이 한 번에 고를 수 있게 1~3개 보내 주세요.'));
+    top.appendChild(el('div','mu',s.stage==='other'||s.expired?'통화로 정했으면 [통화로 이미 정했어요]를 눌러 주세요.':'추천 시간을 미리 골라 뒀어요. 맞으면 바로 보내 주세요.'));
     slotPicker(sc);sc.appendChild(info);
     var nv=el('button','link','방문 없이 견적을 드렸어요');nv.type='button';nv.onclick=function(){doneSheet(true);};sc.appendChild(nv);
-    var send=btn(SEL.length?'고객님께 시간 '+SEL.length+'개 보내기':'보낼 시간을 골라 주세요','',function(){act({vt:'propose',slots:SEL.slice().sort().join(',')},'고객님께 보냈어요');EDIT=false;SEL=[];});send.disabled=!SEL.length;btns.push(send);
+    var send=btn(SEL.length>=2?'고객님께 시간 '+SEL.length+'개 보내기':SEL.length?'1개 더 골라 주세요':'시간을 2개 이상 골라 주세요','',function(){act({vt:'propose',slots:SEL.slice().sort().join(',')},'고객님께 보냈어요');EDIT=false;SEL=[];SELTOUCH=false;});send.disabled=SEL.length<2;btns.push(send);
     btns.push(btn('통화로 이미 정했어요','sub',phoneSheet));
   }else if(s.stage==='proposed'){
     top.appendChild(el('h1','','고객님이 시간을\n고르는 중이에요'));
