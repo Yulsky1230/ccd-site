@@ -85,8 +85,9 @@ input.in.need{box-shadow:inset 0 0 0 2px #FF5A1F;background:#FFF8F5}
 .done{position:fixed;inset:0;background:#fff;z-index:50;display:flex;align-items:center;justify-content:center}
 .done .dc{text-align:center;padding:24px;width:100%;max-width:400px}
 .ck2{width:64px;height:64px;border-radius:50%;background:#FF5A1F;color:#fff;font-size:34px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
-.dt{font-size:26px;font-weight:800;line-height:1.4;letter-spacing:-.5px}.done p{color:#6B7684;font-size:15px;margin:10px 0 22px}
+.dt{font-size:26px;font-weight:800;line-height:1.4;letter-spacing:-.5px}.done p{color:#6B7684;font-size:15px;margin:10px 0 24px}
 .pb{height:4px;background:#F2F4F6;border-radius:2px;overflow:hidden;margin:0 40px}.pb i{display:block;height:100%;width:0;background:#191F28;transition:width 5s linear}
+.nx{text-align:left;background:#F9FAFB;border-radius:16px;padding:16px 18px;margin:0 0 22px}.nx b{display:block;font-size:13px;color:#8B95A1;font-weight:700;margin-bottom:8px}.nx div{display:flex;gap:10px;font-size:14.5px;line-height:1.5;color:#4E5968;padding:4px 0}.nx span{flex:none;width:20px;height:20px;border-radius:50%;background:#E5E8EB;color:#4E5968;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
 .lk2{background:none;border:0;margin-top:18px;font-size:15px;font-weight:700;color:#4E5968;padding:10px 20px;cursor:pointer}
 .bf{margin:0 6px 14px}.bf div{font-size:15px;font-weight:600;color:#4E5968;padding:3px 0;display:flex;align-items:center;gap:8px}.bf i{font-style:normal;color:#0A8A4A;font-weight:900}
 .ts-pg{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;gap:4px;padding:8px 24px 8px 12px;background:#fff;max-width:480px;margin:0 auto}.ts-pg .bk{width:28px;font-size:26px;font-weight:400;color:#191F28;cursor:pointer;line-height:1;flex:none}
@@ -199,12 +200,12 @@ function renderStart(){
     var ls=el('div','ts-list');nw.appendChild(ls);
     [['yes','가능해요'],['no','어려워요']].forEach(function(o){var b=el('button','ts-row','<div><b>'+o[1]+'</b></div><i>›</i>');b.type='button';b.onclick=function(){park=o[0];done();};ls.appendChild(b);});}
   function done(){var t=SEL.t;
-    var ov=el('div','done');ov.innerHTML='<div class="dc"><div class="ck2">✓</div><div class="dt">'+esc(fmt(t))+'로<br>정했어요</div><p>업체가 정해지면 알림톡으로 알려 드려요.</p><div class="pb"><i></i></div></div>';
+    var ov=el('div','done');ov.innerHTML='<div class="dc"><div class="ck2">✓</div><div class="dt">'+esc(fmt(t))+'로<br>정했어요</div><p>이제 기다리시면 돼요.</p><div class="nx"><b>다음에 이렇게 돼요</b><div><span>1</span>업체가 정해지면 카카오톡으로 업체 이름과 번호를 알려 드려요</div><div><span>2</span>전날 저녁 6시에 한 번 더 확인해 드려요</div><div><span>3</span>그날 업체가 찾아가 무료로 견적을 드려요</div></div><div class="pb"><i></i></div></div>';
     var ch=btn('바꾸기','lk2',function(){clearTimeout(undoT);ov.remove();show(2,true);});ov.querySelector('.dc').appendChild(ch);document.body.appendChild(ov);
     requestAnimationFrame(function(){ov.querySelector('.pb i').style.width='100%';});
     undoT=setTimeout(function(){ch.remove();
       api({vt:'onew',at:t,opt:SEL.opt,addr:a1v,addr2:a2v,park:park,biz:'시험카페',ind:IND,gu:'마포구'}).then(function(r){
-        if(!r.ok){ov.remove();toast(r.error||'다시 시도해 주세요');return;}document.body.style.background='';pg.remove();bt.remove();location.href=location.pathname+'?o='+r.o.id;})
+        if(!r.ok){ov.remove();toast(r.error||'다시 시도해 주세요');return;}ov.querySelector('.pb').remove();var tl=btn('시험: 업체 화면 보기 ›','lk2',function(){document.body.style.background='';location.href=location.pathname+'?o='+r.o.id;});tl.style.color='#B0B8C1';tl.style.fontSize='13px';ov.querySelector('.dc').appendChild(tl);})
       .catch(function(){ov.remove();toast('인터넷 연결을 확인해 주세요');});},5000);}
   function timeSheet(){sheet(function(s){s.appendChild(el('h3','','언제가 편하세요?'));
     var ds=el('select','in'),hs=el('select','in'),t0=kst(Date.now());
