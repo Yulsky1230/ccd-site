@@ -224,15 +224,42 @@ function cityUI(B,q){
   var tg=['하남시','구리시','남양주시'].concat(AD&&(AD.ind==='병원'||(AD.pri&&AD.pri[0]==='음식점'))?['수원시','성남시','용인시','부천시','고양시']:[]),ord=tg.concat(GG_RANK.filter(function(c){return tg.indexOf(c)<0;})),rest=Object.keys(GG).sort().filter(function(c){return ord.indexOf(c)<0;});res.appendChild(pick1(ggAll?ord.concat(rest):ord.slice(0,9),a.city,function(o){go(o);}));
   var l=btnEl('lk',(ggAll?'접기':'전체 지역 보기')+svg(ggAll?'up':'down'));l.querySelector('svg').style.cssText='width:16px;height:16px;stroke:currentColor';l.onclick=function(){ggAll=!ggAll;paint();};res.appendChild(l);}
  si.oninput=paint;paint();}
+
+/* 사업장 이름 가게 검색 (12/22, 바른오더 부탁·SKY 12/21 승인): 카카오 장소 검색 → 상호+주소 고르기. 키가 비어 있으면 예전처럼 직접 입력만 */
+var KAKAO_JS_KEY='';
+var WEAK_NAME=/^(학원|병원|의원|카페|식당|사무실|라면집|디저트카페|디저트|수학|영어|미용실|헬스장|음식점|가게|매장|상가|점포|스터디카페)$/;
+function weakName(v){v=(v||'').replace(/\s/g,'');return !v||WEAK_NAME.test(v)||/^[A-Za-z]{1,3}$/.test(v);}
+var kkdKakaoP=null;
+function kkdKakao(){if(!KAKAO_JS_KEY)return Promise.reject(0);if(kkdKakaoP)return kkdKakaoP;
+ kkdKakaoP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+KAKAO_JS_KEY+'&libraries=services&autoload=false';s.onload=function(){try{kakao.maps.load(function(){res(new kakao.maps.services.Places());});}catch(e){rej(e);}};s.onerror=function(){kkdKakaoP=null;rej(1);};document.head.appendChild(s);});return kkdKakaoP;}
+var kkdPostP=null;
+function kkdPostcode(){if(window.daum&&daum.Postcode)return Promise.resolve();if(kkdPostP)return kkdPostP;kkdPostP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';s.onload=function(){res();};s.onerror=function(){kkdPostP=null;rej(1);};document.head.appendChild(s);});return kkdPostP;}
 function areaUI(B,q){var f=el('div','fld'),i=el('input');i.inputMode='decimal';i.placeholder='70';i.value=a.area||'';f.appendChild(i);f.appendChild(el('b','','평'));B.appendChild(f);
- var cw=el('div','cowrap');var cl=el('p','lb');cl.innerHTML='<b style="color:#191F28;font-size:16px">사업장 이름</b>';cl.style.marginTop='18px';cw.appendChild(cl);var c=el('div','fld'),ci=el('input');ci.autocomplete='organization';ci.maxLength=60;ci.placeholder='예) 크크디카페 강남점';ci.value=a.co||D.company||'';c.appendChild(ci);cw.appendChild(c);B.appendChild(cw);function showCo(){if(parseFloat(i.value)>0)cw.classList.add('on');}showCo();var er=el('p','er');B.appendChild(er);
+ var cw=el('div','cowrap');var cl=el('p','lb');cl.innerHTML='<b style="color:#191F28;font-size:16px">사업장 이름</b>';cl.style.marginTop='18px';cw.appendChild(cl);var c=el('div','fld'),ci=el('input');ci.autocomplete='off';ci.maxLength=60;ci.placeholder=KAKAO_JS_KEY?'가게 이름을 검색해 주세요':'예) 크크디카페 강남점';ci.value=a.co||D.company||'';c.appendChild(ci);cw.appendChild(c);
+ var selB=el('div','');selB.style.cssText='display:none;background:#F2F4F6;border-radius:14px;padding:14px 16px;margin-top:20px;font-size:15px;line-height:1.5;color:#191F28';var selT=el('span','');var selX=btnEl('lk','변경');selX.style.cssText='margin-left:8px;color:#8B95A1;font-size:14px;background:none;border:0;text-decoration:underline;cursor:pointer';selB.appendChild(selT);selB.appendChild(selX);cw.appendChild(selB);
+ var lst=el('div','');lst.style.cssText='display:none;margin-top:8px';cw.appendChild(lst);
+ var mn=btnEl('lk','목록에 없어요 ›');mn.style.cssText='display:none;margin-top:10px;color:#8B95A1;font-size:14px;background:none;border:0;padding:4px 0;cursor:pointer';cw.appendChild(mn);
+ var adr=btnEl('ch','가게 주소 찾기');adr.style.cssText='display:none;margin-top:10px;width:100%';cw.appendChild(adr);var adrT=el('p','');adrT.style.cssText='display:none;font-size:14px;color:#4E5968;margin:8px 0 0';cw.appendChild(adrT);
+ B.appendChild(cw);
+ function clearPick(){a.coAddr='';a.coId='';a.coVia='';a.coLoc='';D.coAddr='';D.coId='';D.coVia='';}
+ function showPick(){selT.textContent=ci.value.trim()+(a.coAddr?' · '+a.coAddr:'');selB.style.display='block';c.style.display='none';lst.style.display='none';mn.style.display='none';adr.style.display='none';adrT.style.display='none';}
+ selX.onclick=function(){clearPick();selB.style.display='none';c.style.display='';ci.value='';ci.focus();lst.style.display='none';if(KAKAO_JS_KEY)mn.style.display='block';};
+ function pick(nm,ad,id,via){ci.value=nm;a.coAddr=ad;a.coId=id||'';a.coVia=via;D.coAddr=ad;D.coId=id||'';D.coVia=via;a.co=nm;D.company=nm;er&&(er.textContent='');showPick();}
+ var seq=0,tm=0;
+ function search(q){var my=++seq;kkdKakao().then(function(pl){pl.keywordSearch(q,function(rs,st){if(my!==seq)return;lst.innerHTML='';if(st!=='OK'||!rs||!rs.length){lst.style.display='none';return;}
+   rs.slice(0,5).forEach(function(r){var it=btnEl('ch','');it.style.cssText='display:block;width:100%;text-align:left;margin:0 0 6px;padding:12px 16px;height:auto';var n=el('b','',r.place_name);n.style.cssText='display:block;font-size:15px;color:#191F28';var d=el('span','',r.road_address_name||r.address_name||'');d.style.cssText='display:block;font-size:13px;color:#8B95A1;margin-top:2px';it.appendChild(n);it.appendChild(d);it.onclick=function(){pick(r.place_name,r.road_address_name||r.address_name||'',r.id,'search');};lst.appendChild(it);});lst.style.display='block';},{size:5});}).catch(function(){});}
+ ci.addEventListener('input',function(){var q=ci.value.trim();clearPick();if(!KAKAO_JS_KEY)return;mn.style.display='block';clearTimeout(tm);if(q.length<2){lst.style.display='none';return;}tm=setTimeout(function(){search(q);},250);});
+ mn.onclick=function(){lst.style.display='none';mn.style.display='none';ci.placeholder='간판에 적힌 이름 (예: 솔빛수학교습소)';adr.style.display='block';adrT.textContent='간판 이름을 적고, 가게 주소를 찾아 주세요.';adrT.style.display='block';ci.focus();};
+ adr.onclick=function(){kkdPostcode().then(function(){new daum.Postcode({oncomplete:function(d){var ad=d.roadAddress||d.jibunAddress||d.address||'';a.coAddr=ad;a.coId='';a.coVia='address';D.coAddr=ad;D.coId='';D.coVia='address';adr.textContent=ad+' (변경)';adrT.style.display='none';}}).open();}).catch(function(){});};
+ if(a.coVia&&a.co){showPick();}
+ function showCo(){if(parseFloat(i.value)>0)cw.classList.add('on');}showCo();var er=el('p','er');B.appendChild(er);
  var b=btnEl('btn');b.textContent='확인';i.oninput=function(){i.value=i.value.replace(/[^\d.]/g,'');er.textContent='';showCo();};ci.oninput=function(){er.textContent='';};i.onkeydown=function(e){if(e.key==='Enter')ci.focus();};ci.onkeydown=function(e){if(e.key==='Enter')b.click();};
  var ck=el('div','');ck.style.display='none';B.appendChild(ck);
  function askBig(v){ck.innerHTML='';var t=el('p','');t.style.cssText='font-size:17px;font-weight:700;color:#191F28;margin:18px 0 4px';t.textContent=v+'평이 맞나요?';ck.appendChild(t);var s=el('p','sub');s.style.margin='0 0 10px';s.textContent='0을 하나 더 누르는 경우가 많아서 한 번 여쭤봐요.';ck.appendChild(s);
   var g=el('div','grid g2'),sm=Math.round(v)/10;sm=Math.round(sm*10)/10;var y=btnEl('ch');y.textContent=v+'평 맞아요';var n=btnEl('ch');n.textContent=sm+'평이에요';
   y.onclick=function(){D.areaOk=String(v);b.click();};n.onclick=function(){i.value=String(sm);D.areaOk=String(sm);b.click();};g.appendChild(y);g.appendChild(n);ck.appendChild(g);ck.style.display='block';b.style.display='none';if(document.activeElement)document.activeElement.blur();setTimeout(function(){ck.scrollIntoView({block:'center',behavior:'smooth'});},250);}
  var oi=i.oninput;i.oninput=function(){oi();ck.style.display='none';b.style.display='';};
- b.onclick=function(){var v=parseFloat(i.value);if(!(v>0)||v>5000){er.textContent='평수를 숫자로 입력해 주세요';i.focus();return;}var cv=ci.value.trim();if(!cv){er.textContent='사업장 이름을 입력해 주세요';ci.focus();return;}if(v>=150&&D.areaOk!==String(v)){askBig(v);return;}a.co=cv;D.company=cv;set(q,String(v));};B.appendChild(b);}
+ b.onclick=function(){var v=parseFloat(i.value);if(!(v>0)||v>5000){er.textContent='평수를 숫자로 입력해 주세요';i.focus();return;}var cv=ci.value.trim();if(!cv){er.textContent='사업장 이름을 입력해 주세요';ci.focus();return;}if(KAKAO_JS_KEY&&!a.coVia&&!a.coWarnList){a.coWarnList=1;er.textContent='목록에서 가게를 골라 주세요. 없으면 아래 \'목록에 없어요\'를 눌러 주세요';mn.style.display='block';return;}if(weakName(cv)&&!a.coWeakAsked){a.coWeakAsked=1;er.textContent='간판에 적힌 이름을 적어 주세요 (예: 솔빛수학교습소)';ci.focus();return;}if(v>=150&&D.areaOk!==String(v)){askBig(v);return;}a.co=cv;D.company=cv;set(q,String(v));};B.appendChild(b);}
 function scopeUI(B,q){if(!D.scope)D.scope=(a.scope||BASE.map(function(x){return x[0];})).slice();var hint=el('p','hint');
  function upd(){var t=D.scope.length?scopeText(D.scope):'';hint.textContent=!D.scope.length?'하나 이상 골라주세요':(t==='기본 청소'?'':t+' 청소해요');hint.style.display=hint.textContent?'':'none';}
  function row(x){var n=x[0],on=D.scope.indexOf(n)>=0;var b=btnEl('chip'+(on?' s':''));b.textContent=n;
@@ -337,7 +364,7 @@ function payload(reqId,token){var lg=legacy();var sc=[],other=[];a.scope.forEach
   frequency:a.freq,area:a.area,location:[a.pv==='그 외 지역'?'':a.pv,a.city,a.gu,a.dg].filter(Boolean).join(' '),
   scope:sc.join(', '),scopeOther:other.join(', '),preferredDays:a.freq==='주 7일'?'주 7일':(D.days.length?daysSorted().map(function(d){return d+'요일';}).join(', '):'요일 협의 가능'),
   parkingSupport:D.park==='무료주차 가능'?'무료주차 가능':(D.park?'주차 지원 불가':''),additionalRequest:req.join('\n'),
-  currentProviderStatus:'',currentProviderName:'',company:D.company.trim(),phone:D.phone,otpToken:D.otpToken,website:''};}
+  currentProviderStatus:'',currentProviderName:'',company:D.company.trim(),bizAddr:D.coAddr||'',bizPlaceId:D.coId||'',bizVia:D.coVia||(KAKAO_JS_KEY?'text':''),phone:D.phone,otpToken:D.otpToken,website:''};}
 function originOk(o){return o==='https://script.google.com'||o==='https://script.googleusercontent.com'||/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(o);}
 function submitLead(){var reqId=uuid(),token=uuid(),body=payload(reqId,token);
  return new Promise(function(res){var fr=document.createElement('iframe');fr.name='ccdf'+Date.now();fr.style.display='none';document.body.appendChild(fr);
