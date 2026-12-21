@@ -226,7 +226,7 @@ function cityUI(B,q){
  si.oninput=paint;paint();}
 
 /* 사업장 이름 가게 검색 (12/22, 바른오더 부탁·SKY 12/21 승인): 카카오 장소 검색 → 상호+주소 고르기. 키가 비어 있으면 예전처럼 직접 입력만 */
-var KAKAO_JS_KEY='';
+var KAKAO_JS_KEY='8fa9e63305a39c0c00e8a496b878492a';
 var WEAK_NAME=/^(학원|병원|의원|카페|식당|사무실|라면집|디저트카페|디저트|수학|영어|미용실|헬스장|음식점|가게|매장|상가|점포|스터디카페)$/;
 function weakName(v){v=(v||'').replace(/\s/g,'');return !v||WEAK_NAME.test(v)||/^[A-Za-z]{1,3}$/.test(v);}
 var kkdKakaoP=null;
