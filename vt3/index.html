@@ -89,6 +89,25 @@ input.in.need{box-shadow:inset 0 0 0 2px #FF5A1F;background:#FFF8F5}
 .pb{height:4px;background:#F2F4F6;border-radius:2px;overflow:hidden;margin:0 40px}.pb i{display:block;height:100%;width:0;background:#FF5A1F;transition:width 5s linear}
 .lk2{background:none;border:0;margin-top:18px;font-size:15px;font-weight:700;color:#4E5968;padding:10px 20px;cursor:pointer}
 .bf{margin:0 6px 14px}.bf div{font-size:15px;font-weight:600;color:#4E5968;padding:3px 0;display:flex;align-items:center;gap:8px}.bf i{font-style:normal;color:#0A8A4A;font-weight:900}
+.ts{max-width:480px;margin:0 auto;padding:28px 24px 80px;background:#fff;min-height:100vh}
+.ts-ok{font-size:14px;font-weight:600;color:#8B95A1}
+.ts-h{font-size:26px;font-weight:800;letter-spacing:-.6px;margin:6px 0 0;color:#191F28}
+.ts-sub{font-size:15px;color:#8B95A1;margin:8px 0 0;line-height:1.5}
+.ts-f{margin-top:30px}.ts-f label{display:block;font-size:13px;font-weight:600;color:#8B95A1;margin-bottom:6px}
+.ts-v{display:flex;align-items:center;width:100%;border:0;border-bottom:1.5px solid #E5E8EB;background:none;padding:10px 0;cursor:pointer;text-align:left;font-family:inherit}
+.ts-v span{flex:1;font-size:18px;font-weight:600;color:#191F28}.ts-v em{font-style:normal;font-size:14px;font-weight:600;color:#6B7684}
+.ts-in{display:block;width:100%;border:0;border-bottom:1.5px solid #E5E8EB;background:none;padding:10px 0;font-size:18px;font-weight:600;color:#191F28;outline:none;border-radius:0}
+.ts-in::placeholder{color:#C4CAD0;font-weight:500}.ts-in:focus{border-bottom-color:#191F28}.ts-in.need{border-bottom-color:#F04452}
+.ts-s2{opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s;margin-top:44px}.ts-s2.on{opacity:1;transform:none}
+.ts-h2{font-size:22px;font-weight:800;letter-spacing:-.5px;margin:0;color:#191F28}
+.ts-list{margin-top:18px}
+.ts-row{display:flex;align-items:center;width:100%;border:0;background:#F9FAFB;border-radius:16px;padding:16px 18px;margin-bottom:8px;cursor:pointer;text-align:left;font-family:inherit}
+.ts-row:active{background:#F2F4F6}.ts-row div{flex:1}.ts-row small{display:block;font-size:13px;font-weight:600;color:#8B95A1;margin-bottom:3px;min-height:4px}
+.ts-row small em{font-style:normal;color:#4E5968;font-weight:700;margin-left:6px}
+.ts-row b{font-size:19px;font-weight:700;color:#191F28;letter-spacing:-.3px}.ts-row i{font-style:normal;color:#C4CAD0;font-size:22px}
+.ts-other{display:block;margin:14px auto 0;background:none;border:0;padding:10px;font-size:14px;font-weight:600;color:#6B7684;cursor:pointer}
+.ts-note{font-size:13px;color:#B0B8C1;text-align:center;margin:18px 0 0}
+.ck2{background:#191F28 !important}
 .chip{display:inline-block;border:0;background:#F2F4F6;border-radius:10px;padding:9px 12px;font-weight:700;font-size:14px;margin:8px 6px 0 0;cursor:pointer;color:#4E5968}
 .chip.on{background:#FFF1EB;color:#FF5A1F;box-shadow:inset 0 0 0 1.5px #FF5A1F}
 </style>
@@ -133,44 +152,44 @@ function twoTimes(){var r=REC[IND]||[2,[15,15]],t=kst(Date.now()),out=[];
   [0,1].forEach(function(i){var h=r[1][i];out.push(kms(t.y,t.mo,t.d+r[0]+i,Math.floor(h),(h%1)*60));});return out;}
 function dword(ms){var k=kst(ms),t=kst(Date.now()),n=Math.round((kms(k.y,k.mo,k.d,0)-kms(t.y,t.mo,t.d,0))/86400000);return n===1?'내일':n===2?'모레':WK[k.wd]+'요일';}
 function renderStart(){
-  // 토스식 단계 노출: ① 주소(가게 이름·지역으로 미리 찾음) + 층·호수 → ② 이득 3줄 + 시간 버튼 2개 → ③ 탭하면 5초 동안 [바꾸기], 지나면 확정
+  // 토스식(SKY 12/21): 흰 바탕, 큰 제목 1줄 + 회색 설명 1줄, 카드·테두리·이모지 없이, 주황은 누르는 것에만
+  // ① 주소(가게 이름·지역으로 미리 찾음) + 층·호수 → ② 시간 2개 → ③ 탭 = 5초 [바꾸기] 뒤 확정(그때 업체에 공개)
   var OPT=twoTimes(),addr='서울 마포구 월드컵북로 12',park='',POP=-1,shown=false,undoT=null;
   api({vt:'ostats',ind:IND}).then(function(r){if(r&&r.ok&&r.s){POP=r.s.pop;if(shown)drawT();}}).catch(function(){});
-  app.innerHTML='';var w=el('div','one');app.appendChild(w);
-  var top=el('div','top');top.appendChild(el('div','ok','✓ 접수됐어요'));top.appendChild(el('h1','','주소를 확인해 주세요'));w.appendChild(top);
-  var sc=el('div','sc');w.appendChild(sc);
-  var c2=el('div','card');sc.appendChild(c2);
-  c2.appendChild(el('div','found','✨ 알려 주신 가게 이름으로 주소를 찾았어요.<br>맞으면 층·호수만 적어 주세요.'));
-  // 주소 = 회색 한 줄 카드 + 오른쪽 '변경' (카드 전체를 눌러도 변경)
-  var adv=el('button','adv','<span>'+esc(addr)+'</span><em>변경</em>');adv.type='button';c2.appendChild(adv);
-  var a1=el('input','in');a1.value=addr;a1.style.display='none';c2.appendChild(a1);
+  document.body.style.background='#fff';
+  app.innerHTML='';var w=el('div','ts');app.appendChild(w);
+  w.appendChild(el('div','ts-ok','접수됐어요'));
+  w.appendChild(el('h1','ts-h','주소를 확인해 주세요'));
+  var sub=el('p','ts-sub','가게 이름으로 찾았어요. 층·호수만 적어 주세요.');w.appendChild(sub);
+  var f1=el('div','ts-f');f1.appendChild(el('label','','주소'));
+  var adv=el('button','ts-v','<span>'+esc(addr)+'</span><em>변경</em>');adv.type='button';f1.appendChild(adv);
+  var a1=el('input','ts-in');a1.value=addr;a1.style.display='none';f1.appendChild(a1);w.appendChild(f1);
   adv.onclick=function(){adv.style.display='none';a1.style.display='block';a1.focus();a1.select();};
-  var a2=el('input','in');a2.placeholder='층·호수 (예: 2층 201호)';c2.appendChild(a2);
-  // 장소 검색 결과에 층·호수까지 있으면 미리 채우고 바로 시간 버튼 (시험: ?fl=2층%20201호)
-  var FL=Q.get('fl')||'';if(FL){a2.value=FL;c2.firstChild.innerHTML='✨ 알려 주신 가게 이름으로 주소와 층·호수를 찾았어요.<br>맞으면 바로 시간을 골라 주세요.';}
-  var step2=el('div','step2');sc.appendChild(step2);
-  var c1=el('div','');
+  var f2=el('div','ts-f');f2.appendChild(el('label','','층·호수'));
+  var a2=el('input','ts-in');a2.placeholder='예: 2층 201호';f2.appendChild(a2);w.appendChild(f2);
+  var FL=Q.get('fl')||'';if(FL){a2.value=FL;sub.textContent='가게 이름으로 주소와 층·호수를 찾았어요. 맞으면 시간만 골라 주세요.';}
+  var step2=el('div','ts-s2');w.appendChild(step2);var c1=el('div','');
   function reveal(){if(shown)return;shown=true;step2.innerHTML='';
-    step2.appendChild(el('div','cap2','방문 견적, 언제가 편하세요?'));
-    var bf=el('div','bf');['무료예요','직접 보면 가격이 내려갈 수 있어요','두 곳을 같은 날 비교해요'].forEach(function(t){bf.appendChild(el('div','','<i>✓</i>'+esc(t)));});step2.appendChild(bf);
+    step2.appendChild(el('h2','ts-h2','방문 견적, 언제가 편하세요?'));
+    step2.appendChild(el('p','ts-sub','무료예요 · 직접 보면 가격이 내려갈 수 있어요'));
     step2.appendChild(c1);drawT();requestAnimationFrame(function(){step2.classList.add('on');});
     setTimeout(function(){step2.scrollIntoView({behavior:'smooth',block:'start'});},150);}
   var tmr=null;a2.oninput=function(){a2.classList.remove('need');clearTimeout(tmr);if(a2.value.trim().length>=2)tmr=setTimeout(reveal,700);};
   a2.onkeydown=function(e){if(e.key==='Enter'&&a2.value.trim()){a2.blur();reveal();}};
   a2.onblur=function(){if(a2.value.trim())reveal();};
-  function badge(i){if(i>=2)return '직접 고른 때';var d=/요일$/.test(dword(OPT[i]))?'':dword(OPT[i]);
-    var tag=POP>=0?(POP===i?'<em class="bd">가장 많이 골라요</em>':''):(i===0?'<em class="bd">추천</em>':'');return (d?esc(d):'')+tag;}
-  function drawT(){c1.innerHTML='';
-    OPT.forEach(function(t,i){var b=el('button','pick','<span class="dw">'+badge(i)+'</span><b>'+esc(fmt(t))+'</b><i>›</i>');b.type='button';b.onclick=function(){pick(t,String(i));};c1.appendChild(b);});
-    c1.appendChild(btn('다른 날이 편하세요?  ›','other',timeSheet));}
-  // ③ 정했어요 화면: 5초 동안은 업체에 알리지 않음, [바꾸기]로 돌아감
+  function badge(i){var d=/요일$/.test(dword(OPT[i]))?'':dword(OPT[i]);
+    var tag=POP>=0?(POP===i?'가장 많이 골라요':''):(i===0?'추천':'');return (d?esc(d):'')+(tag?'<em>'+tag+'</em>':'');}
+  function drawT(){c1.innerHTML='';var ls=el('div','ts-list');c1.appendChild(ls);
+    OPT.forEach(function(t,i){var b=el('button','ts-row','<div><small>'+badge(i)+'</small><b>'+esc(fmt(t))+'</b></div><i>›</i>');b.type='button';b.onclick=function(){pick(t,String(i));};ls.appendChild(b);});
+    c1.appendChild(btn('다른 날이 편하세요?','ts-other',timeSheet));
+    c1.appendChild(el('p','ts-note','두 곳이 연결되면 같은 날 1시간 차이로 와요.'));}
   function pick(t,opt){if(!a1.value.trim()||!a2.value.trim()){a2.classList.add('need');a2.focus();toast('층·호수를 적어 주세요');return;}
     var ov=el('div','done');ov.innerHTML='<div class="dc"><div class="ck2">✓</div><div class="dt">'+esc(fmt(t))+'로<br>정했어요</div><p>업체가 정해지면 알림톡으로 알려 드려요.</p><div class="pb"><i></i></div></div>';
     var ch=btn('바꾸기','lk2',function(){clearTimeout(undoT);ov.remove();});ov.querySelector('.dc').appendChild(ch);document.body.appendChild(ov);
     requestAnimationFrame(function(){ov.querySelector('.pb i').style.width='100%';});
     undoT=setTimeout(function(){ch.remove();
       api({vt:'onew',at:t,opt:opt,addr:a1.value.trim(),addr2:a2.value.trim(),park:park,biz:'시험카페',ind:IND,gu:'마포구'}).then(function(r){
-        if(!r.ok){ov.remove();toast(r.error||'다시 시도해 주세요');return;}location.href=location.pathname+'?o='+r.o.id;})
+        if(!r.ok){ov.remove();toast(r.error||'다시 시도해 주세요');return;}document.body.style.background='';location.href=location.pathname+'?o='+r.o.id;})
       .catch(function(){ov.remove();toast('인터넷 연결을 확인해 주세요');});},5000);}
   function timeSheet(){sheet(function(s){s.appendChild(el('h3','','언제가 편하세요?'));
     var ds=el('select','in'),hs=el('select','in'),t0=kst(Date.now());
