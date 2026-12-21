@@ -109,6 +109,28 @@ button.kb{display:block;width:calc(100% - 28px);border:0;cursor:pointer}
 .due{background:#FFF4EC;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.5;margin-bottom:12px}
 .ab{background:#F9FAFB;border-radius:14px;padding:14px 16px;margin-bottom:14px}.ab small{display:block;font-size:13px;color:#8B95A1}.ab b{display:block;font-size:17px;margin-top:2px}.ab button{border:0;background:none;padding:0;margin-top:8px;font-size:14px;color:#6B7684;text-decoration:underline;cursor:pointer}
 .kt.new{animation:nw 1.6s ease-out}@keyframes nw{0%{box-shadow:0 0 0 4px #FF5A1F}}
+
+/* 바른오더 LAB 채팅 모습 (업체) */
+body.lab{background:#F2F4F6}body.lab .wrap{padding-bottom:40px}
+.lhd{background:#fff;height:52px;display:flex;align-items:center;justify-content:center;position:relative;font-weight:700;font-size:17px}
+.lhd span{position:absolute;left:14px;font-size:15px;font-weight:500;color:#333D4B}
+.lob{background:#fff;padding:0 16px 10px}.lob div{background:#F9FAFB;border-radius:12px;padding:10px;text-align:center;font-size:14px;color:#4E5968}.lob b{margin-right:10px}
+.lms{padding:14px}
+.sys{display:table;margin:12px auto;background:#E5E8EB;color:#4E5968;font-size:13px;font-weight:600;padding:7px 14px;border-radius:12px;text-align:center;white-space:pre-line;line-height:1.5}
+.lc{background:#fff;border-radius:20px;padding:18px;margin:10px 0}
+.lc .t{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}.lc .t i{width:28px;height:28px;border-radius:50%;background:#FFF1EB;color:#FF5A1F;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px}
+.lc .nm{font-size:21px;font-weight:800;margin-top:14px}.lc .pn{font-size:16px;color:#333D4B;margin-top:2px}
+.lc dl{border-top:1px solid #F2F4F6;margin:14px 0 0;padding-top:8px}.lc dl div{display:flex;font-size:14.5px;padding:4px 0}.lc dt{width:76px;color:#8B95A1;flex:none}.lc dd{margin:0;color:#333D4B}
+.bar4{display:flex;gap:4px}.bar4 span{flex:1;text-align:center;font-size:11.5px;font-weight:700;color:#333D4B;border-top:4px solid #333D4B;padding-top:7px}.bar4 span.off{color:#B0B8C1;border-color:#E5E8EB;font-weight:500}
+.lh{font-size:19px;font-weight:800;margin:16px 0 4px;letter-spacing:-.3px;white-space:pre-line;line-height:1.4}.ls{font-size:14px;color:#6B7684;margin:0}
+.lch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.lch button{border:0;background:#F2F4F6;border-radius:12px;padding:9px;font-size:16px;font-weight:700;color:#333D4B;cursor:pointer;font-family:inherit}.lch button small{display:block;font-size:12px;font-weight:500;opacity:.75}.lch button.on{background:#333D4B;color:#fff}
+.lb{display:block;width:100%;border:0;background:#FF5A1F;color:#fff;font-size:16px;font-weight:700;border-radius:14px;padding:15px;margin-top:12px;cursor:pointer;font-family:inherit;text-align:center;text-decoration:none}.lb.g{background:#F2F4F6;color:#333D4B}.lb[disabled]{opacity:.45;cursor:default}
+.l2{display:flex;gap:8px}.l2 .lb{flex:1}
+.lq{display:block;border:0;background:none;color:#4E5968;font-size:14px;font-weight:600;padding:12px 0 0;cursor:pointer;font-family:inherit}
+.lkv{background:#F9FAFB;border-radius:12px;padding:10px 14px;margin-top:12px;font-size:14px;line-height:1.8}.lkv div{display:flex}.lkv span{width:52px;color:#8B95A1;flex:none}
+.lin{display:flex;gap:8px;margin:8px 0}.lin .av{background:#191F28;font-size:12px}.lin .bb{background:#fff;border-radius:4px 16px 16px 16px;padding:11px 13px;font-size:14px;line-height:1.55;white-space:pre-wrap;max-width:78%}.lin .who{font-size:12px;color:#6B7684;margin:0 0 4px}
+.lin .bb button{display:block;margin-top:8px;border:0;background:#F2F4F6;border-radius:10px;padding:9px;width:100%;font-weight:600;font-size:13.5px;cursor:pointer;font-family:inherit}
+.lmpk{display:flex;align-items:center;gap:10px;margin-top:10px;background:#F9FAFB;border-radius:12px;padding:10px 12px;border:0;width:100%;cursor:pointer;font-family:inherit;text-align:left}.lmpk i{width:34px;height:34px;border-radius:10px;background:#3D5AFE;color:#fff;font-style:normal;font-weight:900;display:flex;align-items:center;justify-content:center}.lmpk b{font-size:15px}.lmpk small{display:block;font-size:12px;color:#8B95A1;font-weight:500}
 </style>
 </head>
 <body>
@@ -158,7 +180,7 @@ function poll(){if(!ID||busy)return;api({vt:'get',id:ID}).then(function(r){if(!r
 function showErr(t){app.innerHTML='';app.appendChild(hd());var top=el('div','top');top.appendChild(el('h1','',esc(t)));app.appendChild(top);var s=el('div','sc');var b=el('a','btn','새 테스트 시작');b.href=location.pathname;s.appendChild(b);app.appendChild(s);}
 
 function hd(){var h=el('div','hd');
-  if(E){if(VIEW==='chat')h.innerHTML=(R==='c'?'고객 휴대폰':'업체 휴대폰')+'<small>카카오톡</small>';else{var bk=el('button','bk','‹ 카톡');bk.type='button';bk.onclick=function(){VIEW='chat';render();};h.appendChild(bk);h.appendChild(document.createTextNode(R==='c'?'크크디 진행 화면':'크크디 LAB'));}return h;}if(R==='b'&&ID)h.innerHTML='크크디 LAB<small>업체 화면</small>';else h.innerHTML='크크디<i>.</i>'+(ID?'<small>고객 화면</small>':'');h.appendChild(el('span','tt','테스트'));return h;}
+  if(E){if(VIEW==='chat')h.innerHTML=(R==='c'?'<span style="font-weight:400;margin-right:12px">‹</span>크크디<small>카카오톡 채널</small>':'업체 휴대폰<small>카카오톡</small>');else{var bk=el('button','bk','‹ 카톡');bk.type='button';bk.onclick=function(){VIEW='chat';render();};h.appendChild(bk);h.appendChild(document.createTextNode(R==='c'?'크크디 진행 화면':'크크디 LAB'));}return h;}if(R==='b'&&ID)h.innerHTML='크크디 LAB<small>업체 화면</small>';else h.innerHTML='크크디<i>.</i>'+(ID?'<small>고객 화면</small>':'');h.appendChild(el('span','tt','테스트'));return h;}
 function bottom(nodes){var b=el('div','bt'),i=el('div','in');nodes.forEach(function(n){if(n)i.appendChild(n);});b.appendChild(i);app.appendChild(b);}
 function btn(t,cls,fn){var b=el('button','btn'+(cls?' '+cls:''),esc(t));b.type='button';b.onclick=fn;return b;}
 
@@ -382,6 +404,59 @@ function renderB(){
   }
   app.appendChild(top);if(!E){sc.appendChild(inbox(['b','a'],'받은 알림톡 · 관리자 문자'));sc.appendChild(foot());}app.appendChild(sc);bottom(btns);
 }
+
+// ===== 업체: 바른오더 LAB 채팅 모습 =====
+var LSEL=null;
+function renderLab(){
+  var s=ST;document.body.classList.add('lab');
+  var h=el('div','lhd','<span>‹ 이전</span>크크디 LAB');app.appendChild(h);
+  app.appendChild(el('div','lob','<div><b>진행 중</b>'+esc((s.gu?s.gu+' ':'')+s.ind)+' ›</div>'));
+  var m=el('div','lms');app.appendChild(m);
+  if(s.live)m.appendChild(el('div','sys','실제 폰 시험 · 고객 알림은 010-2681-3292로 가요'));
+  m.appendChild(el('div','sys','입금이 확인됐어요'));
+  m.appendChild(el('div','lc','<div class="t"><i>✓</i>고객 정보가 왔어요</div><div class="nm">'+esc(s.biz)+'</div><div class="pn">'+esc(s.cphone||'010-1234-5678')+'</div><dl><div><dt>업종</dt><dd>'+esc(s.ind)+'</dd></div><div><dt>지역</dt><dd>'+esc(s.gu||'-')+'</dd></div></dl>'));
+  if(s.stage!=='pre')m.appendChild(el('div','sys','고객사에 대표님 업체 정보와\n방문 시간 2개를 알림톡으로 보냈어요'));
+  // 크크디 LAB 알림 (업체에게 온 것)
+  s.log.forEach(function(x,i){if(x.to!=='b'||i===0)return;var r=el('div','lin');r.appendChild(el('div','av','LAB'));var c=el('div','');c.appendChild(el('p','who','크크디 LAB'));var b=el('div','bb',esc(x.text));
+    if(x.btn==='모두의주차장 열기'){var mp=el('button','','모두의주차장 열기');mp.onclick=function(){toast('(시험) 실제로는 모두의주차장이 열려요');};b.appendChild(mp);}c.appendChild(b);r.appendChild(c);m.appendChild(r);});
+  var card=el('div','lc');card.appendChild(el('div','bar4','<span>1. 수락</span><span>2. 고객 정보</span><span>3. 연락</span><span class="'+(s.stage==='result'?'':'off')+'">4. 계약</span>'));
+  var needCall=s.stage==='other'||(s.stage==='proposed'&&(s.dueHit||s.expired));
+  function H(t,sub){card.appendChild(el('div','lh',t));if(sub)card.appendChild(el('p','ls',sub));}
+  function B(t,cls,fn){var b=el('button','lb'+(cls?' '+cls:''),esc(t));b.type='button';b.onclick=fn;return b;}
+  if(s.stage==='pre'){
+    var rc=recChips(s.ind).list;if(LSEL===null){var f=rc[0],s2=rc.filter(function(x){return dayLabel(x)!==dayLabel(f);})[0]||rc[1];LSEL=[f];if(s2)LSEL.push(s2);}
+    var opts=rc.slice(0,3);LSEL.forEach(function(x){if(opts.indexOf(x)<0)opts.push(x);});
+    H('방문 견적 가능한 시간을 골라 주세요','2개를 골라 주세요');
+    var g=el('div','lch');opts.forEach(function(ms){var on=LSEL.indexOf(ms)>=0;var b=el('button',on?'on':'','<small>'+esc(dayLabel(ms))+'</small>'+esc(hourLabel(ms))+(on?' ✓':''));b.type='button';b.onclick=function(){var i=LSEL.indexOf(ms);if(i>=0)LSEL.splice(i,1);else{if(LSEL.length>=2)LSEL.shift();LSEL.push(ms);}render();};g.appendChild(b);});
+    var ot=el('button','','<small>다른 날</small>직접 고르기');ot.type='button';ot.onclick=ownSheet;g.appendChild(ot);card.appendChild(g);
+    var sd=B(LSEL.length>=2?'시간 2개 고객에게 보내기':'1개 더 골라 주세요','',function(){act({vt:'sms',slots:LSEL.slice().sort().join(',')},'고객님께 보냈어요');LSEL=null;});sd.disabled=LSEL.length<2;card.appendChild(sd);
+  }else if(needCall){
+    H(s.stage==='other'?'고객님이 다른 시간을 원해요':'고객님이 아직 시간을 못 고르셨어요','전화로 방문 시간을 정해 주세요');
+    var l2=el('div','l2');l2.appendChild(B('전화하기','g',function(){toast('(시험) 실제로는 전화가 걸려요');}));l2.appendChild(B('통화로 정했어요','',phoneSheet));card.appendChild(l2);
+  }else if(s.stage==='proposed'){
+    H('고객이 시간을 고르고 있어요',s.slots.map(function(x){return fmt(x);}).join(' · ')+'를 보냈어요');
+    var dz=el('button','lq','(시험) 1시간이 지난 것으로 보기 ›');dz.type='button';dz.onclick=function(){act({vt:'due'});};card.appendChild(dz);
+  }else if(s.stage==='confirmed'){
+    H('✓ '+fmt(s.conf.at)+' 확정',s.late?s.late.min+'분 늦는다고 알렸어요'+(s.late.ok?' · 고객님이 괜찮다고 하셨어요':''):s.go?'출발했다고 알렸어요':'');
+    var kv=el('div','lkv');kv.innerHTML='<div><span>주소</span>'+(s.addr?esc(s.addr+' '+s.addr2):'고객님이 알려 주시면 보내 드려요')+'</div><div><span>주차</span>'+(s.park==='yes'?'주차할 수 있어요':s.park==='no'?'주차가 어려워요':'고객 답 기다리는 중')+'</div>';card.appendChild(kv);
+    if(s.park==='no'){var mp=el('button','lmpk','<i>P</i><span><b>모두의주차장</b><small>근처 주차장 찾기</small></span>');mp.type='button';mp.onclick=function(){toast('(시험) 실제로는 모두의주차장이 열려요');};card.appendChild(mp);}
+    if(s.addr){var n2=el('div','l2');var nv=el('a','lb g','내비로 보기');nv.href='https://map.kakao.com/link/search/'+encodeURIComponent(s.addr);nv.target='_blank';nv.rel='noopener';n2.appendChild(nv);n2.appendChild(B('주소 복사','g',function(){copyT(s.addr+' '+s.addr2,'주소를 복사했어요');}));card.appendChild(n2);}
+    var l3=el('div','l2');if(!s.go)l3.appendChild(B('출발했어요','',function(){act({vt:'go'},'고객님께 알려 드렸어요');}));else l3.appendChild(B('방문 견적 마쳤어요','',function(){doneSheet(false);}));l3.appendChild(B('늦어요','g',lateSheet));card.appendChild(l3);
+  }else if(s.stage==='visited'){
+    H('고객님께 계약할지 물어봤어요','고르시면 바로 알려 드려요');
+  }else if(s.stage==='result'){
+    H(s.res==='yes'?'고객님이 계약한대요':s.res==='think'?'고객님이 조금 더 생각해 본대요':'이번에는 계약하지 않기로 했어요','');
+  }else{H('(시험) 다른 경우','');}
+  m.appendChild(card);
+  if(!E){var f=el('div','foot');f.innerHTML='<a href="'+location.pathname+'?id='+ID+'&r=c">고객 화면 열기</a> · <a href="'+location.pathname+'">새 테스트</a>';m.appendChild(f);}
+}
+function ownSheet(){
+  openSheet(function(i){i.appendChild(el('h2','','다른 시간 고르기'));var own=el('div','own'),ds=el('select'),hs=el('select'),t=kst(Date.now());
+    for(var d=0;d<14;d++){var b0=kms(t.y,t.mo,t.d+d,0);var o=el('option','',esc(dayLabel(b0)));o.value=b0;ds.appendChild(o);}
+    for(var mm=7*60;mm<=22*60;mm+=30){var o2=el('option','',esc(hourLabel(kms(2026,0,1,Math.floor(mm/60),mm%60))));o2.value=mm;if(mm===14*60)o2.selected=true;hs.appendChild(o2);}
+    own.appendChild(ds);own.appendChild(hs);i.appendChild(own);
+    var ok=btn('이 시간 넣기','',function(){var ms=Number(ds.value)+Number(hs.value)*60000;if(ms<Date.now()+H2){toast('지금부터 2시간 뒤 이후로 골라 주세요');return;}if(LSEL.indexOf(ms)<0){if(LSEL.length>=2)LSEL.shift();LSEL.push(ms);}closeSheet();render();});ok.style.marginTop='16px';i.appendChild(ok);});
+}
 // ===== 시작 화면 =====
 var IND=['음식점','카페','병원','학원','사무실','뷰티','운동·레슨'],NEWD={ind:'병원',biz:'',ct:''};
 function renderStart(){
@@ -409,7 +484,10 @@ function showLinks(id){
 }
 
 function render(){
-  if(!ST)return;var y=window.scrollY,same=lastView===VIEW;app.innerHTML='';document.querySelectorAll('.bt').forEach(function(b){b.remove();});app.appendChild(hd());
+  if(!ST)return;var y=window.scrollY,same=lastView===VIEW;app.innerHTML='';document.querySelectorAll('.bt').forEach(function(b){b.remove();});
+  if(R==='b'){document.body.classList.remove('chat');renderLab();seenLog=ST.log.length;lastView='lab';window.scrollTo(0,same?y:document.body.scrollHeight);return;}
+  if(ST.live&&!E&&lastView===''&&R==='c'){E=true;VIEW='chat';document.body.classList.add('emb');}
+  app.appendChild(hd());
   document.body.classList.toggle('chat',E&&VIEW==='chat');
   if(E&&VIEW==='chat'){renderChat();lastView=VIEW;return;}
   if(R==='b')renderB();else renderC();seenLog=ST.log.length;lastView=VIEW;window.scrollTo(0,same?y:0);
