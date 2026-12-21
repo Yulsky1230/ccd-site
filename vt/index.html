@@ -72,6 +72,22 @@ button,input,select{font-family:inherit}
 .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:rgba(25,31,40,.92);color:#fff;font-size:15px;padding:13px 18px;border-radius:14px;z-index:90;max-width:88vw;text-align:center}
 .lk{display:flex;gap:8px;margin-top:10px}.lk .btn{padding:14px;font-size:16px}
 .err{color:#F04452;font-size:14px;margin-top:8px}
+/* 한 화면에서 양쪽 보기 */
+body.split{background:#E5E8EB;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+.sbar{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;box-shadow:0 1px 0 #E5E8EB}
+.sbar .sst{flex:1;font-size:15px;font-weight:700;line-height:1.4}.sbar .sst small{display:block;font-size:12px;color:#8B95A1;font-weight:600}
+.sbar a,.sbar button{flex:none;font-size:13px;color:#4E5968;background:#F2F4F6;padding:8px 10px;border-radius:9px;text-decoration:none;font-weight:600;border:0;cursor:pointer}
+.sst.flash{animation:fl 1s}@keyframes fl{from{color:#FF5A1F}}
+.panes{flex:1;display:flex;flex-direction:column;gap:6px;padding:6px;min-height:0}
+.pane{flex:1;min-height:0;border-radius:14px;overflow:hidden;background:#fff}
+.pane iframe{width:100%;height:100%;border:0;display:block}
+@media(min-width:760px){.panes{flex-direction:row;justify-content:center;gap:16px;padding:16px}.pane{flex:0 1 420px}}
+body.emb .wrap{padding-bottom:150px}body.emb .hd{height:48px;padding:0 16px;font-size:16px;letter-spacing:-.3px}
+body.emb .hd .bk{border:0;background:none;font-size:15px;font-weight:700;color:#191F28;padding:0;margin-right:8px;cursor:pointer}
+body.chat{background:#BACEE0}.chatw{padding:12px 12px 28px}.chatw .who{font-size:12.5px;color:#4E5968;margin:4px 4px 5px}
+.chatw .empty{text-align:center;color:#4E5968;font-size:14px;margin-top:40px}
+button.kb{display:block;width:calc(100% - 28px);border:0;cursor:pointer}
+.kt.new{animation:nw 1.6s ease-out}@keyframes nw{0%{box-shadow:0 0 0 4px #FF5A1F}}
 </style>
 </head>
 <body>
@@ -83,6 +99,12 @@ var API='https://script.google.com/macros/s/AKfycbw8W4w-2QJTlvJIaIZRW3HD0rLdLtDt
 var Q=new URLSearchParams(location.search), ID=Q.get('id')||'', R=Q.get('r')||'c';
 var app=document.getElementById('app'), ST=null, NOW=Date.now(), seenLog=-1, sheetOpen=false, busy=false;
 var H2=7200000;
+var E=Q.get('e')==='1',SPLIT=!!ID&&!Q.get('r'),VIEW=E?'chat':'page',lastMine=-1,lastView='';
+if(E)document.body.classList.add('emb');
+function mineN(s){return s?s.log.filter(function(m){return R==='c'?m.to==='c':m.to!=='c';}).length:0;}
+function tell(){if(E)try{parent.postMessage({vt:'changed'},'*');}catch(e){}}
+function setSt(n){var before=mineN(ST);ST=n;if(E&&before&&mineN(n)>before&&!sheetOpen)VIEW='chat';try{if(E&&R==='c')parent.postMessage({vt:'st',st:n},'*');}catch(e){}}
+window.addEventListener('message',function(e){if(E&&e.data&&e.data.vt==='poll')poll();});
 
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -104,16 +126,17 @@ function api(p){
 }
 function act(p,okMsg){
   if(busy)return Promise.resolve();busy=true;p.id=ID;
-  return api(p).then(function(r){busy=false;if(r.st){ST=r.st;}
-    if(!r.ok){toast(r.error||'다시 시도해 주세요');closeSheet();render();return r;}
-    closeSheet();render();if(okMsg)toast(okMsg);return r;
+  return api(p).then(function(r){busy=false;closeSheet();if(r.st){setSt(r.st);}
+    if(!r.ok){toast(r.error||'다시 시도해 주세요');render();tell();return r;}
+    render();tell();if(okMsg)toast(okMsg);return r;
   }).catch(function(){busy=false;toast('인터넷 연결을 확인해 주세요');});
 }
 function poll(){if(!ID||busy)return;api({vt:'get',id:ID}).then(function(r){if(!r.ok){showErr(r.error);return;}NOW=r.now||Date.now();
-  var changed=!ST||r.st.v!==ST.v;ST=r.st;if(changed){if(sheetOpen&&ST.conf&&R==='c'){closeSheet();toast('이미 '+fmt(ST.conf.at)+'로 정해졌어요');}if(!sheetOpen)render();}}).catch(function(){});}
+  var changed=!ST||r.st.v!==ST.v;if(changed){setSt(r.st);if(sheetOpen&&ST.conf&&R==='c'){closeSheet();toast('이미 '+fmt(ST.conf.at)+'로 정해졌어요');}if(!sheetOpen)render();}}).catch(function(){});}
 function showErr(t){app.innerHTML='';app.appendChild(hd());var top=el('div','top');top.appendChild(el('h1','',esc(t)));app.appendChild(top);var s=el('div','sc');var b=el('a','btn','새 테스트 시작');b.href=location.pathname;s.appendChild(b);app.appendChild(s);}
 
-function hd(){var h=el('div','hd');if(R==='b'&&ID)h.innerHTML='크크디 LAB<small>업체 화면</small>';else h.innerHTML='크크디<i>.</i>'+(ID?'<small>고객 화면</small>':'');h.appendChild(el('span','tt','테스트'));return h;}
+function hd(){var h=el('div','hd');
+  if(E){if(VIEW==='chat')h.innerHTML=(R==='c'?'고객 휴대폰':'업체 휴대폰')+'<small>카카오톡</small>';else{var bk=el('button','bk','‹ 카톡');bk.type='button';bk.onclick=function(){VIEW='chat';render();};h.appendChild(bk);h.appendChild(document.createTextNode(R==='c'?'크크디 진행 화면':'크크디 LAB'));}return h;}if(R==='b'&&ID)h.innerHTML='크크디 LAB<small>업체 화면</small>';else h.innerHTML='크크디<i>.</i>'+(ID?'<small>고객 화면</small>':'');h.appendChild(el('span','tt','테스트'));return h;}
 function bottom(nodes){var b=el('div','bt'),i=el('div','in');nodes.forEach(function(n){if(n)i.appendChild(n);});b.appendChild(i);app.appendChild(b);}
 function btn(t,cls,fn){var b=el('button','btn'+(cls?' '+cls:''),esc(t));b.type='button';b.onclick=fn;return b;}
 
@@ -191,7 +214,7 @@ function renderC(){
     top.appendChild(el('div','mu','통화로 방문 견적 시간을 정하거나, 업체가 보내는 시간 중에 고르시면 돼요.'));
     btns.push(btn('전화를 못 받았어요','sub',missed));
   }
-  app.appendChild(top);sc.appendChild(inbox(['c'],'받은 알림톡'));sc.appendChild(foot());app.appendChild(sc);bottom(btns);
+  app.appendChild(top);if(!E){sc.appendChild(inbox(['c'],'받은 알림톡'));sc.appendChild(foot());}app.appendChild(sc);bottom(btns);
 }
 function missed(){act({vt:'missed'},'업체에 다시 전화해 달라고 알렸어요');}
 function pickSheet(x){
@@ -259,7 +282,7 @@ function renderB(){
   }else{
     top.appendChild(el('h1','','(시험) 고객 쪽에서\n마감·넓혀 찾기 시험 중'));sc.appendChild(info);
   }
-  app.appendChild(top);sc.appendChild(inbox(['b','a'],'받은 알림톡 · 관리자 문자'));sc.appendChild(foot());app.appendChild(sc);bottom(btns);
+  app.appendChild(top);if(!E){sc.appendChild(inbox(['b','a'],'받은 알림톡 · 관리자 문자'));sc.appendChild(foot());}app.appendChild(sc);bottom(btns);
 }
 
 // ===== 시작 화면 =====
@@ -273,7 +296,7 @@ function renderStart(){
   c.appendChild(el('div','lab','통화 편한 시간 (문의 완료 화면)'));c.appendChild(el('p','hint',NEWD.ct?'업체에 전해 드릴게요':'안 고르면 오전 9시~오후 9시 사이에 전화드려요'));
   var ct=el('div','chips');[['am','오전','9~12시'],['pm','오후','12~18시'],['ev','저녁','18~21시']].forEach(function(o){var b=el('button','chip'+(NEWD.ct===o[0]?' on':''),o[1]+'<small>'+o[2]+'</small>');b.type='button';b.onclick=function(){NEWD.ct=NEWD.ct===o[0]?'':o[0];rerender();};ct.appendChild(b);});c.appendChild(ct);
   sc.appendChild(c);app.appendChild(sc);
-  bottom([btn('테스트 시작','',function(){if(busy)return;busy=true;api({vt:'new',ind:NEWD.ind,biz:(NEWD.biz||'테스트 '+NEWD.ind).trim(),ct:NEWD.ct}).then(function(r){busy=false;if(!r.ok){toast(r.error);return;}showLinks(r.st.id);}).catch(function(){busy=false;toast('인터넷 연결을 확인해 주세요');});})]);
+  bottom([btn('테스트 시작','',function(){if(busy)return;busy=true;api({vt:'new',ind:NEWD.ind,biz:(NEWD.biz||'테스트 '+NEWD.ind).trim(),ct:NEWD.ct}).then(function(r){busy=false;if(!r.ok){toast(r.error);return;}location.href=location.pathname+'?id='+r.st.id;}).catch(function(){busy=false;toast('인터넷 연결을 확인해 주세요');});})]);
 }
 function rerender(){app.innerHTML='';renderStart();}
 function showLinks(id){
@@ -286,10 +309,49 @@ function showLinks(id){
 }
 
 function render(){
-  if(!ST)return;var y=window.scrollY;app.innerHTML='';document.querySelectorAll('.bt').forEach(function(b){b.remove();});app.appendChild(hd());
-  if(R==='b')renderB();else renderC();seenLog=ST.log.length;window.scrollTo(0,y);
+  if(!ST)return;var y=window.scrollY,same=lastView===VIEW;app.innerHTML='';document.querySelectorAll('.bt').forEach(function(b){b.remove();});app.appendChild(hd());
+  document.body.classList.toggle('chat',E&&VIEW==='chat');
+  if(E&&VIEW==='chat'){renderChat();lastView=VIEW;return;}
+  if(R==='b')renderB();else renderC();seenLog=ST.log.length;lastView=VIEW;window.scrollTo(0,same?y:0);
 }
-if(!ID){renderStart();}
+function renderChat(){
+  var list=ST.log.filter(function(m){return R==='c'?m.to==='c':m.to!=='c';});var w=el('div','chatw');
+  if(!list.length)w.appendChild(el('p','empty','아직 받은 알림톡이 없어요'));
+  list.forEach(function(m,i){var k=el('div','kt'+(m.to==='a'?' adm':'')+(lastMine>=0&&i>=lastMine?' new':''));
+    w.appendChild(el('div','who',m.to==='a'?'관리자 문자 (9192)':R==='c'?'크크디':'크크디 LAB'));
+    k.appendChild(el('div','kh',(m.to==='a'?'문자':'알림톡 도착')+'<span>'+ago(m.at)+'</span>'));k.appendChild(el('p','',esc(m.text)));
+    if(m.btn){var b=el('button','kb',esc(m.btn));b.type='button';b.onclick=function(){chatBtn(m.btn);};k.appendChild(b);}
+    if(m.held)k.appendChild(el('div','held','밤(22~9시)이라 실제로는 오전 9시에 보내져요'));w.appendChild(k);});
+  app.appendChild(w);lastMine=list.length;setTimeout(function(){window.scrollTo(0,document.body.scrollHeight);},30);
+}
+function chatBtn(t){
+  if(t==='전화를 못 받았어요'){act({vt:'missed'},'업체에 다시 전화해 달라고 알렸어요');return;}
+  if(t==='넓혀서 다시 찾기'){VIEW='page';act({vt:'widen'});return;}
+  VIEW='page';render();
+}
+// 한 화면에서 고객·업체 같이 보기
+function stepText(s){
+  if(s.stage==='connected')return['업체가 방문 시간을 보낼 차례','아래 업체 카톡에서 [방문 시간 보내기]'];
+  if(s.stage==='proposed'&&!s.expired)return['고객이 시간을 고를 차례','위 고객 카톡에서 [시간 고르기]'];
+  if(s.stage==='proposed'||s.stage==='other')return['업체가 전화로 정할 차례','업체 카톡에서 [통화로 정했어요]'];
+  if(s.stage==='confirmed')return s.addr?['방문 견적 확정 · '+fmt(s.conf.at),'바꾸려면 어느 쪽이든 [시간 바꾸기]']:['시간 확정 · 고객 주소 기다리는 중','고객 카톡에서 [주소 알려 주기]'];
+  if(s.stage==='closed')return['업체를 못 찾은 경우','고객 카톡에서 [넓혀서 다시 찾기]'];
+  return['넓혀서 다시 찾는 중','늦어도 내일 오후 6시까지 알려 드려요'];
+}
+function renderSplit(){
+  document.body.className='split';document.body.innerHTML='';
+  var bar=el('div','sbar'),sst=el('div','sst','불러오는 중<small>잠시만요</small>'),cl=el('button','','못 찾은 경우'),rs=el('a','','처음부터');rs.href=location.pathname;
+  bar.appendChild(sst);bar.appendChild(cl);bar.appendChild(rs);var panes=el('div','panes');
+  function fr(r){var d=el('div','pane'),f=document.createElement('iframe');f.src=location.pathname+'?id='+ID+'&r='+r+'&e=1';f.title=r==='c'?'고객 휴대폰':'업체 휴대폰';d.appendChild(f);panes.appendChild(d);return f;}
+  var fc=fr('c'),fb=fr('b');document.body.appendChild(bar);document.body.appendChild(panes);
+  function pollAll(){[fc,fb].forEach(function(f){try{f.contentWindow.postMessage({vt:'poll'},'*');}catch(e){}});}
+  var last='';
+  window.addEventListener('message',function(e){if(!e.data)return;if(e.data.vt==='changed')pollAll();
+    if(e.data.vt==='st'){var t=stepText(e.data.st),h=esc(t[0])+'<small>'+esc(t[1])+'</small>';if(h!==last){sst.innerHTML=h;if(last){sst.classList.remove('flash');void sst.offsetWidth;sst.classList.add('flash');}last=h;}}});
+  cl.onclick=function(){api({vt:'close',id:ID}).then(pollAll);};
+}
+if(SPLIT){renderSplit();}
+else if(!ID){renderStart();}
 else{app.appendChild(hd());app.appendChild(el('div','top','<div class="mu">불러오는 중이에요</div>'));poll();setInterval(poll,4000);}
 })();
 </script>
