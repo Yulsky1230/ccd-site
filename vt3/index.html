@@ -38,6 +38,7 @@ button,input,select{font-family:inherit}
 .mu{color:#6B7684;font-size:14px;line-height:1.5;margin:4px 0 0}
 .row{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid #F2F4F6}.row:first-of-type{border-top:0}
 .row .tm{font-weight:800;font-size:17px;min-width:92px}.row .nm{font-weight:700;font-size:15px}.row .st{font-size:13px;color:#6B7684;margin-top:2px}
+.pf{display:flex;gap:10px;align-items:center;margin:6px 0 2px}.pf .bc{flex:none;width:56px;height:34px;border:1px solid #E5E8EB;border-radius:4px;background:#fff;padding:3px 4px;text-align:left;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}.pf .bc b{display:block;font-size:7px;line-height:9px;color:#191F28}.pf .bc small{display:block;font-size:6px;color:#8B95A1;margin-top:8px}.pf .pl{font-size:13px;color:#4E5968;line-height:19px}.pf .pc{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.pf .pc span{font-size:11px;color:#6B7684;background:#F2F4F6;border-radius:6px;padding:2px 6px}.bcbig{margin:8px auto 16px;width:280px;height:168px;border:1px solid #E5E8EB;border-radius:10px;padding:18px;box-shadow:0 4px 14px rgba(0,0,0,.08);display:flex;flex-direction:column}.bcbig b{font-size:20px}.bcbig span{font-size:14px;color:#4E5968;margin-top:6px}.bcbig small{margin-top:auto;font-size:11px;color:#B0B8C1}
 .row .st.o{color:#FF5A1F;font-weight:700}
 .row.qt .nm{font-size:17px;font-weight:600}.row.qt .nm b{font-weight:800;margin-left:6px}.row.qt .sm{margin-top:10px}
 .btn{display:block;width:100%;border:0;border-radius:14px;background:#FF5A1F;color:#fff;font-size:16px;font-weight:700;padding:15px;cursor:pointer;margin-top:10px}
@@ -331,6 +332,14 @@ function render(){if(!O)return;
 /* 고객: 위 = 카카오톡 알림톡, 아래 = 진행 상황 페이지 */
 function answered(m){var b=String(m.btn);if(/네, 있어요|내일 어려워요/.test(b))return !!(O.here||O.hard);if(/맞아요/.test(b))return !claimK();if(/견적 비교|업체 고르기/.test(b))return Object.keys(O.cos).some(function(k){return O.cos[k].st==='result';});return false;}
 function claimK(){return Object.keys(O.cos).filter(function(k){var c=O.cos[k];return c.claim&&!c.claim.done;})[0];}
+/* 지원 업체 소개(SKY 12/21: 업력·세금계산서·경험은 알림톡 말고 진행 페이지에만). 실제는 바른오더 업체 프로필 값이 있을 때만, 시험은 예시 값 */
+var PROF={'깨끗한청소':{years:7,tax:1,count:12,boss:'김○○'},'반짝청소':{years:4,tax:1,count:5,boss:'이○○'},'든든청소':{years:2,tax:0,count:0,boss:'박○○'}};
+function prof(x,chips){var P=PROF[x.name];if(!P)return null;var w=el('div','pf');
+  var line=P.count?esc(O.ind||'매장')+' '+P.count+'곳을 청소하는 '+(P.years?P.years+'년차 ':'')+'업체예요':(P.years?P.years+'년차 업체예요':'');
+  var bc=el('button','bc','<b>'+esc(x.name)+'</b><small>명함</small>');bc.type='button';bc.onclick=function(){sheet(function(sh){var big=el('div','bcbig','<b>'+esc(x.name)+'</b><span>대표 '+esc(P.boss||'')+'</span><small>시험용 명함 예시예요</small>');sh.appendChild(big);sh.appendChild(btn('닫기','btn gray',closeSheet));});};
+  w.appendChild(bc);var tx=el('div','');if(line)tx.appendChild(el('div','pl',line));
+  if(chips){var ch=[];if(P.years)ch.push(P.years+'년차');if(P.tax)ch.push('세금계산서 발행');ch.push('사업자 확인');var cw=el('div','pc');ch.forEach(function(c){cw.appendChild(el('span','',esc(c)));});tx.appendChild(cw);}
+  w.appendChild(tx);return w;}
 function cust(s){
   s.appendChild(el('div','cap','카카오톡 · 크크디 알림톡'));
   var kk=el('div','kk');s.appendChild(kk);
@@ -367,11 +376,11 @@ function cust(s){
       if(x.late&&(x.st==='confirmed'||x.st==='go'))st=(x.late.min===60?'1시간':x.late.min+'분')+'쯤 늦어요 · '+hour(eta)+'쯤 도착';
       if(x.arrivedAt&&x.st!=='visited'&&x.st!=='result')st='도착했어요';
       var info=el('div','');info.appendChild(el('div','nm',esc(x.name)));info.appendChild(el('div','st'+(x.late?' o':'')+(x.st==='visited'?' pr':''),esc(st)));
-      if(x.st==='confirmed'||x.st==='go'){info.appendChild(btn(x.name+'에 전화하기','sm',function(){toast('시험이라 전화는 걸리지 않아요');}));
+      if(x.st==='confirmed'||x.st==='go'){var pf=prof(x,true);if(pf)info.insertBefore(pf,info.children[1]||null);info.appendChild(btn(x.name+'에 전화하기','sm',function(){toast('시험이라 전화는 걸리지 않아요');}));
         if(now()>=eta+20*M&&!x.arrivedAt)info.appendChild(btn('업체가 안 왔어요 ›','lk',function(){act({vt:'onoshow',k:k});}));}
       if(x.st==='visited'&&!pend.length){info.appendChild(btn('이 업체로 할게요','sm pick',function(){act({vt:'oresult',k:k,r:'yes'},'다른 업체에는 크크디가 알려 드렸어요');}));}
       if(x.st==='visited'&&pend.length){info.innerHTML='';info.appendChild(el('div','nm',esc(x.name)+' 다녀갔어요 ✓'));}
-      if(x.st==='visited'&&!pend.length){info.firstChild.innerHTML=esc(x.name)+' <b>'+esc(x.price||'')+'</b>';info.removeChild(info.children[1]);r.classList.add('qt');r.appendChild(info);c.appendChild(r);return;}
+      if(x.st==='visited'&&!pend.length){info.firstChild.innerHTML=esc(x.name)+' <b>'+esc(x.price||'')+'</b>';info.removeChild(info.children[1]);var pf2=prof(x,false);if(pf2)info.insertBefore(pf2,info.children[1]||null);r.classList.add('qt');r.appendChild(info);c.appendChild(r);return;}
       r.appendChild(el('div','tm',esc(hour(at))));r.appendChild(info);c.appendChild(r);});
     ask.forEach(function(k){var x=O.cos[k],r=el('div','row');r.appendChild(el('div','tm','시간 고르기'));var info=el('div','');info.appendChild(el('div','nm',esc(x.name)));
       x.opts.forEach(function(t,i){info.appendChild(btn((i?'② ':'① ')+fmt(t),'sm',function(){act({vt:'opick',k:k,t:t},'정해졌어요. 업체에도 알렸어요');}));});r.appendChild(info);c.appendChild(r);});
@@ -413,7 +422,8 @@ function co(s,k){var c=O.cos[k],first=sorted()[0];
     if(c.late)card.appendChild(el('div','stat',(c.late.min===60?'1시간':c.late.min+'분')+' 늦는다고 기록했어요'));
     card.appendChild(el('div','kv','<span>고객사</span><em>'+esc(O.biz)+'</em>'));
     var ad=el('div','kv','<span>주소</span><em>'+esc(O.addr+' '+O.addr2)+' ⧉</em>');ad.style.cursor='pointer';ad.onclick=function(){toast('주소를 복사했어요');};card.appendChild(ad);
-    if(O.park)card.appendChild(el('div','kv','<span>주차</span><em>'+(O.park==='no'?'어려운 곳이에요':'가능해요')+'</em>'));
+    if(O.park==='no'){var pk2=el('div','kv','<span>주차</span><em>어려운 곳이에요 · <u style="text-decoration:none;color:#FF5A1F;font-weight:700">근처 주차장 ›</u></em>');pk2.style.cursor='pointer';pk2.onclick=function(){window.open('https://map.kakao.com/link/search/'+encodeURIComponent(O.addr+' 주차장'),'_blank');};card.appendChild(pk2);}
+    else if(O.park)card.appendChild(el('div','kv','<span>주차</span><em>가능해요</em>'));
     card.appendChild(el('div','kv','<span>고객 확인</span><em>'+(O.here?'계신다고 확인하셨어요':'아직 확인 전이에요')+'</em>'));
     if(c.claim&&!c.claim.done){card.appendChild(el('div','stat','고객님께 확인하고 있어요 ('+esc(c.claim.label)+')'));}
     else if(c.st==='confirmed')card.appendChild(btn('출발했어요','btn',function(){act({vt:'ogo',k:k},'고객 진행 페이지에 표시했어요');}));
