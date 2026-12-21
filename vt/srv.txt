@@ -1,0 +1,232 @@
+// ===== 방문 견적 시간 잡기 · 테스트 서버 (12/21) =====
+// 실제 문자·알림톡 발송 없음, 시트 쓰기 없음. 상태는 CacheService(6시간)에만 둔다.
+// doGet 첫 줄: if (e && e.parameter && e.parameter.vt) return kkdVtGet_(e);
+function kkdVtGet_(e) {
+  var p = (e && e.parameter) || {}, out;
+  // 스크립트 잠금은 쓰지 않음: 실제 매칭 트리거와 같은 잠금을 두고 다투지 않게 (12/21)
+  try {
+    out = kkdVtAct_(p);
+  } catch (err) {
+    out = { ok: false, error: String((err && err.message) || err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function kkdVtKey_(id) { return 'KKD_VT_' + String(id || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 8); }
+function kkdVtLoad_(id) {
+  var s = CacheService.getScriptCache().get(kkdVtKey_(id));
+  if (!s) throw new Error('테스트가 없거나 6시간이 지났어요. 새로 시작해 주세요.');
+  return JSON.parse(s);
+}
+function kkdVtSave_(st) { st.v = (st.v || 0) + 1; CacheService.getScriptCache().put(kkdVtKey_(st.id), JSON.stringify(st), 21600); }
+function kkdVtNight_() { var h = Number(Utilities.formatDate(new Date(), 'Asia/Seoul', 'H')); return h >= 22 || h < 9; }
+// to: 'c' 고객, 'b' 업체, 'a' 관리자. 고객 알림톡은 밤(22~9시)엔 오전 9시에 보내지는 것으로 표시만.
+function kkdVtMsg_(st, to, text, btn) {
+  st.log.push({ at: Date.now(), to: to, text: text, btn: btn || '', held: (to === 'c' && kkdVtNight_()) ? 1 : 0 });
+}
+function kkdVtHour_(ms) {
+  var d = new Date(Number(ms));
+  var H = Number(Utilities.formatDate(d, 'Asia/Seoul', 'H')), M = Number(Utilities.formatDate(d, 'Asia/Seoul', 'm'));
+  var h12 = H % 12 === 0 ? 12 : H % 12;
+  return (H < 12 ? '오전 ' : '오후 ') + h12 + '시' + (M ? ' ' + M + '분' : '');
+}
+function kkdVtFmt_(ms) {
+  var d = new Date(Number(ms));
+  var day = Number(Utilities.formatDate(d, 'Asia/Seoul', 'd'));
+  var wk = '월화수목금토일'.charAt(Number(Utilities.formatDate(d, 'Asia/Seoul', 'u')) - 1);
+  return day + '일(' + wk + ') ' + kkdVtHour_(ms);
+}
+function kkdVtRo_(s) { return s + (/분$/.test(s) ? '으로' : '로'); }
+function kkdVtCt_(ct) {
+  return ({ am: '오전(9~12시)에', pm: '오후(12~18시)에', ev: '저녁(18~21시)에' })[ct] || '오전 9시~오후 9시 사이에';
+}
+function kkdVtCtB_(ct) {
+  return ({ am: '오전(9~12시, 어려우면 점심 전후)에', pm: '오후(12~18시)에', ev: '저녁(18~21시)에' })[ct] || '오전 9시~오후 9시 사이에';
+}
+// 시간은 정각·30분만 (SKY 12/21)
+function kkdVtHalf_(ms) { return Number(ms) % 1800000 === 0; }
+function kkdVtSlots_(s) {
+  var a = String(s || '').split(',').map(Number).filter(function (x) { return x > 0; });
+  var now = Date.now(), seen = {};
+  if (a.some(function (x) { return !kkdVtHalf_(x); })) throw new Error('시간은 정각이나 30분으로 골라 주세요.');
+  a = a.filter(function (x) { if (seen[x]) return false; seen[x] = 1; return x > now + 2 * 3600000 && x < now + 30 * 86400000; });
+  if (a.length > 3) throw new Error('시간은 3개까지 보낼 수 있어요.');
+  if (a.length < 2) throw new Error('지금부터 2시간 뒤 이후로 2개 이상 골라 주세요.');
+  return a.sort(function (x, y) { return x - y; });
+}
+function kkdVtList_(slots) {
+  return slots.map(function (x, i) { return '①②③'.charAt(i) + ' ' + kkdVtFmt_(x); }).join('\n');
+}
+function kkdVtAddr_(st) { return st.addr ? (st.addr + ' ' + st.addr2) : ''; }
+function kkdVtConfMsgs_(st) {
+  var when = kkdVtFmt_(st.conf.at), a = kkdVtAddr_(st);
+  kkdVtMsg_(st, 'c', st.biz + ' 고객님, ' + when + '에 ' + st.co + ' 업체가 방문 견적을 드리러 가요.' +
+    (a ? '\n\n■ 주소: ' + a : '\n\n주소를 알려 주시면 업체에 전해 드려요.'), a ? '' : '주소 알려 주기');
+  kkdVtMsg_(st, 'b', st.co + ' 대표님, ' + st.biz + ' 방문 견적이 ' + kkdVtRo_(when) + ' 정해졌어요.\n\n■ 주소: ' +
+    (a || '고객님이 알려 주시면 보내 드려요'), '방문 정보 보기');
+}
+// 고객이 고를 시간: 1시간 (SKY 12/21). 밤(22~9시) 연결은 다음 날 오전 9시부터 1시간
+function kkdVtDue_(now) {
+  var H = Number(Utilities.formatDate(new Date(now), 'Asia/Seoul', 'H'));
+  if (H >= 22 || H < 9) {
+    var d = Utilities.formatDate(new Date(now + (H >= 22 ? 86400000 : 0)), 'Asia/Seoul', 'yyyy-MM-dd');
+    return new Date(d + 'T10:00:00+09:00').getTime();
+  }
+  return Math.ceil((now + 3600000) / 60000) * 60000;
+}
+function kkdVtDueCheck_(st, now) {
+  if (st.stage !== 'proposed' || st.dueHit || !st.due || now < st.due) return false;
+  st.dueHit = 1;
+  kkdVtMsg_(st, 'b', st.co + ' 대표님, ' + st.biz + ' 고객님이 아직 시간을 못 고르셨어요.\n\n전화로 방문 시간을 정해 주세요.', '통화로 정했어요');
+  return true;
+}
+function kkdVtEta_(st) { return st.conf ? st.conf.at + (st.late ? st.late.min * 60000 : 0) : 0; }
+
+function kkdVtAct_(p) {
+  var a = String(p.vt || ''), st, now = Date.now();
+  if (a === 'new') {
+    var id = Utilities.getUuid().replace(/-/g, '').slice(0, 6).toUpperCase();
+    st = {
+      id: id, v: 0, at: now,
+      biz: String(p.biz || '테스트 사업장').slice(0, 30),
+      ind: String(p.ind || '기타').slice(0, 10),
+      ct: String(p.ct || ''),
+      co: '깨끗한청소(테스트)', coPhone: '010-0000-0000',
+      stage: 'connected', slots: [], conf: null, addr: '', addr2: '', other: 0, missed: [], widen: 0, expired: 0, log: []
+    };
+    // SKY 12/21 v10: 바른오더 LAB 채팅 입금 확인 카드에서 업체가 방문 시간 2개(필수) + [고객에게 보내기] 하나 → 고객 알림톡 한 통
+    st.stage = 'pre'; st.gu = String(p.gu || '마포구').slice(0, 10); st.cphone = '010-1234-5678(테스트)';
+    kkdVtMsg_(st, 'b', '입금이 확인됐어요. 고객 정보가 왔어요.\n\n■ 고객사: ' + st.biz + ' (' + st.ind + ')\n■ 지역: ' + st.gu + '\n\n방문 견적 시간 2개를 골라 고객에게 보내 주세요.', '방문 시간 보내기');
+    kkdVtSave_(st);
+    return { ok: true, st: st };
+  }
+  st = kkdVtLoad_(p.id);
+  if (a === 'get') {
+    if (kkdVtDueCheck_(st, now)) kkdVtSave_(st);
+    if (st.stage === 'proposed' && !st.expired && st.slots.every(function (x) { return x < now + 2 * 3600000; })) {
+      st.expired = 1;
+      kkdVtMsg_(st, 'b', st.co + ' 대표님, ' + st.biz + ' 고객님께 보낸 시간이 지났어요.\n\n전화로 정해 주세요.', '통화로 정했어요');
+      kkdVtSave_(st);
+    }
+    return { ok: true, st: st, now: now };
+  }
+  if (a === 'sms') { // 업체: 시간 2개(필수) + [고객에게 보내기] (업체 문자 앱 대신)
+    if (st.stage !== 'pre') return { ok: false, error: '이미 보냈어요.', st: st };
+    var ss = kkdVtSlots_(p.slots);
+    st.slots = ss; st.stage = 'proposed'; st.due = kkdVtDue_(now);
+    kkdVtMsg_(st, 'c', st.biz + ' 고객님, ' + st.co + ' 업체가 정기청소를 맡았어요.\n\n현장을 봐야 정확한 가격이 나오고, 가격이 더 내려갈 수 있어요. 방문 견적은 무료예요.\n\n업체를 확인하고 편한 시간을 골라 주세요.', '업체 보고 시간 고르기');
+    kkdVtMsg_(st, 'b', '고객님께 업체 정보와 방문 시간 2개를 보냈어요.\n\n' + kkdVtHour_(st.due) + '까지 안 고르시면 고객님께 전화를 부탁드려요.', '');
+    kkdVtSave_(st); return { ok: true, st: st };
+  }
+  if (a === 'due') { // 시험용: 1시간이 지난 것으로
+    if (st.stage !== 'proposed') return { ok: false, error: '고객이 고르는 중일 때만 돼요.', st: st };
+    st.due = now - 1000; kkdVtDueCheck_(st, now); kkdVtSave_(st); return { ok: true, st: st };
+  }
+  if (a === 'park') { // 고객: 확정 뒤 주차 한 번 (두 버튼)
+    if (!st.conf) return { ok: false, error: '확정된 뒤에 알려 주세요.', st: st };
+    if (st.park) return { ok: true, st: st };
+    var pv = String(p.v || '');
+    if (pv !== 'yes' && pv !== 'no') return { ok: false, error: '하나를 골라 주세요.', st: st };
+    st.park = pv;
+    if (pv === 'yes') kkdVtMsg_(st, 'b', st.co + ' 대표님, ' + st.biz + ' 고객님이 주차할 수 있다고 하셨어요.', '');
+    else kkdVtMsg_(st, 'b', st.co + ' 대표님, ' + st.biz + '는 주차가 어려운 곳이에요.\n\n근처 주차장은 모두의주차장에서 찾아보세요.', '모두의주차장 열기');
+    kkdVtSave_(st); return { ok: true, st: st };
+  }
+  if (a === 'propose') { // 업체: 시간 2~3개 보내기
+    if (st.conf) return { ok: false, error: '확정된 뒤에는 시간을 바꿀 수 없어요. 늦어지면 [늦어요]로 알려 주세요.', st: st };
+    var slots = kkdVtSlots_(p.slots);
+    st.slots = slots; st.stage = 'proposed'; st.other = 0; st.expired = 0;
+    kkdVtMsg_(st, 'c', st.biz + ' 고객님, 정확한 견적을 위해 ' + st.co + ' 업체가 방문 가능 시간을 보냈어요.\n\n' + kkdVtList_(slots) + '\n\n방문 견적은 무료예요. 편한 시간을 골라 주세요.', '시간 고르기');
+    kkdVtSave_(st); return { ok: true, st: st };
+  }
+  if (a === 'pick') { // 고객: 시간 하나 + 주소 → 확정
+    if (st.conf) return { ok: false, already: 1, error: '이미 ' + kkdVtRo_(kkdVtFmt_(st.conf.at)) + ' 정해졌어요.', st: st };
+    var at = Number(p.at);
+    if (st.slots.indexOf(at) < 0) return { ok: false, error: '업체가 보낸 시간이 바뀌었어요. 다시 골라 주세요.', st: st };
+    if (at < now + 2 * 3600000) return { ok: false, error: '2시간 안의 시간은 고를 수 없어요.', st: st };
+    var ad = String(p.addr || '').trim(), ad2 = String(p.addr2 || '').trim();
+    if (!ad || !ad2) return { ok: false, error: '주소와 층·호수를 적어 주세요.', st: st };
+    st.addr = ad.slice(0, 120); st.addr2 = ad2.slice(0, 60);
+    if (p.biz) st.biz = String(p.biz).slice(0, 30);
+    st.conf = { at: at, by: 'pick', t: now }; st.stage = 'confirmed';
+    kkdVtConfMsgs_(st); kkdVtSave_(st); return { ok: true, st: st };
+  }
+  if (a === 'phone') { // 업체: 통화로 이미 정했어요
+    if (st.conf) return { ok: false, error: '이미 ' + kkdVtRo_(kkdVtFmt_(st.conf.at)) + ' 정해졌어요.', st: st };
+    var pt = Number(p.at);
+    if (!(pt > now)) return { ok: false, error: '지금 이후 시간을 골라 주세요.', st: st };
+    if (!kkdVtHalf_(pt)) return { ok: false, error: '시간은 정각이나 30분으로 골라 주세요.', st: st };
+    st.conf = { at: pt, by: 'phone', t: now }; st.stage = 'confirmed'; st.other = 0;
+    kkdVtConfMsgs_(st); kkdVtSave_(st); return { ok: true, st: st };
+  }
+  if (a === 'addr') { // 고객: 통화로 정한 뒤 주소 보내기
+    var a1 = String(p.addr || '').trim(), a2 = String(p.addr2 || '').trim();
+    if (!a1 || !a2) return { ok: false, error: '주소와 층·호수를 적어 주세요.', st: st };
+    st.addr = a1.slice(0, 120); st.addr2 = a2.slice(0, 60);
+    if (p.biz) st.biz = String(p.biz).slice(0, 30);
+    kkdVtMsg_(st, 'b', st.co + ' 대표님, ' + st.biz + ' 주소가 왔어요.\n\n■ 주소: ' + kkdVtAddr_(st), '');
+    kkdVtSave_(st); return { ok: true, st: st };
+  }
+  if (a === 'other') { // 고객: 다른 시간이 좋아요 (확정 전에만)
+    if (st.conf) return { ok: false, error: '이미 ' + kkdVtRo_(kkdVtFmt_(st.conf.at)) + ' 정해졌어요.', st: st };
+    st.other = 1; st.stage = 'other';
+    kkdVtMsg_(st, 'b', st.co + ' 대표님, ' + st.biz + ' 고객님이 다른 시간을 원하세요.\n\n전화로 정해 주세요.', '통화로 정했어요');
+    kkdVtSave_(st); return { ok: true, st: st };
+  }
+  // ===== 확정 뒤: 시간 바꾸기 없음. 출발·늦어요·견적 끝·계약 여부만 (SKY 12/21) =====
+  if (a === 'go') { // 업체: 출발했어요
+    if (!st.conf || st.stage !== 'confirmed') return { ok: false, error: '확정된 방문이 없어요.', st: st };
+    st.go = now;
+    kkdVtMsg_(st, 'c', st.biz + ' 고객님, ' + st.co + ' 업체가 출발했어요.\n\n' + kkdVtHour_(kkdVtEta_(st)) + '쯤 도착해요.', '');
+    kkdVtSave_(st); return { ok: true, st: st };
+  }
+  if (a === 'late') { // 업체: 늦어요 → 정중하게, 짧게
+    if (!st.conf || st.stage !== 'confirmed') return { ok: false, error: '확정된 방문이 없어요.', st: st };
+    var mn = Number(p.min);
+    if ([10, 20, 30, 60].indexOf(mn) < 0) return { ok: false, error: '늦는 시간을 골라 주세요.', st: st };
+    st.late = { min: mn, at: now, ok: 0 };
+    kkdVtMsg_(st, 'c', st.biz + ' 고객님, 죄송해요. ' + st.co + ' 업체가 차가 막혀 ' + (mn === 60 ? '1시간' : mn + '분') + '쯤 늦어요.\n\n' + kkdVtHour_(kkdVtEta_(st)) + '쯤 도착해요.', '괜찮아요');
+    kkdVtSave_(st); return { ok: true, st: st };
+  }
+  if (a === 'lateok') { // 고객: 괜찮아요
+    if (!st.late) return { ok: false, error: '늦는다는 알림이 없어요.', st: st };
+    if (!st.late.ok) { st.late.ok = now; kkdVtMsg_(st, 'b', st.co + ' 대표님, 고객님이 괜찮다고 하셨어요.\n\n조심히 오세요.', ''); kkdVtSave_(st); }
+    return { ok: true, st: st };
+  }
+  if (a === 'done') { // 업체: 방문 견적 마쳤어요 / 방문 없이 견적 드렸어요(nv=1)
+    var nv = p.nv === '1';
+    if (!(st.stage === 'confirmed' || (nv && ['connected', 'other', 'proposed'].indexOf(st.stage) >= 0))) return { ok: false, error: '지금은 누를 수 없어요.', st: st };
+    st.price = String(p.price || '').trim().slice(0, 30); st.stage = 'visited'; st.doneAt = now; st.nv = nv ? 1 : 0;
+    kkdVtMsg_(st, 'c', st.biz + ' 고객님, ' + st.co + ' 업체 견적은 어떠셨어요?' + (st.price ? '\n\n■ 견적: ' + st.price : '') + '\n\n계약하실지 알려 주세요.', '계약 여부 알려 주기');
+    kkdVtSave_(st); return { ok: true, st: st };
+  }
+  if (a === 'result') { // 고객: 계약할게요 / 더 생각해 볼게요 / 안 할게요
+    if (st.stage !== 'visited' && st.stage !== 'result') return { ok: false, error: '견적이 끝난 뒤에 알려 주세요.', st: st };
+    var rr = String(p.r || '');
+    var tx = { yes: '계약하겠다고 하셨어요.\n\n계약 안내를 드려 주세요.', think: '조금 더 생각해 보신대요.\n\n며칠 뒤 크크디가 다시 여쭤볼게요.', no: '이번엔 계약하지 않으신대요.\n\n견적 내 주셔서 감사해요.' }[rr];
+    if (!tx) return { ok: false, error: '하나를 골라 주세요.', st: st };
+    st.res = rr; st.stage = 'result';
+    kkdVtMsg_(st, 'b', st.co + ' 대표님, ' + st.biz + ' 고객님이 ' + tx, '');
+    kkdVtSave_(st); return { ok: true, st: st };
+  }
+  if (a === 'missed') {
+    var today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+    st.missed.push(now);
+    var n = st.missed.filter(function (x) { return Utilities.formatDate(new Date(x), 'Asia/Seoul', 'yyyy-MM-dd') === today; }).length;
+    // 업체 RECALL은 검수 요청한 문구 그대로
+    kkdVtMsg_(st, 'b', st.co + ' 대표님, 크크디 LAB에서 연결받으신 고객님이 전화를 못 받았다고 알려 주셨어요.\n\n' + kkdVtCtB_(st.ct) + ' 다시 전화해 주세요.\n\n■ 고객사: ' + st.biz, '');
+    if (n >= 2) kkdVtMsg_(st, 'a', '[관리자] ' + st.biz + ' 고객님이 오늘 ' + n + '번 전화를 못 받았다고 눌렀어요. 업체 확인 필요.', '');
+    kkdVtSave_(st); return { ok: true, st: st, n: n };
+  }
+  if (a === 'close') { // 업체를 못 찾은 경우 보기 (시험용)
+    st.stage = 'closed';
+    kkdVtMsg_(st, 'c', st.biz + ' 고객님, 크크디에서 신청하신 정기청소 업체를 찾지 못했어요. 기다리시게 해서 죄송해요.\n\n원하시면 이웃 지역까지 넓혀 하루 더 찾아볼게요.', '넓혀서 다시 찾기');
+    kkdVtSave_(st); return { ok: true, st: st };
+  }
+  if (a === 'widen') {
+    st.widen = 1; st.stage = 'widen';
+    kkdVtMsg_(st, 'a', '[관리자] ' + st.biz + ' 고객님이 [넓혀서 다시 찾기]를 눌렀어요. (실제로는 바른오더 답변 뒤 이웃 지역 업체에 다시 알림)', '');
+    kkdVtSave_(st); return { ok: true, st: st };
+  }
+  throw new Error('모르는 요청');
+}
