@@ -101,6 +101,9 @@ body.emb .hd .bk{border:0;background:none;font-size:15px;font-weight:700;color:#
 body.chat{background:#BACEE0}.chatw{padding:12px 12px 28px}.chatw .who{font-size:12.5px;color:#4E5968;margin:4px 4px 5px}
 .chatw .empty{text-align:center;color:#4E5968;font-size:14px;margin-top:40px}
 button.kb{display:block;width:calc(100% - 28px);border:0;cursor:pointer}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.badges span{background:#E8F3FF;color:#1B64DA;font-size:13px;font-weight:700;padding:6px 10px;border-radius:10px}
+.cobox{display:flex;gap:12px;align-items:center;background:#F9FAFB;border-radius:16px;padding:12px;margin-top:14px}.cobox b{display:block;font-size:17px}.cobox small{display:block;font-size:13px;color:#8B95A1;margin-top:2px}
+.mpk{display:flex;align-items:center;gap:12px;width:100%;border:0;background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:12px;cursor:pointer;text-align:left}.mpk i{width:40px;height:40px;border-radius:12px;background:#3D5AFE;color:#fff;font-style:normal;font-weight:900;font-size:20px;display:flex;align-items:center;justify-content:center}.mpk b{display:block;font-size:16px}.mpk small{font-size:13px;color:#8B95A1}.mpk em{margin-left:auto;font-style:normal;color:#B0B8C1;font-size:20px}
 .gain{background:#FFF6F1;border-radius:16px;padding:14px 16px;margin-bottom:12px}.gain b{display:block;font-size:15px;margin-bottom:6px}.gain p{margin:0;font-size:14px;color:#4E5968;line-height:1.75}
 .bc{width:92px;height:56px;border-radius:8px;background:linear-gradient(135deg,#F2F4F6,#E5E8EB);display:flex;align-items:center;justify-content:center;font-size:11px;color:#8B95A1;flex:none}
 .due{background:#FFF4EC;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.5;margin-bottom:12px}
@@ -195,6 +198,7 @@ function inbox(to,title){
 function foot(){var f=el('div','foot');var other=location.pathname+'?id='+ID+'&r='+(R==='c'?'b':'c');
   f.innerHTML='<a href="'+other+'">'+(R==='c'?'업체 화면 열기':'고객 화면 열기')+'</a> · <button type="button" id="cp">'+(R==='c'?'업체':'고객')+' 링크 복사</button>'+(R==='c'?' · <button type="button" id="cl">업체를 못 찾은 경우 보기</button>':'')+' · <a href="'+location.pathname+'">새 테스트</a>';
   setTimeout(function(){var c=document.getElementById('cp');if(c)c.onclick=function(){copy(location.origin+other);};var l=document.getElementById('cl');if(l)l.onclick=function(){act({vt:'close'});};},0);return f;}
+function copyT(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast(msg);}).catch(function(){prompt('복사',t);});}
 function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('링크를 복사했어요');}).catch(function(){prompt('링크',t);});}
 
 // ===== 고객 화면 =====
@@ -224,10 +228,10 @@ function renderC(){
     top.appendChild(el('h1','','업체가 정해지고 있어요'));
     top.appendChild(el('div','mu','곧 알림톡으로 알려 드려요.'));
   }else if(s.stage==='proposed'&&live.length){
-    top.innerHTML='';top.appendChild(el('div','eyebrow',esc(s.biz)+' 정기청소를 맡은 업체예요'));
-    top.appendChild(el('h1','',esc(s.co)));
-    var me=el('div','mrow','<div class="bc">명함 사진</div><div class="mu" style="margin:0">대표 김○○ (테스트)<br>'+esc(s.coPhone)+'</div>');me.style.marginTop='14px';top.appendChild(me);
-    sc.appendChild(rows([['업력','7년 (테스트)'],['사업자 확인','확인됨 ✓'],[s.ind+' 청소','12건 진행 (테스트)']]));
+    top.innerHTML='';top.appendChild(el('div','eyebrow',esc(s.biz)+' 정기청소를 맡은 업체'));
+    top.appendChild(el('h1','',esc(s.ind)+' 12곳을 청소하는\n7년차 업체예요'));
+    top.appendChild(el('div','badges','<span>✓ 사업자 확인</span><span>✓ 크크디가 고른 업체</span>'));
+    var me=el('div','cobox','<div class="bc">명함</div><div><b>'+esc(s.co)+'</b><small>대표 김○○ · 테스트 숫자예요</small></div>');top.appendChild(me);
     sc.appendChild(el('div','gain','<b>방문 견적을 받으면 좋아요</b><p>✓ 현장을 봐야 정확한 가격이 나와요<br>✓ 가격이 더 내려갈 수 있어요<br>✓ 무료예요</p>'));
     sc.appendChild(el('div','lab','편한 시간을 골라 주세요')).style.margin='18px 6px 10px';
     var c3=el('div','card list');s.slots.forEach(function(x){var off=x<Date.now()+H2;var b=el('button','slot'+(off?' off':''),'<span class="d">'+esc(dayLabel(x))+'</span><b>'+esc(hourLabel(x))+'</b><i>'+(off?'지난 시간':'')+'</i>');b.type='button';if(!off)b.onclick=function(){pickSheet(x);};c3.appendChild(b);});
@@ -327,7 +331,7 @@ function renderB(){
   if(s.stage==='pre'){
     top.innerHTML='';top.appendChild(el('div','eyebrow','입금이 확인됐어요 · 고객 정보가 왔어요'));
     top.appendChild(el('h1','','방문 견적 가능한 시간을\n골라 주세요'));
-    top.appendChild(el('div','mu','2개를 골라 주세요. 고객이 1시간 안에 안 고르면 전화를 부탁드려요.'));
+    top.appendChild(el('div','mu','2개를 골라 주세요. 고객님께 업체 정보와 함께 알림톡으로 가요.'));
     sc.appendChild(rows([['고객사',s.biz+' ('+s.ind+')'],['연락처',s.cphone||'010-1234-5678(테스트)'],['지역',s.gu||'']]));
     slotPicker(sc);
     var send=btn(SEL.length>=2?'시간 '+SEL.length+'개 고객에게 보내기':SEL.length?'1개 더 골라 주세요':'시간을 2개 골라 주세요','',function(){act({vt:'sms',slots:SEL.slice().sort().join(',')},'고객님께 보냈어요');SEL=[];SELTOUCH=false;});send.disabled=SEL.length<2;btns.push(send);
@@ -343,7 +347,9 @@ function renderB(){
     top.appendChild(el('div','mu',s.late?(s.late.ok?'고객님이 괜찮다고 하셨어요.':'고객님 답을 기다리는 중이에요.'):s.conf.by==='phone'?'통화로 정한 시간이에요.':'고객님이 고른 시간이에요.'));
     if(!s.addr)top.appendChild(el('div','mu','주소는 고객님이 알려 주시면 바로 보내 드려요.'));
     sc.appendChild(rows([['고객사',s.biz],['연락처',s.cphone||'010-1234-5678(테스트)'],s.addr?['주소',s.addr+' '+s.addr2]:null,['주차',s.park==='yes'?'주차할 수 있어요':s.park==='no'?'주차가 어려워요':'고객 답 기다리는 중']]));
-    if(s.park==='no'){var mp=el('button','link','근처 주차장 찾기 (모두의주차장)');mp.type='button';mp.onclick=function(){toast('(시험) 실제로는 모두의주차장이 열려요');};sc.appendChild(mp);}
+    if(s.addr){var nb=el('div','lk');var nv2=el('a','btn gray','내비로 보기');nv2.href='https://map.kakao.com/link/search/'+encodeURIComponent(s.addr);nv2.target='_blank';nv2.rel='noopener';
+      var cpb=btn('주소 복사','gray',function(){copyT(s.addr+' '+s.addr2,'주소를 복사했어요');});nb.appendChild(nv2);nb.appendChild(cpb);sc.appendChild(nb);}
+    if(s.park==='no'){var mp=el('button','mpk','<i>P</i><span><b>모두의주차장</b><small>근처 주차장 찾기</small></span><em>›</em>');mp.type='button';mp.onclick=function(){toast('(시험) 실제로는 모두의주차장이 열려요');};sc.appendChild(mp);}
     if(!s.go)btns.push(btn('출발했어요','',function(){act({vt:'go'},'고객님께 알려 드렸어요');}));
     else btns.push(btn('방문 견적 마쳤어요','',function(){doneSheet(false);}));
     btns.push(btn('늦어요','sub',lateSheet));
@@ -358,7 +364,6 @@ function renderB(){
   }else if(s.stage==='proposed'){
     top.appendChild(el('h1','','고객님이 시간을\n고르고 있어요'));
     top.appendChild(el('div','mu','고르시면 바로 알려 드려요.'));
-    if(s.due)sc.appendChild(el('div','due','<b>'+esc(hourLabel(s.due))+'</b>까지 안 고르시면<br>고객님께 전화해 주세요'));
     var c=el('div','card');c.appendChild(el('div','lab','보낸 시간'));s.slots.forEach(function(x,i){c.appendChild(el('div','kv','<span>'+'①②③'.charAt(i)+'</span><em>'+esc(fmt(x))+'</em>'));});
     sc.appendChild(c);sc.appendChild(rows([['고객사',s.biz],['연락처',s.cphone||'010-1234-5678(테스트)']]));
     var dz=el('button','link','(시험) 1시간이 지난 것으로 보기');dz.type='button';dz.onclick=function(){act({vt:'due'});};sc.appendChild(dz);
