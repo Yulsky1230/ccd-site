@@ -531,7 +531,7 @@ function chatBtn(t){
 function renderPref(){app.innerHTML='';app.appendChild(hd());var LV=Q.get('live')==='1',IND=Q.get('ind')||'카페';
   /* 업종별 추천 반나절: 학원·뷰티·운동은 오전, 그 밖은 오후 (실제 고른 기록이 쌓이면 '많이 골라요'로 바꿈) */
   var PH=/학원|뷰티|미용|네일|헬스|운동|필라테스|PT/.test(IND)?'am':'pm';
-  var top=el('div','top');top.appendChild(el('div','eyebrow','문의 완료 화면 (시험)'));top.appendChild(el('h1','','방문 견적,\n언제가 편하세요?'));top.appendChild(el('div','mu','직접 보고 견적을 내면 더 정확해요. 무료예요.'));app.appendChild(top);
+  var top=el('div','top');top.appendChild(el('div','eyebrow','문의 완료 화면 (시험)'));top.appendChild(el('h1','','방문 견적,\n언제가 편하세요?'));top.appendChild(el('div','mu','직접 보고 견적을 내면 더 정확하고, 가격이 더 내려갈 수 있어요. 방문 견적은 무료예요.'));app.appendChild(top);
   var sc=el('div','sc'),g=el('div','card list'),t=kst(Date.now()),days=[];
   for(var dd=1;dd<8&&days.length<2;dd++){var b0=kms(t.y,t.mo,t.d+dd,12);if(kst(b0).wd===0)continue;days.push(b0);}
   function key(b0,h){var k=kst(b0);return k.y+'-'+String(k.mo+1).padStart(2,'0')+'-'+String(k.d).padStart(2,'0')+'|'+h;}
