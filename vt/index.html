@@ -440,11 +440,10 @@ function renderLab(){
     var sv2=el('button','lq','고객에게 보낸 업체 정보 보기 ›');sv2.type='button';sv2.onclick=function(){window.open('?id='+encodeURIComponent(ID)+'&r=c&pv=1','_blank');};card.appendChild(sv2);
     var pz=el('button','lq','통화로 시간을 정했어요 ›');pz.type='button';pz.onclick=phoneSheet;card.appendChild(pz);
   }else if(s.stage==='proposed'){
-    H('고객님이 시간을 고르고 있어요','명함과 업체 정보가 자동으로 갔어요. 문자는 안 보내셔도 돼요.');
+    H('고객님이 시간을 고르고 있어요','견적 날짜를 정하시면 주소와 함께 바로 알려 드려요.');
     var cb=B('📞 전화하기','',function(){});cb.disabled=true;cb.style.cssText='background:#E5E8EB;color:#8B95A1;cursor:default';card.appendChild(cb);
-    var cdt=function(){var r=s.due?s.due-Date.now():3600000;if(r<=0){cb.textContent='📞 잠시만요, 확인 중이에요';return;}if(r>3600000+120000){var d=new Date(s.due);cb.textContent='📞 '+(d.getDate()!==new Date().getDate()?'내일 ':'')+(d.getHours()<12?'오전 ':'오후 ')+(d.getHours()%12||12)+'시부터 전화하기';return;}r=Math.min(r,3599000);var m=Math.floor(r/60000),sc=Math.floor(r%60000/1000);cb.textContent='📞 '+(m?m+'분 ':'')+sc+'초 뒤 전화하기';};
+    var cdt=function(){var d=new Date(Math.ceil((s.due||Date.now()+3600000)/600000)*600000);cb.textContent='📞 '+(d.getDate()!==new Date().getDate()?'내일 ':'')+(d.getHours()<12?'오전 ':'오후 ')+(d.getHours()%12||12)+'시'+(d.getMinutes()?' '+d.getMinutes()+'분':'')+' 이후 통화';};cdt();
     var sv=el('button','lq','고객에게 보낸 업체 정보 보기 ›');sv.type='button';sv.onclick=function(){window.open('?id='+encodeURIComponent(ID)+'&r=c&pv=1','_blank');};card.appendChild(sv);
-    cdt();clearInterval(window.CDT);window.CDT=setInterval(function(){if(!document.body.contains(cb)){clearInterval(window.CDT);return;}cdt();},1000);
   }else if(s.stage==='confirmed'){
     H('✓ '+fmt(s.conf.at)+' 확정',s.late?s.late.min+'분 늦는다고 알렸어요'+(s.late.ok?' · 고객님이 괜찮다고 하셨어요':''):s.go?'출발했다고 알렸어요':'');
     var kv=el('div','lkv');kv.innerHTML='<div><span>주소</span>'+(s.addr?esc(s.addr+' '+s.addr2):'고객님이 알려 주시면 보내 드려요')+'</div><div><span>주차</span>'+(s.park==='yes'?'주차할 수 있어요':s.park==='no'?'주차가 어려워요':'고객 답 기다리는 중')+'</div>';card.appendChild(kv);
