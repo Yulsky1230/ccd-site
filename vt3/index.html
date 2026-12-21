@@ -72,9 +72,12 @@ select.in{width:100%;border:0;background:#F2F4F6;border-radius:12px;padding:14px
 .pick{display:flex;align-items:center;width:100%;border:0;background:#fff;border-radius:18px;padding:18px 20px;margin-bottom:10px;cursor:pointer;text-align:left;flex-wrap:wrap}
 .pick .dw{width:100%;font-size:13px;font-weight:700;color:#8B95A1;margin-bottom:4px}.pick b{font-size:21px;letter-spacing:-.4px}.pick i{margin-left:auto;font-style:normal;color:#FF5A1F;font-weight:900;font-size:20px}
 .pick.on{box-shadow:inset 0 0 0 2px #FF5A1F;background:#FFF8F5}
-.other{display:block;width:100%;background:#fff;border:1.5px solid #D1D6DB;border-radius:16px;padding:15px;font-size:16px;font-weight:700;color:#333D4B;cursor:pointer;margin-top:2px}
-.other:active{background:#F2F4F6}
+.other{display:block;margin:14px auto 6px;background:none;border:0;padding:10px 16px;font-size:14px;font-weight:600;color:#4E5968;cursor:pointer;text-align:center}
+.other:active{opacity:.6}
 .note{padding:0 6px;margin-top:12px}
+.cap2{font-size:15px;font-weight:700;color:#333D4B;margin:22px 6px 10px}
+input.in.need{box-shadow:inset 0 0 0 2px #FF5A1F;background:#FFF8F5}
+.pick i{font-size:24px;color:#B0B8C1;font-weight:600}
 .bf{margin-top:14px}.bf div{font-size:15px;font-weight:600;color:#4E5968;padding:3px 0;display:flex;align-items:center;gap:8px}.bf i{font-style:normal;color:#0A8A4A;font-weight:900}
 .chip{display:inline-block;border:0;background:#F2F4F6;border-radius:10px;padding:9px 12px;font-weight:700;font-size:14px;margin:8px 6px 0 0;cursor:pointer;color:#4E5968}
 .chip.on{background:#FFF1EB;color:#FF5A1F;box-shadow:inset 0 0 0 1.5px #FF5A1F}
@@ -125,30 +128,35 @@ function renderStart(){
   var top=el('div','top');top.appendChild(el('div','ok','✓ 접수됐어요'));top.appendChild(el('h1','','마지막으로,<br>방문 견적 때를 골라 주세요'));
   var bf=el('div','bf');['무료예요','직접 보면 가격이 내려갈 수 있어요','두 곳을 같은 날 비교해요'].forEach(function(t){bf.appendChild(el('div','','<i>✓</i>'+esc(t)));});top.appendChild(bf);w.appendChild(top);
   var sc=el('div','sc');w.appendChild(sc);
+  // 주소 먼저(문의 값 미리 채움 + 층·호수), 그 아래 시간 버튼 = 누르면 바로 저장 (완료 버튼 없음, SKY 12/21)
+  var c2=el('div','card');c2.appendChild(el('div','mu','어디로 가면 될까요?'));
+  var a1=el('input','in');a1.value=addr;c2.appendChild(a1);
+  var a2=el('input','in');a2.placeholder='층·호수 (예: 2층 201호)';c2.appendChild(a2);sc.appendChild(c2);
+  sc.appendChild(el('div','cap2','언제가 편하세요? 누르면 바로 정해져요'));
   var c1=el('div','');sc.appendChild(c1);
+  function save(t){T=t;drawT();
+    if(!a1.value.trim()||!a2.value.trim()){a2.classList.add('need');a2.focus();toast('층·호수를 적어 주시면 바로 정해져요');return;}
+    if(busy)return;busy=true;c1.style.opacity='.5';
+    api({vt:'onew',at:T,addr:a1.value.trim(),addr2:a2.value.trim(),park:park,biz:'시험카페',ind:IND,gu:'마포구'}).then(function(r){busy=false;
+      if(!r.ok){c1.style.opacity='1';toast(r.error||'다시 시도해 주세요');return;}location.href=location.pathname+'?o='+r.o.id;})
+    .catch(function(){busy=false;c1.style.opacity='1';toast('인터넷 연결을 확인해 주세요');});}
   function drawT(){c1.innerHTML='';
     var list=OPT.slice();if(T&&list.indexOf(T)<0)list.push(T);
-    list.forEach(function(t,i){var b=el('button','pick'+(T===t?' on':''),(function(){var L=[i>=2?'직접 고른 때':(/요일$/.test(dword(t))?'':dword(t)),i===0?'가장 빨라요':''].filter(Boolean).join(' · ');return L?'<span class="dw">'+esc(L)+'</span>':'';})()+'<b>'+esc(fmt(t))+'</b><i>'+(T===t?'✓':'')+'</i>');b.type='button';
-      b.onclick=function(){T=t;drawT();upd();};c1.appendChild(b);});
-    c1.appendChild(btn('다른 날 고르기','other',timeSheet));
-    if(T)c1.appendChild(el('p','mu note','업체가 2곳 연결되면 '+esc(hour(T))+', '+esc(hour(T+H))+'에 차례로 와요.'));}
-  var c2=el('div','card');c2.style.marginTop='24px';c2.appendChild(el('div','mu','주소'));
-  var a1=el('input','in');a1.value=addr;c2.appendChild(a1);
-  var a2=el('input','in');a2.placeholder='층·호수 (예: 2층 201호)';c2.appendChild(a2);
-  var bt=el('div','bt'),in2=el('div','in2');bt.appendChild(in2);w.appendChild(bt);
-  var ok=btn('','btn',function(){ok.disabled=true;
-    api({vt:'onew',at:T,addr:a1.value.trim(),addr2:a2.value.trim(),park:park,biz:'시험카페',ind:IND,gu:'마포구'}).then(function(r){
-      if(!r.ok){ok.disabled=false;toast(r.error||'다시 시도해 주세요');return;}location.href=location.pathname+'?o='+r.o.id;})
-    .catch(function(){ok.disabled=false;toast('인터넷 연결을 확인해 주세요');});});
-  function upd(){ok.textContent=T?(/요일$/.test(dword(T))?fmt(T):dword(T)+' '+hour(T))+'로 할게요':'방문 견적 때를 골라 주세요';ok.disabled=!(T&&a1.value.trim()&&a2.value.trim());}
-  drawT();sc.appendChild(c2);a1.oninput=a2.oninput=upd;upd();in2.appendChild(ok);
+    list.forEach(function(t,i){var b=el('button','pick'+(T===t?' on':''),(function(){var L=[i>=2?'직접 고른 때':(/요일$/.test(dword(t))?'':dword(t)),i===0?'가장 빨라요':''].filter(Boolean).join(' · ');return L?'<span class="dw">'+esc(L)+'</span>':'';})()+'<b>'+esc(fmt(t))+'</b><i>›</i>');b.type='button';
+      b.onclick=function(){save(t);};c1.appendChild(b);});
+    c1.appendChild(btn('다른 날이 편하세요?  ›','other',timeSheet));
+    }
+  // 층·호수를 다 적고 키보드 '완료'를 누르면, 먼저 누른 시간이 있으면 바로 저장
+  a2.onkeydown=function(e){if(e.key==='Enter'&&T&&a2.value.trim()){a2.blur();save(T);}};
+  a2.oninput=function(){a2.classList.remove('need');};
+  drawT();
   function timeSheet(){sheet(function(s){s.appendChild(el('h3','','언제가 편하세요?'));
     var ds=el('select','in'),hs=el('select','in'),t0=kst(Date.now());
     for(var i=1;i<=7;i++){var d0=kms(t0.y,t0.mo,t0.d+i,0,0),o=el('option','',esc(kst(d0).d+'일('+WK[kst(d0).wd]+')'));o.value=d0;ds.appendChild(o);}
     for(var m=9*60;m<=20*60+30;m+=30){var o2=el('option','',esc(hour(kms(2026,0,1,Math.floor(m/60),m%60))));o2.value=m*M;hs.appendChild(o2);}
     var kt=kst(T||OPT[0]);ds.value=kms(kt.y,kt.mo,kt.d,0,0);hs.value=(kt.h*60+kt.mi)*M;
     s.appendChild(ds);s.appendChild(hs);
-    s.appendChild(btn('이 때로 고르기','btn',function(){T=Number(ds.value)+Number(hs.value);closeSheet();drawT();upd();}));});}
+    s.appendChild(btn('이 때로 정하기','btn',function(){var t=Number(ds.value)+Number(hs.value);closeSheet();save(t);}));});}
 }
 
 /* ---------- 2. 세 화면 (고객 · 지원 업체 A · 지원 업체 B) ---------- */
