@@ -80,6 +80,22 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
 .pkn{display:block;width:100%;background:none;border:0;margin-top:14px;padding:10px;font-size:14px;color:#8B95A1;font-family:inherit;cursor:pointer}
 .pkd{background:#fff;min-height:100vh;text-align:center;padding:96px 24px 0}.pkd img{width:72px;height:72px}
 .pkd h1{font-size:25px;line-height:1.4;margin:22px 0 0;letter-spacing:-.6px;font-weight:800}.pkd p{color:#4E5968;font-size:16px;line-height:1.6;margin:10px 0 0}
+/* 12/21 SKY 만족 0~10점 (/m/?p=nps, 시안 kkd-satisfaction 2026-12-21) */
+.nps{background:#fff;min-height:100vh;padding:28px 24px 40px}
+.nps h1{font-size:26px;line-height:1.38;margin:8px 0 24px;letter-spacing:-.6px;font-weight:800}
+.ng{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.ng button{aspect-ratio:1;border:0;border-radius:14px;background:#F2F4F6;color:#333D4B;font-size:18px;font-weight:700;font-family:inherit;cursor:pointer;transition:transform .1s,background .15s}
+.ng button:active{transform:scale(.92)}.ng button.on{background:#FF5C00;color:#fff}
+.nl{display:flex;justify-content:space-between;font-size:13px;color:#8B95A1;margin-top:10px}
+.nq{font-size:18px;font-weight:700;margin:36px 0 12px;letter-spacing:-.3px}.nq.hl{color:#FF5C00}
+.nb{display:flex;gap:8px}.nb button{flex:1;border:0;border-radius:14px;background:#F2F4F6;color:#4E5968;font-size:16px;font-weight:700;padding:16px 8px;font-family:inherit;cursor:pointer;transition:transform .1s}
+.nb button:active,.chip:active{transform:scale(.96)}.nb button.on{background:#FFF1E8;color:#FF5C00}
+.nn{font-size:13px;color:#8B95A1;margin-top:18px}
+.nps.c{text-align:center;padding-top:72px}.nps.c h1{margin:0}.nps.c p{color:#4E5968;font-size:16px;line-height:1.6;margin:10px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:26px}
+.chip{border:0;border-radius:12px;background:#F2F4F6;color:#4E5968;font-size:15px;font-weight:600;padding:12px 16px;font-family:inherit;cursor:pointer;transition:transform .1s}.chip.on{background:#FFF1E8;color:#FF5C00}
+.nps.c .nq{font-size:17px;margin-top:40px}
+.lnk{display:block;width:100%;background:none;border:0;margin-top:14px;padding:14px;font-size:16px;font-weight:600;color:#4E5968;font-family:inherit;cursor:pointer}
 .cen{text-align:center;padding:60px 18px 0}
 .ic{width:76px;height:76px;margin:0 auto 24px;animation:pop .5s cubic-bezier(.3,1.5,.5,1) both}
 .ic circle{fill:#FF5C00}
@@ -203,7 +219,7 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
   function sizeOf(d){var f=d.form||[];for(var i=0;i<f.length;i++)if(f[i][0]==='평수')return f[i][1];return '';}
   function renderPick(d){
     [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
-    var all=(d.companies||[]).slice(0,2), pk=d.pick, eb=[String(d.region||'').split(' ').slice(-1)[0],d.industry,sizeOf(d)].filter(Boolean).join(' ')+' 정기청소';
+    var all=(d.companies||[]).slice(0,2), pk=pkOpen(d.pick)?null:d.pick, eb=[String(d.region||'').split(' ').slice(-1)[0],d.industry,sizeOf(d)].filter(Boolean).join(' ')+' 정기청소';
     if(pk&&pk.choice){
       var nm=pk.name||(all[pk.c]&&all[pk.c].name)||'업체', h, p;
       if(pk.choice==='picked'){h=esc(nm)+gwa(nm)+'<br>하기로 하셨군요';p='알려 주셔서 고마워요.';}
@@ -224,7 +240,7 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
   }
   document.addEventListener('click',function(e){
     var un=e.target.closest&&e.target.closest('[data-undo]');if(un&&D&&D.pick){var w=JSON.parse(JSON.stringify(D));delete w.pick;D=w;SIG=strip(w);renderPick(w);try{window.scrollTo(0,0);}catch(x){}return;}
-    var el=e.target.closest&&e.target.closest('[data-pick]');if(!el||!D||D.pick)return;
+    var el=e.target.closest&&e.target.closest('[data-pick]');if(!el||!D||(D.pick&&!pkOpen(D.pick)))return;
     var ch=el.getAttribute('data-pick'),c=ch==='picked'?+el.getAttribute('data-c'):null,cs=D.companies||[];
     var d=JSON.parse(JSON.stringify(D));d.pick={choice:ch,c:c,name:c!=null&&cs[c]?cs[c].name:'',at:new Date().toISOString()};D=d;SIG=strip(d);renderPick(d);
     if(V||DEM)return;
@@ -233,6 +249,56 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
       .then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw 0;})
       .catch(function(){var u=JSON.parse(JSON.stringify(D));delete u.pick;D=u;renderPick(u);toast('저장이 안 됐어요. 다시 눌러 주세요');});
   });
+
+  // 12/21 '정하는 중' 답은 일주일 뒤 알림톡으로 한 번 더 여쭤봐요 → 그때는 다시 고를 수 있게
+  function pkOpen(pk){return !!(pk&&pk.choice==='deciding'&&Date.now()-Date.parse(pk.at||'')>6*864e5);}
+  // ── 12/21 SKY 만족 0~10점: 계약 30일 뒤 알림톡 [답하기 (10초)] → ?t=토큰&p=nps ──
+  // 숫자 하나만 눌러도 바로 저장. 9~10점 = 소개 부탁(혜택 없음), 7~8점 = 아쉬운 점 하나, 0~6점 = 아쉬운 점 + 연락 여부(관리자 문자)
+  var NS=null, NSTEP='';
+  var NR=[['price','가격'],['contact','업체 연락·응대'],['quality','청소 품질'],['slow','연결이 늦었어요'],['etc','기타']];
+  function npsSave(x,v){if(V||DEM)return;var u=API+'?t='+encodeURIComponent(t)+'&a='+x;for(var k in v)u+='&'+k+'='+encodeURIComponent(v[k]);
+    fetch(u,{redirect:'follow'}).then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw 0;}).catch(function(){toast('저장이 안 됐어요. 다시 눌러 주세요');});}
+  function npsCo(d){var x=d.nps||{};return x.co||(d.pick&&d.pick.choice==='picked'&&d.pick.name)||(DEM&&d.companies&&d.companies[0]&&d.companies[0].name)||'';}
+  function renderNps(d){
+    [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
+    if(!NS){var x=d.nps||{};NS={s:x.s==null?null:+x.s,k:x.k||'',r:x.r||'',call:x.call||''};
+      if(NS.s!=null)NSTEP=NS.s>=9?'yay':(NS.r&&(NS.s>=7||NS.call))?'end':'why';}
+    var co=npsCo(d), eb=[String(d.region||'').split(' ').slice(-1)[0],d.industry,sizeOf(d)].filter(Boolean).join(' ')+' 정기청소', h;
+    if(NSTEP==='yay'){
+      h='<div class="nps c"><img class="in-up" style="width:72px;height:72px" src="'+(location.protocol==='file:'?'u1F389.svg':'/m/u1F389.svg')+'" alt=""><h1 class="in-up" style="margin-top:22px">좋게 봐 주셔서<br>고마워요</h1><p class="in-up">청소 업체를 찾는 사장님이 계시면<br>크크디를 알려 주세요.</p>'
+        +'<button type="button" class="btn in-up" data-share="1" style="margin-top:34px">카카오톡으로 알려 주기</button><button type="button" class="lnk in-up" data-copy="1">링크 복사</button></div>';
+    }else if(NSTEP==='why'){
+      var low=NS.s<=6;
+      h='<div class="nps c"><h1 class="in-up">어떤 점이<br>아쉬우셨나요?</h1><p class="in-up">하나만 골라 주세요.</p><div class="chips in-up">'
+        +NR.map(function(r){return '<button type="button" class="chip'+(NS.r===r[0]?' on':'')+'" data-nr="'+r[0]+'">'+r[1]+'</button>';}).join('')+'</div>'
+        +(low?'<div class="nq in-up">크크디가 직접 연락드릴까요?</div><div class="nb in-up"><button type="button" data-nc="y"'+(NS.call==='y'?' class="on"':'')+'>네, 전화 주세요</button><button type="button" data-nc="n"'+(NS.call==='n'?' class="on"':'')+'>괜찮아요</button></div>':'')+'</div>';
+    }else if(NSTEP==='end'){
+      h='<div class="nps c">'+icon()+'<h1 class="in-up">알려 주셔서 고마워요</h1><p class="in-up">'+(NS.call==='y'?'크크디가 곧 전화드릴게요.':'더 좋은 업체를 찾는 데 쓸게요.')+'</p></div>';
+    }else{
+      h='<div class="nps"><div class="eyebrow in-up">'+esc(eb)+'</div><h1 class="in-up">크크디를 아는 사장님께<br>추천하고 싶으세요?</h1><div class="ng in-up">';
+      for(var i=0;i<=10;i++)h+='<button type="button" data-ns="'+i+'"'+(NS.s===i?' class="on"':'')+'>'+i+'</button>';
+      h+='</div><div class="nl in-up"><span>전혀 아니에요</span><span>꼭 추천할래요</span></div>';
+      if(co)h+='<div class="nq in-up'+(NS.s!=null&&!NS.k?' hl':'')+'">지금도 '+esc(co)+gwa(co)+' 청소하고 계세요?</div><div class="nb in-up"><button type="button" data-nk="y"'+(NS.k==='y'?' class="on"':'')+'>네</button><button type="button" data-nk="n"'+(NS.k==='n'?' class="on"':'')+'>아니요</button></div>';
+      h+='<div class="nn in-up">숫자 하나만 눌러도 저장돼요</div></div>';
+    }
+    app.innerHTML=h;stagger();
+  }
+  function npsNext(){var co=D&&npsCo(D);if(NS.s==null||(co&&!NS.k))return;
+    setTimeout(function(){NSTEP=NS.s>=9?'yay':'why';app.classList.remove('na');renderNps(D);try{window.scrollTo(0,0);}catch(x){}},450);}
+  document.addEventListener('click',function(e){
+    if(P!=='nps'||!D||!NS||!e.target.closest)return;
+    var el;
+    if(el=e.target.closest('[data-ns]')){NS.s=+el.getAttribute('data-ns');app.classList.add('na');renderNps(D);npsSave('nps',{s:NS.s});npsNext();return;}
+    if(el=e.target.closest('[data-nk]')){NS.k=el.getAttribute('data-nk');app.classList.add('na');renderNps(D);npsSave('npsk',{k:NS.k});npsNext();return;}
+    if(el=e.target.closest('[data-nr]')){NS.r=el.getAttribute('data-nr');app.classList.add('na');renderNps(D);npsSave('npsr',{r:NS.r});
+      if(NS.s>=7||NS.call)setTimeout(function(){NSTEP='end';app.classList.remove('na');renderNps(D);},450);return;}
+    if(el=e.target.closest('[data-nc]')){NS.call=el.getAttribute('data-nc');app.classList.add('na');renderNps(D);npsSave('npsc',{call:NS.call});
+      if(NS.r||NS.call==='y')setTimeout(function(){NSTEP='end';app.classList.remove('na');renderNps(D);},450);return;}
+    var url='https://www.xn--2z1bn23ca.com/?ref=nps';
+    if(e.target.closest('[data-share]')){if(navigator.share)navigator.share({title:'크크디',text:'청소 업체 찾을 때 크크디에서 무료로 견적 받아 보세요',url:url}).catch(function(){});else copyUrl(url);return;}
+    if(e.target.closest('[data-copy]')){copyUrl(url);return;}
+  });
+  function copyUrl(u){try{navigator.clipboard.writeText(u).then(function(){toast('링크를 복사했어요');},function(){prompt('링크',u);});}catch(x){prompt('링크',u);}}
   function render(d){
     [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
     var cs=(d.companies||[]).slice(0,2), n=cs.length, closed=d.state==='closed';
@@ -240,6 +306,7 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
     // 한 번 누른 뒤 새로고침해도 다시 눌리지 않게 주소에서 버튼 값 지우기
     if(a&&history.replaceState)history.replaceState(null,'',self());
     if(D===d)D=JSON.parse(JSON.stringify(d)),delete D.acted;
+    if(P==='nps'){renderNps(d);return;}
     if(P==='pick'&&n&&!closed&&d.state!=='done'){renderPick(d);return;}
     if(a==='done'||d.state==='done'){
       app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">업체를 정하셨군요<br>축하드려요</h1><p class="in-up">이제 매칭 알림은 더 보내지 않을게요<br>청소하시다 궁금한 점은 업체에 바로 물어보세요</p></div>'+(n?'<div class="sc" style="padding-top:32px"><div class="card in-up"><div class="lab">연결된 업체</div>'+cs.map(function(c){return '<div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b><div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call" href="'+tel(c.phone)+'">전화</a></div>';}).join('<div class="sep"></div>')+'</div></div>':'');
