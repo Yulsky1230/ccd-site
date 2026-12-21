@@ -72,6 +72,18 @@ button,input,select{font-family:inherit}
 .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:rgba(25,31,40,.92);color:#fff;font-size:15px;padding:13px 18px;border-radius:14px;z-index:90;max-width:88vw;text-align:center}
 .lk{display:flex;gap:8px;margin-top:10px}.lk .btn{padding:14px;font-size:16px}
 .err{color:#F04452;font-size:14px;margin-top:8px}
+/* 토스 느낌 다듬기 */
+.top .big{font-size:30px;font-weight:800;letter-spacing:-.8px;margin-top:6px;color:#FF5A1F}
+.ck{width:52px;height:52px;border-radius:50%;background:#FF5A1F;display:flex;align-items:center;justify-content:center;margin:6px 0 14px;animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+.ck svg{width:28px;height:28px}@keyframes pop{from{transform:scale(.4);opacity:0}}
+.card.list{padding:8px}.list .slot{background:#fff;margin:0;border-radius:14px;padding:18px 16px}.list .slot+.slot{border-top:1px solid #F2F4F6;border-radius:0}
+.slot .d{font-size:14px;color:#6B7684;font-weight:600;min-width:72px}.slot b{font-size:19px;letter-spacing:-.3px}.slot .d.r{margin-left:auto;min-width:0}
+.slot i{font-size:18px}.slot:active{background:#F9FAFB}
+.chip.tm{font-size:17px;font-weight:700;padding:10px 14px;text-align:left;min-width:96px}.chip.tm small{margin:0 0 2px;font-size:12px}
+.top .ck+h1{margin-top:0}
+.mrow{display:flex;gap:8px;align-items:flex-start;margin-bottom:12px}.av{width:36px;height:36px;border-radius:14px;background:#FF5A1F;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.av.a{background:#8B95A1}.mcol{flex:1;min-width:0}.bw{display:flex;align-items:flex-end;gap:6px}.bw .kt{flex:1;margin:0;max-width:300px}.tm2{font-size:11px;color:#556677;flex:none}
+.dots5{display:flex;gap:4px;margin-bottom:5px}.dots5 i{width:18px;height:4px;border-radius:4px;background:#E5E8EB}.dots5 i.d{background:#FFB899}.dots5 i.n{background:#FF5A1F}
 /* 한 화면에서 양쪽 보기 */
 body.split{background:#E5E8EB;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
 .sbar{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;box-shadow:0 1px 0 #E5E8EB}
@@ -179,29 +191,45 @@ function foot(){var f=el('div','foot');var other=location.pathname+'?id='+ID+'&r
 function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('링크를 복사했어요');}).catch(function(){prompt('링크',t);});}
 
 // ===== 고객 화면 =====
+function eta(s){return s.conf?s.conf.at+(s.late?s.late.min*60000:0):0;}
+function check(){return el('div','ck','<svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>');}
+function rows(list){var c=el('div','card');list.forEach(function(r){if(r)c.appendChild(el('div','kv','<span>'+esc(r[0])+'</span><em>'+esc(r[1])+'</em>'));});return c;}
 function renderC(){
   var s=ST,top=el('div','top'),sc=el('div','sc'),btns=[];
   top.appendChild(el('div','eyebrow',esc(s.biz)+' · 정기청소'));
   var live=s.slots.filter(function(x){return x>=Date.now()+H2;});
   if(s.stage==='confirmed'){
-    top.appendChild(el('h1','',esc(fmt(s.conf.at))+'에\n방문 견적을 와요'));
-    top.appendChild(el('div','mu',esc(s.co)+' 업체'+(s.conf.by==='phone'?' · 통화로 정한 시간':'')));
-    var c=el('div','card');c.appendChild(el('div','kv','<span>방문</span><em>'+esc(fmt(s.conf.at))+'</em>'));c.appendChild(el('div','kv','<span>업체</span><em>'+esc(s.co)+'</em>'));
-    if(s.addr){c.appendChild(el('div','kv','<span>주소</span><em>'+esc(s.addr+' '+s.addr2)+'</em>'));sc.appendChild(c);
-      btns.push(btn('시간 바꾸기','sub',function(){openSheet(function(i){i.appendChild(el('h2','','시간을 바꿀까요?'));i.appendChild(el('div','mu','업체가 전화로 다시 정해 드려요.'));var b=btn('네, 바꿀래요','',function(){act({vt:'other'},'업체에 전화해 달라고 알렸어요');});b.style.marginTop='20px';i.appendChild(b);i.appendChild(btn('그대로 둘게요','sub',closeSheet));});}));
-    }else{
-      sc.appendChild(c);var c2=el('div','card');c2.appendChild(el('div','lab','어디로 가면 될까요?'));var ok;var get=addrFields(c2,function(){var v=get();ok.disabled=!(v.addr&&v.addr2);});sc.appendChild(c2);
+    var late=s.late,go=s.go;
+    if(!s.addr){
+      top.appendChild(el('h1','','어디로 가면\n될까요?'));top.appendChild(el('div','mu',esc(fmt(s.conf.at))+' 방문 견적이에요.'));
+      var c2=el('div','card');var ok;var get=addrFields(c2,function(){var v=get();ok.disabled=!(v.addr&&v.addr2);});sc.appendChild(c2);
       ok=btn('주소 보내기','',function(){var v=get();act({vt:'addr',biz:v.biz,addr:v.addr,addr2:v.addr2},'업체에 주소를 보냈어요');});ok.disabled=true;btns.push(ok);
+    }else{
+      top.appendChild(check());
+      top.appendChild(el('h1','',late?'약 '+late.min+'분 늦어요':go?'업체가 출발했어요':'방문 견적이\n잡혔어요'));
+      top.appendChild(el('div','big',esc(late||go?hourLabel(eta(s))+'쯤 도착':fmt(s.conf.at))));
+      top.appendChild(el('div','mu',late?'오는 길에 차가 막혔대요. 기다리시게 해서 죄송해요.':'늦어지면 알림톡으로 바로 알려 드려요.'));
+      sc.appendChild(rows([['방문',fmt(s.conf.at)],['업체',s.co],['주소',s.addr+' '+s.addr2]]));
+      if(late&&!late.ok)btns.push(btn('괜찮아요','',function(){act({vt:'lateok'},'업체에 전해 드렸어요');}));
     }
   }else if(s.stage==='proposed'&&live.length){
-    top.appendChild(el('h1','','방문 견적 시간을\n골라 주세요'));
-    top.appendChild(el('div','mu',esc(s.co)+' 업체가 보낸 시간이에요.'));
-    var c3=el('div','card');s.slots.forEach(function(x){var off=x<Date.now()+H2;var b=el('button','slot'+(off?' off':''),esc(dayLabel(x)+' '+hourLabel(x))+'<i>'+(off?'지난 시간':'›')+'</i>');b.type='button';if(!off)b.onclick=function(){pickSheet(x);};c3.appendChild(b);});
-    var o=el('button','link','다른 시간이 좋아요');o.type='button';o.onclick=function(){act({vt:'other'},'업체가 전화로 정해 드려요');};c3.appendChild(o);sc.appendChild(c3);
+    top.appendChild(el('h1','','편한 시간을\n골라 주세요'));
+    top.appendChild(el('div','mu',esc(s.co)+' 업체가 방문 견적 시간을 보냈어요.'));
+    var c3=el('div','card list');s.slots.forEach(function(x){var off=x<Date.now()+H2;var b=el('button','slot'+(off?' off':''),'<span class="d">'+esc(dayLabel(x))+'</span><b>'+esc(hourLabel(x))+'</b><i>'+(off?'지난 시간':'')+'</i>');b.type='button';if(!off)b.onclick=function(){pickSheet(x);};c3.appendChild(b);});
+    sc.appendChild(c3);var o=el('button','link','다른 시간이 좋아요');o.type='button';o.onclick=function(){act({vt:'other'},'업체가 전화로 정해 드려요');};sc.appendChild(o);
   }else if(s.stage==='proposed'||s.stage==='other'){
-    top.appendChild(el('h1','','업체가 전화로\n방문 시간을 정해 드려요'));
+    top.appendChild(el('h1','','업체가 전화로\n시간을 정해 드려요'));
     top.appendChild(el('div','mu',esc(s.co)+' 업체가 '+ctText(s.ct)+' 전화드려요.'));
     btns.push(btn('전화를 못 받았어요','sub',missed));
+  }else if(s.stage==='visited'){
+    top.appendChild(el('h1','',(s.nv?'':'방문 ')+'견적은\n어떠셨어요?'));
+    top.appendChild(el('div','mu','알려 주시면 '+esc(s.co)+' 업체에 전해 드려요.'));
+    if(s.price)sc.appendChild(rows([['견적',s.price],['업체',s.co]]));
+    var c4=el('div','card list');[['yes','계약할게요'],['think','조금 더 생각해 볼게요'],['no','이번엔 안 할게요']].forEach(function(o){var b=el('button','slot','<b>'+esc(o[1])+'</b><i>›</i>');b.type='button';b.onclick=function(){act({vt:'result',r:o[0]},'업체에 전해 드렸어요');};c4.appendChild(b);});sc.appendChild(c4);
+  }else if(s.stage==='result'){
+    top.appendChild(check());
+    top.appendChild(el('h1','',s.res==='yes'?'업체에 계약한다고\n전해 드렸어요':s.res==='think'?'천천히 생각해 보세요':'알려 주셔서 고마워요'));
+    top.appendChild(el('div','mu',s.res==='yes'?esc(s.co)+' 업체가 계약 안내를 드릴 거예요.':s.res==='think'?'며칠 뒤에 크크디가 다시 여쭤볼게요.':'다른 업체가 필요하시면 언제든 다시 찾아 드릴게요.'));
   }else if(s.stage==='closed'){
     top.appendChild(el('h1','','업체를 찾지 못했어요'));
     top.appendChild(el('div','mu','원하시면 이웃 지역까지 넓혀 하루 더 찾아볼게요.'));
@@ -233,7 +261,7 @@ function recChips(ind){var r=REC[ind]||['',[10,14,18]],out=[],t=kst(Date.now());
 var SEL=[],EDIT=false;
 function slotPicker(sc){
   var c=el('div','card');c.appendChild(el('div','lab','방문 견적 시간 고르기 (최대 3개)'));var rc=recChips(ST.ind);if(rc.hint)c.appendChild(el('p','hint',esc(rc.hint)));
-  var ch=el('div','chips');rc.list.forEach(function(ms){var on=SEL.indexOf(ms)>=0;var b=el('button','chip'+(on?' on':''),esc(dayLabel(ms))+'<small>'+esc(hourLabel(ms))+'</small>');b.type='button';
+  var ch=el('div','chips');rc.list.forEach(function(ms){var on=SEL.indexOf(ms)>=0;var b=el('button','chip tm'+(on?' on':''),'<small>'+esc(dayLabel(ms))+'</small>'+esc(hourLabel(ms)));b.type='button';
     b.onclick=function(){toggle(ms);};ch.appendChild(b);});c.appendChild(ch);
   // 직접 고르기
   var own=el('div','own'),ds=el('select'),hs=el('select'),t=kst(Date.now());
@@ -254,37 +282,60 @@ function phoneSheet(){
     function val(){return Number(ds.value)+Number(hs.value)*60000;}function upd(){ok.textContent=fmt(val())+'로 확정';}ds.onchange=hs.onchange=upd;upd();i.appendChild(ok);
     i.appendChild(el('p','hint','고객님께 확정 알림톡이 가요. 주소가 없으면 고객님께 주소를 받아 보내 드려요.')).style.marginTop='12px';});
 }
+function doneSheet(nv){
+  openSheet(function(i){i.appendChild(el('h2','',nv?'방문 없이\n견적을 드렸나요?':'방문 견적을\n마치셨나요?'));
+    var f=el('div','f');f.appendChild(el('label','','견적 금액 (선택)'));var pr=el('input');pr.placeholder='예: 월 40만원';f.appendChild(pr);i.appendChild(f);
+    i.appendChild(el('p','hint','고객님께 계약할지 한 번에 고를 수 있게 물어봐 드려요.'));
+    var ok=btn('고객님께 계약 여부 물어보기','',function(){act({vt:'done',nv:nv?'1':'0',price:pr.value},'고객님께 물어봤어요');});ok.style.marginTop='8px';i.appendChild(ok);});
+}
+function lateSheet(){
+  openSheet(function(i){i.appendChild(el('h2','','얼마나 늦을 것 같나요?'));
+    i.appendChild(el('p','hint','고객님께 정중하게 사과드리고, 도착 시간을 알려 드려요.'));
+    var c=el('div','list');[10,20,30,60].forEach(function(mn){var b=el('button','slot','<b>'+(mn===60?'1시간':mn+'분')+'</b><span class="d r">'+esc(hourLabel(ST.conf.at+mn*60000))+'쯤 도착</span>');b.type='button';b.onclick=function(){act({vt:'late',min:mn},'고객님께 알려 드렸어요');};c.appendChild(b);});i.appendChild(c);});
+}
 function renderB(){
   var s=ST,top=el('div','top'),sc=el('div','sc'),btns=[];
   top.appendChild(el('div','eyebrow',esc(s.biz)+' · '+esc(s.ind)));
-  var info=el('div','card');info.appendChild(el('div','lab','고객 정보'));
-  info.appendChild(el('div','kv','<span>고객사</span><em>'+esc(s.biz)+'</em>'));info.appendChild(el('div','kv','<span>연락처</span><em>010-0000-0000 (테스트)</em>'));
-  info.appendChild(el('div','kv','<span>통화 편한 시간</span><em>'+esc(ctText(s.ct).replace(/에$/,''))+'</em>'));
-  if(s.addr)info.appendChild(el('div','kv','<span>주소</span><em>'+esc(s.addr+' '+s.addr2)+'</em>'));
-  var picking=EDIT||s.stage==='connected'||s.stage==='other'||(s.stage==='proposed'&&s.expired);
-  if(s.stage==='confirmed'&&!EDIT){
-    top.appendChild(el('h1','',esc(fmt(s.conf.at))+'\n방문 견적'));
-    top.appendChild(el('div','mu',s.conf.by==='phone'?'통화로 정한 시간이에요.':'고객님이 고른 시간이에요.'));
+  var info=rows([['고객사',s.biz],['연락처','010-0000-0000 (테스트)'],['통화 편한 시간',ctText(s.ct).replace(/에$/,'')],s.addr?['주소',s.addr+' '+s.addr2]:null]);
+  var picking=s.stage==='connected'||s.stage==='other'||(s.stage==='proposed'&&s.expired)||(EDIT&&!s.conf&&s.stage==='proposed');
+  if(s.stage==='confirmed'){
+    top.appendChild(el('h1','',s.late?'고객님께 '+s.late.min+'분 늦는다고\n알려 드렸어요':s.go?'조심히 오세요':'방문 견적이\n잡혔어요'));
+    top.appendChild(el('div','big',esc(s.late||s.go?hourLabel(eta(s))+'쯤 도착':fmt(s.conf.at))));
+    top.appendChild(el('div','mu',s.late?(s.late.ok?'고객님이 괜찮다고 하셨어요.':'고객님 답을 기다리는 중이에요.'):s.conf.by==='phone'?'통화로 정한 시간이에요.':'고객님이 고른 시간이에요.'));
     if(!s.addr)top.appendChild(el('div','mu','주소는 고객님이 알려 주시면 바로 보내 드려요.'));
-    sc.appendChild(info);btns.push(btn('시간 바꾸기','sub',function(){EDIT=true;SEL=[];render();}));
+    sc.appendChild(info);
+    if(!s.go)btns.push(btn('출발했어요','',function(){act({vt:'go'},'고객님께 알려 드렸어요');}));
+    else btns.push(btn('방문 견적 마쳤어요','',function(){doneSheet(false);}));
+    btns.push(btn('늦어요','sub',lateSheet));
+    if(!s.go){var dn=el('button','link','방문 견적 마쳤어요');dn.type='button';dn.onclick=function(){doneSheet(false);};sc.appendChild(dn);}
   }else if(picking){
-    top.appendChild(el('h1','',s.stage==='other'?'고객님이 다른 시간을 원해요.\n전화로 정해 주세요':s.expired&&s.stage==='proposed'?'보낸 시간이 다 지났어요.\n전화로 정해 주세요':EDIT&&s.conf?'바꿀 시간을\n보내 주세요':'방문 견적 시간을\n보내 주세요'));
-    top.appendChild(el('div','mu',s.stage==='other'||s.expired?'통화로 정했으면 아래 [통화로 이미 정했어요]를 눌러 주세요.':'고객님이 한 번에 고를 수 있게 1~3개 보내 주세요.'));
-    sc.appendChild(info);slotPicker(sc);
+    top.appendChild(el('h1','',s.stage==='other'?'고객님이 다른 시간을 원해요.\n전화로 정해 주세요':s.expired&&s.stage==='proposed'?'보낸 시간이 다 지났어요.\n전화로 정해 주세요':'방문 견적 시간을\n보내 주세요'));
+    top.appendChild(el('div','mu',s.stage==='other'||s.expired?'통화로 정했으면 [통화로 이미 정했어요]를 눌러 주세요.':'고객님이 한 번에 고를 수 있게 1~3개 보내 주세요.'));
+    slotPicker(sc);sc.appendChild(info);
+    var nv=el('button','link','방문 없이 견적을 드렸어요');nv.type='button';nv.onclick=function(){doneSheet(true);};sc.appendChild(nv);
     var send=btn(SEL.length?'고객님께 시간 '+SEL.length+'개 보내기':'보낼 시간을 골라 주세요','',function(){act({vt:'propose',slots:SEL.slice().sort().join(',')},'고객님께 보냈어요');EDIT=false;SEL=[];});send.disabled=!SEL.length;btns.push(send);
     btns.push(btn('통화로 이미 정했어요','sub',phoneSheet));
   }else if(s.stage==='proposed'){
     top.appendChild(el('h1','','고객님이 시간을\n고르는 중이에요'));
     top.appendChild(el('div','mu','고르시면 바로 알림톡으로 알려 드려요.'));
     var c=el('div','card');c.appendChild(el('div','lab','보낸 시간'));s.slots.forEach(function(x,i){c.appendChild(el('div','kv','<span>'+'①②③'.charAt(i)+'</span><em>'+esc(fmt(x))+'</em>'));});
-    sc.appendChild(info);sc.appendChild(c);
-    btns.push(btn('통화로 이미 정했어요','sub',phoneSheet));var rs=el('button','link','시간 다시 보내기');rs.type='button';rs.onclick=function(){EDIT=true;SEL=[];render();};c.appendChild(rs);
+    var rs=el('button','link','시간 다시 보내기');rs.type='button';rs.onclick=function(){EDIT=true;SEL=[];render();};c.appendChild(rs);
+    sc.appendChild(c);sc.appendChild(info);
+    btns.push(btn('통화로 이미 정했어요','sub',phoneSheet));
+  }else if(s.stage==='visited'){
+    top.appendChild(el('h1','','고객님께 계약할지\n물어봤어요'));
+    top.appendChild(el('div','mu','고르시면 바로 알림톡으로 알려 드려요.'));
+    sc.appendChild(rows([['견적',s.price||'적지 않음'],['고객사',s.biz]]));
+  }else if(s.stage==='result'){
+    top.appendChild(check());
+    top.appendChild(el('h1','',s.res==='yes'?'고객님이\n계약한대요':s.res==='think'?'고객님이 조금 더\n생각해 본대요':'이번에는 계약하지\n않기로 했어요'));
+    top.appendChild(el('div','mu',s.res==='yes'?'고객님께 계약 안내를 드려 주세요.':s.res==='think'?'크크디가 며칠 뒤에 다시 여쭤볼게요.':'견적 내 주셔서 감사해요.'));
+    sc.appendChild(info);
   }else{
-    top.appendChild(el('h1','','(시험) 고객 쪽에서\n마감·넓혀 찾기 시험 중'));sc.appendChild(info);
+    top.appendChild(el('h1','','(시험) 고객 쪽\n마감·넓혀 찾기'));sc.appendChild(info);
   }
   app.appendChild(top);if(!E){sc.appendChild(inbox(['b','a'],'받은 알림톡 · 관리자 문자'));sc.appendChild(foot());}app.appendChild(sc);bottom(btns);
 }
-
 // ===== 시작 화면 =====
 var IND=['음식점','카페','병원','학원','사무실','뷰티','운동·레슨'],NEWD={ind:'병원',biz:'',ct:''};
 function renderStart(){
@@ -318,25 +369,32 @@ function renderChat(){
   var list=ST.log.filter(function(m){return R==='c'?m.to==='c':m.to!=='c';});var w=el('div','chatw');
   if(!list.length)w.appendChild(el('p','empty','아직 받은 알림톡이 없어요'));
   list.forEach(function(m,i){var k=el('div','kt'+(m.to==='a'?' adm':'')+(lastMine>=0&&i>=lastMine?' new':''));
-    w.appendChild(el('div','who',m.to==='a'?'관리자 문자 (9192)':R==='c'?'크크디':'크크디 LAB'));
-    k.appendChild(el('div','kh',(m.to==='a'?'문자':'알림톡 도착')+'<span>'+ago(m.at)+'</span>'));k.appendChild(el('p','',esc(m.text)));
+    var row=el('div','mrow'),av=el('div','av'+(m.to==='a'?' a':''),m.to==='a'?'관':'크'),col=el('div','mcol');
+    col.appendChild(el('div','who',m.to==='a'?'관리자 문자 (9192)':R==='c'?'크크디':'크크디 LAB'));
+    k.appendChild(el('div','kh',(m.to==='a'?'문자':'알림톡 도착')));k.appendChild(el('p','',esc(m.text)));
     if(m.btn){var b=el('button','kb',esc(m.btn));b.type='button';b.onclick=function(){chatBtn(m.btn);};k.appendChild(b);}
-    if(m.held)k.appendChild(el('div','held','밤(22~9시)이라 실제로는 오전 9시에 보내져요'));w.appendChild(k);});
+    if(m.held)k.appendChild(el('div','held','밤(22~9시)이라 실제로는 오전 9시에 보내져요'));
+    var bw=el('div','bw');bw.appendChild(k);bw.appendChild(el('span','tm2',ago(m.at)));col.appendChild(bw);row.appendChild(av);row.appendChild(col);w.appendChild(row);});
   app.appendChild(w);lastMine=list.length;setTimeout(function(){window.scrollTo(0,document.body.scrollHeight);},30);
 }
 function chatBtn(t){
   if(t==='전화를 못 받았어요'){act({vt:'missed'},'업체에 다시 전화해 달라고 알렸어요');return;}
   if(t==='넓혀서 다시 찾기'){VIEW='page';act({vt:'widen'});return;}
+  if(t==='괜찮아요'){act({vt:'lateok'},'업체에 전해 드렸어요');return;}
   VIEW='page';render();
 }
 // 한 화면에서 고객·업체 같이 보기
 function stepText(s){
-  if(s.stage==='connected')return['업체가 방문 시간을 보낼 차례','업체 카톡에서 [방문 시간 보내기]'];
-  if(s.stage==='proposed'&&!s.expired)return['고객이 시간을 고를 차례','고객 카톡에서 [시간 고르기]'];
-  if(s.stage==='proposed'||s.stage==='other')return['업체가 전화로 정할 차례','업체 카톡에서 [통화로 정했어요]'];
-  if(s.stage==='confirmed')return s.addr?['방문 견적 확정 · '+fmt(s.conf.at),'바꾸려면 어느 쪽이든 [시간 바꾸기]']:['시간 확정 · 고객 주소 기다리는 중','고객 카톡에서 [주소 알려 주기]'];
-  if(s.stage==='closed')return['업체를 못 찾은 경우','고객 카톡에서 [넓혀서 다시 찾기]'];
-  return['넓혀서 다시 찾는 중','늦어도 내일 오후 6시까지 알려 드려요'];
+  if(s.stage==='connected')return[1,'업체가 방문 시간을 보낼 차례','업체 카톡에서 [방문 시간 보내기]'];
+  if(s.stage==='proposed'&&!s.expired)return[2,'고객이 시간을 고를 차례','고객 카톡에서 [시간 고르기]'];
+  if(s.stage==='proposed'||s.stage==='other')return[2,'업체가 전화로 정할 차례','업체 화면에서 [통화로 이미 정했어요]'];
+  if(s.stage==='confirmed'){if(!s.addr)return[3,'고객 주소 기다리는 중','고객 카톡에서 [주소 알려 주기]'];
+    if(s.late&&!s.late.ok)return[3,s.late.min+'분 늦어요 · 고객 답 기다리는 중','고객 카톡에서 [괜찮아요]'];
+    return[3,(s.go?'업체 출발 · ':'방문 확정 · ')+fmt(s.conf.at),'업체 화면에서 [출발했어요] [늦어요] [방문 견적 마쳤어요]'];}
+  if(s.stage==='visited')return[4,'고객이 계약 여부를 고를 차례','고객 카톡에서 [계약 여부 알려 주기]'];
+  if(s.stage==='result')return[5,s.res==='yes'?'계약해요 🎉':s.res==='think'?'고객이 더 생각해 본대요':'이번엔 계약 안 해요','끝까지 왔어요. [처음부터]로 다시 해 볼 수 있어요'];
+  if(s.stage==='closed')return[1,'업체를 못 찾은 경우','고객 카톡에서 [넓혀서 다시 찾기]'];
+  return[1,'넓혀서 다시 찾는 중','늦어도 내일 오후 6시까지 알려 드려요'];
 }
 function renderSplit(){
   document.body.className='split';document.body.innerHTML='';
@@ -347,7 +405,7 @@ function renderSplit(){
   function pollAll(){[fc,fb].forEach(function(f){try{f.contentWindow.postMessage({vt:'poll'},'*');}catch(e){}});}
   var last='';
   window.addEventListener('message',function(e){if(!e.data)return;if(e.data.vt==='changed')pollAll();
-    if(e.data.vt==='st'){var t=stepText(e.data.st),h=esc(t[0])+'<small>'+esc(t[1])+'</small>';if(h!==last){sst.innerHTML=h;if(last){sst.classList.remove('flash');void sst.offsetWidth;sst.classList.add('flash');}last=h;}}});
+    if(e.data.vt==='st'){var t=stepText(e.data.st),dots='';for(var k=1;k<=5;k++)dots+='<i class="'+(k<t[0]?'d':k===t[0]?'n':'')+'"></i>';var h='<span class="dots5">'+dots+'</span>'+esc(t[1])+'<small>'+esc(t[2])+'</small>';if(h!==last){sst.innerHTML=h;if(last){sst.classList.remove('flash');void sst.offsetWidth;sst.classList.add('flash');}last=h;}}});
   cl.onclick=function(){api({vt:'close',id:ID}).then(pollAll);};
 }
 if(SPLIT){renderSplit();}
