@@ -431,10 +431,14 @@ function renderLab(){
     var ot=el('button','','<small>다른 날</small>직접 고르기');ot.type='button';ot.onclick=ownSheet;g.appendChild(ot);card.appendChild(g);
     var sd=B(LSEL.length>=2?'시간 2개 고객에게 보내기':'1개 더 골라 주세요','',function(){act({vt:'sms',slots:LSEL.slice().sort().join(',')},'고객님께 보냈어요');LSEL=null;});sd.disabled=LSEL.length<2;card.appendChild(sd);
   }else if(needCall){
-    H(s.stage==='other'?'고객님이 다른 시간을 원해요':'고객님이 아직 시간을 못 고르셨어요','전화로 방문 시간을 정해 주세요');
-    var l2=el('div','l2');l2.appendChild(B('전화하기','g',function(){toast('(시험) 실제로는 전화가 걸려요');}));l2.appendChild(B('통화로 정했어요','',phoneSheet));card.appendChild(l2);
+    H(s.stage==='other'?'고객님이 다른 시간을 원하세요':'고객님이 아직 시간을 고르지 않으셨어요','전화로 연락해서 방문 시간을 정해 주세요.');
+    card.appendChild(B('📞 '+(s.biz||'')+' 고객님께 전화하기','',function(){toast('(시험) 실제로는 고객님께 전화가 걸려요');}));
+    var pz=el('button','lq','통화로 시간을 정했어요 ›');pz.type='button';pz.onclick=phoneSheet;card.appendChild(pz);
   }else if(s.stage==='proposed'){
     H('고객이 시간을 고르고 있어요',s.slots.map(function(x){return fmt(x);}).join(' · ')+'를 보냈어요');
+    var dd=s.due?new Date(s.due):null,dl=dd?((dd.getHours()<12?'오전 ':'오후 ')+(dd.getHours()%12||12)+'시'+(dd.getMinutes()?' '+dd.getMinutes()+'분':'')):'';
+    card.appendChild(el('p','ls',dl?esc(dl)+'까지 고르지 않으시면 전화로 정해 주세요.':'1시간이 지나도 고르지 않으시면 전화로 정해 주세요.'));
+    var cb=B(dl?'📞 '+dl+'부터 전화할 수 있어요':'📞 1시간 뒤 전화할 수 있어요','',function(){});cb.disabled=true;cb.style.cssText='background:#E5E8EB;color:#8B95A1;cursor:default';card.appendChild(cb);
     var dz=el('button','lq','(시험) 1시간이 지난 것으로 보기 ›');dz.type='button';dz.onclick=function(){act({vt:'due'});};card.appendChild(dz);
   }else if(s.stage==='confirmed'){
     H('✓ '+fmt(s.conf.at)+' 확정',s.late?s.late.min+'분 늦는다고 알렸어요'+(s.late.ok?' · 고객님이 괜찮다고 하셨어요':''):s.go?'출발했다고 알렸어요':'');
