@@ -466,6 +466,8 @@ function renderSplit(){
   cl.onclick=function(){api({vt:'close',id:ID}).then(pollAll);};
 }
 if(SPLIT){renderSplit();}
+else if(!ID&&Q.get('live')==='1'){/* 바른오더 채팅 카드에서 바로 여는 실제 폰 시험: 업체 화면으로 시작 */app.appendChild(hd());app.appendChild(el('div','top','<div class="mu">시험을 준비하고 있어요</div>'));
+  api({vt:'new',live:'1',biz:(Q.get('biz')||'시험 사업장').slice(0,30),ind:Q.get('ind')||'기타',gu:Q.get('gu')||'',ct:Q.get('ct')||''}).then(function(r){if(!r.ok){showErr(r.error);return;}location.replace(location.pathname+'?id='+r.st.id+'&r=b');}).catch(function(){showErr('인터넷 연결을 확인해 주세요');});}
 else if(!ID){renderStart();}
 else{app.appendChild(hd());app.appendChild(el('div','top','<div class="mu">불러오는 중이에요</div>'));poll();setInterval(poll,4000);}
 })();
