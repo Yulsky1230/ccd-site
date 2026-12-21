@@ -114,6 +114,7 @@ input.in.need{box-shadow:inset 0 0 0 2px #FF5A1F;background:#FFF8F5}
 .ts-row small em{font-style:normal;color:#4E5968;font-weight:700;margin-left:6px}
 .ts-row.on{background:#F2F4F6;box-shadow:inset 0 0 0 1.5px #191F28}.ts-row.on i{color:#191F28}
 .ts-row b{font-size:19px;font-weight:700;color:#191F28;letter-spacing:-.3px}.ts-row i{font-style:normal;color:#C4CAD0;font-size:22px}
+.ts-adr{display:block;margin:40px auto 0;background:none;border:0;padding:10px;font-size:13px;color:#8B95A1;cursor:pointer;text-align:center}.ts-adr u{text-decoration:none;color:#4E5968;font-weight:600}
 .ts-other{display:block;margin:14px auto 0;background:none;border:0;padding:10px;font-size:14px;font-weight:600;color:#6B7684;cursor:pointer}
 .ts-note{font-size:13px;color:#B0B8C1;text-align:center;margin:18px 0 0}
 .ck2{background:#191F28 !important}
@@ -227,22 +228,22 @@ function renderStart(){
   // 토스식(SKY 12/21): 한 화면에 한 단계만. 다음 단계는 옆으로 넘어가고 앞 단계는 사라짐.
   // ① 주소+층·호수(가게 이름으로 찾음, 층·호수도 찾으면 미리 채움) → ② 시간 2개 → ③ 주차 → 끝(5초 [바꾸기] 뒤 확정·업체 공개)
   var OPT=twoTimes(),addr='서울 마포구 월드컵북로 12',park='',POP=-1,undoT=null,SEL=null,cur=0;
-  var FL=Q.get('fl');if(FL==null)FL='2층 201호';   // 시험: 기본은 층·호수까지 찾은 경우, ?fl= (빈 값)이면 못 찾은 경우
+  var FL=Q.get('fl');if(FL==null)FL='2층 201호';var SKIP=!!FL;   // 토스식: 주소·층·호수 다 찾으면 주소 단계 건너뜀   // 시험: 기본은 층·호수까지 찾은 경우, ?fl= (빈 값)이면 못 찾은 경우
   api({vt:'ostats',ind:IND}).then(function(r){if(r&&r.ok&&r.s){POP=r.s.pop;if(cur===2)show(2);}}).catch(function(){});
   document.body.style.background='#fff';
   app.innerHTML='';var w=el('div','ts');app.appendChild(w);
-  var pg=el('div','ts-pg','<b class="bk">‹</b><i></i><i></i><i></i>');document.body.appendChild(pg);
-  pg.firstChild.onclick=function(){if(cur>1)show(cur-1);};
+  var pg=el('div','ts-pg','<b class="bk">‹</b><i></i><i></i>');document.body.appendChild(pg);
+  pg.firstChild.onclick=function(){if(SKIP&&cur===1)show(2,true);else if(cur>1)show(cur-1);};
   var pane=el('div','ts-pane');w.appendChild(pane);
   var bt=el('div','ts-bt'),go=btn('','btn',null);bt.appendChild(go);document.body.appendChild(bt);
   var a1v=addr,a2v=FL;
-  function prog(n){[].forEach.call(pg.querySelectorAll('i'),function(x,i){x.className=i<n?'on':'';});pg.firstChild.style.visibility=n>1?'visible':'hidden';}
+  function prog(n){[].forEach.call(pg.querySelectorAll('i'),function(x,i){x.className=i<n?'on':'';x.style.visibility=SKIP?'hidden':'';});pg.firstChild.style.visibility=(SKIP?n===1:n>1)?'visible':'hidden';}
   function show(n,back){cur=n;prog(n);var nw=el('div','ts-step'+(back?' bk':''));
-    if(n===1)s1(nw);if(n===2)s2(nw);if(n===3)s3(nw);
+    if(n===1)s1(nw);if(n===2)s2(nw);
     pane.innerHTML='';pane.appendChild(nw);requestAnimationFrame(function(){nw.classList.add('on');});window.scrollTo(0,0);}
   function head(nw,st,h,sub){if(st)nw.appendChild(el('div','ts-st',st));nw.appendChild(el('h1','ts-h',h));if(sub)nw.appendChild(el('p','ts-sub',sub));}
   function s1(nw){nw.classList.add('v1');
-    head(nw,'접수됐어요 · 3가지만 확인할게요','주소를 확인해 주세요',found()+(a2v?'':' 층·호수만 적어 주세요.'));
+    head(nw,SKIP?'':'접수됐어요 · 2가지만 확인할게요','주소를 확인해 주세요',found()+(a2v?'':' 층·호수만 적어 주세요.'));
     var f1=el('div','ts-f');f1.appendChild(el('label','','주소'));
     var adv=el('button','ts-v','<span>'+esc(a1v)+'</span><em>변경</em>');adv.type='button';f1.appendChild(adv);
     var a1=el('input','ts-in');a1.value=a1v;a1.style.display='none';f1.appendChild(a1);nw.appendChild(f1);
@@ -254,15 +255,12 @@ function renderStart(){
     go.textContent=a2v?'맞아요':'다음';bt.style.display='block';go.onclick=function(){upd();if(go.disabled)return;show(2);};upd();
     if(!a2v)setTimeout(function(){a2.focus();},350);}
   function s2(nw){bt.style.display='none';
-    head(nw,'2/3','방문 견적, 언제가 편하세요?','무료예요 · 직접 보면 가격이 내려갈 수 있어요');nw.querySelector('.ts-sub').style.whiteSpace='pre-line';
+    head(nw,SKIP?'접수됐어요':'마지막이에요','방문 견적, 언제가 편하세요?','무료예요 · 직접 보면 가격이 내려갈 수 있어요');nw.querySelector('.ts-sub').style.whiteSpace='pre-line';
     var ls=el('div','ts-list');nw.appendChild(ls);
     OPT.forEach(function(t,i){var tag=POP>=0?(POP===i?'가장 많이 골라요':''):(i===0?'가장 빨라요':'');
-      var b=el('button','ts-row','<div><b>'+esc(fmt(t))+'</b>'+(tag?'<small>'+tag+'</small>':'')+'</div><i>›</i>');b.type='button';b.onclick=function(){SEL={t:t,opt:String(i)};show(3);};ls.appendChild(b);});
-    nw.appendChild(btn('다른 날이 편하세요?','ts-other',timeSheet));}
-  function s3(nw){bt.style.display='none';
-    head(nw,'마지막이에요','주차할 수 있나요?','이것만 답하면 끝나요.');
-    var ls=el('div','ts-list');nw.appendChild(ls);
-    [['yes','가능해요'],['no','어려워요']].forEach(function(o){var b=el('button','ts-row','<div><b>'+o[1]+'</b></div><i>›</i>');b.type='button';b.onclick=function(){park=o[0];done();};ls.appendChild(b);});}
+      var b=el('button','ts-row','<div><b>'+esc(fmt(t))+'</b>'+(tag?'<small>'+tag+'</small>':'')+'</div><i>›</i>');b.type='button';b.onclick=function(){SEL={t:t,opt:String(i)};done();};ls.appendChild(b);});
+    nw.appendChild(btn('다른 날이 편하세요?','ts-other',timeSheet));
+    if(SKIP){var ad=btn('','ts-adr',function(){show(1);});ad.innerHTML=esc(a1v+' '+a2v)+' · <u>변경</u>';nw.appendChild(ad);}}
   function done(){var t=SEL.t;
     var ov=el('div','done');ov.innerHTML='<div class="dc"><div class="ck2">✓</div><div class="dt">'+esc(fmt(t))+'로<br>정했어요</div><div class="nx1">업체가 정해지면 늦어도 '+esc(dueText())+'까지<br>카카오톡으로 알려 드려요.</div></div>';document.body.appendChild(ov);
     api({vt:'onew',at:t,opt:SEL.opt,addr:a1v,addr2:a2v,park:park,biz:BIZ||'시험카페',ind:IND,gu:'마포구'}).then(function(r){
@@ -274,7 +272,7 @@ function renderStart(){
     var tr=el('div','cr');tr.style.display='none';s.appendChild(tr);
     [11,13,15,17].forEach(function(h){var c=el('button','chip'+(h===hh?' on':''),esc(hour(kms(2026,0,1,h,0))));c.type='button';c.onclick=function(){hh=h;[].forEach.call(tr.children,function(x){x.classList.remove('on');});c.classList.add('on');rows();};tr.appendChild(c);});
     var ls=el('div','ts-list');ls.style.marginTop='12px';s.appendChild(ls);
-    function rows(){ls.innerHTML='';nextOpen(lk.y,lk.mo,lk.d+1,hh,4).forEach(function(t){(function(t){var b=el('button','ts-row','<div><b>'+esc(fmt(t))+'</b></div><i>›</i>');b.type='button';b.onclick=function(){SEL={t:t,opt:'x'};closeSheet();show(3);};ls.appendChild(b);})(t);});}rows();
+    function rows(){ls.innerHTML='';nextOpen(lk.y,lk.mo,lk.d+1,hh,4).forEach(function(t){(function(t){var b=el('button','ts-row','<div><b>'+esc(fmt(t))+'</b></div><i>›</i>');b.type='button';b.onclick=function(){SEL={t:t,opt:'x'};closeSheet();done();};ls.appendChild(b);})(t);});}rows();
     var ch=btn('시간도 바꾸기 ›','ts-other',function(){tr.style.display='flex';ch.remove();});s.appendChild(ch);
     var nv=btn('이 날짜가 모두 어려워요','ts-other',function(){closeSheet();callStep();});nv.style.marginTop='0';s.appendChild(nv);});}
   function noVisit(){sheet(function(s){s.appendChild(el('h3','','방문 견적 없이 할까요?'));
@@ -293,7 +291,7 @@ function renderStart(){
   function cancelAll(){sheet(function(s){s.appendChild(el('h3','','문의를 취소할까요?'));s.appendChild(el('p','mu','업체에 연락하지 않아요.'));
     s.appendChild(btn('계속 받을게요','btn',closeSheet));
     s.appendChild(btn('문의 취소','btn gray',function(){closeSheet();var ov=el('div','done');ov.innerHTML='<div class="dc"><div class="dt">문의를 취소했어요</div><p>필요하실 때 언제든 다시 문의해 주세요.</p></div>';document.body.appendChild(ov);}));});}
-  show(1);
+  show(SKIP?2:1);
 }
 
 /* ---------- 2. 세 화면 (고객 · 지원 업체 A · 지원 업체 B) ---------- */
@@ -331,7 +329,7 @@ function render(){if(!O)return;
 }
 
 /* 고객: 위 = 카카오톡 알림톡, 아래 = 진행 상황 페이지 */
-function answered(m){var b=String(m.btn);if(/네, 있어요/.test(b))return !!(O.here||O.hard);if(/맞아요/.test(b))return !claimK();if(/견적 비교|업체 고르기/.test(b))return Object.keys(O.cos).some(function(k){return O.cos[k].st==='result';});return false;}
+function answered(m){var b=String(m.btn);if(/네, 있어요|내일 어려워요/.test(b))return !!(O.here||O.hard);if(/맞아요/.test(b))return !claimK();if(/견적 비교|업체 고르기/.test(b))return Object.keys(O.cos).some(function(k){return O.cos[k].st==='result';});return false;}
 function claimK(){return Object.keys(O.cos).filter(function(k){var c=O.cos[k];return c.claim&&!c.claim.done;})[0];}
 function cust(s){
   s.appendChild(el('div','cap','카카오톡 · 크크디 알림톡'));
@@ -378,6 +376,10 @@ function cust(s){
     ask.forEach(function(k){var x=O.cos[k],r=el('div','row');r.appendChild(el('div','tm','시간 고르기'));var info=el('div','');info.appendChild(el('div','nm',esc(x.name)));
       x.opts.forEach(function(t,i){info.appendChild(btn((i?'② ':'① ')+fmt(t),'sm',function(){act({vt:'opick',k:k,t:t},'정해졌어요. 업체에도 알렸어요');}));});r.appendChild(info);c.appendChild(r);});
   }
+  // 주차: 접수에서 묻지 않음(SKY 12/21). 확정 뒤 어려울 때만 한 번 알려 주기
+  var preV=Object.keys(O.cos).some(function(k){return O.cos[k].st==='confirmed';})&&!O.cancel;
+  if(preV&&O.park!=='no'){var pw=el('div','');pw.appendChild(btn('주차가 어려우면 알려 주세요 ›','lk',function(){act({vt:'opark',v:'no'},'업체에 알렸어요');}));s.appendChild(pw);}
+  else if(preV&&O.park==='no')s.appendChild(el('p','mu','주차 어려움 · 업체에 알렸어요'));
   var busyCo=Object.keys(O.cos).some(function(k){return ['go','visited','result'].indexOf(O.cos[k].st)>=0;});
   if(!busyCo)s.appendChild(btn('방문 견적 취소 ›','lk',function(){sheet(function(sh){sh.appendChild(el('h3','','방문 견적을 취소할까요?'));
     sh.appendChild(el('p','mu','직접 보고 내는 견적이 가장 정확해요. 방문 견적은 무료예요.'));
@@ -385,7 +387,7 @@ function cust(s){
 }
 function custBtn(t,m){
   if(t==='네, 있어요'){act({vt:'ohere'},'업체에 전해 드렸어요');return;}
-  if(t==='어려워요'){act({vt:'ohard'});return;}
+  if(t==='어려워요'||t==='내일 어려워요'){act({vt:'ohard'});return;}
   if(t==='맞아요'||t==='업체가 안 왔어요'||t==='아니에요'){var k=claimK();if(!k){toast('이미 답해 주셨어요');return;}act({vt:'oclaimans',k:k,r:t==='맞아요'?'yes':'no'});return;}
   if(t==='시간 고르기'){var k2=Object.keys(O.cos).filter(function(k){return O.cos[k].st==='ask';})[0];if(!k2){toast('이미 정해졌어요');return;}
     sheet(function(sh){sh.appendChild(el('h3','','편한 시간을 골라 주세요'));O.cos[k2].opts.forEach(function(t2){sh.appendChild(btn(fmt(t2),'opt',function(){act({vt:'opick',k:k2,t:t2},'정해졌어요. 업체에도 알렸어요');}));});});return;}
