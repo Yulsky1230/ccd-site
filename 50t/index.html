@@ -246,8 +246,16 @@ function areaUI(B,q){var f=el('div','fld'),i=el('input');i.inputMode='decimal';i
  selX.onclick=function(){clearPick();selB.style.display='none';c.style.display='';ci.value='';ci.focus();lst.style.display='none';if(KAKAO_JS_KEY)mn.style.display='block';};
  function pick(nm,ad,id,via){ci.value=nm;a.coAddr=ad;a.coId=id||'';a.coVia=via;D.coAddr=ad;D.coId=id||'';D.coVia=via;a.co=nm;D.company=nm;er&&(er.textContent='');showPick();}
  var seq=0,tm=0;
- function search(q){var my=++seq;kkdKakao().then(function(pl){pl.keywordSearch(q,function(rs,st){if(my!==seq)return;lst.innerHTML='';if(st!=='OK'||!rs||!rs.length){lst.style.display='none';return;}
-   rs.slice(0,5).forEach(function(r){var it=btnEl('ch','');it.style.cssText='display:block;width:100%;text-align:left;margin:0 0 6px;padding:12px 16px;height:auto';var n=el('b','',r.place_name);n.style.cssText='display:block;font-size:15px;color:#191F28';var d=el('span','',r.road_address_name||r.address_name||'');d.style.cssText='display:block;font-size:13px;color:#8B95A1;margin-top:2px';it.appendChild(n);it.appendChild(d);it.onclick=function(){pick(r.place_name,r.road_address_name||r.address_name||'',r.id,'search');};lst.appendChild(it);});lst.style.display='block';},{size:5});}).catch(function(){});}
+ function search(q){var my=++seq;kkdKakao().then(function(pl){
+  var cty=(a.gu||a.city||''),cs=cty.replace(/[시군구]$/,''),sg=(a.city||'').replace(/[시군]$/,'');
+  function run(t){return new Promise(function(res){pl.keywordSearch(t,function(rs,st){res(st==='OK'&&rs?rs:[]);},{size:5});});}
+  var jobs=[run(q)];if(cty)jobs.push(run(cty+' '+q));
+  Promise.all(jobs).then(function(L){if(my!==seq)return;var seen={},all=[];(L[1]||[]).concat(L[0]).forEach(function(r){if(!seen[r.id]){seen[r.id]=1;all.push(r);}});
+   function inR(r){var ad=(r.road_address_name||'')+(r.address_name||'');return (cs&&ad.indexOf(cs)>=0)||(!a.gu&&sg&&ad.indexOf(sg)>=0);}
+   var near=all.filter(inR),far=all.filter(function(r){return !inR(r);});var show=near.concat(far).slice(0,near.length?4:3);
+   lst.innerHTML='';if(!show.length){lst.style.display='none';return;}
+   show.forEach(function(r){var it=btnEl('ch','');it.style.cssText='display:block;width:100%;text-align:left;margin:0 0 6px;padding:12px 16px;height:auto';var n=el('b','',r.place_name);n.style.cssText='display:block;font-size:15px;color:#191F28';var d=el('span','',r.road_address_name||r.address_name||'');d.style.cssText='display:block;font-size:13px;color:#8B95A1;margin-top:2px';it.appendChild(n);it.appendChild(d);it.onclick=function(){pick(r.place_name,r.road_address_name||r.address_name||'',r.id,'search');};lst.appendChild(it);});
+   lst.style.display='block';});}).catch(function(){});}
  ci.addEventListener('input',function(){var q=ci.value.trim();clearPick();if(!KAKAO_JS_KEY)return;mn.style.display='block';clearTimeout(tm);if(q.length<2){lst.style.display='none';return;}tm=setTimeout(function(){search(q);},250);});
  mn.onclick=function(){lst.style.display='none';mn.style.display='none';ci.placeholder='간판에 적힌 이름 (예: 솔빛수학교습소)';adr.style.display='block';adrT.textContent='간판 이름을 적고, 가게 주소를 찾아 주세요.';adrT.style.display='block';ci.focus();};
  adr.onclick=function(){kkdPostcode().then(function(){new daum.Postcode({oncomplete:function(d){var ad=d.roadAddress||d.jibunAddress||d.address||'';a.coAddr=ad;a.coId='';a.coVia='address';D.coAddr=ad;D.coId='';D.coVia='address';adr.textContent=ad+' (변경)';adrT.style.display='none';}}).open();}).catch(function(){});};
