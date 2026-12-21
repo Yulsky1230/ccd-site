@@ -415,7 +415,7 @@ function renderLab(){
   if(s.live)m.appendChild(el('div','sys','실제 폰 시험 · 고객 알림은 010-2681-3292로 가요'));
   m.appendChild(el('div','sys','입금이 확인됐어요'));
   m.appendChild(el('div','lc','<div class="t"><i>✓</i>고객 정보가 왔어요</div><div class="nm">'+esc(s.biz)+'</div><div class="pn">'+esc(s.cphone||'010-1234-5678')+'</div><dl><div><dt>업종</dt><dd>'+esc(s.ind)+'</dd></div><div><dt>지역</dt><dd>'+esc(s.gu||'-')+'</dd></div></dl>'));
-  if(s.stage!=='pre')m.appendChild(el('div','sys','고객사에 대표님 업체 정보와\n방문 시간 2개를 알림톡으로 보냈어요'));
+  if(s.stage!=='pre')m.appendChild(el('div','sys','고객사에 대표님 업체 정보와\n방문 시간 '+((s.slots||[]).length||2)+'개를 알림톡으로 보냈어요'));
   // 크크디 LAB 알림 (업체에게 온 것)
   s.log.forEach(function(x,i){if(x.to!=='b'||i===0)return;var r=el('div','lin');r.appendChild(el('div','av','LAB'));var c=el('div','');c.appendChild(el('p','who','크크디 LAB'));var b=el('div','bb',esc(x.text));
     if(x.btn==='모두의주차장 열기'){var mp=el('button','','모두의주차장 열기');mp.onclick=function(){toast('(시험) 실제로는 모두의주차장이 열려요');};b.appendChild(mp);}c.appendChild(b);r.appendChild(c);m.appendChild(r);});
@@ -426,10 +426,11 @@ function renderLab(){
   if(s.stage==='pre'){
     var rc=recChips(s.ind).list;if(LSEL===null){var f=rc[0],s2=rc.filter(function(x){return dayLabel(x)!==dayLabel(f);})[0]||rc[1];LSEL=[f];if(s2)LSEL.push(s2);}
     var opts=rc.slice(0,3);LSEL.forEach(function(x){if(opts.indexOf(x)<0)opts.push(x);});
-    H('방문 견적 가능한 시간을 골라 주세요','2개를 골라 주세요');
-    var g=el('div','lch');opts.forEach(function(ms){var on=LSEL.indexOf(ms)>=0;var b=el('button',on?'on':'','<small>'+esc(dayLabel(ms))+'</small>'+esc(hourLabel(ms))+(on?' ✓':''));b.type='button';b.onclick=function(){var i=LSEL.indexOf(ms);if(i>=0)LSEL.splice(i,1);else{if(LSEL.length>=2)LSEL.shift();LSEL.push(ms);}render();};g.appendChild(b);});
+    H('방문 견적 가능한 시간을 골라 주세요','2개를 골라 주세요. 하나 더 보내셔도 돼요.');
+    var g=el('div','lch');opts.forEach(function(ms){var on=LSEL.indexOf(ms)>=0;var b=el('button',on?'on':'','<small>'+esc(dayLabel(ms))+'</small>'+esc(hourLabel(ms))+(on?' ✓':''));b.type='button';b.onclick=function(){var i=LSEL.indexOf(ms);if(i>=0)LSEL.splice(i,1);else{if(LSEL.length>=3)LSEL.shift();LSEL.push(ms);}render();};g.appendChild(b);});
     var ot=el('button','','<small>다른 날</small>직접 고르기');ot.type='button';ot.onclick=ownSheet;g.appendChild(ot);card.appendChild(g);
-    var sd=B(LSEL.length>=2?'시간 2개 고객에게 보내기':'1개 더 골라 주세요','',function(){act({vt:'sms',slots:LSEL.slice().sort().join(',')},'고객님께 보냈어요');LSEL=null;});sd.disabled=LSEL.length<2;card.appendChild(sd);
+    if(LSEL.length===2){var mo=el('button','lq','+ 하나 더 (선택)');mo.type='button';mo.style.padding='14px 0 14px';mo.onclick=ownSheet;card.appendChild(mo);}
+    var sd=B(LSEL.length>=2?'시간 '+LSEL.length+'개 고객에게 보내기':'1개 더 골라 주세요','',function(){act({vt:'sms',slots:LSEL.slice().sort().join(',')},'고객님께 보냈어요');LSEL=null;});sd.disabled=LSEL.length<2;card.appendChild(sd);
   }else if(needCall){
     H(s.stage==='other'?'고객님이 다른 시간을 원하세요':'고객님이 아직 시간을 고르지 않으셨어요','전화로 연락해서 방문 시간을 정해 주세요.');
     card.appendChild(B('📞 '+(s.biz||'')+' 고객님께 전화하기','',function(){toast('(시험) 실제로는 고객님께 전화가 걸려요');}));
@@ -461,7 +462,7 @@ function ownSheet(){
     for(var d=0;d<14;d++){var b0=kms(t.y,t.mo,t.d+d,0);var o=el('option','',esc(dayLabel(b0)));o.value=b0;ds.appendChild(o);}
     for(var mm=7*60;mm<=22*60;mm+=30){var o2=el('option','',esc(hourLabel(kms(2026,0,1,Math.floor(mm/60),mm%60))));o2.value=mm;if(mm===14*60)o2.selected=true;hs.appendChild(o2);}
     own.appendChild(ds);own.appendChild(hs);i.appendChild(own);
-    var ok=btn('이 시간 넣기','',function(){var ms=Number(ds.value)+Number(hs.value)*60000;if(ms<Date.now()+H2){toast('지금부터 2시간 뒤 이후로 골라 주세요');return;}if(LSEL.indexOf(ms)<0){if(LSEL.length>=2)LSEL.shift();LSEL.push(ms);}closeSheet();render();});ok.style.marginTop='16px';i.appendChild(ok);});
+    var ok=btn('이 시간 넣기','',function(){var ms=Number(ds.value)+Number(hs.value)*60000;if(ms<Date.now()+H2){toast('지금부터 2시간 뒤 이후로 골라 주세요');return;}if(LSEL.indexOf(ms)<0){if(LSEL.length>=3)LSEL.shift();LSEL.push(ms);}closeSheet();render();});ok.style.marginTop='16px';i.appendChild(ok);});
 }
 // ===== 시작 화면 =====
 var IND=['음식점','카페','병원','학원','사무실','뷰티','운동·레슨'],NEWD={ind:'병원',biz:'',ct:''};
@@ -519,7 +520,7 @@ function chatBtn(t){
 }
 // 한 화면에서 고객·업체 같이 보기
 function stepText(s){
-  if(s.stage==='pre')return[1,'업체가 방문 시간 2개를 보낼 차례','업체 화면에서 시간 2개 고르고 [고객에게 보내기]'];
+  if(s.stage==='pre')return[1,'업체가 방문 시간 2~3개를 보낼 차례','업체 화면에서 시간 2개(하나 더는 선택) 고르고 [고객에게 보내기]'];
   if(s.stage==='proposed'&&s.dueHit)return[2,'1시간이 지났어요 · 업체가 전화로 정할 차례','업체 화면에서 [통화로 정했어요]'];
   if(s.stage==='connected')return[1,'업체가 방문 시간을 보낼 차례','업체 카톡에서 [방문 시간 보내기]'];
   if(s.stage==='proposed'&&!s.expired)return[2,'고객이 업체를 보고 시간을 고를 차례','고객 카톡에서 [업체 보고 시간 고르기]'];

@@ -133,7 +133,7 @@ function kkdVtAct_(p) {
     var ss = kkdVtSlots_(p.slots);
     st.slots = ss; st.stage = 'proposed'; st.due = kkdVtDue_(now);
     kkdVtMsg_(st, 'c', st.biz + ' 고객님, ' + st.co + ' 업체가 정기청소를 맡았어요.\n\n현장을 봐야 정확한 가격이 나오고, 가격이 더 내려갈 수 있어요. 방문 견적은 무료예요.\n\n업체를 확인하고 편한 시간을 골라 주세요.', '업체 보고 시간 고르기');
-    kkdVtMsg_(st, 'b', '고객님께 업체 정보와 방문 시간 2개를 보냈어요.\n\n고르시면 바로 알려 드려요.', '');
+    kkdVtMsg_(st, 'b', '고객님께 업체 정보와 방문 시간 ' + ss.length + '개를 보냈어요.\n\n고르시면 바로 알려 드려요.', '');
     kkdVtSave_(st); return { ok: true, st: st };
   }
   if (a === 'due') { // 시험용: 1시간이 지난 것으로
