@@ -109,10 +109,10 @@ function sorted(){return Object.keys(O.cos).filter(function(k){var c=O.cos[k];re
 
 /* ---------- 1. 접수 마지막 단계: 시간·주소 확인 → 서버에 저장 (onew) ---------- */
 // 업종별 추천: 시작일(병원·사무실·학원 내일, 그 밖 모레) + 많이 비는 시간 2개
-// 점심 12시는 피함 (SKY 12/21), 기본은 오후 1시
-var REC={'카페':[2,[15,16]],'음식점':[2,[15,16]],'병원':[1,[13,19]],'학원':[1,[10,11]],'사무실':[1,[14,16]],'뷰티':[2,[9.5,10]],'운동':[2,[9.5,10]]};
+// 점심(12~2시)은 곳마다 달라 통째로 피함 → 모두 오후 3시 (SKY 12/21). 시작일만 업종별(병원·사무실·학원 내일, 그 밖 모레)
+var REC={'병원':[1,[15,15]],'학원':[1,[15,15]],'사무실':[1,[15,15]]};
 var IND=Q.get('ind')||'카페';
-function twoTimes(){var r=REC[IND]||[2,[13,15]],t=kst(Date.now()),out=[];
+function twoTimes(){var r=REC[IND]||[2,[15,15]],t=kst(Date.now()),out=[];
   [0,1].forEach(function(i){var h=r[1][i];out.push(kms(t.y,t.mo,t.d+r[0]+i,Math.floor(h),(h%1)*60));});return out;}
 function dword(ms){var k=kst(ms),t=kst(Date.now()),n=Math.round((kms(k.y,k.mo,k.d,0)-kms(t.y,t.mo,t.d,0))/86400000);return n===1?'내일':n===2?'모레':WK[k.wd]+'요일';}
 function renderStart(){
