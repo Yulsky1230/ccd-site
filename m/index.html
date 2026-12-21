@@ -119,6 +119,7 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
 .two{display:flex;gap:8px;margin-top:10px}.two a{flex:1;text-align:center;background:#F2F4F6;color:#333D4B;font-size:15px;font-weight:700;padding:13px 8px;border-radius:12px;text-decoration:none;transition:transform .1s}.two a:first-child{background:#FFF1E8;color:#FF5C00}.two a:active{transform:scale(.96)}
 .state{margin-top:14px;font-size:14px;color:#4E5968;background:#F2F4F6;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:6px;animation:up .4s both}.state.ok{color:#FF5C00;background:#FFF1E8;font-weight:700}.state svg{width:16px;height:16px}
 .more{display:block;margin-top:14px;font-size:15px;color:#6b7684;text-decoration:none}.state.sw{color:#8B95A1}.co.off{opacity:.45}.hint{font-size:13px;color:#8B95A1;margin-top:8px}
+.nx{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:#4E5968;line-height:1.5}.nx .d{width:8px;height:8px;border-radius:50%;background:#B0B8C1;margin-top:8px;flex:none}.nx b{color:#191F28}.sum{font-size:13.5px;color:#8B95A1;text-align:center;margin-top:6px}.none{font-size:14px;color:#8B95A1;text-align:center;padding:6px 0}.card .meta{font-size:13.5px;color:#8B95A1;margin-top:12px}
 .done-link{display:block;text-align:center;color:#6B7684;font-size:15px;padding:14px;text-decoration:underline;text-underline-offset:3px}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#191F28;color:#fff;font-size:15px;font-weight:600;padding:13px 18px;border-radius:14px;max-width:calc(100% - 32px);animation:up .4s both;z-index:9;transition:opacity .4s}.toast.out{opacity:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.bar i b{transform:scaleX(1)}.bar i.now b{transform:scaleX(.55)}.ic path{stroke-dashoffset:0}}
@@ -181,6 +182,8 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
     var i=ci!=null?+ci:(d.companies.length===1?0:-1);
     if(i>=0&&d.companies[i]&&(a==='ok'||a==='no')){d.companies[i].st=a;if(a==='no')d.companies[i].noAt='오후 4:30';d.acted={a:a,c:i};}
     if(i>=0&&d.companies[i]&&(a==='good'||a==='bad')){d.companies[i].st='ok';d.companies[i].rv=a;d.acted={a:a,c:i};}
+    if(i>=0&&d.companies[i]&&a==='missed'){d.companies[i].missAt='오후 4:30';d.acted={a:a,c:i};}
+    if(!d.companies.length&&d.state!=='closed')d.nextAt='내일 오후 2시';d.callTime='오후(12~18시)';
     if(a==='done')d.state='done';
     if(a==='enough'&&d.companies.length===1){d.second=a;d.acted={a:a};}
     return d;}
@@ -203,12 +206,13 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
   document.addEventListener('click',function(e){
     var el=e.target.closest&&e.target.closest('a[href^="?"]');if(!el||!D)return;
     var u=new URLSearchParams(el.getAttribute('href')),x=u.get('a'),c=u.get('c');
-    if(['ok','no','good','bad'].indexOf(x)<0||c==null||!D.companies||!D.companies[+c])return;
+    if(['ok','no','good','bad','missed'].indexOf(x)<0||c==null||!D.companies||!D.companies[+c])return;
     e.preventDefault();var sh=document.querySelector('.sheet'),dm=document.querySelector('.dim');if(sh)sh.remove();if(dm)dm.remove();
     var d=JSON.parse(JSON.stringify(D)),co=d.companies[+c];
     if(x==='ok'){if(co.st==='ok')return;co.st='ok';}
     if(x==='no'){if(co.st)return;co.st='no';var n=new Date();co.noAt=(n.getHours()<12?'오전 ':'오후 ')+((n.getHours()%12)||12)+':'+('0'+n.getMinutes()).slice(-2);}
     if(x==='good'||x==='bad'){if(co.rv)return;co.st='ok';co.rv=x;}
+    if(x==='missed'){var m=new Date();co.missAt=(m.getHours()<12?'오전 ':'오후 ')+((m.getHours()%12)||12)+':'+('0'+m.getMinutes()).slice(-2);}
     d.acted={a:x,c:+c};a='';ci=null;if(history.replaceState)history.replaceState(null,'',self());
     show(d,true);
     if(!V&&!DEM)api(x,c).then(function(r){if(r&&r.ok){var y=JSON.parse(JSON.stringify(r));delete y.acted;D=y;SIG=strip(y);try{localStorage.setItem(CK,SIG);}catch(e){}}}).catch(function(){toast('저장이 안 됐어요. 잠시 후 다시 눌러주세요');});
@@ -327,47 +331,44 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
     if(a==='swapask'&&ci!=null&&cs[+ci]){var sc=cs[+ci];
       app.innerHTML='<div class="cen">'+icon(true)+'<h1 class="in-up">'+esc(sc.name)+' 대신<br>다른 업체를 찾아드릴까요?</h1><p class="in-up">이 업체와의 연결은 끝내고<br>크크디가 새 업체를 다시 찾아드려요<br>정해지면 알림톡으로 바로 알려드려요</p></div>';
       stagger();bottom('<a class="btn" href="'+self('swap',ci)+'">다른 업체 찾아주세요</a><a class="btn sub" href="'+self()+'">조금 더 기다릴게요</a>');return;}
-    // 알림톡 '연락 확인' 버튼으로 왔는데 업체가 2곳이면, 업체별로 고르게
-    var ask=(a==='ok'||a==='no')&&!d.acted&&ci==null&&n>1;
-    var pend=cs.filter(function(c){return !c.st;}).length, noC=cs.filter(function(c){return c.st==='no';}).length, okC=cs.filter(function(c){return c.st==='ok';}).length;
-    var head, sub, swC=cs.filter(function(c){return c.st==='swap';}).length;
-    if(swC&&!ask){head='다른 업체를<br>찾고 있어요';sub='연락이 없던 업체 대신 새 업체를 찾아요. 정해지면 알림톡으로 바로 알려드려요';}
-    else if(ask){head='어느 업체에서<br>연락이 없었나요?';sub='연락 없는 업체에만 바로 전할게요';}
-    else if(n>=2&&okC===2){head='두 업체 모두<br>연락이 닿았어요';sub='견적 받아보고 편한 곳과 진행하세요';}
-    else if(n===1&&MORE==='enough'){head=esc(cs[0].name)+gwa(cs[0].name)+'<br>진행해 주세요';sub='두 번째 업체는 더 찾지 않을게요';}
-    else if(noC){head='연락 없는 업체에<br>바로 전했어요';sub='곧 연락드릴 거예요';}
-    else if(n>=2){head='업체 2곳이<br>모두 연결됐어요';sub='두 곳 견적을 비교해 보세요';}
-    else if(n===1){head=esc(cs[0].name)+'에서<br>곧 연락드려요';sub='전화를 받아주세요';}
-    else if(closed){head='지금은 맞는 업체를<br>찾지 못했어요';sub='오래 기다리시게 해서 죄송해요';}
-    else{head='맞는 업체를<br>고르고 있어요';sub='하루 정도 걸릴 수 있어요';}
-    var segs=['접수','1곳 연결','2곳 연결'], nowIdx=closed||n>=2||MORE==='enough'?-1:n+1;
-    var h='<div class="top"><div class="eyebrow in-up">'+esc(d.name)+' 고객님 · '+esc(d.industry)+' 정기청소</div><h1 class="in-up">'+head+'</h1><div class="mu in-up">'+sub+'</div>';
-    h+='<div class="bar in-up">'+segs.map(function(l,i){return '<i class="'+(i===nowIdx?'now':'')+'">'+(i<=n||i===nowIdx?'<b style="animation-delay:'+(0.25+i*0.25)+'s"></b>':'')+'</i>';}).join('')+'</div>';
-    h+='<div class="barl in-up">'+segs.map(function(l,i){return '<span class="'+(i<=n||i===nowIdx?'on':'')+'">'+l+'</span>';}).join('')+'</div></div><div class="sc">';
-    if(n){cs.forEach(function(c,i){h+='<div class="card in-up"><div class="lab">'+(i===0?'첫 번째 업체':'두 번째 업체')+'</div>'+company(c,i,ask)+'</div>';});}
-    if(n===1&&!closed&&d.slow&&MORE!=='enough'){h+='<div class="card in-up"><div class="lab">두 번째 업체</div>'+(false?'':'<b style="font-size:17px">계속 찾고 있어요</b><div class="mu" style="margin-top:4px">두 곳을 비교하면 가격과 조건을 고르기 쉬워요.<br>보통 하루 정도 더 걸려요</div><a class="more" style="font-size:13px;color:#8B95A1" href="'+self('enough')+'">한 곳이면 충분해요</a>')+'</div>';}
-    if(n&&!noC&&!swC&&!ask){h+='<div class="card in-up"><div class="lab">이렇게 진행하세요</div><div class="tip"><span class="n">1</span><span>업체 전화 받기</span></div><div class="tip"><span class="n">2</span><span>무료 방문 견적 잡기</span></div><div class="tip"><span class="n">3</span><span>견적 보고 편한 곳과 진행</span></div></div>';}
-    if(!n&&!closed){h+='<div class="card in-up"><div class="tip" style="margin:0"><span class="n">!</span><span>정해지면 알림톡으로 바로 알려드려요</span></div></div>';}
-    h+='<div class="card in-up"><div class="lab">진행 기록</div><div class="tl">';
-    h+='<div class="st done"><div class="dt">'+CHECK+'</div><div><b>문의 접수</b><div class="s">'+esc(d.created)+'</div></div></div>';
-    for(var i=0;i<2;i++){var c=cs[i],lbl=i===0?'첫 번째 업체 연결':'두 번째 업체 연결';
-      if(c)h+='<div class="st done"><div class="dt">'+CHECK+'</div><div><b>'+lbl+'</b><div class="s">'+esc(c.name)+' · '+esc(c.at)+'</div></div></div>';
-      else if(i===n&&!closed&&MORE!=='enough')h+='<div class="st"><div class="dt now"></div><div><b>'+(i===0?'업체 찾는 중':'두 번째 업체 찾는 중')+'<span class="dots"><i></i><i></i><i></i></span></b></div></div>';
-      else h+='<div class="st"><div class="dt off">'+(i+2)+'</div><div><b class="off-t">'+lbl+'</b></div></div>';}
-    h+='</div></div>';
-    var f=d.form||[];
-    if(f.length){h+='<div class="card in-up"><div class="lab">내가 남긴 문의</div>'+f.map(function(r){return '<div class="kv"><span>'+esc(r[0])+'</span><em>'+esc(r[1])+'</em></div>';}).join('')+'</div>';}
-    if(n&&!closed)h+='<a class="done-link in-up" href="'+self('done')+'">이미 업체를 정했어요</a>';
+    // 12/21 SKY OK 시안 m-page-before-after: 한 화면에 '지금 상태 + 다음 소식 언제 + 할 일 하나'만
+    // d.callTime 예: '오후(12~18시)' (완료 화면에서 고른 통화 시간, 없으면 '오늘 중'), d.nextAt 예: '내일 오후 2시' (늦어짐 안내 시각)
+    var ask=a==='missed'&&!d.acted&&ci==null&&n>1;
+    var ct=d.callTime||'', when=ct?ct+'에':'오늘 중에';
+    var live=cs.filter(function(c){return c.st!=='swap';});
+    var head, sub, act='';
+    var info=[String(d.region||''),sizeOf(d),(function(){var f=d.form||[];for(var i=0;i<f.length;i++)if(f[i][0]==='청소 주기')return f[i][1];return '';})()].filter(Boolean).join(' · ');
+    if(ask){head='어느 업체 전화를<br>못 받으셨나요?';sub='그 업체에만 다시 전화해 달라고 전할게요.';}
+    else if(n===1&&MORE==='enough'){head=esc(cs[0].name)+gwa(cs[0].name)+'<br>진행해 주세요';sub='두 번째 업체는 더 찾지 않을게요.';}
+    else if(n>=2){head='업체 2곳이<br>'+esc(when)+' 전화드려요';sub='두 곳 방문 견적을 비교해 보세요.';}
+    else if(n===1){head=esc(cs[0].name)+(/[가-힣]$/.test(cs[0].name)&&(cs[0].name.charCodeAt(cs[0].name.length-1)-0xAC00)%28?'이':'가')+'<br>'+esc(when)+' 전화드려요';sub='무료 방문 견적 날짜를 잡아 보세요.';}
+    else if(closed){head='지금은 맞는 업체를<br>찾지 못했어요';sub='오래 기다리시게 해서 죄송해요.';}
+    else{head='맞는 업체를<br>고르고 있어요';sub='정해지면 알림톡으로 바로 알려 드려요.';}
+    var h='<div class="top"><div class="eyebrow in-up">'+esc(d.industry)+' 정기청소</div><h1 class="in-up">'+head+'</h1><div class="mu in-up">'+sub+'</div></div><div class="sc">';
+    cs.forEach(function(c,i){
+      if(c.st==='swap'){h+='<div class="card in-up"><div class="co off"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b></div></div><div class="state sw">이 업체 대신 다른 업체를 찾고 있어요</div></div>';return;}
+      var meta=[c.career?'업력 '+c.career:'',c.exp?(c.industry||'')+' '+c.exp:'',c.tax?'세금계산서 발행':''].filter(Boolean).join(' · ');
+      h+='<div class="card in-up">'+(ask?'<a class="pkc" style="margin:0;text-decoration:none" href="'+self('missed',i)+'"><span class="lg">'+esc(short(c.name).charAt(0))+'</span><span><b>'+esc(c.name)+'</b><span class="s">'+esc(fmt(c.phone))+'</span></span><i>›</i></a>'
+        :'<div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b><div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call" href="'+tel(c.phone)+'">전화</a></div>'+(meta?'<div class="meta">'+esc(meta)+'</div>':'')
+        +(c.missAt?'<div class="state">다시 전화 요청 보냄 · '+esc(c.missAt)+'</div>':''))+'</div>';
+    });
+    if(!ask){
+      if(n===1&&!closed&&MORE!=='enough')h+='<div class="card in-up"><div class="nx"><span class="d"></span><span>두 번째 업체도 찾고 있어요. 정해지면 알림톡으로 알려 드려요'+(d.slow?' <a class="more" style="display:inline;font-size:13px;color:#8B95A1;margin-left:4px" href="'+self('enough')+'">한 곳이면 충분해요</a>':'')+'</span></div></div>';
+      if(!n&&!closed&&d.nextAt)h+='<div class="card in-up"><div class="nx"><span class="d"></span><span>늦어져도 <b>'+esc(d.nextAt)+'</b>에 꼭 소식 드려요</span></div></div>';
+      if(info)h+='<div class="sum in-up">'+esc(info)+'</div>';
+    }
     h+='</div>';
     app.innerHTML=h;stagger();
     if(closed) bottom('<a class="btn" href="/50/">다시 신청하기</a>');
+    else if(live.length&&!ask&&MORE!=='done') bottom('<a class="btn" href="'+(live.length===1?self('missed',cs.indexOf(live[0])):self('missed'))+'">전화를 못 받았어요</a>');
+    else if(!n) bottom('<div class="none">지금은 하실 일이 없어요</div>');
     // 12/14 후기 유도: [연락 왔어요]를 누른 순간 아래에서 시트로 바로 물어봄
     if(d.acted&&d.acted.a==='ok'&&cs[d.acted.c]&&!cs[d.acted.c].rv){var rc=cs[d.acted.c],ri=d.acted.c;
       var dm=document.createElement('div');dm.className='dim';var sh=document.createElement('div');sh.className='sheet';
       sh.innerHTML='<h2>'+esc(rc.name)+'<br>상담은 어떠셨어요?</h2><p>남겨주신 후기는 다음 고객 매칭에 반영하고,<br>아쉬운 점은 크크디가 업체에 직접 전달해요.</p><div class="row"><a class="y" href="'+self('good',ri)+'">좋았어요</a><a href="'+self('bad',ri)+'">아쉬웠어요</a></div><button class="later" type="button">나중에 할게요</button>';
       var close=function(){dm.remove();sh.remove();};dm.onclick=close;sh.querySelector('.later').onclick=close;
       setTimeout(function(){document.body.appendChild(dm);document.body.appendChild(sh);},500);d.acted=null;}
-    if(d.acted){var nm=cs[d.acted.c]?cs[d.acted.c].name:'업체';toast(d.acted.a==='good'||d.acted.a==='bad'?(d.acted.a==='good'?'소중한 후기 감사합니다':'말씀 감사합니다. '+nm+'에 전달드릴게요'):d.acted.a==='ok'?nm+' 연락 받음으로 표시했어요':d.acted.a==='wait2'?'두 번째 업체도 계속 찾을게요':d.acted.a==='enough'?'한 곳으로 진행할게요':nm+'에 바로 연락하라고 전했어요');}
+    if(d.acted){var nm=cs[d.acted.c]?cs[d.acted.c].name:'업체';toast(d.acted.a==='good'||d.acted.a==='bad'?(d.acted.a==='good'?'소중한 후기 감사합니다':'말씀 감사합니다. '+nm+'에 전달드릴게요'):d.acted.a==='ok'?nm+' 연락 받음으로 표시했어요':d.acted.a==='wait2'?'두 번째 업체도 계속 찾을게요':d.acted.a==='enough'?'한 곳으로 진행할게요':d.acted.a==='missed'?nm+'에 다시 전화해 달라고 전했어요':nm+'에 바로 연락하라고 전했어요');}
   }
 })();
 </script>
