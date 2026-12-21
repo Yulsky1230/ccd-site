@@ -84,6 +84,8 @@ button,input,select{font-family:inherit}
 .mrow{display:flex;gap:8px;align-items:flex-start;margin-bottom:12px}.av{width:36px;height:36px;border-radius:14px;background:#FF5A1F;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none}
 .av.a{background:#8B95A1}.mcol{flex:1;min-width:0}.bw{display:flex;align-items:flex-end;gap:6px}.bw .kt{flex:1;margin:0;max-width:300px}.tm2{font-size:11px;color:#556677;flex:none}
 .dots5{display:flex;gap:4px;margin-bottom:5px}.dots5 i{width:18px;height:4px;border-radius:4px;background:#E5E8EB}.dots5 i.d{background:#FFB899}.dots5 i.n{background:#FF5A1F}
+/* 관리자 기록 */
+.lgr{display:flex;gap:10px;padding:10px 4px;border-bottom:1px solid #F2F4F6;font-size:14px;align-items:flex-start}.lgr span{color:#8B95A1;flex:none;width:42px}.lgr em{font-style:normal;font-weight:700;flex:none;width:52px;color:#333D4B}.lgr p{margin:0;color:#4E5968;line-height:1.5}
 /* 한 화면에서 양쪽 보기 */
 body.split{background:#E5E8EB;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
 .sbar{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;box-shadow:0 1px 0 #E5E8EB}
@@ -401,14 +403,18 @@ function stepText(s){
 }
 function renderSplit(){
   document.body.className='split';document.body.innerHTML='';
-  var bar=el('div','sbar'),sst=el('div','sst','불러오는 중<small>잠시만요</small>'),cl=el('button','','못 찾은 경우'),rs=el('a','','처음부터');rs.href=location.pathname;
-  bar.appendChild(sst);bar.appendChild(cl);bar.appendChild(rs);var panes=el('div','panes');
+  var bar=el('div','sbar'),sst=el('div','sst','불러오는 중<small>잠시만요</small>'),cl=el('button','','못 찾은 경우'),lg=el('button','','관리자 기록'),rs=el('a','','처음부터');rs.href=location.pathname;
+  bar.appendChild(sst);bar.appendChild(lg);bar.appendChild(cl);bar.appendChild(rs);var panes=el('div','panes');
   function fr(r){var d=el('div','pane'),f=document.createElement('iframe');f.src=location.pathname+'?id='+ID+'&r='+r+'&e=1';f.title=r==='c'?'고객 휴대폰':'업체 휴대폰';d.appendChild(f);panes.appendChild(d);return f;}
   var fc=fr('c'),fb=fr('b');document.body.appendChild(bar);document.body.appendChild(panes);
   function pollAll(){[fc,fb].forEach(function(f){try{f.contentWindow.postMessage({vt:'poll'},'*');}catch(e){}});}
-  var last='';
+  var last='',LST=null;
+  lg.onclick=function(){if(!LST)return;var d=el('div','pc'),b=el('div','bar','관리자 기록 · 문자 없이 여기서만 봐요'),x=el('button','','닫기');x.onclick=function(){d.remove();};b.appendChild(x);d.appendChild(b);
+    var body=el('div','body');body.style.overflow='auto';body.style.padding='14px';var t=stepText(LST);body.appendChild(el('div','card','<div class="lab">지금</div><b>'+esc(t[1])+'</b>'));
+    LST.log.forEach(function(m){var k=kst(m.at);body.appendChild(el('div','lgr','<span>'+(k.h<10?'0':'')+k.h+':'+(k.mi<10?'0':'')+k.mi+'</span><em>'+(m.to==='c'?'→ 고객':m.to==='b'?'→ 업체':'관리자')+'</em><p>'+esc(m.text.split('\n')[0])+'</p>'));});
+    d.appendChild(body);document.body.appendChild(d);};
   window.addEventListener('message',function(e){if(!e.data)return;if(e.data.vt==='changed')pollAll();
-    if(e.data.vt==='st'){var t=stepText(e.data.st),dots='';for(var k=1;k<=5;k++)dots+='<i class="'+(k<t[0]?'d':k===t[0]?'n':'')+'"></i>';var h='<span class="dots5">'+dots+'</span>'+esc(t[1])+'<small>'+esc(t[2])+'</small>';if(h!==last){sst.innerHTML=h;if(last){sst.classList.remove('flash');void sst.offsetWidth;sst.classList.add('flash');}last=h;}}});
+    if(e.data.vt==='st'){LST=e.data.st;var t=stepText(e.data.st),dots='';for(var k=1;k<=5;k++)dots+='<i class="'+(k<t[0]?'d':k===t[0]?'n':'')+'"></i>';var h='<span class="dots5">'+dots+'</span>'+esc(t[1])+'<small>'+esc(t[2])+'</small>';if(h!==last){sst.innerHTML=h;if(last){sst.classList.remove('flash');void sst.offsetWidth;sst.classList.add('flash');}last=h;}}});
   cl.onclick=function(){api({vt:'close',id:ID}).then(pollAll);};
 }
 if(SPLIT){renderSplit();}
