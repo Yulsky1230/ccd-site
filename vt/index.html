@@ -413,6 +413,7 @@ function renderLab(){
   app.appendChild(el('div','lob','<div><b>진행 중</b>'+esc((s.gu?s.gu+' ':'')+s.ind)+' ›</div>'));
   var m=el('div','lms');app.appendChild(m);
   if(s.live)m.appendChild(el('div','sys','실제 폰 시험 · 고객 알림은 010-2681-3292로 가요'));
+  if(s.stage==='proposed'&&!s.dueHit&&!s.expired){var tb=el('div','');tb.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:50;background:#333D4B;color:#fff;font-size:13px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center';tb.innerHTML='<span style="opacity:.7">시험용</span>';var tz=el('button','','1시간 지난 것으로 보기 ›');tz.type='button';tz.style.cssText='background:none;border:0;color:#fff;font:inherit;font-weight:700;cursor:pointer';tz.onclick=function(){act({vt:'due'});};tb.appendChild(tz);m.appendChild(tb);m.style.paddingBottom='60px';}
   m.appendChild(el('div','sys','입금이 확인됐어요'));
   m.appendChild(el('div','lc','<div class="t"><i>✓</i>고객 정보가 왔어요</div><div class="nm">'+esc(s.biz)+'</div><div class="pn">'+esc(s.cphone||'010-1234-5678')+'</div><dl><div><dt>업종</dt><dd>'+esc(s.ind)+'</dd></div><div><dt>지역</dt><dd>'+esc(s.gu||'-')+'</dd></div></dl>'));
   
@@ -441,7 +442,6 @@ function renderLab(){
     var cdt=function(){var r=s.due?s.due-Date.now():3600000;if(r<=0){cb.textContent='📞 잠시만요, 확인 중이에요';return;}var m=Math.floor(r/60000),sc=Math.floor(r%60000/1000);cb.textContent='📞 '+(m?m+'분 ':'')+sc+'초 뒤 전화하기';};
     var sv=el('button','lq','고객에게 보낸 업체 정보 보기 ›');sv.type='button';sv.onclick=function(){window.open('?id='+encodeURIComponent(ID)+'&r=c&pv=1','_blank');};card.appendChild(sv);
     cdt();clearInterval(window.CDT);window.CDT=setInterval(function(){if(!document.body.contains(cb)){clearInterval(window.CDT);return;}cdt();},1000);
-    var dz=el('button','lq','(시험) 1시간이 지난 것으로 보기 ›');dz.type='button';dz.onclick=function(){act({vt:'due'});};card.appendChild(dz);
   }else if(s.stage==='confirmed'){
     H('✓ '+fmt(s.conf.at)+' 확정',s.late?s.late.min+'분 늦는다고 알렸어요'+(s.late.ok?' · 고객님이 괜찮다고 하셨어요':''):s.go?'출발했다고 알렸어요':'');
     var kv=el('div','lkv');kv.innerHTML='<div><span>주소</span>'+(s.addr?esc(s.addr+' '+s.addr2):'고객님이 알려 주시면 보내 드려요')+'</div><div><span>주차</span>'+(s.park==='yes'?'주차할 수 있어요':s.park==='no'?'주차가 어려워요':'고객 답 기다리는 중')+'</div>';card.appendChild(kv);
