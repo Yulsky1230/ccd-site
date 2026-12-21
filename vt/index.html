@@ -438,7 +438,9 @@ function renderLab(){
     H('고객이 시간을 고르고 있어요',s.slots.map(function(x){return fmt(x);}).join(' · ')+'를 보냈어요');
     var dd=s.due?new Date(s.due):null,dl=dd?((dd.getHours()<12?'오전 ':'오후 ')+(dd.getHours()%12||12)+'시'+(dd.getMinutes()?' '+dd.getMinutes()+'분':'')):'';
     card.appendChild(el('p','ls',dl?esc(dl)+'까지 고르지 않으시면 전화로 정해 주세요.':'1시간이 지나도 고르지 않으시면 전화로 정해 주세요.'));
-    var cb=B(dl?'📞 '+dl+'부터 전화할 수 있어요':'📞 1시간 뒤 전화할 수 있어요','',function(){});cb.disabled=true;cb.style.cssText='background:#E5E8EB;color:#8B95A1;cursor:default';card.appendChild(cb);
+    var cb=B('📞 전화하기','',function(){});cb.disabled=true;cb.style.cssText='background:#E5E8EB;color:#8B95A1;cursor:default';card.appendChild(cb);
+    var cdt=function(){var r=s.due?s.due-Date.now():3600000;if(r<=0){cb.textContent='📞 잠시만요, 확인 중이에요';return;}var m=Math.floor(r/60000),sc=Math.floor(r%60000/1000);cb.textContent='📞 '+(m?m+'분 ':'')+sc+'초 뒤 전화하기';};
+    cdt();clearInterval(window.CDT);window.CDT=setInterval(function(){if(!document.body.contains(cb)){clearInterval(window.CDT);return;}cdt();},1000);
     var dz=el('button','lq','(시험) 1시간이 지난 것으로 보기 ›');dz.type='button';dz.onclick=function(){act({vt:'due'});};card.appendChild(dz);
   }else if(s.stage==='confirmed'){
     H('✓ '+fmt(s.conf.at)+' 확정',s.late?s.late.min+'분 늦는다고 알렸어요'+(s.late.ok?' · 고객님이 괜찮다고 하셨어요':''):s.go?'출발했다고 알렸어요':'');
