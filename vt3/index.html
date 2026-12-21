@@ -104,6 +104,7 @@ input.in.need{box-shadow:inset 0 0 0 2px #FF5A1F;background:#FFF8F5}
 .ts-row{display:flex;align-items:center;width:100%;border:0;background:#F9FAFB;border-radius:16px;padding:16px 18px;margin-bottom:8px;cursor:pointer;text-align:left;font-family:inherit}
 .ts-row:active{background:#F2F4F6}.ts-row div{flex:1}.ts-row small{display:block;font-size:13px;font-weight:600;color:#8B95A1;margin-bottom:3px;min-height:4px}
 .ts-row small em{font-style:normal;color:#4E5968;font-weight:700;margin-left:6px}
+.ts-row.on{background:#F2F4F6;box-shadow:inset 0 0 0 1.5px #191F28}.ts-row.on i{color:#191F28}
 .ts-row b{font-size:19px;font-weight:700;color:#191F28;letter-spacing:-.3px}.ts-row i{font-style:normal;color:#C4CAD0;font-size:22px}
 .ts-other{display:block;margin:14px auto 0;background:none;border:0;padding:10px;font-size:14px;font-weight:600;color:#6B7684;cursor:pointer}
 .ts-note{font-size:13px;color:#B0B8C1;text-align:center;margin:18px 0 0}
@@ -180,9 +181,19 @@ function renderStart(){
   function badge(i){var d=/요일$/.test(dword(OPT[i]))?'':dword(OPT[i]);
     var tag=POP>=0?(POP===i?'가장 많이 골라요':''):(i===0?'추천':'');return (d?esc(d):'')+(tag?'<em>'+tag+'</em>':'');}
   function drawT(){c1.innerHTML='';var ls=el('div','ts-list');c1.appendChild(ls);
-    OPT.forEach(function(t,i){var b=el('button','ts-row','<div><small>'+badge(i)+'</small><b>'+esc(fmt(t))+'</b></div><i>›</i>');b.type='button';b.onclick=function(){pick(t,String(i));};ls.appendChild(b);});
+    OPT.forEach(function(t,i){var b=el('button','ts-row','<div><small>'+badge(i)+'</small><b>'+esc(fmt(t))+'</b></div><i>'+(SEL&&SEL.t===t?'✓':'›')+'</i>');b.type='button';b.onclick=function(){choose(t,String(i));};if(SEL&&SEL.t===t)b.classList.add('on');ls.appendChild(b);});
+    if(SEL&&OPT.indexOf(SEL.t)<0){var bx=el('button','ts-row on','<div><small>직접 고른 때</small><b>'+esc(fmt(SEL.t))+'</b></div><i>✓</i>');bx.type='button';ls.appendChild(bx);}
     c1.appendChild(btn('다른 날이 편하세요?','ts-other',timeSheet));
     c1.appendChild(el('p','ts-note','두 곳이 연결되면 같은 날 1시간 차이로 와요.'));}
+  // ③ 시간을 고르면 아래로 '방문 견적 때 주차할 수 있나요?' → 누르면 끝
+  var SEL=null,step3=el('div','ts-s2');w.appendChild(step3);
+  function choose(t,opt){if(!a1.value.trim()||!a2.value.trim()){a2.classList.add('need');a2.focus();toast('층·호수를 적어 주세요');return;}
+    SEL={t:t,opt:opt};drawT();step3.innerHTML='';step3.classList.remove('on');
+    step3.appendChild(el('h2','ts-h2','방문 견적 때 주차할 수 있나요?'));
+    step3.appendChild(el('p','ts-sub','업체에 미리 알려 드려요.'));
+    var ls=el('div','ts-list');[['yes','가능해요'],['no','어려워요']].forEach(function(o){var b=el('button','ts-row','<div><b>'+o[1]+'</b></div><i>›</i>');b.type='button';b.onclick=function(){park=o[0];pick(SEL.t,SEL.opt);};ls.appendChild(b);});
+    step3.appendChild(ls);requestAnimationFrame(function(){step3.classList.add('on');});
+    setTimeout(function(){step3.scrollIntoView({behavior:'smooth',block:'start'});},150);}
   function pick(t,opt){if(!a1.value.trim()||!a2.value.trim()){a2.classList.add('need');a2.focus();toast('층·호수를 적어 주세요');return;}
     var ov=el('div','done');ov.innerHTML='<div class="dc"><div class="ck2">✓</div><div class="dt">'+esc(fmt(t))+'로<br>정했어요</div><p>업체가 정해지면 알림톡으로 알려 드려요.</p><div class="pb"><i></i></div></div>';
     var ch=btn('바꾸기','lk2',function(){clearTimeout(undoT);ov.remove();});ov.querySelector('.dc').appendChild(ch);document.body.appendChild(ov);
@@ -197,7 +208,7 @@ function renderStart(){
     for(var m=9*60;m<=20*60+30;m+=30){var o2=el('option','',esc(hour(kms(2026,0,1,Math.floor(m/60),m%60))));o2.value=m*M;hs.appendChild(o2);}
     var kt=kst(OPT[0]);ds.value=kms(kt.y,kt.mo,kt.d,0,0);hs.value=(kt.h*60+kt.mi)*M;
     s.appendChild(ds);s.appendChild(hs);
-    s.appendChild(btn('이 때로 정하기','btn',function(){var t=Number(ds.value)+Number(hs.value);closeSheet();pick(t,'x');}));});}
+    s.appendChild(btn('이 때로 정하기','btn',function(){var t=Number(ds.value)+Number(hs.value);closeSheet();choose(t,'x');}));});}
   if(FL)setTimeout(reveal,200);else setTimeout(function(){a2.focus();},300);
 }
 
