@@ -72,6 +72,9 @@ select.in{width:100%;border:0;background:#F2F4F6;border-radius:12px;padding:14px
 .pick{display:flex;align-items:center;width:100%;border:0;background:#fff;border-radius:18px;padding:18px 20px;margin-bottom:10px;cursor:pointer;text-align:left;flex-wrap:wrap}
 .pick .dw{width:100%;font-size:13px;font-weight:700;color:#8B95A1;margin-bottom:4px}.pick b{font-size:21px;letter-spacing:-.4px}.pick i{margin-left:auto;font-style:normal;color:#FF5A1F;font-weight:900;font-size:20px}
 .pick.on{box-shadow:inset 0 0 0 2px #FF5A1F;background:#FFF8F5}
+.other{display:block;width:100%;background:#fff;border:1.5px solid #D1D6DB;border-radius:16px;padding:15px;font-size:16px;font-weight:700;color:#333D4B;cursor:pointer;margin-top:2px}
+.other:active{background:#F2F4F6}
+.note{padding:0 6px;margin-top:12px}
 .chip{display:inline-block;border:0;background:#F2F4F6;border-radius:10px;padding:9px 12px;font-weight:700;font-size:14px;margin:8px 6px 0 0;cursor:pointer;color:#4E5968}
 .chip.on{background:#FFF1EB;color:#FF5A1F;box-shadow:inset 0 0 0 1.5px #FF5A1F}
 </style>
@@ -126,9 +129,9 @@ function renderStart(){
     var list=OPT.slice();if(T&&list.indexOf(T)<0)list.push(T);
     list.forEach(function(t,i){var b=el('button','pick'+(T===t?' on':''),(function(){var L=[i>=2?'직접 고른 때':(/요일$/.test(dword(t))?'':dword(t)),i===0?'가장 빨라요':''].filter(Boolean).join(' · ');return L?'<span class="dw">'+esc(L)+'</span>':'';})()+'<b>'+esc(fmt(t))+'</b><i>'+(T===t?'✓':'')+'</i>');b.type='button';
       b.onclick=function(){T=t;drawT();upd();};c1.appendChild(b);});
-    c1.appendChild(btn('다른 날 고르기 ›','lk',timeSheet));
-    if(T)c1.appendChild(el('p','mu','업체가 2곳 연결되면 '+esc(hour(T))+', '+esc(hour(T+H))+'에 차례로 와요. 방문 견적은 무료예요.'));}
-  var c2=el('div','card');c2.appendChild(el('div','mu','주소'));
+    c1.appendChild(btn('다른 날 고르기','other',timeSheet));
+    if(T)c1.appendChild(el('p','mu note','업체가 2곳 연결되면 '+esc(hour(T))+', '+esc(hour(T+H))+'에 차례로 와요. 방문 견적은 무료예요.'));}
+  var c2=el('div','card');c2.style.marginTop='24px';c2.appendChild(el('div','mu','주소'));
   var a1=el('input','in');a1.value=addr;c2.appendChild(a1);
   var a2=el('input','in');a2.placeholder='층·호수 (예: 2층 201호)';c2.appendChild(a2);
   var bt=el('div','bt'),in2=el('div','in2');bt.appendChild(in2);w.appendChild(bt);
