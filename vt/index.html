@@ -37,7 +37,7 @@ button,input,select{font-family:inherit}
 .picked .row button{margin-left:auto;border:0;background:none;color:#8B95A1;font-size:14px;cursor:pointer}
 .own{display:flex;gap:8px;margin-top:12px}
 .own select{flex:1;font-size:16px;padding:12px;border-radius:12px;border:1px solid #E5E8EB;background:#fff;color:#191F28}
-.own button{border:0;background:#333D4B;color:#fff;border-radius:12px;padding:0 16px;font-size:15px;font-weight:700;cursor:pointer}
+.own button{white-space:nowrap;border:0;background:#333D4B;color:#fff;border-radius:12px;padding:0 16px;font-size:15px;font-weight:700;cursor:pointer}
 .f{margin-bottom:14px}.f label{display:block;font-size:14px;color:#6B7684;font-weight:600;margin-bottom:6px}
 .f input{width:100%;font-size:17px;padding:15px 14px;border-radius:14px;border:1px solid #E5E8EB;background:#fff;color:#191F28;outline:none}
 .f input:focus{border-color:#FF5A1F}.f input[readonly]{cursor:pointer;background:#F9FAFB}
@@ -82,7 +82,7 @@ body.split{background:#E5E8EB;height:100vh;height:100dvh;overflow:hidden;display
 .pane{flex:1;min-height:0;border-radius:14px;overflow:hidden;background:#fff}
 .pane iframe{width:100%;height:100%;border:0;display:block}
 @media(min-width:760px){.panes{flex-direction:row;justify-content:center;gap:16px;padding:16px}.pane{flex:0 1 420px}}
-body.emb .wrap{padding-bottom:150px}body.emb .hd{height:48px;padding:0 16px;font-size:16px;letter-spacing:-.3px}
+body.emb .wrap{padding-bottom:150px}body.emb .top{padding:12px 20px 18px}body.emb .top h1{font-size:21px}body.emb .hd{height:48px;padding:0 16px;font-size:16px;letter-spacing:-.3px}
 body.emb .hd .bk{border:0;background:none;font-size:15px;font-weight:700;color:#191F28;padding:0;margin-right:8px;cursor:pointer}
 body.chat{background:#BACEE0}.chatw{padding:12px 12px 28px}.chatw .who{font-size:12.5px;color:#4E5968;margin:4px 4px 5px}
 .chatw .empty{text-align:center;color:#4E5968;font-size:14px;margin-top:40px}
@@ -331,8 +331,8 @@ function chatBtn(t){
 }
 // 한 화면에서 고객·업체 같이 보기
 function stepText(s){
-  if(s.stage==='connected')return['업체가 방문 시간을 보낼 차례','아래 업체 카톡에서 [방문 시간 보내기]'];
-  if(s.stage==='proposed'&&!s.expired)return['고객이 시간을 고를 차례','위 고객 카톡에서 [시간 고르기]'];
+  if(s.stage==='connected')return['업체가 방문 시간을 보낼 차례','업체 카톡에서 [방문 시간 보내기]'];
+  if(s.stage==='proposed'&&!s.expired)return['고객이 시간을 고를 차례','고객 카톡에서 [시간 고르기]'];
   if(s.stage==='proposed'||s.stage==='other')return['업체가 전화로 정할 차례','업체 카톡에서 [통화로 정했어요]'];
   if(s.stage==='confirmed')return s.addr?['방문 견적 확정 · '+fmt(s.conf.at),'바꾸려면 어느 쪽이든 [시간 바꾸기]']:['시간 확정 · 고객 주소 기다리는 중','고객 카톡에서 [주소 알려 주기]'];
   if(s.stage==='closed')return['업체를 못 찾은 경우','고객 카톡에서 [넓혀서 다시 찾기]'];
