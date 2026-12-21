@@ -124,7 +124,7 @@ function closeSheet(){sheetOpen=false;if(dimEl)dimEl.remove();if(shEl)shEl.remov
 
 // 주소 검색 (카카오 우편번호, 키 없이 무료)
 var pcLoaded=null;
-function loadPc(){if(pcLoaded)return pcLoaded;pcLoaded=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);});return pcLoaded;}
+function loadPc(){if(pcLoaded)return pcLoaded;pcLoaded=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);});return pcLoaded;}
 function findAddr(cb){
   loadPc().then(function(){var l=el('div','pc');var bar=el('div','bar','주소 찾기');var x=el('button','','닫기');x.onclick=function(){l.remove();};bar.appendChild(x);var body=el('div','body');l.appendChild(bar);l.appendChild(body);document.body.appendChild(l);
     new daum.Postcode({oncomplete:function(d){var a=d.roadAddress||d.address;if(d.buildingName)a+=' ('+d.buildingName+')';l.remove();cb(a);},width:'100%',height:'100%'}).embed(body,{autoClose:false});
@@ -255,7 +255,7 @@ function renderB(){
     top.appendChild(el('div','mu','고르시면 바로 알림톡으로 알려 드려요.'));
     var c=el('div','card');c.appendChild(el('div','lab','보낸 시간'));s.slots.forEach(function(x,i){c.appendChild(el('div','kv','<span>'+'①②③'.charAt(i)+'</span><em>'+esc(fmt(x))+'</em>'));});
     sc.appendChild(info);sc.appendChild(c);
-    btns.push(btn('통화로 이미 정했어요','gray',phoneSheet));btns.push(btn('시간 다시 보내기','sub',function(){EDIT=true;SEL=[];render();}));
+    btns.push(btn('통화로 이미 정했어요','sub',phoneSheet));var rs=el('button','link','시간 다시 보내기');rs.type='button';rs.onclick=function(){EDIT=true;SEL=[];render();};c.appendChild(rs);
   }else{
     top.appendChild(el('h1','','(시험) 고객 쪽에서\n마감·넓혀 찾기 시험 중'));sc.appendChild(info);
   }
@@ -290,7 +290,7 @@ function render(){
   if(R==='b')renderB();else renderC();seenLog=ST.log.length;window.scrollTo(0,y);
 }
 if(!ID){renderStart();}
-else{app.appendChild(hd());app.appendChild(el('div','top','<h1>불러오는 중…</h1>'));poll();setInterval(poll,4000);}
+else{app.appendChild(hd());app.appendChild(el('div','top','<div class="mu">불러오는 중이에요</div>'));poll();setInterval(poll,4000);}
 })();
 </script>
 </body>
