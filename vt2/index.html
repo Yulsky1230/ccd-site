@@ -492,11 +492,12 @@ function renderLab(){
     var sv=el('button','lq','고객에게 보낸 업체 정보 보기 ›');sv.type='button';sv.onclick=function(){window.open('?id='+encodeURIComponent(ID)+'&r=c&pv=1','_blank');};card.appendChild(sv);
   }else if(s.stage==='confirmed'){
     H('✓ '+fmt(s.conf.at)+' 확정',s.late?s.late.min+'분 늦는다고 알렸어요'+(s.late.ok?' · 고객님이 괜찮다고 하셨어요':''):s.go?'출발했다고 알렸어요':'');
-    var kv=el('div','lkv');kv.innerHTML='<div><span>주소</span>'+(s.addr?esc(s.addr+' '+s.addr2):'고객님이 알려 주시면 보내 드려요')+'</div><div><span>주차</span>'+(s.park==='yes'?'주차할 수 있어요':s.park==='no'?'주차가 어려워요':'고객 답 기다리는 중')+'</div>';card.appendChild(kv);
+    var kv=el('div','lkv');kv.innerHTML='<div><span>주소</span>'+(s.addr?esc(s.addr+' '+s.addr2):'고객님이 알려 주시면 보내 드려요')+'</div><div><span>주차</span>'+(s.park==='yes'?'주차할 수 있어요':s.park==='no'?'주차가 어려워요':'고객 답 기다리는 중')+'</div>';kv.firstChild.style.cursor='pointer';kv.firstChild.onclick=function(){if(s.addr)copyT(s.addr+' '+s.addr2,'주소를 복사했어요');};card.appendChild(kv);
     if(s.park==='no'){var mp=el('button','lmpk','<i>P</i><span><b>모두의주차장</b><small>근처 주차장 찾기</small></span>');mp.type='button';mp.onclick=function(){toast('(시험) 실제로는 모두의주차장이 열려요');};card.appendChild(mp);}
-    if(s.addr){var n2=el('div','l2');var nv=el('a','lb g','내비로 보기');nv.href='https://map.kakao.com/link/search/'+encodeURIComponent(s.addr);nv.target='_blank';nv.rel='noopener';n2.appendChild(nv);n2.appendChild(B('주소 복사','g',function(){copyT(s.addr+' '+s.addr2,'주소를 복사했어요');}));card.appendChild(n2);}
-    var l3=el('div','l2');if(!s.go)l3.appendChild(B('출발했어요','',function(){act({vt:'go'},'고객님께 알려 드렸어요');}));else l3.appendChild(B('방문 견적 마쳤어요','',function(){doneSheet(false);}));l3.appendChild(B('늦어요','g',lateSheet));card.appendChild(l3);
-    var sv3=el('button','lq','고객에게 보낸 업체 정보 보기 ›');sv3.type='button';sv3.onclick=function(){window.open('?id='+encodeURIComponent(ID)+'&r=c&pv=1','_blank');};card.appendChild(sv3);
+    card.appendChild(!s.go?B('출발했어요','',function(){act({vt:'go'},'고객님께 알려 드렸어요');}):B('방문 견적 마쳤어요','',function(){doneSheet(false);}));
+    var lk=el('div','');lk.style.cssText='display:flex;justify-content:center;gap:22px;padding-top:4px';
+    if(s.addr){var nv=el('a','lq','내비로 보기 ›');nv.style.cssText='padding:12px 0 0;text-decoration:none';nv.href='https://map.kakao.com/link/search/'+encodeURIComponent(s.addr);nv.target='_blank';nv.rel='noopener';lk.appendChild(nv);}
+    var lt=el('button','lq','늦어요 ›');lt.type='button';lt.onclick=lateSheet;lk.appendChild(lt);card.appendChild(lk);
   }else if(s.stage==='visited'){
     H('고객님께 계약할지 물어봤어요','고르시면 바로 알려 드려요');
   }else if(s.stage==='result'){
