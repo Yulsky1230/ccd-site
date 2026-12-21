@@ -596,10 +596,19 @@ function renderPref(){app.innerHTML='';app.appendChild(hd());var LV=Q.get('live'
     i.appendChild(dt);
     var cx=el('button','','방문 견적은 안 받을래요');cx.type='button';cx.style.cssText='display:block;margin:18px auto 4px;background:none;border:0;color:#B0B8C1;font:inherit;font-size:14px;cursor:pointer';cx.onclick=function(){closeSheet();cancelSheet();};i.appendChild(cx);});};
   card.appendChild(ot);
+  function doneScreen(t,sub){app.innerHTML='';app.appendChild(hd());var d=el('div','sc');d.appendChild(el('div','card','<div style="padding:30px 22px;text-align:center"><div style="font-size:22px;font-weight:800;color:#191F28;line-height:1.4">'+t+'</div><p style="color:#6B7684;font-size:15px;line-height:1.5;margin:10px 0 0">'+sub+'</p></div>'));app.appendChild(d);}
+  /* 방문 견적 취소 뒤: 전화 받을 시간대 한 번 탭 = 끝. 전화도 싫으면 문의 자체 취소 */
+  function callTime(){app.innerHTML='';app.appendChild(hd());var d=el('div','sc');var top2=el('div','top');top2.appendChild(el('h1','','방문 견적은 취소했어요.\n전화는 언제가 편하세요?'));app.appendChild(top2);
+    var c2=el('div','card');c2.style.cssText='padding:14px 14px 8px';
+    [['오전 9~12시','오전 9~12시'],['낮 12~3시','낮 12~3시'],['오후 3~6시','오후 3~6시'],['저녁 6~9시','저녁 6~9시']].forEach(function(x){var b=el('button','slot','<b style="font-size:17px">'+x[0]+'</b><i></i>');b.type='button';b.style.cssText='display:flex;width:100%;justify-content:space-between;padding:16px 8px;border:0;border-top:1px solid #F2F4F6;background:none;font:inherit;cursor:pointer;color:#191F28';b.onclick=function(){doneScreen('업체가 '+x[1]+'에 전화드려요','꼭 받아 주세요. 방문 견적 없이 전화로 안내해 드려요.');};c2.appendChild(b);});
+    var q=el('button','','전화도 받기 싫어요 · 문의 취소');q.type='button';q.style.cssText='display:block;margin:12px auto 8px;background:none;border:0;color:#B0B8C1;font:inherit;font-size:14px;cursor:pointer';
+    q.onclick=function(){openSheet(function(i){i.appendChild(el('h2','','문의를 취소할까요?'));i.appendChild(el('p','','업체에는 연락이 가지 않아요. 나중에 다시 문의하셔도 돼요.')).style.cssText='color:#4E5968;font-size:16px;line-height:1.5;margin:6px 0 18px';
+      i.appendChild(btn('문의 유지할게요','',function(){closeSheet();}));var z=btn('그래도 취소할게요','gray',function(){closeSheet();doneScreen('문의를 취소했어요','필요하실 때 다시 문의해 주세요.');});z.style.marginTop='10px';i.appendChild(z);});};
+    c2.appendChild(q);d.appendChild(c2);app.appendChild(d);}
   function cancelSheet(){openSheet(function(i){i.appendChild(el('h2','','방문 견적을 취소할까요?'));
     var ul=el('div','');ul.style.cssText='margin:6px 0 18px;font-size:16px;line-height:1.7;color:#333D4B';ul.innerHTML='· 직접 보고 내는 정확한 견적을 못 받아요<br>· 가격이 더 내려갈 기회가 사라져요<br>· 방문 견적은 무료예요';i.appendChild(ul);
     i.appendChild(btn('방문 견적 계속 받을게요','',function(){closeSheet();}));
-    var cc=btn('그래도 취소할게요','gray',function(){closeSheet();app.innerHTML='';app.appendChild(hd());var d=el('div','sc');d.appendChild(el('div','card','<div style="padding:30px 22px;text-align:center"><div style="font-size:22px;font-weight:800;color:#191F28;line-height:1.4">방문 견적을 취소했어요</div><p style="color:#6B7684;font-size:15px;line-height:1.5;margin:10px 0 0">업체가 연결되면 전화로 편한 때를 정해 드려요.<br>마음이 바뀌면 알림톡에서 다시 정할 수 있어요.</p></div>'));app.appendChild(d);});cc.style.marginTop='10px';i.appendChild(cc);});}
+    var cc=btn('그래도 취소할게요','gray',function(){closeSheet();callTime();});cc.style.marginTop='10px';i.appendChild(cc);});}
   sc.appendChild(card);
   sc.appendChild(el('p','hint','두 업체가 되도록 같은 날 와서, 한 번에 비교할 수 있게 할게요.'));
   if(LV)sc.appendChild(el('p','hint','실제 폰 시험 · 고객 알림은 010-2681-3292로 문자가 가요'));app.appendChild(sc);}
