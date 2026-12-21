@@ -211,13 +211,13 @@ function renderC(){
       top.appendChild(check());
       top.appendChild(el('h1','',late?'약 '+late.min+'분 늦어요':go?'업체가 출발했어요':'방문 견적이\n잡혔어요'));
       top.appendChild(el('div','big',esc(late||go?hourLabel(eta(s))+'쯤 도착':fmt(s.conf.at))));
-      top.appendChild(el('div','mu',late?'오는 길에 차가 막혔대요. 기다리시게 해서 죄송해요.':'늦어지면 알림톡으로 바로 알려 드려요.'));
+      top.appendChild(el('div','mu',late?'기다리시게 해서 죄송해요.':esc(s.co)+' 업체'));
       sc.appendChild(rows([['방문',fmt(s.conf.at)],['업체',s.co],['주소',s.addr+' '+s.addr2]]));
       if(late&&!late.ok)btns.push(btn('괜찮아요','',function(){act({vt:'lateok'},'업체에 전해 드렸어요');}));
     }
   }else if(s.stage==='proposed'&&live.length){
-    top.appendChild(el('h1','','방문 견적 시간을\n하나만 골라 주세요'));
-    top.appendChild(el('div','mu','정확한 견적을 드리려고 '+esc(s.co)+' 업체가 보낸 시간이에요. 방문 견적은 무료예요.'));
+    top.appendChild(el('h1','','방문 견적 시간을\n골라 주세요'));
+    top.appendChild(el('div','mu','정확한 견적을 위해 '+esc(s.co)+' 업체가 보냈어요. 무료예요.'));
     var c3=el('div','card list');s.slots.forEach(function(x){var off=x<Date.now()+H2;var b=el('button','slot'+(off?' off':''),'<span class="d">'+esc(dayLabel(x))+'</span><b>'+esc(hourLabel(x))+'</b><i>'+(off?'지난 시간':'')+'</i>');b.type='button';if(!off)b.onclick=function(){pickSheet(x);};c3.appendChild(b);});
     sc.appendChild(c3);var o=el('button','link','다른 시간이 좋아요');o.type='button';o.onclick=function(){act({vt:'other'},'업체가 전화로 정해 드려요');};sc.appendChild(o);
   }else if(s.stage==='proposed'||s.stage==='other'){
@@ -242,7 +242,7 @@ function renderC(){
     top.appendChild(el('div','mu','늦어도 내일 오후 6시까지 알려 드려요.'));
   }else{
     top.appendChild(el('h1','',esc(s.co)+' 업체가\n'+ctText(s.ct)+' 전화드려요'));
-    top.appendChild(el('div','mu','통화로 방문 견적 시간을 정하거나, 업체가 보내는 시간 중에 고르시면 돼요.'));
+    top.appendChild(el('div','mu','방문 견적 시간은 통화로 정하거나 알림톡으로 보내 드려요.'));
     btns.push(btn('전화를 못 받았어요','sub',missed));
   }
   app.appendChild(top);if(!E){sc.appendChild(inbox(['c'],'받은 알림톡'));sc.appendChild(foot());}app.appendChild(sc);bottom(btns);
@@ -285,17 +285,17 @@ function phoneSheet(){
     own.appendChild(ds);own.appendChild(hs);i.appendChild(own);
     var ok=btn('','',function(){act({vt:'phone',at:val()},'고객님께 확정 알림톡을 보냈어요');EDIT=false;SEL=[];});ok.style.marginTop='20px';
     function val(){return Number(ds.value)+Number(hs.value)*60000;}function upd(){ok.textContent=ro(fmt(val()))+' 확정';}ds.onchange=hs.onchange=upd;upd();i.appendChild(ok);
-    i.appendChild(el('p','hint','고객님께 확정 알림톡이 가요. 주소가 없으면 고객님께 주소를 받아 보내 드려요.')).style.marginTop='12px';});
+    i.appendChild(el('p','hint','고객님께 확정 알림톡이 가요.')).style.marginTop='12px';});
 }
 function doneSheet(nv){
   openSheet(function(i){i.appendChild(el('h2','',nv?'방문 없이\n견적을 드렸나요?':'방문 견적을\n마치셨나요?'));
     var f=el('div','f');f.appendChild(el('label','','견적 금액 (선택)'));var pr=el('input');pr.placeholder='예: 월 40만원';f.appendChild(pr);i.appendChild(f);
-    i.appendChild(el('p','hint','고객님께 계약할지 한 번에 고를 수 있게 물어봐 드려요.'));
+    i.appendChild(el('p','hint','고객님께 계약할지 여쭤봐 드려요.'));
     var ok=btn('고객님께 계약 여부 물어보기','',function(){act({vt:'done',nv:nv?'1':'0',price:pr.value},'고객님께 물어봤어요');});ok.style.marginTop='8px';i.appendChild(ok);});
 }
 function lateSheet(){
   openSheet(function(i){i.appendChild(el('h2','','얼마나 늦을 것 같나요?'));
-    i.appendChild(el('p','hint','고객님께 정중하게 사과드리고, 도착 시간을 알려 드려요.'));
+    i.appendChild(el('p','hint','고객님께 사과와 도착 시간을 알려 드려요.'));
     var c=el('div','list');[10,20,30,60].forEach(function(mn){var b=el('button','slot','<b>'+(mn===60?'1시간':mn+'분')+'</b><span class="d r">'+esc(hourLabel(ST.conf.at+mn*60000))+'쯤 도착</span>');b.type='button';b.onclick=function(){act({vt:'late',min:mn},'고객님께 알려 드렸어요');};c.appendChild(b);});i.appendChild(c);});
 }
 function renderB(){
