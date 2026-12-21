@@ -22,7 +22,24 @@ function kkdVtSave_(st) { st.v = (st.v || 0) + 1; CacheService.getScriptCache().
 function kkdVtNight_() { var h = Number(Utilities.formatDate(new Date(), 'Asia/Seoul', 'H')); return h >= 22 || h < 9; }
 // to: 'c' 고객, 'b' 업체, 'a' 관리자. 고객 알림톡은 밤(22~9시)엔 오전 9시에 보내지는 것으로 표시만.
 function kkdVtMsg_(st, to, text, btn) {
-  st.log.push({ at: Date.now(), to: to, text: text, btn: btn || '', held: (to === 'c' && kkdVtNight_()) ? 1 : 0 });
+  var m = { at: Date.now(), to: to, text: text, btn: btn || '', held: (to === 'c' && kkdVtNight_()) ? 1 : 0 };
+  if (st.live && to === 'c') m.sent = kkdVtLiveSend_(st, text, btn);
+  st.log.push(m);
+}
+// 실제 폰 시험 (SKY 12/21): 고객 역할 번호 한 곳에만 실제 문자(LMS). 알림톡 템플릿 검수 전이라 문자로 대신. 다른 번호로는 절대 안 감
+var KKD_VT_LIVE_TO = '01026813292';
+function kkdVtLiveSend_(st, text, btn) {
+  try {
+    var c = CacheService.getScriptCache(), day = 'KKD_VT_LIVE_N_' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd');
+    var n = Number(c.get(day) || 0);
+    if (n >= 40) return 'limit';
+    c.put(day, String(n + 1), 21600);
+    var link = 'https://claude-project-thread-o38w9p.ccd-site.pages.dev/vt/?id=' + st.id + '&r=c';
+    var body = '[크크디 시험]\n' + text + (btn ? '\n\n▶ ' + btn + '\n' + link : '\n\n' + link);
+    var payload = { messages: [{ to: KKD_VT_LIVE_TO, from: '0315249756', type: 'LMS', subject: '크크디 시험', text: body }] };
+    var r = UrlFetchApp.fetch('https://api.solapi.com/messages/v4/send-many/detail', { method: 'post', contentType: 'application/json', headers: { Authorization: ccdFbAuth_() }, payload: JSON.stringify(payload), muteHttpExceptions: true });
+    return r.getResponseCode() === 200 ? 'ok' : 'fail ' + r.getResponseCode();
+  } catch (e) { return 'fail ' + String(e && e.message || e).slice(0, 60); }
 }
 function kkdVtHour_(ms) {
   var d = new Date(Number(ms));
@@ -92,6 +109,7 @@ function kkdVtAct_(p) {
       ind: String(p.ind || '기타').slice(0, 10),
       ct: String(p.ct || ''),
       co: '깨끗한청소(테스트)', coPhone: '010-0000-0000',
+      live: p.live === '1' ? 1 : 0,
       stage: 'connected', slots: [], conf: null, addr: '', addr2: '', other: 0, missed: [], widen: 0, expired: 0, log: []
     };
     // SKY 12/21 v10: 바른오더 LAB 채팅 입금 확인 카드에서 업체가 방문 시간 2개(필수) + [고객에게 보내기] 하나 → 고객 알림톡 한 통
