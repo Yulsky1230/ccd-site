@@ -256,7 +256,7 @@ function renderC(){
     var me=el('div','cobox','<div class="bc">명함</div><div><b>'+esc(s.co)+'</b><small>대표 김○○ · 테스트 숫자예요</small></div>');top.appendChild(me);
     sc.appendChild(el('div','gain','<b>방문 견적을 받으면 좋아요</b><p>✓ 현장을 봐야 정확한 가격이 나와요<br>✓ 가격이 더 내려갈 수 있어요<br>✓ 무료예요</p>'));
     sc.appendChild(el('div','lab','편한 시간을 골라 주세요')).style.margin='18px 6px 10px';
-    var c3=el('div','card list');s.slots.forEach(function(x){var off=x<Date.now()+H2;var b=el('button','slot'+(off?' off':''),'<span class="d">'+esc(dayLabel(x))+'</span><b>'+esc(hourLabel(x))+'</b><i>'+(off?'지난 시간':'')+'</i>');b.type='button';if(!off)b.onclick=function(){pickSheet(x);};c3.appendChild(b);});
+    var c3=el('div','card list');var fst=s.slots.filter(function(x){return x>=Date.now()+H2;})[0];s.slots.forEach(function(x){var off=x<Date.now()+H2;var b=el('button','slot'+(off?' off':''),'<span class="d">'+esc(dayLabel(x))+'</span><b>'+esc(hourLabel(x))+'</b><i>'+(off?'지난 시간':x===fst?'<span style="background:#FFF1EB;color:#FF5A1F;font-style:normal;font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px">가장 빨라요</span>':'')+'</i>');b.type='button';if(!off)b.onclick=function(){pickSheet(x);};c3.appendChild(b);});
     sc.appendChild(c3);var o=el('button','link','다른 시간이 좋아요');o.type='button';o.onclick=function(){act({vt:'other'},'업체가 전화로 정해 드려요');};sc.appendChild(o);
   }else if(s.stage==='proposed'||s.stage==='other'){
     top.appendChild(el('h1','','업체가 전화로\n시간을 정해 드려요'));
