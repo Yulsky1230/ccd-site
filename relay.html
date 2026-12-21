@@ -1,4 +1,0 @@
-<!doctype html><meta charset=utf-8><body style="font:20px sans-serif">relay
-<script>
-fetch('/img/ad/academy_coffee.jpg').then(r=>r.blob()).then(b=>{ if(window.opener){window.opener.postMessage({kkdImg:b,name:'academy_coffee.jpg'},'*');document.body.append(' sent');setTimeout(()=>window.close(),800)} else document.body.append(' no opener')});
-</script>
