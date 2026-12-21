@@ -327,11 +327,12 @@ function legacy(){var c=CAT[a.ind]||['unknown',typeText()],cat=c[0],det='',t=c[1
  else if(cat==='hospital'&&a.sub)other=a.sub==='기타'?(a.etc||''):a.sub;
  else if(cat==='other')other=a.etc||'';
  return {cat:cat,det:det,type:t,other:other};}
+function kkdRef(){try{var K='kkd_ref',v=sessionStorage.getItem(K);if(v===null){var r=document.referrer||'';if(r){var u=new URL(r);r=u.host+u.pathname+(u.host.indexOf('google')>-1||u.host.indexOf('naver')>-1||u.host.indexOf('daum')>-1||u.host.indexOf('bing')>-1?u.search:'');}v='ref:'+(r||'direct');v=v.slice(0,150);sessionStorage.setItem(K,v);}return v;}catch(e){return '';}}
 function payload(reqId,token){var lg=legacy();var sc=[],other=[];a.scope.forEach(function(x){if(SCOPE_MAP[x])sc.push(SCOPE_MAP[x]);else other.push(x);});if(other.length)sc.push('기타 요청사항');
  var req=[];if(limitText())req.push('출입·청소 시간 제한: '+limitText());if(D.budget)req.push('월 예산: '+D.budget+'만원');if(D.req.trim())req.push(D.req.trim());
  return {formKey:'ccd-step-lead-v2',source:'크크디 홈페이지 단계형 신청',formVersion:CFG.FORM_VERSION,layoutVersion:'ccd-site',metadataVersion:'1',
   sessionId:SESSION,requestId:reqId,receiptToken:token,testMode:IS_TEST?'1':'0',
-  utmSource:params.get('utm_source')||'',utmMedium:params.get('utm_medium')||'',utmCampaign:params.get('utm_campaign')||'',utmContent:params.get('utm_content')||'',utmTerm:params.get('utm_term')||'',
+  utmSource:params.get('utm_source')||'',utmMedium:params.get('utm_medium')||'',utmCampaign:params.get('utm_campaign')||'',utmContent:params.get('utm_content')||'',utmTerm:params.get('utm_term')||(params.get('utm_source')?'':kkdRef()),
   type:lg.type,typeOther:lg.other,industryCategory:lg.cat,industryCategoryLabel:a.ind,industryDetail:lg.det,industryDetailLabel:a.sub||'',
   frequency:a.freq,area:a.area,location:[a.pv==='그 외 지역'?'':a.pv,a.city,a.gu,a.dg].filter(Boolean).join(' '),
   scope:sc.join(', '),scopeOther:other.join(', '),preferredDays:a.freq==='주 7일'?'주 7일':(D.days.length?daysSorted().map(function(d){return d+'요일';}).join(', '):'요일 협의 가능'),
