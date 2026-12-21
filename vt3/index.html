@@ -75,6 +75,7 @@ select.in{width:100%;border:0;background:#F2F4F6;border-radius:12px;padding:14px
 .other{display:block;width:100%;background:#fff;border:1.5px solid #D1D6DB;border-radius:16px;padding:15px;font-size:16px;font-weight:700;color:#333D4B;cursor:pointer;margin-top:2px}
 .other:active{background:#F2F4F6}
 .note{padding:0 6px;margin-top:12px}
+.bf{margin-top:14px}.bf div{font-size:15px;font-weight:600;color:#4E5968;padding:3px 0;display:flex;align-items:center;gap:8px}.bf i{font-style:normal;color:#0A8A4A;font-weight:900}
 .chip{display:inline-block;border:0;background:#F2F4F6;border-radius:10px;padding:9px 12px;font-weight:700;font-size:14px;margin:8px 6px 0 0;cursor:pointer;color:#4E5968}
 .chip.on{background:#FFF1EB;color:#FF5A1F;box-shadow:inset 0 0 0 1.5px #FF5A1F}
 </style>
@@ -122,7 +123,7 @@ function renderStart(){
   var OPT=twoTimes(),T=0,addr='서울 마포구 월드컵북로 12',park='';
   app.innerHTML='';var w=el('div','one');app.appendChild(w);
   var top=el('div','top');top.appendChild(el('div','ok','✓ 접수됐어요'));top.appendChild(el('h1','','마지막으로,<br>방문 견적 때를 골라 주세요'));
-  top.appendChild(el('p','mu','가장 빨리 방문할 수 있는 때예요. 편한 때를 골라 주세요.'));w.appendChild(top);
+  var bf=el('div','bf');['무료예요','직접 보면 가격이 내려갈 수 있어요','두 곳을 같은 날 비교해요'].forEach(function(t){bf.appendChild(el('div','','<i>✓</i>'+esc(t)));});top.appendChild(bf);w.appendChild(top);
   var sc=el('div','sc');w.appendChild(sc);
   var c1=el('div','');sc.appendChild(c1);
   function drawT(){c1.innerHTML='';
@@ -130,7 +131,7 @@ function renderStart(){
     list.forEach(function(t,i){var b=el('button','pick'+(T===t?' on':''),(function(){var L=[i>=2?'직접 고른 때':(/요일$/.test(dword(t))?'':dword(t)),i===0?'가장 빨라요':''].filter(Boolean).join(' · ');return L?'<span class="dw">'+esc(L)+'</span>':'';})()+'<b>'+esc(fmt(t))+'</b><i>'+(T===t?'✓':'')+'</i>');b.type='button';
       b.onclick=function(){T=t;drawT();upd();};c1.appendChild(b);});
     c1.appendChild(btn('다른 날 고르기','other',timeSheet));
-    if(T)c1.appendChild(el('p','mu note','업체가 2곳 연결되면 '+esc(hour(T))+', '+esc(hour(T+H))+'에 차례로 와요. 방문 견적은 무료예요.'));}
+    if(T)c1.appendChild(el('p','mu note','업체가 2곳 연결되면 '+esc(hour(T))+', '+esc(hour(T+H))+'에 차례로 와요.'));}
   var c2=el('div','card');c2.style.marginTop='24px';c2.appendChild(el('div','mu','주소'));
   var a1=el('input','in');a1.value=addr;c2.appendChild(a1);
   var a2=el('input','in');a2.placeholder='층·호수 (예: 2층 201호)';c2.appendChild(a2);
