@@ -56,6 +56,7 @@ function kkdVtFmt_(ms) {
 // v12 (SKY 12/21 토스식 '정해 드리고 바꿀 수만'): 고객이 문의 때 고른 '방문 견적 편한 때' = 'YYYY-MM-DD|am|pm' 또는 'any'
 function kkdVtPrefLabel_(pref) {
   var m = /^(\d{4})-(\d{2})-(\d{2})\|(am|pm)$/.exec(String(pref || ''));
+  if (pref === 'soon') return '가장 빠른 날';
   if (!m) return '언제든 괜찮아요';
   var d = new Date(m[1] + '-' + m[2] + '-' + m[3] + 'T12:00:00+09:00');
   var wk = '월화수목금토일'.charAt(Number(Utilities.formatDate(d, 'Asia/Seoul', 'u')) - 1);
@@ -123,7 +124,7 @@ function kkdVtAct_(p) {
     // SKY 12/21 v10: 바른오더 LAB 채팅 입금 확인 카드에서 업체가 방문 시간 2개(필수) + [고객에게 보내기] 하나 → 고객 알림톡 한 통
     st.stage = 'pre'; st.gu = String(p.gu || '마포구').slice(0, 10); st.cphone = '010-1234-5678(테스트)';
     if (p.v2 === '1') {
-      st.v2 = 1; st.pref = /^(\d{4}-\d{2}-\d{2}\|(am|pm)|any)$/.test(String(p.pref || '')) ? String(p.pref) : 'any';
+      st.v2 = 1; st.pref = /^(\d{4}-\d{2}-\d{2}\|(am|pm)|any|soon)$/.test(String(p.pref || '')) ? String(p.pref) : 'any';
       kkdVtMsg_(st, 'b', '입금이 확인됐어요. 고객 정보가 왔어요.\n\n■ 고객사: ' + st.biz + ' (' + st.ind + ')\n■ 지역: ' + st.gu + '\n■ 방문 견적 편한 때: ' + kkdVtPrefLabel_(st.pref) + '\n\n방문 시간을 확인하고 [이 시간에 방문할게요]를 눌러 주세요.', '방문 시간 확인');
     } else kkdVtMsg_(st, 'b', '입금이 확인됐어요. 고객 정보가 왔어요.\n\n■ 고객사: ' + st.biz + ' (' + st.ind + ')\n■ 지역: ' + st.gu + '\n\n방문 견적 시간 3개를 골라 고객에게 보내 주세요.', '방문 시간 보내기');
     kkdVtSave_(st);
@@ -168,11 +169,27 @@ function kkdVtAct_(p) {
     kkdVtMsg_(st, 'c', st.biz + ' 고객님, 정확한 견적을 위해 ' + st.co + ' 업체가 방문 가능 시간을 보냈어요.\n\n' + kkdVtList_(slots) + '\n\n방문 견적은 무료예요. 편한 시간을 골라 주세요.', '시간 고르기');
     kkdVtSave_(st); return { ok: true, st: st };
   }
+  if (a === 'second') { // v12 시험: 두 번째 업체가 늦게 연결된 경우. 고객이 고른 때·주소·주차를 그대로 쓰고, 고객은 다시 고르지 않음
+    var fa = st.conf ? st.conf.at : st.slots[0];
+    if (!st.v2 || !fa) return { ok: false, error: '첫 번째 업체가 시간을 정한 뒤에 해 주세요.', st: st };
+    var id2 = Utilities.getUuid().replace(/-/g, '').slice(0, 6).toUpperCase();
+    var s2 = { id: id2, v: 0, at: now, v2: 1, seq: 2, first: fa, firstCo: st.co, firstId: st.id, pref: st.pref, biz: st.biz, ind: st.ind, ct: st.ct, gu: st.gu, cphone: st.cphone,
+      co: '반짝청소(테스트2)', coPhone: '010-0000-0001', live: st.live, stage: 'pre', slots: [], conf: null, addr: st.addr, addr2: st.addr2, park: st.park || '', other: 0, missed: [], widen: 0, expired: 0, log: [] };
+    kkdVtMsg_(s2, 'b', '입금이 확인됐어요. 고객 정보가 왔어요.\n\n■ 고객사: ' + s2.biz + ' (' + s2.ind + ')\n■ 지역: ' + s2.gu + '\n■ 방문 견적 편한 때: ' + kkdVtPrefLabel_(s2.pref) + '\n\n방문 시간을 확인하고 [이 시간에 방문할게요]를 눌러 주세요.', '방문 시간 확인');
+    kkdVtSave_(s2); return { ok: true, st: s2 };
+  }
   if (a === 'fix') { // v12 업체: 고객이 고른 때 안의 시간 하나로 [이 시간에 방문할게요] → 고객 알림톡 한 통 (고객 확인 기다림·1시간 규칙 없음)
     if (st.stage !== 'pre') return { ok: false, error: '이미 보냈어요.', st: st };
     var fx = Number(p.at);
     if (!kkdVtHalf_(fx)) return { ok: false, error: '시간은 정각이나 30분으로 골라 주세요.', st: st };
     if (fx < now + 2 * 3600000 || fx > now + 30 * 86400000) return { ok: false, error: '지금부터 2시간 뒤 이후로 골라 주세요.', st: st };
+    if (st.seq === 2) { // 두 번째 업체: 첫 업체 ±1시간 막고, 바로 정해짐(주소·주차는 처음 것 그대로). 고객에겐 한 통 + [시간 바꾸기]
+      if (Math.abs(fx - st.first) < 3600000) return { ok: false, error: '첫 번째 업체 방문(' + kkdVtFmt_(st.first) + ')과 1시간 넘게 떨어진 시간으로 골라 주세요.', st: st };
+      st.slots = [fx]; st.fx = 1; st.conf = { at: fx, by: 'auto', t: now }; st.stage = 'confirmed';
+      kkdVtMsg_(st, 'c', st.biz + ' 고객님, 두 번째 업체 ' + st.co + '가 ' + kkdVtFmt_(fx) + '에 방문 견적을 드리려고 해요.\n\n주소는 알려 주신 곳으로 가요.', '방문 일정 보기');
+      kkdVtMsg_(st, 'b', kkdVtFmt_(fx) + ' 방문이 정해졌어요.\n\n■ 고객사: ' + st.biz + '\n■ 주소: ' + (st.addr ? st.addr + ' ' + st.addr2 : '고객님이 알려 주시면 보내 드려요') + (st.park === 'no' ? '\n■ 주차가 어려운 곳이에요' : ''), '');
+      kkdVtSave_(st); return { ok: true, st: st };
+    }
     st.slots = [fx]; st.stage = 'proposed'; st.fx = 1;
     kkdVtMsg_(st, 'c', st.biz + ' 고객님, ' + st.co + ' 업체가 ' + kkdVtFmt_(fx) + '에 방문 견적을 드리려고 해요.\n\n방문 견적은 무료예요. 현장을 보면 가격이 더 내려갈 수 있어요.\n\n시간이 괜찮으시면 주소만 확인해 주세요.', '업체 보고 주소 확인');
     kkdVtMsg_(st, 'b', '고객님께 ' + kkdVtFmt_(fx) + ' 방문 견적을 알렸어요.\n\n주소를 확인하시면 바로 알려 드려요.', '');
@@ -207,8 +224,8 @@ function kkdVtAct_(p) {
     kkdVtSave_(st); return { ok: true, st: st };
   }
   if (a === 'other') { // 고객: 다른 시간이 좋아요 (확정 전에만)
-    if (st.conf) return { ok: false, error: '이미 ' + kkdVtRo_(kkdVtFmt_(st.conf.at)) + ' 정해졌어요.', st: st };
-    st.other = 1; st.stage = 'other';
+    if (st.conf && !(st.seq === 2 && st.conf.by === 'auto' && !st.go)) return { ok: false, error: '이미 ' + kkdVtRo_(kkdVtFmt_(st.conf.at)) + ' 정해졌어요.', st: st };
+    st.conf = null; st.other = 1; st.stage = 'other';
     kkdVtMsg_(st, 'b', st.co + ' 대표님, ' + st.biz + ' 고객님이 다른 시간을 원하세요.\n\n' + (st.fx ? '고객님 시간에 맞춰 조율해 주세요.' : '전화로 정해 주세요.'), '통화로 정했어요');
     kkdVtSave_(st); return { ok: true, st: st };
   }
