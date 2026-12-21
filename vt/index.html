@@ -131,7 +131,7 @@ function act(p,okMsg){
     render();tell();if(okMsg)toast(okMsg);return r;
   }).catch(function(){busy=false;toast('인터넷 연결을 확인해 주세요');});
 }
-function poll(){if(!ID||busy)return;api({vt:'get',id:ID}).then(function(r){if(!r.ok){showErr(r.error);return;}NOW=r.now||Date.now();
+function poll(){if(!ID||busy)return;api({vt:'get',id:ID}).then(function(r){if(!r.ok){if(/없거나|6시간/.test(r.error||''))showErr(r.error);return;}NOW=r.now||Date.now();
   var changed=!ST||r.st.v!==ST.v;if(changed){setSt(r.st);if(sheetOpen&&ST.conf&&R==='c'){closeSheet();toast('이미 '+fmt(ST.conf.at)+'로 정해졌어요');}if(!sheetOpen)render();}}).catch(function(){});}
 function showErr(t){app.innerHTML='';app.appendChild(hd());var top=el('div','top');top.appendChild(el('h1','',esc(t)));app.appendChild(top);var s=el('div','sc');var b=el('a','btn','새 테스트 시작');b.href=location.pathname;s.appendChild(b);app.appendChild(s);}
 
