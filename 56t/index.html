@@ -138,7 +138,7 @@ var params=new URLSearchParams(location.search);
 var IS_TEST=params.get('kkd_test')==='1';
 /* ===== 광고별 첫 화면 (utm_content 앞부분이 같으면 사용) ===== */
 var ADS={
-  home_v2:{h:'우리 집 이사청소,\n검증된 업체 2곳에 맡기세요',k:'견적은 무료, 비교 후 결정하세요'}
+  home_v2:{h:'우리 집 이사청소,\n검증된 업체 2곳에 맡기세요',k:'누적 10만 건 · 청소 전문 매칭'}
 };
 var AD=(function(){var c=params.get('utm_content')||'';var hit=Object.keys(ADS).filter(function(k){return k!=='home_v2'&&c.indexOf(k)===0;})[0];return ADS[hit||'home_v2'];})();
 var SESSION=(function(){try{var k='kkdmv_sid',v=sessionStorage.getItem(k);if(!v){v='M'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);sessionStorage.setItem(k,v);}return v;}catch(e){return 'M'+Date.now().toString(36);}})();
