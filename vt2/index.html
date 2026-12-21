@@ -455,7 +455,7 @@ function renderLab(){
   if(s.v2&&!s.seq&&(s.stage==='proposed'||s.stage==='confirmed')){var tb=el('div','');tb.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:50;background:#333D4B;color:#fff;font-size:13px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center';tb.innerHTML='<span style="opacity:.7">시험용</span>';var tz=el('button','','두 번째 업체 연결해 보기 ›');tz.type='button';tz.style.cssText='background:none;border:0;color:#fff;font:inherit;font-weight:700;cursor:pointer';
     tz.onclick=function(){var w=window.open('','_blank');api({vt:'second',id:ID}).then(function(r){if(!r.ok){if(w)w.close();toast(r.error||'다시 시도해 주세요');return;}var u=location.pathname+'?id='+r.st.id+'&r=b';if(w)w.location=u;else location.href=u;});};tb.appendChild(tz);m.appendChild(tb);m.style.paddingBottom='60px';}
   m.appendChild(el('div','sys','입금이 확인됐어요'));
-  m.appendChild(el('div','lc','<div class="t"><i>✓</i>고객 정보가 왔어요</div><div class="nm">'+esc(s.biz)+'</div><div class="pn">'+esc(s.cphone||'010-1234-5678')+'</div><dl><div><dt>업종</dt><dd>'+esc(s.ind)+'</dd></div><div><dt>지역</dt><dd>'+esc(s.gu||'-')+'</dd></div>'+(s.pref?'<div style="outline:1.5px dashed #FF5A1F;outline-offset:3px;border-radius:4px"><dt>방문 견적</dt><dd>'+esc(prefLabel(s.pref,s.ct))+'</dd></div>':'')+'</dl>'+(fixedPref(s.pref)?'<p style="margin:12px 0 0;font-size:14px;color:#4E5968;line-height:1.5">시간이 정해진 오더라 따로 조율할 필요 없어요. 지원하신 시간으로 고객님께 바로 알려요.</p>':'')));
+  m.appendChild(el('div','lc','<div class="t"><i>✓</i>고객 정보가 왔어요</div><div class="nm">'+esc(s.biz)+'</div><div class="pn">'+esc(s.cphone||'010-1234-5678')+'</div><dl><div><dt>업종</dt><dd>'+esc(s.ind)+'</dd></div><div><dt>지역</dt><dd>'+esc(s.gu||'-')+'</dd></div>'+(s.pref?'<div style="outline:1.5px dashed #FF5A1F;outline-offset:3px;border-radius:4px"><dt>방문 견적</dt><dd>'+esc(prefLabel(s.pref,s.ct))+'</dd></div>':'')+'</dl>'+(fixedPref(s.pref)?'<p style="margin:12px 0 0;font-size:14px;color:#4E5968;line-height:1.5">시간이 정해진 오더라 따로 조율할 필요 없어요. 지원하신 시간으로 고객님께 바로 알려요.<br><span style="color:#6B7684">다른 업체가 먼저 확정되면 같은 날 1시간 뒤로 가요.</span></p>':'')));
   
   // 크크디 LAB 알림 (업체에게 온 것)
   s.log.forEach(function(x,i){if(x.to!=='b'||i===0||/^고객님께 업체 정보와|^입금이 확인됐어요/.test(x.text)||(fixedPref(s.pref)&&/방문 시간을 확인하고/.test(x.text)))return;var r=el('div','lin');r.appendChild(el('div','av','LAB'));var c=el('div','');c.appendChild(el('p','who','크크디 LAB'));var b=el('div','bb',esc(x.text));
@@ -469,6 +469,11 @@ function renderLab(){
     var fr=prefSlots(s)[0];
     H(fmt(fr)+' 방문으로 지원하셨어요','고객님께 바로 알리는 중이에요.');
     if(!AUTO&&!PV){AUTO=true;act({vt:'fix',at:fr});}
+  }else if(s.stage==='pre'&&s.seq===2&&fixedPref(s.pref)&&s.first){
+    var rc2=prefSlots(s);if(LSEL===null||!LSEL.length)LSEL=[rc2[0]];
+    H('다른 업체가 '+hourLabel(s.first)+'에 확정됐어요','같은 날 '+esc(fmt(LSEL[0]))+'에 방문해 주세요.');
+    card.appendChild(B('이 시간에 갈게요','',function(){act({vt:'fix',at:LSEL[0]},'고객님께 알렸어요');LSEL=null;}));
+    var nx=el('button','lq','못 가요 ›');nx.type='button';nx.onclick=function(){toast('(시험) 실제로는 다음 지원 업체에게 넘어가요');};card.appendChild(nx);
   }else if(s.stage==='pre'){
     var rc=prefSlots(s);if(LSEL===null||!LSEL.length)LSEL=[rc[0]];
     var opts=rc.slice();if(opts.indexOf(LSEL[0])<0)opts.push(LSEL[0]);opts.sort();
@@ -547,7 +552,8 @@ function renderChat(){
   list.forEach(function(m,i){var k=el('div','kt'+(m.to==='a'?' adm':'')+(lastMine>=0&&i>=lastMine?' new':''));
     var row=el('div','mrow'),av=el('div','av'+(m.to==='a'?' a':''),m.to==='a'?'관':'크'),col=el('div','mcol');
     col.appendChild(el('div','who',m.to==='a'?'관리자 문자 (9192)':R==='c'?'크크디':'크크디 LAB'));
-    k.appendChild(el('div','kh',(m.to==='a'?'문자':'알림톡 도착')));k.appendChild(el('p','',esc(m.text)));
+    k.appendChild(el('div','kh',(m.to==='a'?'문자':'알림톡 도착')));var mt=m.text;if(R==='c'&&fixedPref(ST.pref)&&!ST.seq&&/방문 견적을 드리려고 해요/.test(mt)&&!/두 번째/.test(mt)&&ST.slots&&ST.slots[0])mt+='\n\n두 번째 업체가 연결되면 '+hourLabel(ST.slots[0]+3600000)+'로 알려 드릴게요.';
+    k.appendChild(el('p','',esc(mt)));
     if(m.btn){var b=el('button','kb',esc(m.btn));b.type='button';b.onclick=function(){chatBtn(m.btn);};k.appendChild(b);}
     if(m.held)k.appendChild(el('div','held','밤(22~9시)이라 실제로는 오전 9시에 보내져요'));
     var bw=el('div','bw');bw.appendChild(k);bw.appendChild(el('span','tm2',ago(m.at)));col.appendChild(bw);row.appendChild(av);row.appendChild(col);w.appendChild(row);});
