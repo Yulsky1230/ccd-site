@@ -20,6 +20,7 @@
 #kkdrf .rw:first-child{border-top:0}
 #kkdrf .rw .v{flex:1;min-width:0;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #kkdrf .sb{flex:none;display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 14px;border-radius:10px;background:var(--ot);color:var(--od);font-size:14px;font-weight:600}
+#kkdrf .dchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#kkdrf .dch{height:34px;padding:0 14px;border-radius:17px;background:#F2F4F6;color:#4E5968;font-size:14px;font-weight:600}#kkdrf .dch.on{background:#191F28;color:#fff}
 #kkdrf .sb.on{background:var(--o);color:#fff}
 #kkdrf .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
 #kkdrf .grid.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -176,7 +177,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&am
 function has(k){var v=a[k];return v!=null&&v!==''&&!(Array.isArray(v)&&!v.length);}
 function F(v){return typeof v==='function'?v():v;}
 function vis(q){return !q.c||!!q.c();}
-function set(q,v,reset){a[q.k]=v;(reset||[]).forEach(function(k){delete a[k];});editing=null;userAct=true;var nx=Q.filter(vis).filter(function(x){return !has(x.k);})[0];if(!nx||STAGE[nx.k]!==STAGE[q.k])complete(STAGE[q.k]);draw();}
+function set(q,v,reset){var chg=a[q.k]!==v;a[q.k]=v;if(chg)(reset||[]).forEach(function(k){delete a[k];});editing=null;userAct=true;var nx=Q.filter(vis).filter(function(x){return !has(x.k);})[0];if(!nx||STAGE[nx.k]!==STAGE[q.k])complete(STAGE[q.k]);draw();}
 function grid(list,isOn,cb,cls){var w=el('div','grid'+(cls?' '+cls:''));list.forEach(function(o){var b=btnEl('ch'+(isOn(o)?' s':''));b.textContent=o;b.onclick=function(){b.className+=' s';setTimeout(function(){cb(o);},150);};w.appendChild(b);});return w;}
 function pick1(list,cur,cb,cls){return grid(list,function(o){return o===cur;},cb,cls);}
 function baseSet(){var o={};BASE.forEach(function(x){o[x[0]]=1;});return o;}
@@ -200,8 +201,8 @@ var Q=[
  {k:'contact',t:'견적 받을 번호를\n알려주세요',h:'업체 2곳이 연락드려요. 광고 문자는 없어요.',ui:contactUI}
 ];
 var ROWS=[
- {keys:['ind','sub','etc'],edit:'ind',text:typeText,ready:function(){return has('ind')&&(!SUBI[a.ind]||has('sub'))&&(!needEtc()||has('etc'));}},
- {keys:['pv','city','gu','dg'],edit:'pv',text:function(){return [a.pv==='그 외 지역'?'':a.pv,a.city,a.gu,a.dg].filter(Boolean).join(' ');},ready:function(){return has('city');}},
+ {keys:['ind','sub','etc'],edit:'ind',text:typeText,ready:function(){return has('ind');}},
+ {keys:['pv','city','gu','dg'],edit:'pv',text:function(){return [a.pv==='그 외 지역'?'':a.pv,a.city,a.gu,a.dg].filter(Boolean).join(' ')||a.pv;},ready:function(){return has('pv');}},
  {keys:['area'],edit:'area',text:function(){return a.area+'평'+(a.co?' · '+a.co:'');},ready:function(){return has('area');}},
  {keys:['freq'],edit:'freq',text:function(){return a.freq+' 청소';},ready:function(){return has('freq');}},
  {keys:['days'],edit:'days',text:function(){return a.days==='협의'?'요일 협의':a.days+'요일';},ready:function(){return has('days');}},
@@ -216,7 +217,7 @@ function etcUI(B,q){var f=el('div','fld'),i=el('input');i.maxLength=30;i.placeho
 function cityUI(B,q){
  if(a.pv!=='경기'){var ot=a.pv==='그 외 지역';B.appendChild(pick1(R[a.pv].split('|'),a.city,function(o){set(q,o,ot?['gu','dg']:null);}));if(ot)B.appendChild(el('p','sub','이 지역도 문의 받아요. 연결까지 조금 더 걸릴 수 있어요.'));return;}
  var sr=el('div','sr');sr.innerHTML=svg('search');var si=el('input');si.type='search';si.placeholder='분당, 일산, 동탄처럼 검색';sr.appendChild(si);B.appendChild(sr);var res=el('div');B.appendChild(res);
- function go(c,g){a.city=c;delete a.dg;if(g)a.gu=g;else delete a.gu;editing=null;ggAll=false;draw();}
+ function go(c,g){var same=a.city===c;a.city=c;if(g){a.gu=g;delete a.dg;}else if(!same){delete a.gu;delete a.dg;}editing=null;ggAll=false;draw();}
  function paint(){res.innerHTML='';var s=si.value.trim();
   if(s){var hits=[];Object.keys(GG).forEach(function(c){if(c.indexOf(s)>=0)hits.push([c]);GG[c].forEach(function(g){if(g.indexOf(s)>=0)hits.push([c,g]);});});
    if(!hits.length){res.appendChild(el('p','hint','찾는 곳이 없어요. 다르게 입력해 보세요.'));return;}
@@ -395,6 +396,7 @@ function draw(){root.innerHTML='';var qs=Q.filter(vis),answered=qs.filter(functi
  var rows=ROWS.filter(function(r){return r.ready();});
  if(rows.length){var rw=el('div','rws');rows.forEach(function(r){var on=editing&&r.keys.indexOf(editing)>=0;var w=el('div','rw');w.appendChild(el('span','v',r.text()));
   if(!done){var b=btnEl('sb'+(on?' on':''));b.textContent=on?'닫기':'변경';b.onclick=function(){editing=on?null:r.edit;if(r.edit==='scope')D.scope=a.scope.slice();draw();};w.appendChild(b);}rw.appendChild(w);});top.appendChild(rw);}
+ ROWS.forEach(function(r){if(!(editing&&r.keys.indexOf(editing)>=0)||r.keys.length<2)return;var parts=r.keys.filter(function(k){return has(k)&&Q.some(function(q){return q.k===k&&vis(q);});});if(parts.length<2)return;var ch=el('div','dchips');parts.forEach(function(k){var c=btnEl('dch'+(k===editing?' on':''));c.textContent=String(k==='pv'?a.pv:a[k]);c.onclick=function(){editing=k;draw();};ch.appendChild(c);});top.appendChild(ch);});
  var _ar=parseFloat(a.area),_sm=(a.ind==='음식점'||a.ind==='카페')&&has('area')&&has('freq')&&(_ar<=15||/^(월 1회|월 2회|주 1회)$/.test(a.freq));if(_sm&&!done)top.appendChild(el('p','smnote','작은 매장은 연결까지 하루 정도 걸릴 수 있어요'));
  root.appendChild(top);if(done)return;
  var cur=editing?qs.filter(function(q){return q.k===editing;})[0]:qs.filter(function(q){return !has(q.k);})[0];
