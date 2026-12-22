@@ -231,7 +231,7 @@ var Q=[
  {k:'area',t:'몇 평인가요?',h:'대략이면 돼요.',ui:areaUI},
   {k:'freq',t:'얼마나 자주 청소할까요?',ui:function(B,q){B.appendChild(pick1(FREQ,a.freq,function(o){if(o!==a.freq){D.days=[];D.nego=false;}set(q,o,['days']);}));}},
  {k:'days',t:'어느 요일에 청소할까요?',c:function(){return false;}/* 12/22: 접수 뒤(/vt3 완료 화면)에서 선택으로 물어요. 기본은 '요일 협의 가능' */,ui:daysStepUI},
- {k:'scope',t:'어디까지 청소할까요?',h:'기본 청소는 골라뒀어요. 더 필요한 곳만 추가해 주세요.',ui:scopeUI},
+ {k:'scope',t:'어디까지 청소할까요?',h:'더 필요한 곳만 눌러 주세요.',ui:scopeUI},
  {k:'extra',t:'더 알려줄 게 있나요?',h:'없으면 그냥 다음을 눌러주세요.',c:function(){return false;}/* 12/22: 접수 뒤 완료 화면의 선택 항목으로 옮김 */,ui:extraUI},
  {k:'visit',t:'정확한 가격은\n직접 봐야 알 수 있어요',h:'업체가 잠깐 들러 무료로 봐 드려요. 언제가 편하세요?',ui:visitUI},
  {k:'price',t:'',h:'',ui:function(){},c:function(){return !!window.__PRICE_SCREEN&&a.visit==='later';}}, /* 자리만: '나중에 정할게요' 뒤 예상 금액 화면을 나중에 여기 끼워요(window.__PRICE_SCREEN=true 로 켬, 지금은 꺼짐) */
@@ -370,8 +370,8 @@ function scopeUI(B,q){if(!D.scope)D.scope=(a.scope||BASE.map(function(x){return 
  function upd(){var t=D.scope.length?scopeText(D.scope):'';hint.textContent=!D.scope.length?'하나 이상 골라주세요':(t==='기본 청소'?'':t+' 청소해요');hint.style.display=hint.textContent?'':'none';}
  function row(x){var n=x[0],on=D.scope.indexOf(n)>=0;var b=btnEl('chip'+(on?' s':''));b.textContent=n;
   b.onclick=function(){var i=D.scope.indexOf(n);if(i>=0)D.scope.splice(i,1);else D.scope.push(n);b.classList.toggle('s',i<0);upd();};return b;}
- var g1=el('div','gh');g1.innerHTML='<b>기본 청소</b><span>기본으로 해 드려요</span>';B.appendChild(g1);var l1=el('div','chips');BASE.forEach(function(x){l1.appendChild(row(x));});B.appendChild(l1);
- var g2=el('div','gh');g2.innerHTML='<b>추가로 필요한 곳</b><span>없으면 넘어가세요</span>';g2.style.marginTop='22px';B.appendChild(g2);var l2=el('div','chips');extraList().forEach(function(x){l2.appendChild(row(x));});B.appendChild(l2);
+ var g1=el('div','gh');g1.innerHTML='<b>기본 청소</b>';B.appendChild(g1);var l1=el('div','chips');BASE.forEach(function(x){l1.appendChild(row(x));});B.appendChild(l1);
+ var g2=el('div','gh');g2.innerHTML='<b>추가로 필요한 곳</b>';g2.style.marginTop='22px';B.appendChild(g2);var l2=el('div','chips');extraList().forEach(function(x){l2.appendChild(row(x));});B.appendChild(l2);
  upd();B.appendChild(hint);var ok=btnEl('btn');ok.textContent='확인';ok.onclick=function(){if(!D.scope.length)return;var v=D.scope.slice();D.scope=null;set(q,v);};B.appendChild(ok);}
 function timeUI(B,q){var l=el('div','lst');l.style.marginTop='12px';
  [['오전','sun','am'],['저녁·심야','moon','pm']].forEach(function(x){var b=btnEl('li'+(D.tmode===x[2]?' s':''),svg(x[1])+'<span class="nm">'+x[0]+'</span><span class="go">›</span>');
@@ -402,11 +402,16 @@ function vk(ms){var d=new Date(ms+9*3600000);return{y:d.getUTCFullYear(),mo:d.ge
 function vms(y,mo,d,h){return Date.UTC(y,mo,d,h-9,0);}
 function fmtT(ms){var k=vk(ms),h=k.h%12===0?12:k.h%12;return k.d+'일('+VWK[k.wd]+') '+(k.h<12?'오전 ':'오후 ')+h+'시';}
 function visitOpts(n){var t=vk(Date.now()),fd=2+(t.h>=18?1:0),out=[],i=0;while(out.length<n&&i<40){var ms=vms(t.y,t.mo,t.d+fd+i,15),k=vk(ms),ds=k.y+'-'+('0'+(k.mo+1)).slice(-2)+'-'+('0'+k.d).slice(-2);if(k.wd!==0&&k.wd!==6&&VHOL.indexOf(ds)<0)out.push(ms);i++;}return out;}
-function visitUI(B,q){var o=visitOpts(6);
+function visitUI(B,q){var o=visitOpts(10);
  function row(ms){var b=btnEl('vtr','<b>'+esc(fmtT(ms))+'</b><i>›</i>');b.onclick=function(){set(q,ms);};return b;}
  o.slice(0,2).forEach(function(ms){B.appendChild(row(ms));});
- var more=el('div');more.style.display='none';o.slice(2).forEach(function(ms){more.appendChild(row(ms));});
- var ob=btnEl('vlk','다른 날이 편하세요?');ob.onclick=function(){more.style.display='block';ob.style.display='none';};B.appendChild(ob);B.appendChild(more);
+ var more=el('div');more.style.cssText='display:none;margin-top:12px';
+ var ds=el('select'),ts=el('select');ds.style.cssText=ts.style.cssText='width:100%;height:52px;border:0;border-radius:14px;background:#F2F4F6;font-size:17px;font-weight:600;color:#191F28;padding:0 14px;margin-bottom:10px';
+ o.forEach(function(ms){var k=vk(ms),op=el('option');op.value=ms;op.textContent=fmtT(ms).replace(/ 오후 3시$/,'');ds.appendChild(op);});
+ for(var hh=9;hh<=17;hh++){var op=el('option');op.value=hh;op.textContent=(hh<12?'오전 '+hh:'오후 '+(hh>12?hh-12:12))+'시';if(hh===15)op.selected=true;ts.appendChild(op);}
+ var go=btnEl('dB','이 시간으로 할게요');go.style.cssText='display:block;width:100%;height:56px;border:0;border-radius:16px;background:#FF5A1F;color:#fff;font-size:17px;font-weight:700;margin-top:4px';go.onclick=function(){var k=vk(Number(ds.value));set(q,vms(k.y,k.mo,k.d,Number(ts.value)));};
+ more.appendChild(ds);more.appendChild(ts);more.appendChild(go);
+ var ob=btnEl('vlk','다른 날·시간이 편하세요?');ob.onclick=function(){more.style.display='block';ob.style.display='none';};B.appendChild(ob);B.appendChild(more);
  var lt=btnEl('vlk lt','나중에 정할게요');lt.onclick=function(){set(q,'later');};B.appendChild(lt);}
 function extraUI(B,q){B.appendChild(el('p','lb first','월 예산'));var f=el('div','fld'),bi=el('input');bi.inputMode='numeric';bi.placeholder='모르면 비워두세요';bi.value=D.budget;bi.oninput=function(){bi.value=bi.value.replace(/\D/g,'');D.budget=bi.value;};f.appendChild(bi);f.appendChild(el('b','','만원'));B.appendChild(f);
  var mb=btnEl('ch'+(D.more?' s':''),'<b style="display:block;font-size:16px">요청사항 추가</b><small style="display:block;font-size:13px;font-weight:500;opacity:.75;margin-top:2px">시간 제한 · 주차 · 기타 요청</small>');mb.style.cssText='width:100%;margin-top:20px;padding:16px';mb.onclick=function(){D.more=true;draw();};if(!D.more)B.appendChild(mb);
