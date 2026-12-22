@@ -234,6 +234,8 @@ function candSearch(nw,pick){kkLoad().then(function(pl){
    var box=el('div','ts-cand');box.style.cssText='margin-top:14px';var t=el('p','ts-sub','어느 지점인가요?');box.appendChild(t);
    near.slice(0,4).forEach(function(r){var b2=btn('','ts-row',null);b2.innerHTML='<div><b>'+esc(r.place_name)+'</b><small>'+esc(ad1(r))+'</small></div><i>›</i>';b2.onclick=function(){pick(ad1(r));};box.appendChild(b2);});
    nw.appendChild(box);});}).catch(function(){});}
+function typeSearch(q,cb){kkLoad().then(function(pl){var cs=GU.replace(/[시군구]$/,'');
+  pl.keywordSearch(GU+' '+q,function(rs,st){var out=[];if(st==='OK'&&rs)rs.forEach(function(r){var a=r.road_address_name||r.address_name||'';if(a.indexOf(cs)>=0&&out.length<5)out.push({place_name:r.place_name,addr:a});});cb(out);},{size:15});}).catch(function(){});}
 function renderStart(){
   // 다시 열었을 때(SKY 스타일: 불확실성 제거) — 이미 정했으면 폼 대신 '정했어요' 상태
   var LS=null;try{LS=JSON.parse(localStorage.getItem('kvt3Last')||'null');}catch(e){}
@@ -259,7 +261,7 @@ function renderStart(){
     pane.innerHTML='';pane.appendChild(nw);requestAnimationFrame(function(){nw.classList.add('on');});window.scrollTo(0,0);}
   function head(nw,st,h,sub){if(st)nw.appendChild(el('div','ts-st',st));nw.appendChild(el('h1','ts-h',h));if(sub)nw.appendChild(el('p','ts-sub',sub));}
   function s1(nw){nw.classList.add('v1');
-    head(nw,SKIP?'':'접수됐어요 · 2가지만 확인할게요','주소를 확인해 주세요',SRC?(a1v?'가게 검색으로 찾은 주소예요. 맞는지 봐 주세요.':'가게 주소를 적어 주세요. 도로명이나 건물명이면 돼요.'):found()+(a2v?'':' 층·호수만 적어 주세요.'));
+    head(nw,SKIP?'':'접수됐어요 · 2가지만 확인할게요',SRC&&!a1v?'가게 주소를 알려 주세요':'주소를 확인해 주세요',SRC?(a1v?'가게 검색으로 찾은 주소예요. 맞는지 봐 주세요.':'몇 글자만 적으면 후보가 떠요. 건물이나 도로명이면 돼요.'):found()+(a2v?'':' 층·호수만 적어 주세요.'));
     var f1=el('div','ts-f');f1.appendChild(el('label','','주소'));
     var adv=el('button','ts-v','<span>'+esc(a1v)+'</span><em>변경</em>');adv.type='button';f1.appendChild(adv);
     var a1=el('input','ts-in');a1.value=a1v;a1.style.display='none';f1.appendChild(a1);nw.appendChild(f1);
@@ -268,7 +270,8 @@ function renderStart(){
     var f2=el('div','ts-f');f2.appendChild(el('label','','층·호수'));
     var a2=el('input','ts-in');a2.placeholder='예: 2층 201호';a2.value=a2v;f2.appendChild(a2);nw.appendChild(f2);
     function upd(){a1v=a1.value.trim();a2v=a2.value.trim();go.disabled=!(a1v&&a2v);}
-    a1.oninput=a2.oninput=upd;a2.onkeydown=function(e){if(e.key==='Enter'&&!go.disabled)go.onclick();};
+    a1.oninput=a2.oninput=upd;
+    if(SRC){var tm=null,tl=el('div','ts-cand');tl.style.cssText='margin-top:8px';f1.appendChild(tl);a1.addEventListener('input',function(){clearTimeout(tm);var q=a1.value.trim();tl.innerHTML='';if(q.length<2)return;tm=setTimeout(function(){typeSearch(q,function(rs){if(a1.value.trim()!==q)return;tl.innerHTML='';rs.forEach(function(r){var b3=btn('','ts-row',null);b3.innerHTML='<div><b>'+esc(r.place_name)+'</b><small>'+esc(r.addr)+'</small></div><i>›</i>';b3.onclick=function(){a1.value=r.addr;a1v=r.addr;tl.innerHTML='';upd();a2.focus();};tl.appendChild(b3);});});},300);});}a2.onkeydown=function(e){if(e.key==='Enter'&&!go.disabled)go.onclick();};
     go.textContent=a2v?'맞아요':'다음';bt.style.display='block';go.onclick=function(){upd();if(go.disabled)return;show(2);};upd();
     if(SRC&&!a1v&&BIZ&&!window.__cand){window.__cand=1;candSearch(nw,function(v){a1v=v;a1.value=v;adv.querySelector('span').textContent=v;adv.style.display='';a1.style.display='none';upd();var sb=nw.querySelector('.ts-sub');if(sb)sb.textContent='가게 검색으로 찾은 주소예요. 맞는지 봐 주세요.';var lst=nw.querySelector('.ts-cand');if(lst)lst.remove();setTimeout(function(){a2.focus();},200);});}
     if(!a2v)setTimeout(function(){a2.focus();},350);}
