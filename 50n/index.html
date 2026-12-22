@@ -443,7 +443,7 @@ function contactUI(B,q){
   if(!verified()){er.textContent=D.otpState?'인증번호를 입력해 주세요':'인증번호를 받아주세요';return;}
   if(!D.agree1||!D.agree2){er.textContent='필수 항목에 모두 동의해 주세요';return;}
   if(sending)return;sending=true;sub.disabled=true;sub.textContent='접수하는 중…';track('submit_attempt','submit');
-  (SKIP_OTP?Promise.resolve(true):submitLead()).then(function(ok){sending=false;if(ok===true){complete('contact');complete('consent');complete('submit');done=true;try{location.href='/vt3/?src=50n&biz='+encodeURIComponent(D.company.trim())+'&ind='+encodeURIComponent(a.ind||'')+'&gu='+encodeURIComponent(a.gu||a.city||'')+'&pv='+encodeURIComponent(a.pv||'')+'&py='+encodeURIComponent(a.area||'')+'&addr='+encodeURIComponent(a.coAddr||'')+'&sid='+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}catch(e){draw();}return;}else{sub.disabled=false;sub.textContent='무료 견적 받기';er.textContent=(ok&&ok.msg==='timeout')?'접수 확인이 늦어지고 있어요. 이미 접수됐을 수 있으니 다시 누르지 말고 카카오톡으로 확인해 주세요.':((ok&&ok.msg)||'접수하지 못했어요. 잠시 후 다시 눌러주세요.');}});};
+  (SKIP_OTP?Promise.resolve(true):submitLead()).then(function(ok){sending=false;if(ok===true){complete('contact');complete('consent');complete('submit');done=true;try{location.href='/vt3/?src=50n&biz='+encodeURIComponent(D.company.trim())+'&ind='+encodeURIComponent(a.ind||'')+'&gu='+encodeURIComponent(a.gu||a.city||'')+'&pv='+encodeURIComponent(a.pv||'')+'&py='+encodeURIComponent(a.area||'')+'&addr='+encodeURIComponent(a.coAddr||'')+'&sid='+Date.now().toString(36)+Math.random().toString(36).slice(2,7)+(window.__rid?'&rid='+encodeURIComponent(window.__rid):'');}catch(e){draw();}return;}else{sub.disabled=false;sub.textContent='무료 견적 받기';er.textContent=(ok&&ok.msg==='timeout')?'접수 확인이 늦어지고 있어요. 이미 접수됐을 수 있으니 다시 누르지 말고 카카오톡으로 확인해 주세요.':((ok&&ok.msg)||'접수하지 못했어요. 잠시 후 다시 눌러주세요.');}});};
  paintOtp();}
 function otpApi(body){if(!CFG.OTP_URL){return Promise.resolve(IS_TEST?(body.action==='send'?{ok:true}:{ok:body.code==='000000',token:'TEST',message:'테스트 모드: 000000을 입력하세요'}):{ok:false,message:'인증 서버 준비 중이에요'});}
  return fetch(CFG.OTP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();}).catch(function(){return {ok:false};});}
@@ -470,7 +470,7 @@ function payload(reqId,token){var lg=legacy();var sc=[],other=[];a.scope.forEach
   parkingSupport:D.park==='무료주차 가능'?'무료주차 가능':(D.park?'주차 지원 불가':''),additionalRequest:req.join('\n'),
   currentProviderStatus:'',currentProviderName:'',company:D.company.trim(),bizAddr:D.coAddr||'',bizPlaceId:D.coId||'',bizVia:D.coVia||(KAKAO_JS_KEY?'text':''),phone:D.phone,otpToken:D.otpToken,website:''};}
 function originOk(o){return o==='https://script.google.com'||o==='https://script.googleusercontent.com'||/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(o);}
-function submitLead(){var reqId=uuid(),token=uuid(),body=payload(reqId,token);
+function submitLead(){var reqId=uuid(),token=uuid(),body=payload(reqId,token);window.__rid=reqId;
  return new Promise(function(res){var fr=document.createElement('iframe');fr.name='ccdf'+Date.now();fr.style.display='none';document.body.appendChild(fr);
   var f=document.createElement('form');f.method='post';f.action=CFG.SUBMIT_URL;f.target=fr.name;f.acceptCharset='UTF-8';f.style.display='none';
   Object.keys(body).forEach(function(k){var i=document.createElement('input');i.type='hidden';i.name=k;i.value=body[k]==null?'':String(body[k]);f.appendChild(i);});
