@@ -149,7 +149,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',functio
 var params=new URLSearchParams(location.search);
 /* 광고 표시(utm) 7일 보관: 사이트 안에서 다른 페이지를 다녀와도 광고 출처가 빠지지 않게 (2026-12-10) */
 (function(){try{var K='kkd_utm_preview',ks=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];if(ks.some(function(k){return params.get(k);})){var o={t:Date.now()};ks.forEach(function(k){o[k]=params.get(k)||'';});localStorage.setItem(K,JSON.stringify(o));}else{var o2=JSON.parse(localStorage.getItem(K)||'null');if(o2&&Date.now()-o2.t<7*864e5){ks.forEach(function(k){if(o2[k])params.set(k,o2[k]);});}}}catch(e){}})();
-var IS_TEST=true;
+var IS_TEST=true;var SKIP_OTP=params.get('skip')==='1';
 /* ===== 광고 유입 전용 첫 화면 (utm_content로 판별, 그 외 유입은 기존 화면) ===== */
 var ADS={
  restaurant_cafe_owner_v1:{pri:['음식점','카페'],ey:'음식점·카페 사장님',h:'마감 끝난 뒤 청소,\n전문 업체에 맡기세요',s:'마감 청소 대신 퇴근하세요. 우리 동네 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'restaurant',k:'메가커피·명륜진사갈비',t:['밤 11시','다음 날 아침']},
@@ -401,8 +401,9 @@ function contactUI(B,q){
  var sub=btnEl('btn');sub.textContent='무료 견적 받기';B.appendChild(sub);
  var hp=el('input','hp');hp.name='website';hp.tabIndex=-1;hp.autocomplete='off';B.appendChild(hp);
  function verified(){return !!D.otpToken;}
+ function skipOk(){D.otpToken='TESTSKIP';o.style.display='flex';oi.style.display='none';st.textContent='✓ 인증됐어요 (시험)';st.style.color='#03B26C';sendB.style.display='none';}
  function paintOtp(){if(verified()){st.textContent='✓ 인증됐어요';st.style.color='#03B26C';oi.disabled=true;}else if(otpLeft>0){st.textContent=Math.floor(otpLeft/60)+':'+String(otpLeft%60).padStart(2,'0');st.style.color='#8B95A1';}else if(D.otpState){st.textContent='시간 초과';st.style.color='#F04452';}}
- pi.oninput=function(){pi.value=phoneFmt(pi.value);if(pi.value!==D.phone){D.phone=pi.value;D.otpToken='';}er.textContent='';if(!D.otpState&&pi.value.replace(/\D/g,'').length===11&&phoneOk(pi.value))sendB.onclick();};
+ pi.oninput=function(){pi.value=phoneFmt(pi.value);if(pi.value!==D.phone){D.phone=pi.value;D.otpToken='';}er.textContent='';if(SKIP_OTP){if(phoneOk(pi.value))skipOk();return;}if(!D.otpState&&pi.value.replace(/\D/g,'').length===11&&phoneOk(pi.value))sendB.onclick();};
  sendB.onclick=function(){if(!phoneOk(pi.value)){er.textContent='휴대폰 번호를 확인해 주세요';return;}er.textContent='';sendB.textContent='보내는 중…';
   otpApi({action:'send',phone:pi.value.replace(/\D/g,''),session:SESSION,host:location.hostname}).then(function(r){
    if(!r||!r.ok){er.textContent=(r&&r.message)||'인증번호를 보내지 못했어요. 잠시 후 다시 눌러주세요.';sendB.textContent='1초 인증';return;}
@@ -422,7 +423,7 @@ function contactUI(B,q){
   if(!verified()){er.textContent=D.otpState?'인증번호를 입력해 주세요':'인증번호를 받아주세요';return;}
   if(!D.agree1||!D.agree2){er.textContent='필수 항목에 모두 동의해 주세요';return;}
   if(sending)return;sending=true;sub.disabled=true;sub.textContent='접수하는 중…';track('submit_attempt','submit');
-  submitLead().then(function(ok){sending=false;if(ok===true){complete('contact');complete('consent');complete('submit');done=true;try{location.href='/vt3/?src=50n&biz='+encodeURIComponent(D.company.trim())+'&ind='+encodeURIComponent(a.ind||'')+'&gu='+encodeURIComponent(a.gu||a.city||'')+'&pv='+encodeURIComponent(a.pv||'')+'&py='+encodeURIComponent(a.area||'')+'&addr='+encodeURIComponent(a.coAddr||'')+'&sid='+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}catch(e){draw();}return;}else{sub.disabled=false;sub.textContent='무료 견적 받기';er.textContent=(ok&&ok.msg==='timeout')?'접수 확인이 늦어지고 있어요. 이미 접수됐을 수 있으니 다시 누르지 말고 카카오톡으로 확인해 주세요.':((ok&&ok.msg)||'접수하지 못했어요. 잠시 후 다시 눌러주세요.');}});};
+  (SKIP_OTP?Promise.resolve(true):submitLead()).then(function(ok){sending=false;if(ok===true){complete('contact');complete('consent');complete('submit');done=true;try{location.href='/vt3/?src=50n&biz='+encodeURIComponent(D.company.trim())+'&ind='+encodeURIComponent(a.ind||'')+'&gu='+encodeURIComponent(a.gu||a.city||'')+'&pv='+encodeURIComponent(a.pv||'')+'&py='+encodeURIComponent(a.area||'')+'&addr='+encodeURIComponent(a.coAddr||'')+'&sid='+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}catch(e){draw();}return;}else{sub.disabled=false;sub.textContent='무료 견적 받기';er.textContent=(ok&&ok.msg==='timeout')?'접수 확인이 늦어지고 있어요. 이미 접수됐을 수 있으니 다시 누르지 말고 카카오톡으로 확인해 주세요.':((ok&&ok.msg)||'접수하지 못했어요. 잠시 후 다시 눌러주세요.');}});};
  paintOtp();}
 function otpApi(body){if(!CFG.OTP_URL){return Promise.resolve(IS_TEST?(body.action==='send'?{ok:true}:{ok:body.code==='000000',token:'TEST',message:'테스트 모드: 000000을 입력하세요'}):{ok:false,message:'인증 서버 준비 중이에요'});}
  return fetch(CFG.OTP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();}).catch(function(){return {ok:false};});}
