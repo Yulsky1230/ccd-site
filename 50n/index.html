@@ -247,10 +247,10 @@ function guessRegion(t){var out=[];['서울','인천'].forEach(function(pv){R[pv
 function dongFill(x,y){return kkdKakao().then(function(){return new Promise(function(res){if(!(a.pv==='경기'&&DONG[a.city]&&!a.dg&&x&&y))return res();try{new kakao.maps.services.Geocoder().coord2RegionCode(x,y,function(rs,st){if(st==='OK'&&rs){rs.forEach(function(r){if(r.region_type==='H'&&DONG[a.city].split('|').indexOf(r.region_3depth_name)>=0)a.dg=r.region_3depth_name;});}res();});}catch(e){res();}});}).catch(function(){});}
 function bizDone(q,name,ad,id,via,x,y,textOnly){a.co=name;D.company=name;a.coAddr=ad;a.coId=id||'';a.coVia=via;D.coAddr=ad;D.coId=id||'';D.coVia=via;
  var ok=textOnly?guessRegion(ad):bizFill(ad);
- var fin=function(ok2){if(ok2){a.bizPicked=1;set(q,'ok');}else{delete a.pv;delete a.city;delete a.gu;delete a.dg;a.noList=1;draw();}};
- if(ok){dongFill(x,y).then(function(){fin(true);});return;}
- if(textOnly&&KAKAO_JS_KEY){kkdKakao().then(function(){new kakao.maps.services.Geocoder().addressSearch(ad,function(rs,st){var r=st==='OK'&&rs&&rs[0],ad2=r&&((r.road_address&&r.road_address.address_name)||r.address_name)||'';if(ad2&&bizFill(ad2)){dongFill(r.x,r.y).then(function(){fin(true);});}else fin(false);});}).catch(function(){fin(false);});return;}
- fin(false);}
+ var fired=false,fin0=function(ok2){if(fired)return;fired=true;fin(ok2);};var fin=function(ok2){if(ok2){a.bizPicked=1;set(q,'ok');}else{delete a.pv;delete a.city;delete a.gu;delete a.dg;a.noList=1;draw();}};
+ if(ok){dongFill(x,y).then(function(){fin0(true);});setTimeout(function(){fin0(true);},3000);return;}
+ if(textOnly&&KAKAO_JS_KEY){setTimeout(function(){fin0(false);},4000);kkdKakao().then(function(){new kakao.maps.services.Geocoder().addressSearch(ad,function(rs,st){var r=st==='OK'&&rs&&rs[0],ad2=r&&((r.road_address&&r.road_address.address_name)||r.address_name)||'';if(ad2&&bizFill(ad2)){dongFill(r.x,r.y).then(function(){fin0(true);});}else fin0(false);});}).catch(function(){fin0(false);});return;}
+ fin0(false);}
 function bizUI(B,q){if(a.addrMode){addrUI(B,q);return;}
  var f=el('div','fld'),i=el('input');i.autocomplete='off';i.maxLength=60;i.placeholder='간판에 적힌 업체 이름';i.value=a.bizText||'';f.appendChild(i);B.appendChild(f);
  var hint=el('p','');hint.textContent='체인점은 지점 이름까지 적어 주세요';hint.style.cssText='margin:8px 2px 0;font-size:13px;color:#8B95A1';B.appendChild(hint);
@@ -283,11 +283,8 @@ function addrUI(B,q){var nameV=a.bizText||'';
    if(out.length){rows(out);return;}
    new kakao.maps.services.Geocoder().addressSearch(v,function(r2,s2){if(my!==seq)return;var o2=[];if(s2==='OK'&&r2)r2.forEach(function(r){var ad=(r.road_address&&r.road_address.address_name)||r.address_name||'';if(ad)o2.push({name:ad,addr:ad,id:'',x:r.x,y:r.y});});rows(o2);});},{size:10});}).catch(function(){});}
  i.addEventListener('input',function(){var v=i.value.trim();clearTimeout(tm);bar.style.display=v?'block':'none';tl.innerHTML='';if(v.length<2)return;tm=setTimeout(function(){find(v);},300);});
- var HT='현재 위치로 찾기',busy=false;var here=btnEl('lk',HT);here.style.cssText='display:block;margin:14px 2px 0;background:none;border:0;padding:6px 0;font-size:14px;color:#8B95A1;text-decoration:underline;cursor:pointer';
- function fail(){busy=false;here.textContent=HT;msg.textContent='위치를 못 찾았어요. 주소를 적어 주세요';i.focus();}
- here.onclick=function(){if(busy)return;if(!navigator.geolocation){fail();return;}busy=true;msg.textContent='';here.textContent='찾는 중…';var to=setTimeout(function(){if(busy)fail();},12000);
-  navigator.geolocation.getCurrentPosition(function(pos){if(!busy)return;kkdKakao().then(function(){new kakao.maps.services.Geocoder().coord2Address(pos.coords.longitude,pos.coords.latitude,function(rs,st){if(!busy)return;var r=st==='OK'&&rs&&rs[0],ad=r&&((r.road_address&&r.road_address.address_name)||(r.address&&r.address.address_name))||'';clearTimeout(to);if(!ad){fail();return;}busy=false;here.textContent=HT;msg.innerHTML='';var q1=el('div','',ad+', 여기가 맞나요?');q1.style.cssText='color:#191F28;font-size:16px;font-weight:600;margin-bottom:10px';msg.appendChild(q1);var y=btnEl('btn','맞아요');y.style.marginTop='0';y.onclick=function(){bizDone(q,nameV,ad,'','address',pos.coords.longitude,pos.coords.latitude,false);};msg.appendChild(y);});}).catch(function(){clearTimeout(to);fail();});},function(){clearTimeout(to);fail();},{timeout:10000,maximumAge:60000});};
- B.appendChild(here);setTimeout(function(){try{i.focus({preventScroll:true});}catch(e){}},300);}
+ var ex=el('p','','예) 다산중앙로 82, 홍길동빌딩 3층');ex.style.cssText='font-size:13px;color:#8B95A1;margin:8px 2px 0';B.insertBefore(ex,tl);
+ setTimeout(function(){try{i.focus({preventScroll:true});}catch(e){}},300);}
 function cityUI(B,q){
  if(a.pv!=='경기'){var ot=a.pv==='그 외 지역';B.appendChild(pick1(R[a.pv].split('|'),a.city,function(o){set(q,o,ot?['gu','dg']:null);}));if(ot)B.appendChild(el('p','sub','이 지역도 문의 받아요. 연결까지 조금 더 걸릴 수 있어요.'));return;}
  var sr=el('div','sr');sr.innerHTML=svg('search');var si=el('input');si.type='search';si.placeholder='분당, 일산, 동탄처럼 검색';sr.appendChild(si);B.appendChild(sr);var res=el('div');B.appendChild(res);
