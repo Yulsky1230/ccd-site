@@ -224,14 +224,19 @@ function dueText(){var t=delayDue(Date.now()),k=kst(t),n=kst(Date.now());var dd=
 var KKEY='8fa9e63305a39c0c00e8a496b878492a',kkP=null;
 function kkLoad(){if(kkP)return kkP;kkP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+KKEY+'&libraries=services&autoload=false';s.onload=function(){try{kakao.maps.load(function(){res(new kakao.maps.services.Places());});}catch(e){rej(e);}};s.onerror=function(){rej(1);};document.head.appendChild(s);});return kkP;}
 function candSearch(nw,pick){kkLoad().then(function(pl){
-  var cs=GU.replace(/[시군구]$/,'');
-  function run(t){return new Promise(function(r){pl.keywordSearch(t,function(rs,st){r(st==='OK'&&rs?rs:[]);},{size:5});});}
-  Promise.all([run(GU+' '+BIZ),run(BIZ)]).then(function(L){var seen={},all=[];L[0].concat(L[1]).forEach(function(r){if(!seen[r.id]){seen[r.id]=1;all.push(r);}});
-   var nm=function(s){return (s||'').replace(/[\s()·.\-]/g,'').toLowerCase();},b=nm(BIZ);
-   var near=all.filter(function(r){var ad=(r.road_address_name||'')+(r.address_name||'');var pn=nm(r.place_name);return ad.indexOf(cs)>=0&&b.length>=2&&(pn.indexOf(b)>=0||b.indexOf(pn)>=0);});
+  var cs=GU.replace(/[시군구]$/,''),IN='학원|어학원|교습소|병원|의원|치과|한의원|내과|피부과|카페|커피|음식점|식당|스터디카페|사무실|헬스장|미용실|헤어샵|공부방';
+  var nm=function(s){return (s||'').replace(/[^0-9a-zA-Z가-힣]/g,'').toLowerCase();},b=nm(BIZ);
+  var core=BIZ.replace(/\s*(본점|[가-힣]{1,5}(역|동)?점|지점|점)$/,'').trim(),noReg=core.replace(/^(서울|경기|인천|부산|대구)\s*/,'').trim(),noInd=noReg.replace(new RegExp('('+IN+')$'),'').trim();
+  var qs=[GU+' '+BIZ,BIZ,GU+' '+BIZ.replace(/\s+/g,'')],lq=[core,noReg,noInd].filter(function(x,i,a){return nm(x).length>=3&&a.indexOf(x)===i;});
+  function run(t){return new Promise(function(r){pl.keywordSearch(t,function(rs,st){r(st==='OK'&&rs?rs:[]);},{size:15});});}
+  Promise.all(qs.concat(lq.map(function(x){return GU+' '+x;})).map(run)).then(function(L){var seen={},all=[];L.forEach(function(l){l.forEach(function(r){if(!seen[r.id]){seen[r.id]=1;all.push(r);}});});
+   var inr=all.filter(function(r){return ((r.road_address_name||'')+(r.address_name||'')).indexOf(cs)>=0;});
+   var near=inr.filter(function(r){var pn=nm(r.place_name);return b.length>=2&&(pn.indexOf(b)>=0||(b.indexOf(pn)>=0&&pn.length>=3));});
+   var guess=false;
+   if(!near.length){guess=true;near=inr.filter(function(r){var pn=nm(r.place_name);return lq.some(function(x){var q=nm(x);return q.length>=3&&pn.indexOf(q)>=0;});});}
    if(!near.length)return;var ad1=function(r){return r.road_address_name||r.address_name||'';};
-   if(near.length===1){pick(ad1(near[0]));return;}
-   var box=el('div','ts-cand');box.style.cssText='margin-top:14px';var t=el('p','ts-sub','어느 지점인가요?');box.appendChild(t);
+   if(near.length===1&&!guess){pick(ad1(near[0]));return;}
+   var box=el('div','ts-cand');box.style.cssText='margin-top:14px';var t=el('p','ts-sub',guess?'혹시 이곳인가요?':'어느 지점인가요?');box.appendChild(t);
    near.slice(0,4).forEach(function(r){var b2=btn('','ts-row',null);b2.innerHTML='<div><b>'+esc(r.place_name)+'</b><small>'+esc(ad1(r))+'</small></div><i>›</i>';b2.onclick=function(){pick(ad1(r));};box.appendChild(b2);});
    nw.appendChild(box);});}).catch(function(){});}
 function typeSearch(q,cb){kkLoad().then(function(pl){var cs=GU.replace(/[시군구]$/,'');
