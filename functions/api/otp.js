@@ -40,6 +40,9 @@ async function solapiSend(env, to, text) {
 function kstDay() { return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10).replace(/-/g, ''); }
 
 export async function onRequestPost(ctx) {
+  try { return await handle(ctx); } catch (e) { console.warn('otp error ' + e); return json({ ok: false, message: '잠시 후 다시 시도해 주세요' }); }
+}
+async function handle(ctx) {
   var env = ctx.env, req = ctx.request, body;
   if (!env.OTP_SECRET || !env.SOLAPI_API_KEY || !env.SOLAPI_API_SECRET || !env.SOLAPI_SENDER) return json({ ok: false, message: '인증 서버 준비 중이에요' });
   var origin = req.headers.get('Origin') || '';
@@ -52,11 +55,12 @@ export async function onRequestPost(ctx) {
 
   if (body.action === 'send') {
     if (kv) {
-      if (await kv.get('gap:' + phone)) return json({ ok: false, message: '잠시 후 다시 받아주세요' });
+      var gapAt = Number(await kv.get('gap:' + phone)) || 0;
+      if (Date.now() - gapAt < RESEND_GAP_SEC * 1000) return json({ ok: false, message: '잠시 후 다시 받아주세요' });
       var dayKey = 'day:' + phone + ':' + kstDay();
       var sent = Number(await kv.get(dayKey)) || 0;
       if (sent >= DAILY_LIMIT && !isTest) return json({ ok: false, message: '오늘 인증 요청이 너무 많아요. 카카오톡으로 문의해 주세요' });
-      await kv.put('gap:' + phone, '1', { expirationTtl: RESEND_GAP_SEC });
+      await kv.put('gap:' + phone, String(Date.now()), { expirationTtl: 60 });
       await kv.put(dayKey, String(sent + 1), { expirationTtl: 21600 });
       await kv.delete('try:' + phone);
     }
