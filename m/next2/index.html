@@ -155,7 +155,8 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
 .call.callp{background:#FF5C00;color:#fff}
 .chl{margin-top:10px;font-size:13.5px;color:#6B7684;line-height:1.5}
 .nh.cmp{padding-top:14px}.nh.cmp .eb{margin-bottom:12px}.nh.cmp .pop{width:56px;height:56px;margin-bottom:14px}.nh.cmp .pop svg{width:28px}.nh.cmp h1{font-size:23px}.nh.cmp .sb{font-size:14px;margin-top:6px}
-details.card{padding:0}details.card summary{list-style:none;cursor:pointer;padding:18px 20px;font-size:14.5px;color:#6B7684;display:flex;gap:8px;align-items:center}details.card summary::-webkit-details-marker{display:none}details.card summary b{color:#191F28;font-weight:700;flex:none}details.card summary span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}details.card summary::after{content:'›';color:#B0B8C1;font-size:20px;transition:transform .2s}details[open].card summary::after{transform:rotate(90deg)}details.card .bd{padding:0 20px 14px}.ask.one a{flex:1;text-align:center}.done2.d3{margin-top:0;padding-top:10px;border-top:0}.call.ic{margin-left:auto;width:44px;height:44px;border-radius:50%;background:#F2F4F6;display:flex;align-items:center;justify-content:center;padding:0;flex:none}.call.ic svg{width:20px;height:20px;stroke:#4E5968;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+details.card{padding:0}details.card summary{list-style:none;cursor:pointer;padding:18px 20px;font-size:14.5px;color:#6B7684;display:flex;gap:8px;align-items:center}details.card summary::-webkit-details-marker{display:none}details.card summary b{color:#191F28;font-weight:700;flex:none}details.card summary span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}details.card summary::after{content:'›';color:#B0B8C1;font-size:20px;transition:transform .2s}details[open].card summary::after{transform:rotate(90deg)}details.card .bd{padding:0 20px 14px}.ask.one a{flex:1;text-align:center}.done2.d3{margin-top:0;padding-top:10px;border-top:0}.call.ic{margin:0 0 0 auto!important;width:44px;height:44px;border-radius:50%;background:#F2F4F6;display:flex;align-items:center;justify-content:center;padding:0;flex:none}.call.ic svg{width:20px;height:20px}.call.ic svg path{stroke:#4E5968!important;fill:none!important;stroke-width:2!important;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none!important;stroke-dashoffset:0!important;animation:none!important}.co>div:nth-child(2){min-width:0}.cn{font-weight:600;font-size:12.5px;color:#8B95A1;margin-left:6px}.mu3{font-size:12.5px;letter-spacing:-.2px;color:#6B7684;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rst{position:fixed;top:18px;right:14px;font-size:12px;color:#8B95A1;text-decoration:underline;text-underline-offset:3px;padding:6px;z-index:5}
 .mu2{font-size:13.5px;color:#6B7684;margin-top:2px}.sc{padding-bottom:170px!important}
 .bt .lnk{display:block;width:100%;background:none;border:0;color:#8B95A1;font-size:14px;font-weight:600;padding:12px 0 2px;font-family:inherit;cursor:pointer}
 .rvq{margin-top:26px;font-size:14px;color:#6B7684;text-align:center}.rvq .rr{display:flex;gap:8px;margin-top:10px}.rvq a{flex:1;background:#F2F4F6;color:#333D4B;padding:12px;border-radius:12px;font-weight:700;text-decoration:none;font-size:15px}
@@ -206,8 +207,9 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function company(c,i,ask){
     var st=c.st||'', h;
     if(st==='swap') return '<div class="co off"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b></div></div><div class="state sw">이 업체 대신 다른 업체를 찾고 있어요</div>';
-    var tx=st==='ok'?' · 통화했어요 ✓':(st==='no'?' · '+(c.noAt?esc(c.noAt)+'에 ':'')+'전했어요':'');
-    h='<div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b><div class="mu">'+esc(fmt(c.phone))+tx+'</div>'+(c.career?'<div class="mu2">업력 '+esc(c.career)+'</div>':'')+'</div><a class="call ic" data-ci="'+i+'" aria-label="'+esc(short(c.name))+'에 전화하기" href="'+tel(c.phone)+'"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a></div>';
+    var tx=st==='ok'?'통화했어요 ✓':(st==='no'?(c.noAt?esc(c.noAt)+'에 ':'')+'전했어요':'');
+    var inf=[];if(c.career)inf.push('업력 '+c.career);if(c.exp)inf.push(c.exp==='정기관리 중'&&c.industry?c.industry+' 청소 중':(c.industry?c.industry+' 청소 ':'')+c.exp);if(c.tax===true)inf.push('세금계산서');
+    h='<div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div style="flex:1"><b>'+esc(c.name)+'</b>'+(tx?'<span class="cn">'+tx+'</span>':'')+'<div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call ic" data-ci="'+i+'" aria-label="'+esc(short(c.name))+'에 전화하기" href="'+tel(c.phone)+'"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a></div>'+(inf.length?'<div class="mu3">'+esc(inf.join(' · '))+'</div>':'');
     return h;
   }
   function fail(msg){app.innerHTML='<div class="cen in-up">'+icon(true)+'<h1>'+esc(msg)+'</h1><p>알림톡의 버튼으로 다시 열어주세요</p></div>';}
@@ -309,7 +311,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   // ── 계약 묻기: 업체 이름이 곧 버튼, 한 번 누르면 끝 (SKY 12/20 시안 deals-customer-pick-v2, 문의 버튼 없음) ──
   function day(at){var m=/(\d+월 \d+일)/.exec(String(at||''));return m?m[1]:'';}
   function sizeOf(d){var f=d.form||[];for(var i=0;i<f.length;i++)if(f[i][0]==='평수')return f[i][1];return '';}
-  function renderPick(d){renderPick0(d);if(DEM&&!app.querySelector('.rst')){var l=document.createElement('a');l.className='done-link rst';l.style.cssText='font-size:12px;position:fixed;top:64px;right:14px;padding:6px;margin:0;width:auto;z-index:5';l.href='?t=test'+Date.now()+'&s=match2';l.textContent='시험 처음부터 다시';app.appendChild(l);}}
+  function renderPick(d){renderPick0(d);if(DEM&&!app.querySelector('.rst')){var l=document.createElement('a');l.className='rst';l.href='?t=test'+Date.now()+'&s=match2';l.textContent='시험 처음부터 다시';app.appendChild(l);}}
   var JUST=false;
   function callCard(c,i){return '<div class="card in-up"><div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b><div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call ic" data-ci="'+i+'" aria-label="'+esc(short(c.name))+'에 전화하기" href="'+tel(c.phone)+'"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a></div></div>';}
   function pickMain(d,pk,cs){
@@ -318,7 +320,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     var h='<div class="nh"><div class="eb in-up">'+esc(d.name)+' 고객님 · '+esc(d.industry)+' 정기청소</div><div class="pop"><svg viewBox="0 0 44 44"><path d="M10 23l8 8 16-17"/></svg></div><h1 class="in-up">'+(ch?esc(nm)+gwa(nm)+' 하기로<br>하셨어요':'천천히<br>비교해 보세요')+'</h1></div><div class="sc" style="padding-top:26px">';
     if(ch){if(cs[pk.c])h+=callCard(cs[pk.c],pk.c);}else cs.forEach(function(c,i){h+=callCard(c,i);});
     if(fresh)h+='<a class="done-link in-up" href="#" data-undo="1">잘못 눌렀어요</a>';
-    if(DEM)h+='<a class="done-link rst" style="font-size:13px" href="?t=test'+Date.now()+'&s=match2">시험 처음부터 다시</a>';
+    if(DEM)h+='<a class="rst" href="?t=test'+Date.now()+'&s=match2">시험 처음부터 다시</a>';
     app.innerHTML=h+'</div>';stagger();
     if(!ch)bottom('<a class="btn" href="#" data-reask="1">업체를 정했어요</a>');
   }
@@ -487,7 +489,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     var f=(d.form||[]).slice();var sm=f.map(function(r){return r[1];}).join(' · ');if(!searching&&d.created)f.unshift(['문의 접수',d.created]);else if(searching&&d.created)f.unshift(['문의 접수',d.created]);
     if(f.length){h+='<details class="card in-up"><summary><b>내가 남긴 문의</b><span>'+esc(sm)+'</span></summary><div class="bd">'+f.map(function(r){return '<div class="kv"><span>'+esc(r[0])+'</span><em>'+esc(r[1])+'</em></div>';}).join('')+'</div></details>';}
     if(n&&!closed&&(pend0||cs.some(function(c){return c.qt;})))h+='<a class="done-link in-up" href="#" data-reask="1">업체를 정했어요</a>';
-    if(DEM)h+='<a class="done-link" style="font-size:13px;margin-top:6px" href="?t=test'+Date.now()+'&s=match2">시험 처음부터 다시</a>';
+    if(DEM)h+='<a class="rst" href="?t=test'+Date.now()+'&s=match2">시험 처음부터 다시</a>';
     h+='</div>';
     app.innerHTML=h;stagger();
     if(closed) bottom('<a class="btn" href="/50/">다시 신청하기</a>');
