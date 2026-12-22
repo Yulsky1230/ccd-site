@@ -261,7 +261,7 @@ function typeSearch(q,cb){kkLoad().then(function(pl){var cs=GU.replace(/[시군�
 function renderStart(){
   // 다시 열었을 때(SKY 스타일: 불확실성 제거) — 이미 정했으면 폼 대신 '정했어요' 상태
   var LS=null;try{LS=JSON.parse(localStorage.getItem('kvt3Last')||'null');}catch(e){}
-  if(LS&&!Q.has('new')&&LS.at>Date.now()){document.body.style.background='#fff';app.innerHTML='';var dz=el('div','done');dz.style.position='static';dz.style.minHeight='100vh';
+  if(LS&&!Q.has('new')&&LS.at>Date.now()&&(!SRC||(Q.get('sid')&&LS.sid===Q.get('sid')))){document.body.style.background='#fff';app.innerHTML='';var dz=el('div','done');dz.style.position='static';dz.style.minHeight='100vh';
     dz.innerHTML='<div class="dc"><div class="ck2">✓</div><div class="dt">'+esc(fmt(LS.at))+'<br>방문 견적이 접수돼 있어요</div><div class="nx1">업체가 정해지면 카카오톡으로 알려 드려요.<br>더 하실 일은 없어요.</div></div>';
     var dc=dz.querySelector('.dc');var l1=btn('시험: 업체 화면 보기 ›','lk2',function(){location.href=location.pathname+'?o='+LS.id;});l1.style.color='#B0B8C1';l1.style.fontSize='13px';l1.style.marginTop='40px';dc.appendChild(l1);
     var l2=btn('시험: 새로 접수해 보기 ›','lk2',function(){localStorage.removeItem('kvt3Last');location.href=location.pathname+location.search;});l2.style.color='#B0B8C1';l2.style.fontSize='13px';dc.appendChild(l2);app.appendChild(dz);return;}
@@ -322,7 +322,7 @@ function renderStart(){
   function done(){var t=SEL.t;
     var ov=el('div','done');ov.innerHTML='<div class="dc"><div class="ck2">✓</div><div class="dt">'+esc(fmt(t))+'로<br>정했어요</div><div class="nx1">업체가 정해지면 늦어도 '+esc(dueText())+'까지<br>카카오톡으로 알려 드려요.</div></div>';document.body.appendChild(ov);
     api({vt:'onew',at:t,opt:SEL.opt,addr:a1v,addr2:a2v,park:park,biz:BIZ||'시험카페',ind:IND,gu:GU}).then(function(r){
-      if(!r.ok){ov.remove();toast(r.error||'다시 시도해 주세요');return;}try{localStorage.setItem('kvt3Last',JSON.stringify({id:r.o.id,at:t}));}catch(e){}var tl=btn('시험: 업체 화면 보기 ›','lk2',function(){document.body.style.background='';location.href=location.pathname+'?o='+r.o.id;});tl.style.color='#B0B8C1';tl.style.fontSize='13px';tl.style.marginTop='40px';ov.querySelector('.dc').appendChild(tl);})
+      if(!r.ok){ov.remove();toast(r.error||'다시 시도해 주세요');return;}try{localStorage.setItem('kvt3Last',JSON.stringify({id:r.o.id,at:t,sid:Q.get('sid')||''}));}catch(e){}var tl=btn('시험: 업체 화면 보기 ›','lk2',function(){document.body.style.background='';location.href=location.pathname+'?o='+r.o.id;});tl.style.color='#B0B8C1';tl.style.fontSize='13px';tl.style.marginTop='40px';ov.querySelector('.dc').appendChild(tl);})
       .catch(function(){ov.remove();toast('인터넷 연결을 확인해 주세요');});}
   // 다른 날 시트: 날짜 칩 + 시간 칩 → [○일 ○시로 할게요], 맨 아래 회색 '방문 견적은 안 받을래요' (v18 취소 길)
   function timeSheet(){var lk=kst(Date.now()),days=nextOpen(lk.y,lk.mo,lk.d+1,0,14),HS=[9,10,11,12,13,14,15,16,17,18],ix=0,ih=6,IH=44;sheet(function(s){
