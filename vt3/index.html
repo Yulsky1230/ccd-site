@@ -289,10 +289,10 @@ function renderStart(){
     bt.style.display='block';go.disabled=false;go.textContent='다음';go.onclick=function(){a2v=a2.value.trim();show(2);};a2.onkeydown=function(e){if(e.key==='Enter')go.onclick();};setTimeout(function(){a2.focus();},300);}
   function sAsk(nw,noSearch){nw.innerHTML='';bt.style.display='none';
     function ask(){nw.innerHTML='';bt.style.display='none';head(nw,'접수됐어요 · 2가지만 확인할게요','어디로 방문하면 될까요?',(PV?PV+' ':'')+GU+' 안에서 찾아요');
-      var f1=el('div','ts-f');var a1=el('input','ts-in');a1.placeholder='건물 이름이나 도로명 두 글자';f1.appendChild(a1);var tl=el('div','ts-cand');tl.style.cssText='margin-top:8px';f1.appendChild(tl);nw.appendChild(f1);
+      var f1=el('div','ts-f');var a1=el('input','ts-in');a1.placeholder='건물 이름이나 도로명';f1.appendChild(a1);var tl=el('div','ts-cand');tl.style.cssText='margin-top:8px';f1.appendChild(tl);nw.appendChild(f1);
       var cs=GU.replace(/[시군구]$/,'');
       var tm=null;a1.addEventListener('input',function(){clearTimeout(tm);var q=a1.value.trim();tl.innerHTML='';if(q.length<2)return;tm=setTimeout(function(){typeSearch(q,function(rs){if(a1.value.trim()!==q)return;tl.innerHTML='';rs.slice(0,4).forEach(function(r){var b3=btn('','ts-row',null);b3.innerHTML='<div><b>'+esc(r.place_name)+'</b><small>'+esc(r.addr)+'</small></div><i>›</i>';b3.onclick=function(){sFloor(nw,r.addr,'');};tl.appendChild(b3);});});},300);});
-      var here=btn('지금 여기예요','ts-row',null);here.style.cssText='margin-top:14px;background:#F2F4F6;color:#4E5968;border:0;border-radius:12px;padding:14px;font-weight:600;text-align:center;width:100%';
+      var here=btn('지금 매장이에요 · 현재 위치로 채우기','ts-row',null);here.style.cssText='margin-top:14px;background:#F2F4F6;color:#4E5968;border:0;border-radius:12px;padding:14px;font-weight:600;text-align:center;width:100%';
       here.onclick=function(){if(!navigator.geolocation){a1.focus();return;}navigator.geolocation.getCurrentPosition(function(pos){kkLoad().then(function(){new kakao.maps.services.Geocoder().coord2Address(pos.coords.longitude,pos.coords.latitude,function(rs,st){var r=st==='OK'&&rs&&rs[0],ad=r&&((r.road_address&&r.road_address.address_name)||(r.address&&r.address.address_name))||'';if(ad&&(ad.indexOf(cs)>=0||ad.indexOf(GU)>=0))sFloor(nw,ad,'');else a1.focus();});}).catch(function(){a1.focus();});},function(){a1.focus();},{timeout:8000});};
       nw.appendChild(here);setTimeout(function(){a1.focus();},300);}
     if(noSearch||!BIZ){ask();return;}
