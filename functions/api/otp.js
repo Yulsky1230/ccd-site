@@ -3,8 +3,8 @@
  * 환경 변수(Secret): SOLAPI_API_KEY, SOLAPI_API_SECRET, SOLAPI_SENDER, OTP_SECRET
  * 선택 바인딩: OTP_KV (KV) — 있으면 재발송 간격·하루 횟수·입력 시도를 전 세계 공통으로 셈
  */
-var OTP_SLOT_MS = 180000, RESEND_GAP_SEC = 30, DAILY_LIMIT = 5, MAX_TRIES = 5, TOKEN_TTL_SEC = 1800;
-var TEST_PHONES = ['01091921863', '01026813292'];
+var OTP_SLOT_MS = 180000, RESEND_GAP_SEC = 30, DAILY_LIMIT = 10, MAX_TRIES = 5, TOKEN_TTL_SEC = 1800;
+var TEST_PHONES = ['01091921863', '01026813292', '01024841863'];
 var enc = new TextEncoder();
 
 function json(o, status) {
