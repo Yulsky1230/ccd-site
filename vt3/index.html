@@ -221,10 +221,8 @@ function delayDue(at){var k=kst(at);
   if(k.h>=21||k.h<9){var d=kst(at+(k.h>=21?86400000:0));return kms(d.y,d.mo,d.d,18,0);}
   var t=at+24*H,kk=kst(t);t=kms(kk.y,kk.mo,kk.d,kk.h,0)+((kk.mi||new Date(t).getSeconds())?H:0);
   var h=kst(t).h;if(h>=21)t+=(24-h+9)*H;else if(h<9)t+=(9-h)*H;return t;}
-// 마감 시각 = 방문 전날 저녁 6시와 접수 72시간 뒤 중 이른 쪽(72시간이 밤 9시~아침 9시면 아침 9시). 실제 오더 마감(바른오더)과 같게 맞출 것.
-function eveText(t){var k=kst(t),eve=kms(k.y,k.mo,k.d-1,18,0),n=Date.now(),a=n+72*H,ak=kst(a);
-  if(ak.h>=21)a=kms(ak.y,ak.mo,ak.d+1,9,0);else if(ak.h<9)a=kms(ak.y,ak.mo,ak.d,9,0);
-  var m=Math.min(eve,a),mk=kst(m);return dword(m)+' '+(mk.h===18?'저녁 6시':hour(m));}
+// 마감 시각 = 언제나 방문 전날 저녁 6시(SKY 12/22). 실제 오더 마감(바른오더)과 같게 맞출 것.
+function eveText(t){var k=kst(t),m=kms(k.y,k.mo,k.d-1,18,0);return dword(m)+' 저녁 6시';}
 function dueText(){var t=delayDue(Date.now()),k=kst(t),n=kst(Date.now());var dd=Math.round((kms(k.y,k.mo,k.d,0)-kms(n.y,n.mo,n.d,0))/86400000);
   return (dd===0?'오늘':dd===1?'내일':dd===2?'모레':k.d+'일')+' '+hour(t);}
 
