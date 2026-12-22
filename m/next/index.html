@@ -200,7 +200,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&D&&!DEM)render(D);});
   function company(c,i,ask){
     var st=c.st||'', h='<div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b><div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call callp" data-ci="'+i+'" href="'+tel(c.phone)+'">전화하기</a></div>'+tags(c);
-    if(st==='ok') h+='<div class="done2">통화했어요 '+CHECK+(c.rv?' · '+(c.rv==='good'?'좋았어요':'아쉬웠어요'):'')+'</div>'+(c.qt?'<div class="done2 d3">견적 받았어요 '+CHECK+'</div>':'<div class="ask one"><a class="y" href="'+self('qt',i)+'">견적 받았어요</a></div>');
+    if(st==='ok') h+=(c.qt?'':'<div class="done2">통화했어요 '+CHECK+(c.rv?' · '+(c.rv==='good'?'좋았어요':'아쉬웠어요'):'')+'</div>')+(c.qt?'<div class="done2 d3">견적 받았어요 '+CHECK+'</div>':'<div class="ask one"><a class="y" href="'+self('qt',i)+'">견적 받았어요</a></div>');
     else if(st==='swap') h='<div class="co off"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b></div></div><div class="state sw">이 업체 대신 다른 업체를 찾고 있어요</div>';
     else if(st==='no') h+='<div class="ask"><span>'+(c.noAt?esc(c.noAt)+'에 전했어요':'업체에 전했어요')+'</span><a class="y" href="'+self('ok',i)+'">통화했어요</a></div>';
     else h+='<div class="ask'+(ask||called(i)?' hl':'')+'"><span>통화하셨나요?</span><a class="y" href="'+self('ok',i)+'">통화했어요</a><a href="'+self('no',i)+'">아직이요</a></div>';
@@ -295,7 +295,6 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     var d=JSON.parse(JSON.stringify(D));d.pick={choice:ch,c:c,name:c!=null&&cs[c]?cs[c].name:'',at:new Date().toISOString()};D=d;SIG=strip(d);renderPick(d);
     if(V||DEM)return;
     try{localStorage.setItem(CK,SIG);}catch(x){}
-    if(ch==='picked')api('done').catch(function(){});
     fetch(SB+'/rest/v1/rpc/kkd_customer_pick_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_choice:ch,p_idx:c})})
       .then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw 0;})
       .catch(function(){var u=JSON.parse(JSON.stringify(D));delete u.pick;D=u;renderPick(u);toast('저장이 안 됐어요. 다시 눌러 주세요');});
