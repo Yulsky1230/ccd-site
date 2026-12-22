@@ -1,0 +1,7 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>주소 찾기 시험</title>
+<style>body{margin:0;background:#fff;font-family:-apple-system,"Pretendard","Noto Sans KR",sans-serif;color:#191F28}.w{max-width:480px;margin:0 auto;padding:28px 20px}h1{font-size:22px;margin:0 0 6px}p{color:#6B7684;font-size:14px;margin:0 0 22px}label{display:block;font-size:13px;color:#6B7684;margin:14px 0 6px}input,select{width:100%;box-sizing:border-box;font-size:17px;padding:14px;border:1px solid #E5E8EB;border-radius:12px;background:#fff}button{margin-top:26px;width:100%;font-size:17px;font-weight:700;color:#fff;background:#FF5A1F;border:0;border-radius:14px;padding:16px}.r{display:flex;gap:8px}.r>*{flex:1}</style></head><body><div class="w">
+<h1>주소 찾기 시험</h1><p>인증번호 없이 몇 번이든 해 볼 수 있어요.</p>
+<label>사업장 이름</label><input id="n" placeholder="예: 크크디, 세렌디스트 사무실, 모먼트" autocomplete="off">
+<label>지역</label><div class="r"><select id="p"><option>서울</option><option>경기</option><option>인천</option></select><input id="g" value="강남구" placeholder="구·시 (예: 강남구)"></div>
+<button id="go">주소 화면 보기</button></div>
+<script>document.getElementById('go').onclick=function(){var n=document.getElementById('n').value.trim(),p=document.getElementById('p').value,g=document.getElementById('g').value.trim();location.href='/vt3/?src=50t&new=1&fl=&ind=사무실&pv='+encodeURIComponent(p)+'&gu='+encodeURIComponent(g)+'&biz='+encodeURIComponent(n);};</script></body></html>

@@ -235,7 +235,7 @@ function govFind(){var nm=function(s){return (s||'').replace(/[^0-9a-zA-Z가-힣
       if(a===f||b===f||(f.length>=3&&a.indexOf(f)>=0&&a.length<=f.length+6)||(f.length>=5&&f.indexOf(a)>=0&&a.length>=5))out.push({place_name:(r[0]+' '+r[1]).trim(),addr:r[2],fl:r[3],gov:1});});});return out;}).catch(function(){return [];});}
 var NV_URL='';   // 네이버 지역 검색 서버(시험용) — 키가 연결되면 채움
 function nvFind(){if(!NV_URL)return Promise.resolve([]);return fetch(NV_URL+'?nv=place&q='+encodeURIComponent(BIZ)+'&gu='+encodeURIComponent(GU)).then(function(r){return r.json();}).then(function(j){return (j&&j.items||[]).map(function(x){return {place_name:x.name,addr:x.addr,nv:1};});}).catch(function(){return [];});}
-function candSearch(nw,pick){
+function candSearch(nw,pick,none,onList){
   var cs=GU.replace(/[시군구]$/,''),IN='학원|어학원|교습소|병원|의원|치과|한의원|내과|피부과|카페|커피|음식점|식당|스터디카페|사무실|헬스장|미용실|헤어샵|공부방';
   var nm=function(s){return (s||'').replace(/[^0-9a-zA-Z가-힣]/g,'').toLowerCase();},b=nm(BIZ);
   var core=BIZ.replace(/\s*(본점|[가-힣]{1,5}(역|동)?점|지점|점)$/,'').trim(),noReg=core.replace(/^(서울|경기|인천|부산|대구)\s*/,'').trim(),noInd=noReg.replace(new RegExp('('+IN+')$'),'').trim();
@@ -244,7 +244,7 @@ function candSearch(nw,pick){
   var inRegion=function(ad){return ad.indexOf(cs)>=0||ad.indexOf(GU)>=0;};
   function kakao(){return kkLoad().then(function(pl){var run=function(t){return new Promise(function(r){pl.keywordSearch(t,function(rs,st){r(st==='OK'&&rs?rs:[]);},{size:15});});};
     return Promise.all(qs.concat(lq.map(function(x){return GU+' '+x;})).map(run)).then(function(L){var seen={},all=[];L.forEach(function(l){l.forEach(function(r){if(!seen[r.id]){seen[r.id]=1;all.push({place_name:r.place_name,addr:r.road_address_name||r.address_name||''});}});});return all.filter(function(r){return inRegion(r.addr);});});}).catch(function(){return [];});}
-  function pickList(list,title){var box=el('div','ts-cand');box.style.cssText='margin-top:14px';box.appendChild(el('p','ts-sub',title));
+  function pickList(list,title){if(onList)onList(title);var box=el('div','ts-cand');box.style.cssText='margin-top:14px';if(!onList)box.appendChild(el('p','ts-sub',title));
     list.slice(0,4).forEach(function(r){var b2=btn('','ts-row',null);b2.innerHTML='<div><b>'+esc(r.place_name)+'</b><small>'+esc(r.addr)+(r.fl?' · '+esc(r.fl)+'층':'')+'</small></div><i>›</i>';b2.onclick=function(){pick(r.addr,r.fl);};box.appendChild(b2);});nw.appendChild(box);}
   function dedupe(l){var seen={},o=[];l.forEach(function(r){var k=nm(r.addr);if(!seen[k]){seen[k]=1;o.push(r);}else if(r.fl){o.forEach(function(x){if(nm(x.addr)===k&&!x.fl)x.fl=r.fl;});}});return o;}
   Promise.all([govFind(),kakao()]).then(function(R){var gov=R[0].filter(function(r){return inRegion(r.addr);}),kk=R[1];
@@ -253,7 +253,7 @@ function candSearch(nw,pick){
     if(strict.length>1){pickList(strict,'어느 지점인가요?');return;}
     var loose=dedupe(kk.filter(function(r){var pn=nm(r.place_name);return lq.some(function(x){var q=nm(x);return q.length>=3&&pn.indexOf(q)>=0;});}));
     if(loose.length){pickList(loose,'혹시 이곳인가요?');return;}
-    nvFind().then(function(nv){nv=nv.filter(function(r){return inRegion(r.addr)&&strictOk(nm(r.place_name));});nv=dedupe(nv);if(nv.length===1)pick(nv[0].addr,'');else if(nv.length>1)pickList(nv,'어느 지점인가요?');});
+    nvFind().then(function(nv){nv=nv.filter(function(r){return inRegion(r.addr)&&strictOk(nm(r.place_name));});nv=dedupe(nv);if(nv.length===1)pick(nv[0].addr,'');else if(nv.length>1)pickList(nv,'어느 지점인가요?');else if(none)none();});
   });}
 function typeSearch(q,cb){kkLoad().then(function(pl){var cs=GU.replace(/[시군구]$/,'');
   pl.keywordSearch(GU+' '+q,function(rs,st){var out=[];if(st==='OK'&&rs)rs.forEach(function(r){var a=r.road_address_name||r.address_name||'';if(a.indexOf(cs)>=0&&out.length<5)out.push({place_name:r.place_name,addr:a});});cb(out);},{size:15});}).catch(function(){});}
@@ -281,7 +281,25 @@ function renderStart(){
     if(n===1)s1(nw);if(n===2)s2(nw);
     pane.innerHTML='';pane.appendChild(nw);requestAnimationFrame(function(){nw.classList.add('on');});window.scrollTo(0,0);}
   function head(nw,st,h,sub){if(st)nw.appendChild(el('div','ts-st',st));nw.appendChild(el('h1','ts-h',h));if(sub)nw.appendChild(el('p','ts-sub',sub));}
+  // 이름으로 못 찾은 고객(SKY 12/22): '못 찾았어요' 없이 바로 '어디로 방문하면 될까요?' 한 칸 → 후보 누르면 끝 → '몇 층, 몇 호인가요?' 한 칸
+  function sFloor(nw,ad,fl){nw.innerHTML='';a1v=ad;if(fl&&!a2v&&/^(B?\d+)$/i.test(fl))a2v=fl+'층';
+    head(nw,'','몇 층, 몇 호인가요?','호수가 없으면 비워 두세요');
+    var f1=el('div','ts-f');var adv=el('button','ts-v','<span>'+esc(a1v)+'</span><em>변경</em>');adv.type='button';adv.onclick=function(){a1v='';a2v='';nw.innerHTML='';sAsk(nw,true);};f1.appendChild(adv);nw.appendChild(f1);
+    var f2=el('div','ts-f');var a2=el('input','ts-in');a2.placeholder='예: 2층 201호';a2.value=a2v;f2.appendChild(a2);nw.appendChild(f2);
+    bt.style.display='block';go.disabled=false;go.textContent='다음';go.onclick=function(){a2v=a2.value.trim();show(2);};a2.onkeydown=function(e){if(e.key==='Enter')go.onclick();};setTimeout(function(){a2.focus();},300);}
+  function sAsk(nw,noSearch){nw.innerHTML='';bt.style.display='none';
+    function ask(){nw.innerHTML='';bt.style.display='none';head(nw,'접수됐어요 · 2가지만 확인할게요','어디로 방문하면 될까요?',(PV?PV+' ':'')+GU+' 안에서 찾아요');
+      var f1=el('div','ts-f');var a1=el('input','ts-in');a1.placeholder='건물 이름이나 도로명 두 글자';f1.appendChild(a1);var tl=el('div','ts-cand');tl.style.cssText='margin-top:8px';f1.appendChild(tl);nw.appendChild(f1);
+      var cs=GU.replace(/[시군구]$/,'');
+      var tm=null;a1.addEventListener('input',function(){clearTimeout(tm);var q=a1.value.trim();tl.innerHTML='';if(q.length<2)return;tm=setTimeout(function(){typeSearch(q,function(rs){if(a1.value.trim()!==q)return;tl.innerHTML='';rs.slice(0,4).forEach(function(r){var b3=btn('','ts-row',null);b3.innerHTML='<div><b>'+esc(r.place_name)+'</b><small>'+esc(r.addr)+'</small></div><i>›</i>';b3.onclick=function(){sFloor(nw,r.addr,'');};tl.appendChild(b3);});});},300);});
+      var here=btn('지금 여기예요','ts-row',null);here.style.cssText='margin-top:14px;background:#F2F4F6;color:#4E5968;border:0;border-radius:12px;padding:14px;font-weight:600;text-align:center;width:100%';
+      here.onclick=function(){if(!navigator.geolocation){a1.focus();return;}navigator.geolocation.getCurrentPosition(function(pos){kkLoad().then(function(){new kakao.maps.services.Geocoder().coord2Address(pos.coords.longitude,pos.coords.latitude,function(rs,st){var r=st==='OK'&&rs&&rs[0],ad=r&&((r.road_address&&r.road_address.address_name)||(r.address&&r.address.address_name))||'';if(ad&&(ad.indexOf(cs)>=0||ad.indexOf(GU)>=0))sFloor(nw,ad,'');else a1.focus();});}).catch(function(){a1.focus();});},function(){a1.focus();},{timeout:8000});};
+      nw.appendChild(here);setTimeout(function(){a1.focus();},300);}
+    if(noSearch||!BIZ){ask();return;}
+    head(nw,'접수됐어요 · 2가지만 확인할게요','주소를 찾고 있어요','');var done=false,tmo=setTimeout(function(){if(!done){done=true;ask();}},3500);
+    candSearch(nw,function(v,fl){if(done)return;done=true;clearTimeout(tmo);sFloor(nw,v,fl);},function(){if(done)return;done=true;clearTimeout(tmo);ask();},function(title){if(done)return;done=true;clearTimeout(tmo);var h=nw.querySelector('.ts-h');if(h)h.textContent=title==='혹시 이곳인가요?'?'혹시 이곳인가요?':'어느 곳이 맞나요?';});}
   function s1(nw){nw.classList.add('v1');
+    if(SRC&&!a1v){sAsk(nw);return;}
     head(nw,SKIP?'':'접수됐어요 · 2가지만 확인할게요',SRC&&!a1v?'가게 주소를 알려 주세요':'주소를 확인해 주세요',SRC?(a1v?'가게 검색으로 찾은 주소예요. 맞는지 봐 주세요.':'몇 글자만 적으면 후보가 떠요. 건물이나 도로명이면 돼요.'):found()+(a2v?'':' 층·호수만 적어 주세요.'));
     var f1=el('div','ts-f');f1.appendChild(el('label','','주소'));
     var adv=el('button','ts-v','<span>'+esc(a1v)+'</span><em>변경</em>');adv.type='button';f1.appendChild(adv);
