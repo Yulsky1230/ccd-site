@@ -290,22 +290,22 @@ function renderStart(){
   // 이름으로 못 찾은 고객(SKY 12/22): '못 찾았어요' 없이 바로 '어디로 방문하면 될까요?' 한 칸 → 후보 누르면 끝 → '몇 층, 몇 호인가요?' 한 칸
   function goAddr(ad,fl){a1v=ad;if(fl&&!a2v)a2v=/^B?\d+$/i.test(fl)?fl+'층':fl;SKIP=true;bt.style.display='none';show(2);}
   function sAsk(nw,noSearch){nw.innerHTML='';bt.style.display='none';
-    function ask(){nw.innerHTML='';bt.style.display='none';head(nw,'','어디로 방문하면 될까요?','');
-      var f1=el('div','ts-f');var a1=el('input','ts-in');a1.placeholder='건물 이름이나 도로명';f1.appendChild(a1);var a2=el('input','ts-in');a2.placeholder='층·호수 (안 적어도 돼요)';a2.value=a2v;a2.style.cssText='font-size:15px;margin-top:10px;height:44px';f1.appendChild(a2);var tl=el('div','ts-cand');tl.style.cssText='margin-top:8px';f1.appendChild(tl);nw.appendChild(f1);
+    function ask(){nw.innerHTML='';bt.style.display='none';head(nw,'','주소를 알려 주세요','');
+      var f1=el('div','ts-f');var a1=el('input','ts-in');a1.placeholder='건물 이름이나 도로명';a1.autocomplete='off';f1.appendChild(a1);var tl=el('div','ts-cand');tl.style.cssText='margin-top:8px';f1.appendChild(tl);nw.appendChild(f1);
       var cs=GU.replace(/[시군구]$/,'');
-      var nx=btn('다음','btn',null);nx.style.cssText='display:none;margin-top:16px';f1.appendChild(nx);var msg=el('p','');msg.style.cssText='font-size:13px;color:#8B95A1;margin:10px 2px 0';f1.appendChild(msg);
-      function sync(){nx.style.display=a1.value.trim().length>=2?'block':'none';}
-      nx.onclick=function(){var v=a1.value.trim();if(v.length<2)return;goAddr(v,a2.value.trim());};
-      a1.onkeydown=a2.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();nx.onclick();}};
-      function chosen(ad){clearTimeout(tm);a1.value=ad;a1v=ad;tl.innerHTML='';msg.textContent='';sync();}
+      var msg=el('p','');msg.style.cssText='font-size:14px;color:#6B7684;margin:12px 2px 0;line-height:1.5';f1.appendChild(msg);
+      var vv=window.visualViewport;function place(){if(!vv){bt.style.bottom='0';return;}bt.style.bottom=Math.max(0,window.innerHeight-vv.height-vv.offsetTop)+'px';}
+      if(vv){vv.addEventListener('resize',place);vv.addEventListener('scroll',place);}place();
+      function sync(){var v=a1.value.trim();if(v.length>=1){bt.style.display='block';go.disabled=false;go.textContent='이 주소로 할게요';go.onclick=function(){goAddr(a1.value.trim(),'');};}else bt.style.display='none';}
+      a1.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();if(a1.value.trim())goAddr(a1.value.trim(),'');}};
       function addrSearch(q,cb){kkLoad().then(function(){new kakao.maps.services.Geocoder().addressSearch(GU+' '+q,function(rs,st){var out=[];if(st==='OK'&&rs)rs.forEach(function(r){var ad=(r.road_address&&r.road_address.address_name)||r.address_name||'';if(ad&&ad.indexOf(cs)>=0&&out.length<4)out.push({place_name:ad,addr:ad});});cb(out);});}).catch(function(){cb([]);});}
-      function rowsOf(rs){tl.innerHTML='';rs.slice(0,4).forEach(function(r){var b3=btn('','ts-row',null);b3.innerHTML='<div><b>'+esc(r.place_name)+'</b><small>'+esc(r.addr)+'</small></div><i>›</i>';b3.onclick=function(){chosen(r.addr);};tl.appendChild(b3);});}
-      var tm=null;a1.addEventListener('input',function(){clearTimeout(tm);sync();var q=a1.value.trim();tl.innerHTML='';msg.textContent='';if(q.length<2)return;tm=setTimeout(function(){typeSearch(q,function(rs){if(a1.value.trim()!==q)return;if(rs.length){rowsOf(rs);return;}addrSearch(q,function(r2){if(a1.value.trim()!==q)return;if(r2.length)rowsOf(r2);else msg.textContent='목록에 없어도 적은 그대로 갈게요.';});});},300);});
-      var HT='지금 매장이에요 · 현재 위치로 채우기',busy=false;var here=btn(HT,'ts-row',null);here.style.cssText='margin-top:14px;background:#F2F4F6;color:#4E5968;border:0;border-radius:12px;padding:14px;font-weight:600;text-align:center;width:100%';
-      function fail(t){busy=false;here.textContent=HT;msg.textContent=t;a1.focus();}
-      here.onclick=function(){if(busy)return;if(!navigator.geolocation){fail('이 기기에서는 위치를 쓸 수 없어요. 주소를 직접 적어 주세요.');return;}busy=true;msg.textContent='';here.textContent='현재 위치 찾는 중…';
-        var to=setTimeout(function(){if(busy)fail('위치를 찾지 못했어요. 주소를 직접 적어 주세요.');},12000);
-        navigator.geolocation.getCurrentPosition(function(pos){if(!busy)return;kkLoad().then(function(){new kakao.maps.services.Geocoder().coord2Address(pos.coords.longitude,pos.coords.latitude,function(rs,st){if(!busy)return;var r=st==='OK'&&rs&&rs[0],ad=r&&((r.road_address&&r.road_address.address_name)||(r.address&&r.address.address_name))||'';clearTimeout(to);if(ad){busy=false;here.textContent=HT;chosen(ad);}else fail('현재 위치의 주소를 찾지 못했어요. 직접 적어 주세요.');});}).catch(function(){clearTimeout(to);fail('위치를 찾지 못했어요. 주소를 직접 적어 주세요.');});},function(err){clearTimeout(to);fail(err&&err.code===1?'위치 권한이 꺼져 있어요. 주소를 직접 적어 주세요.':'위치를 찾지 못했어요. 주소를 직접 적어 주세요.');},{timeout:10000,maximumAge:60000});};
+      function rowsOf(rs){tl.innerHTML='';rs.slice(0,4).forEach(function(r){var b3=btn('','ts-row',null);b3.innerHTML='<div><b>'+esc(r.place_name)+'</b><small>'+esc(r.addr)+'</small></div><i>›</i>';b3.onclick=function(){goAddr(r.addr,'');};tl.appendChild(b3);});}
+      var tm=null;a1.addEventListener('input',function(){clearTimeout(tm);sync();var q=a1.value.trim();tl.innerHTML='';if(q.length<2)return;tm=setTimeout(function(){typeSearch(q,function(rs){if(a1.value.trim()!==q)return;if(rs.length){rowsOf(rs);return;}addrSearch(q,function(r2){if(a1.value.trim()!==q)return;if(r2.length)rowsOf(r2);});});},300);});
+      var HT='현재 위치로 찾기',busy=false;var here=btn(HT,'',null);here.style.cssText='display:block;margin:14px 2px 0;background:none;border:0;padding:6px 0;font-size:14px;color:#8B95A1;text-decoration:underline;cursor:pointer';
+      function fail(t){busy=false;here.textContent=HT;msg.textContent=t||'위치를 못 찾았어요. 주소를 적어 주세요';a1.focus();}
+      here.onclick=function(){if(busy)return;if(!navigator.geolocation){fail();return;}busy=true;msg.textContent='';here.textContent='찾는 중…';
+        var to=setTimeout(function(){if(busy)fail();},12000);
+        navigator.geolocation.getCurrentPosition(function(pos){if(!busy)return;kkLoad().then(function(){new kakao.maps.services.Geocoder().coord2Address(pos.coords.longitude,pos.coords.latitude,function(rs,st){if(!busy)return;var r=st==='OK'&&rs&&rs[0],ad=r&&((r.road_address&&r.road_address.address_name)||(r.address&&r.address.address_name))||'';clearTimeout(to);if(!ad){fail();return;}busy=false;here.textContent=HT;msg.innerHTML='';var q1=el('div','');q1.style.cssText='color:#191F28;font-size:16px;font-weight:600;margin-bottom:10px';q1.textContent=ad+', 여기가 맞나요?';msg.appendChild(q1);var y=btn('맞아요','btn',null);y.style.marginTop='0';y.onclick=function(){goAddr(ad,'');};msg.appendChild(y);});}).catch(function(){clearTimeout(to);fail();});},function(){clearTimeout(to);fail();},{timeout:10000,maximumAge:60000});};
       nw.appendChild(here);setTimeout(function(){a1.focus();},300);}
     if(noSearch||!BIZ){ask();return;}
     head(nw,'','주소를 찾고 있어요','');var done=false,tmo=setTimeout(function(){if(!done){done=true;ask();}},3500);
