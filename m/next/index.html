@@ -292,6 +292,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     var d=JSON.parse(JSON.stringify(D));d.pick={choice:ch,c:c,name:c!=null&&cs[c]?cs[c].name:'',at:new Date().toISOString()};D=d;SIG=strip(d);renderPick(d);
     if(V||DEM)return;
     try{localStorage.setItem(CK,SIG);}catch(x){}
+    if(ch==='picked')api('done').catch(function(){});
     fetch(SB+'/rest/v1/rpc/kkd_customer_pick_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_choice:ch,p_idx:c})})
       .then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw 0;})
       .catch(function(){var u=JSON.parse(JSON.stringify(D));delete u.pick;D=u;renderPick(u);toast('저장이 안 됐어요. 다시 눌러 주세요');});
@@ -411,7 +412,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(n===1&&!closed&&!swC&&MORE!=='enough'&&!d.slow)h+='<div class="note2 in-up"><i></i>두 번째 업체를 찾고 있어요</div>';
     var f=(d.form||[]).slice();var sm=f.map(function(r){return r[1];}).join(' · ');if(!searching&&d.created)f.unshift(['문의 접수',d.created]);else if(searching&&d.created)f.unshift(['문의 접수',d.created]);
     if(f.length){h+='<details class="card in-up"><summary><b>내가 남긴 문의</b><span>'+esc(sm)+'</span></summary><div class="bd">'+f.map(function(r){return '<div class="kv"><span>'+esc(r[0])+'</span><em>'+esc(r[1])+'</em></div>';}).join('')+'</div></details>';}
-    if(n&&!closed)h+='<a class="done-link in-up" href="'+self('done')+'">이미 업체를 정했어요</a>';
+    if(n&&!closed)h+='<a class="done-link in-up" href="'+self().replace(/&p=pick/,'')+'&p=pick">이미 업체를 정했어요</a>';
     h+='</div>';
     app.innerHTML=h;stagger();
     if(closed) bottom('<a class="btn" href="/50/">다시 신청하기</a>');
