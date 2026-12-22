@@ -227,10 +227,13 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(k==='swapping'){d.companies=d.all.slice(0,1);d.companies[0].st='swap';}
     if(k==='done'){d.state='done';}
     if(k==='pickno'){d.companies[0].st='no';}
+    var MK='kkd_demo_'+t,MM={},acc=(k===''||k==='match1'||k==='match2');try{MM=JSON.parse(sessionStorage.getItem(MK)||'{}');}catch(e){}
+    if(acc)d.companies.forEach(function(c,j){if(MM[j])for(var f in MM[j])c[f]=MM[j][f];});
     var i=ci!=null?+ci:(d.companies.length===1?0:-1);
     if(i>=0&&d.companies[i]&&(a==='ok'||a==='no')){d.companies[i].st=a;if(a==='no')d.companies[i].noAt='오후 4:30';d.acted={a:a,c:i};}
     if(i>=0&&d.companies[i]&&(a==='good'||a==='bad')){d.companies[i].st='ok';d.companies[i].rv=a;d.acted={a:a,c:i};}
     if(i>=0&&d.companies[i]&&a==='qt'){d.companies[i].st='ok';d.companies[i].qt=true;}
+    if(acc){var NM={};d.companies.forEach(function(c,j){NM[j]={st:c.st,qt:c.qt,rv:c.rv,noAt:c.noAt};});try{sessionStorage.setItem(MK,JSON.stringify(NM));}catch(e){}}
     if(a==='done')d.state='done';
     if(a==='enough'&&d.companies.length===1){d.second=a;d.acted={a:a};}
     return d;}
