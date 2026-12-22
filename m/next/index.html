@@ -196,7 +196,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   var ONE=false, MORE='';
   function gwa(w){var c=String(w||'').charCodeAt(String(w||'').length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'과':'와';}
   function called(i){if(DEM&&s==='called')return i===0;try{return !!localStorage.getItem('kkd_call_'+t+'_'+i);}catch(e){return false;}}
-  document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a.call[data-ci]');if(a)try{localStorage.setItem('kkd_call_'+t+'_'+a.getAttribute('data-ci'),Date.now());}catch(e){}});
+  document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a.call[data-ci]');if(a&&DEM){ev.preventDefault();toast('시험 화면이라 전화는 걸리지 않아요');}if(a)try{localStorage.setItem('kkd_call_'+t+'_'+a.getAttribute('data-ci'),Date.now());}catch(e){}});
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&D&&!DEM)render(D);});
   function company(c,i,ask){
     var st=c.st||'', h='<div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b><div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call callp" data-ci="'+i+'" href="'+tel(c.phone)+'">전화하기</a></div>'+tags(c);
@@ -270,7 +270,8 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   // ── 계약 묻기: 업체 이름이 곧 버튼, 한 번 누르면 끝 (SKY 12/20 시안 deals-customer-pick-v2, 문의 버튼 없음) ──
   function day(at){var m=/(\d+월 \d+일)/.exec(String(at||''));return m?m[1]:'';}
   function sizeOf(d){var f=d.form||[];for(var i=0;i<f.length;i++)if(f[i][0]==='평수')return f[i][1];return '';}
-  function renderPick(d){
+  function renderPick(d){renderPick0(d);if(DEM&&!app.querySelector('.rst')){var l=document.createElement('a');l.className='done-link rst';l.style.fontSize='13px';l.href='?t=test'+Date.now()+'&s=match2';l.textContent='시험 처음부터 다시';app.appendChild(l);}}
+  function renderPick0(d){
     [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
     var all=(d.companies||[]).slice(0,2), pk=pkOpen(d.pick)?null:d.pick, eb=[String(d.region||'').split(' ').slice(-1)[0],d.industry,sizeOf(d)].filter(Boolean).join(' ')+' 정기청소';
     if(pk&&pk.choice){
@@ -421,6 +422,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     var f=(d.form||[]).slice();var sm=f.map(function(r){return r[1];}).join(' · ');if(!searching&&d.created)f.unshift(['문의 접수',d.created]);else if(searching&&d.created)f.unshift(['문의 접수',d.created]);
     if(f.length){h+='<details class="card in-up"><summary><b>내가 남긴 문의</b><span>'+esc(sm)+'</span></summary><div class="bd">'+f.map(function(r){return '<div class="kv"><span>'+esc(r[0])+'</span><em>'+esc(r[1])+'</em></div>';}).join('')+'</div></details>';}
     if(n&&!closed&&cs.some(function(c){return c.qt;}))h+='<a class="done-link in-up" href="'+self().replace(/&p=pick/,'')+'&p=pick">업체를 정했어요</a>';
+    if(DEM)h+='<a class="done-link" style="font-size:13px;margin-top:6px" href="?t=test'+Date.now()+'&s=match2">시험 처음부터 다시</a>';
     h+='</div>';
     app.innerHTML=h;stagger();
     if(closed) bottom('<a class="btn" href="/50/">다시 신청하기</a>');
