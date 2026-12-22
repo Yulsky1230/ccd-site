@@ -101,7 +101,7 @@ html,body{background:#fff!important}.ccd-top,.ccd-foot{display:none!important}bo
 #kkdrf .tn .fld,#kkdrf .tn .fld:focus-within{border:0!important;border-bottom:2px solid #E5E8EB!important;box-shadow:none!important;outline:0!important}#kkdrf .tn .fld:focus-within{border-bottom-color:#191F28!important}#kkdrf .tn .fld input,#kkdrf .tn .fld input:focus{border:0!important;outline:0!important;box-shadow:none!important;background:none!important}
 
 .tnbar{position:fixed;left:0;right:0;bottom:0;padding:12px 24px calc(14px + env(safe-area-inset-bottom));background:#fff;z-index:60;max-width:520px;margin:0 auto}.tnbar .btn{display:flex;align-items:center;justify-content:center;width:100%;height:56px;background:#FF5A1F;color:#fff;border-radius:16px;font-size:17px;font-weight:700;border:0}
-#kkdrf .tnrows{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 14px;max-height:66px;overflow:hidden}#kkdrf .tnrows .dch{height:30px;padding:0 12px;border-radius:15px;font-size:13px;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kkdrf .vtr{display:flex;align-items:center;width:100%;box-sizing:border-box;border:0;background:#F2F4F6;border-radius:16px;padding:16px 18px;margin:0 0 8px;cursor:pointer;text-align:left;font-family:inherit}#kkdrf .vtr b{flex:1;font-size:17px;font-weight:600;color:#191F28}#kkdrf .vtr i{font-style:normal;color:#B0B8C1;font-size:20px}#kkdrf .vtr:active{background:#E5E8EB}#kkdrf .vlk{display:block;width:100%;background:none;border:0;padding:14px 0;color:#6B7684;font-size:15px;font-weight:600;text-align:center;cursor:pointer;font-family:inherit}#kkdrf .vlk.lt{color:#8B95A1;font-size:14px;font-weight:500;text-decoration:underline}#kkdrf .tnrows{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 14px;max-height:66px;overflow:hidden}#kkdrf .tnrows .dch{height:30px;padding:0 12px;border-radius:15px;font-size:13px;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #kkdrf .tn .grid.g7 .ch{justify-content:center;padding:0;font-size:16px}
 #kkdrf .tnh+*:not(.tns),#kkdrf .tns+*{margin-top:28px!important}
 #kkdrf .tnn{font-size:13px;color:#8B95A1;margin:22px 0 0;text-align:center}
@@ -192,7 +192,7 @@ var CT=(function(){var B='영업 끝난 뒤 청소,\n전문 업체에 맡기세�
 var AD=null,ADK='home',userAct=false,ROTI=0,ROTT=0;(function(){var uc=params.get('utm_content')||'';if((params.get('utm_source')||'')==='coltalk'&&CT.hasOwnProperty(uc)){AD=CT[uc];ADK='ct_'+uc;}if(!AD)Object.keys(ADS).some(function(k){if(uc.indexOf(k)===0){AD=ADS[k];ADK=k.replace(/_owner|_v\d+$/g,'');return true;}return false;});if(!AD)AD=ADS.home_v2;if(AD&&AD.ind)a.ind=AD.ind;if(AD&&AD.sub)a.sub=AD.sub;})();
 var SESSION=(function(){try{var k='kkdrf_sid',v=sessionStorage.getItem(k);if(!v){v='S'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);sessionStorage.setItem(k,v);}return v;}catch(e){return 'S'+Date.now().toString(36);}})();
 /* ===== 통계 (기존 regular_v1_stats 단계 이름 유지) ===== */
-var STAGE={ind:'type',sub:'type',etc:'type',biz:'location',biz2:'location',pv:'location',city:'location',gu:'location',dg:'location',area:'area',freq:'frequency',days:'frequency',scope:'scope',extra:'request',contact:'contact'};
+var STAGE={ind:'type',sub:'type',etc:'type',biz:'location',biz2:'location',pv:'location',city:'location',gu:'location',dg:'location',area:'area',freq:'frequency',days:'frequency',scope:'scope',extra:'request',visit:'request',price:'request',contact:'contact'};
 var sentStage={};
 function track(kind,stage){if(IS_TEST)return;try{if(window.gtag)gtag('event','kkd_regular_'+kind,{form_stage:stage+'_regular_v1',form_version:'regular_v1_stats',form_layout:CFG.FORM_VERSION});}catch(e){}}
 // 바른오더 관리자센터 문의폼 통계(Funnel)로 단계 기록을 직접 보내요. 공개용 publishable 키만 쓰고, 실패해도 폼은 그대로 동작해요.
@@ -233,7 +233,9 @@ var Q=[
  {k:'days',t:'어느 요일에 청소할까요?',c:function(){return has('freq')&&dayMax()<7;},ui:daysStepUI},
  {k:'scope',t:'어디까지 청소할까요?',h:'기본 청소는 골라뒀어요. 더 필요한 곳만 추가해 주세요.',ui:scopeUI},
  {k:'extra',t:'더 알려줄 게 있나요?',h:'없으면 그냥 다음을 눌러주세요.',ui:extraUI},
- {k:'contact',t:'견적 받을 번호를\n알려주세요',h:'업체 최대 2곳이 원하는 시간에 방문해 견적을 드려요. 무료이고, 광고 문자는 없어요.',ui:contactUI /* 이전 문구(되돌리기용): '업체 2곳이 연락드려요. 광고 문자는 없어요.' */}
+ {k:'visit',t:'무료 방문 견적,\n언제가 편하세요?',h:'마음에 안 들면 안 하셔도 돼요',ui:visitUI},
+ {k:'price',t:'',h:'',ui:function(){},c:function(){return !!window.__PRICE_SCREEN&&a.visit==='later';}}, /* 자리만: '나중에 정할게요' 뒤 예상 금액 화면을 나중에 여기 끼워요(window.__PRICE_SCREEN=true 로 켬, 지금은 꺼짐) */
+ {k:'contact',t:'번호만 적으면 끝나요',h:function(){return typeof a.visit==='number'?fmtT(a.visit)+'에 갈 업체를 찾아서 알림톡으로 알려 드릴게요.':'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.';},ui:contactUI /* 이전 문구(되돌리기용): '업체 2곳이 연락드려요. 광고 문자는 없어요.' */}
 ];
 Q.forEach(function(q){if(['pv','city','gu','dg'].indexOf(q.k)>=0){var o=q.c;q.c=function(){return !!(a.noList||a.bizPicked)&&(!o||o());};}});
 var ROWS=[
@@ -244,7 +246,8 @@ var ROWS=[
  {keys:['freq'],edit:'freq',text:function(){return a.freq+' 청소';},ready:function(){return has('freq');}},
  {keys:['days'],edit:'days',text:function(){return a.days==='협의'?'요일 협의':a.days+'요일';},ready:function(){return has('days');}},
  {keys:['scope'],edit:'scope',text:function(){return scopeText(a.scope);},ready:function(){return has('scope');}},
- {keys:['extra'],edit:'extra',text:function(){return a.extra;},ready:function(){return has('extra');}}
+ {keys:['extra'],edit:'extra',text:function(){return a.extra;},ready:function(){return has('extra');}},
+ {keys:['visit'],edit:'visit',text:function(){return a.visit==='later'?'방문 시간 나중에':fmtT(a.visit);},ready:function(){return has('visit');}}
 ];
 function needEtc(){return a.ind==='기타'||a.sub==='기타';}
 function typeText(){if(needEtc()&&a.etc)return a.sub==='기타'?a.ind+' · '+a.etc:a.etc;return a.sub&&a.sub!=='기타'?a.sub:a.ind;}
@@ -393,6 +396,18 @@ function limitUI(B){var on=!!D.lim;var t=btnEl('ch'+(on?' s':''));t.textContent=
  t.onclick=function(){D.lim=!on;if(on){D.tf='';D.tt='';}draw();};B.appendChild(t);if(!on)return;
  var g=el('div','tm');[['몇 시부터','tf'],['몇 시까지','tt']].forEach(function(x){var s=el('div','sel big');var sp=el('span','',D[x[1]]||x[0]);if(!D[x[1]])sp.className='ph';s.appendChild(sp);var se=el('select');var o0=el('option','',x[0]+' (선택 안 함)');o0.value='';se.appendChild(o0);TIMES.forEach(function(v){var o=el('option','',v);o.value=v;if(v===D[x[1]])o.selected=true;se.appendChild(o);});se.onchange=function(){D[x[1]]=se.value;sp.textContent=se.value?(x[0]==='몇 시부터'?se.value+'부터':se.value+'까지'):x[0];sp.className=se.value?'':'ph';};if(D[x[1]])sp.textContent=x[0]==='몇 시부터'?D[x[1]]+'부터':D[x[1]]+'까지';s.appendChild(se);g.appendChild(s);});B.appendChild(g);}
 function limitText(){if(!D.tf&&!D.tt)return '';var a1=D.tf?D.tf+'부터 출입 가능':'',a2=D.tt?D.tt+'까지 완료':'';return [a1,a2].filter(Boolean).join(', ');}
+/* ===== 방문 시간 고르기 (번호 앞, SKY 12/22) — 규칙은 /vt3와 같아요: 평일만, 공휴일 건너뜀, 모레부터(저녁 6시 이후 접수는 하루 더) ===== */
+var VWK=['일','월','화','수','목','금','토'],VHOL='2026-12-25,2027-01-01,2027-02-06,2027-02-07,2027-02-08,2027-02-09,2027-03-01,2027-05-01,2027-05-03,2027-05-05,2027-05-13,2027-06-06,2027-07-17,2027-07-19,2027-08-15,2027-08-16,2027-09-14,2027-09-15,2027-09-16,2027-10-03,2027-10-04,2027-10-09,2027-10-11,2027-12-25,2027-12-27';
+function vk(ms){var d=new Date(ms+9*3600000);return{y:d.getUTCFullYear(),mo:d.getUTCMonth(),d:d.getUTCDate(),wd:d.getUTCDay(),h:d.getUTCHours()};}
+function vms(y,mo,d,h){return Date.UTC(y,mo,d,h-9,0);}
+function fmtT(ms){var k=vk(ms),h=k.h%12===0?12:k.h%12;return k.d+'일('+VWK[k.wd]+') '+(k.h<12?'오전 ':'오후 ')+h+'시';}
+function visitOpts(n){var t=vk(Date.now()),fd=2+(t.h>=18?1:0),out=[],i=0;while(out.length<n&&i<40){var ms=vms(t.y,t.mo,t.d+fd+i,15),k=vk(ms),ds=k.y+'-'+('0'+(k.mo+1)).slice(-2)+'-'+('0'+k.d).slice(-2);if(k.wd!==0&&k.wd!==6&&VHOL.indexOf(ds)<0)out.push(ms);i++;}return out;}
+function visitUI(B,q){var o=visitOpts(6);
+ function row(ms){var b=btnEl('vtr','<b>'+esc(fmtT(ms))+'</b><i>›</i>');b.onclick=function(){set(q,ms);};return b;}
+ o.slice(0,2).forEach(function(ms){B.appendChild(row(ms));});
+ var more=el('div');more.style.display='none';o.slice(2).forEach(function(ms){more.appendChild(row(ms));});
+ var ob=btnEl('vlk','다른 날이 편하세요?');ob.onclick=function(){more.style.display='block';ob.style.display='none';};B.appendChild(ob);B.appendChild(more);
+ var lt=btnEl('vlk lt','나중에 정할게요');lt.onclick=function(){set(q,'later');};B.appendChild(lt);}
 function extraUI(B,q){B.appendChild(el('p','lb first','월 예산'));var f=el('div','fld'),bi=el('input');bi.inputMode='numeric';bi.placeholder='모르면 비워두세요';bi.value=D.budget;bi.oninput=function(){bi.value=bi.value.replace(/\D/g,'');D.budget=bi.value;};f.appendChild(bi);f.appendChild(el('b','','만원'));B.appendChild(f);
  var mb=btnEl('ch'+(D.more?' s':''),'<b style="display:block;font-size:16px">요청사항 추가</b><small style="display:block;font-size:13px;font-weight:500;opacity:.75;margin-top:2px">시간 제한 · 주차 · 기타 요청</small>');mb.style.cssText='width:100%;margin-top:20px;padding:16px';mb.onclick=function(){D.more=true;draw();};if(!D.more)B.appendChild(mb);
  if(D.more){
@@ -405,7 +420,7 @@ function extraUI(B,q){B.appendChild(el('p','lb first','월 예산'));var f=el('d
 var otpTimer=null,otpLeft=0,otpAbort=null;
 function contactUI(B,q){
  var p=el('div','fld');p.style.marginTop='6px';var pi=el('input');pi.type='tel';pi.inputMode='tel';pi.autocomplete='tel';pi.placeholder='휴대폰 번호';pi.value=D.phone;p.appendChild(pi);
- var sendB=btnEl('otpbtn');sendB.textContent=D.otpState?'다시 받기':'1초 인증';p.appendChild(sendB);B.appendChild(p);
+ var sendB=btnEl('otpbtn');sendB.textContent=D.otpState?'다시 받기':'1초 인증';sendB.style.display='none';p.appendChild(sendB);B.appendChild(p);
  var o=el('div','fld');o.style.marginTop='10px';o.style.display=D.otpState?'flex':'none';var oi=el('input');oi.inputMode='numeric';oi.autocomplete='one-time-code';oi.maxLength=6;oi.placeholder='인증번호 6자리';oi.value=D.otp;o.appendChild(oi);var st=el('span','ok');o.appendChild(st);B.appendChild(o);
  var er=el('p','er');B.appendChild(er);
 
@@ -419,11 +434,17 @@ function contactUI(B,q){
  function syncAll(){agAll.classList.toggle('s',D.agree1&&D.agree2);}
  agAll.onclick=function(){var v=!(D.agree1&&D.agree2);D.agree1=v;D.agree2=v;a1.classList.toggle('s',v);a2.classList.toggle('s',v);syncAll();};
  var sub=btnEl('btn');sub.textContent='무료 견적 받기';B.appendChild(sub);
+ /* 동의 줄 대신 버튼 하나 (SKY 12/22): 누르면 동의가 기록되고 인증문자가 나가요. 누르기 전에는 문자도 저장도 없어요. */
+ var cl=el('p','tns');cl.style.cssText='margin:18px 0 8px;font-size:13px;color:#8B95A1;text-align:center';cl.innerHTML='개인정보 수집·제3자 제공 동의 (필수) · <u style="cursor:pointer">보기</u>';B.insertBefore(cl,agAll);cl.querySelector('u').onclick=function(){D.tAll=!D.tAll;agSub.style.display=D.tAll?'block':'none';};
+ var dB=btnEl('btn');dB.textContent='동의하고 인증번호 받기';B.insertBefore(dB,agAll);agAll.style.display='none';
+ dB.onclick=function(){if(!phoneOk(pi.value)){er.textContent='휴대폰 번호를 확인해 주세요';return;}D.agree1=true;D.agree2=true;D.consentAt=new Date().toISOString();if(SKIP_OTP){if(D.otpToken)sub.onclick();return;}sendB.onclick();};
+ var hint=el('p','tns');hint.textContent='인증번호를 맞게 적으면 바로 접수돼요.';hint.style.cssText='margin:10px 0 0;font-size:13px;color:#8B95A1';B.insertBefore(hint,er);
+ function refresh(){var ph=phoneOk(pi.value);var pre=ph&&!D.agree1;cl.style.display=pre?'':'none';dB.style.display=pre?'':'none';agAll.style.display='none';agSub.style.display=(pre&&D.tAll)?'block':'none';hint.style.display=(D.otpState&&!verified()&&!SKIP_OTP)?'':'none';sendB.style.display=(D.otpState&&!verified())?'':'none';sub.style.display=(ph&&verified()&&D.subFail)?'':'none';}
  var hp=el('input','hp');hp.name='website';hp.tabIndex=-1;hp.autocomplete='off';B.appendChild(hp);
  function verified(){return !!D.otpToken;}
  function skipOk(){D.otpToken='TESTSKIP';o.style.display='flex';oi.style.display='none';st.textContent='✓ 인증됐어요 (시험)';st.style.color='#03B26C';sendB.style.display='none';}
- function paintOtp(){if(verified()){st.textContent='✓ 인증됐어요';st.style.color='#03B26C';oi.disabled=true;}else if(otpLeft>0){st.textContent=Math.floor(otpLeft/60)+':'+String(otpLeft%60).padStart(2,'0');st.style.color='#8B95A1';}else if(D.otpState){st.textContent='시간 초과';st.style.color='#F04452';}}
- pi.oninput=function(){pi.value=phoneFmt(pi.value);if(pi.value!==D.phone){D.phone=pi.value;D.otpToken='';}er.textContent='';if(SKIP_OTP){if(phoneOk(pi.value))skipOk();return;}if(!D.otpState&&pi.value.replace(/\D/g,'').length===11&&phoneOk(pi.value))sendB.onclick();};
+ function paintOtp(){setTimeout(function(){try{refresh();}catch(e){}},0);if(verified()){st.textContent='✓ 인증됐어요';st.style.color='#03B26C';oi.disabled=true;}else if(otpLeft>0){st.textContent=Math.floor(otpLeft/60)+':'+String(otpLeft%60).padStart(2,'0');st.style.color='#8B95A1';}else if(D.otpState){st.textContent='시간 초과';st.style.color='#F04452';}}
+ pi.oninput=function(){pi.value=phoneFmt(pi.value);if(pi.value!==D.phone){D.phone=pi.value;D.otpToken='';D.otpState='';D.agree1=false;D.agree2=false;}er.textContent='';if(SKIP_OTP){if(phoneOk(pi.value))skipOk();}refresh();};
  sendB.onclick=function(){if(!phoneOk(pi.value)){er.textContent='휴대폰 번호를 확인해 주세요';return;}er.textContent='';sendB.textContent='보내는 중…';
   otpApi({action:'send',phone:pi.value.replace(/\D/g,''),session:SESSION,host:location.hostname}).then(function(r){
    if(!r||!r.ok){er.textContent=(r&&r.message)||'인증번호를 보내지 못했어요. 잠시 후 다시 눌러주세요.';sendB.textContent='1초 인증';return;}
@@ -434,7 +455,7 @@ function contactUI(B,q){
  oi.oninput=function(){oi.value=oi.value.replace(/\D/g,'').slice(0,6);D.otp=oi.value;er.textContent='';if(oi.value.length===6)verify();};
  function verify(){if(verified()||otpLeft<=0)return;st.textContent='확인 중…';
   otpApi({action:'verify',phone:pi.value.replace(/\D/g,''),code:oi.value,session:SESSION}).then(function(r){
-   if(r&&r.ok&&r.token){boLog('complete','otp_ok');D.otpToken=r.token;try{if(otpAbort)otpAbort.abort();}catch(e){}clearInterval(otpTimer);paintOtp();}
+   if(r&&r.ok&&r.token){boLog('complete','otp_ok');D.otpToken=r.token;try{if(otpAbort)otpAbort.abort();}catch(e){}clearInterval(otpTimer);paintOtp();setTimeout(function(){sub.onclick();},400);}
    else{boLog('view','otp_fail');st.textContent='';er.textContent=(r&&r.message)||'인증번호가 맞지 않아요';}});}
  sub.onclick=function(){
   if(hp.value)return;
@@ -443,8 +464,8 @@ function contactUI(B,q){
   if(!verified()){er.textContent=D.otpState?'인증번호를 입력해 주세요':'인증번호를 받아주세요';return;}
   if(!D.agree1||!D.agree2){er.textContent='필수 항목에 모두 동의해 주세요';return;}
   if(sending)return;sending=true;sub.disabled=true;sub.textContent='접수하는 중…';track('submit_attempt','submit');
-  (SKIP_OTP?Promise.resolve(true):submitLead()).then(function(ok){sending=false;if(ok===true){complete('contact');complete('consent');complete('submit');done=true;try{location.href='/vt3/?src=50n&biz='+encodeURIComponent(D.company.trim())+'&ind='+encodeURIComponent(a.ind||'')+'&gu='+encodeURIComponent(a.gu||a.city||'')+'&pv='+encodeURIComponent(a.pv||'')+'&py='+encodeURIComponent(a.area||'')+'&addr='+encodeURIComponent(a.coAddr||'')+'&sid='+Date.now().toString(36)+Math.random().toString(36).slice(2,7)+(window.__rid?'&rid='+encodeURIComponent(window.__rid):'');}catch(e){draw();}return;}else{sub.disabled=false;sub.textContent='무료 견적 받기';er.textContent=(ok&&ok.msg==='timeout')?'접수 확인이 늦어지고 있어요. 이미 접수됐을 수 있으니 다시 누르지 말고 카카오톡으로 확인해 주세요.':((ok&&ok.msg)||'접수하지 못했어요. 잠시 후 다시 눌러주세요.');}});};
- paintOtp();}
+  (SKIP_OTP?Promise.resolve(true):submitLead()).then(function(ok){sending=false;if(ok===true){complete('contact');complete('consent');complete('submit');done=true;try{location.href='/vt3/?src=50n&biz='+encodeURIComponent(D.company.trim())+'&ind='+encodeURIComponent(a.ind||'')+'&gu='+encodeURIComponent(a.gu||a.city||'')+'&pv='+encodeURIComponent(a.pv||'')+'&py='+encodeURIComponent(a.area||'')+'&addr='+encodeURIComponent(a.coAddr||'')+'&sid='+Date.now().toString(36)+Math.random().toString(36).slice(2,7)+(window.__rid?'&rid='+encodeURIComponent(window.__rid):'')+(typeof a.visit==='number'?'&at='+a.visit:(a.visit==='later'?'&later=1':''))+(D.consentAt?'&cat='+encodeURIComponent(D.consentAt):'');}catch(e){draw();}return;}else{sub.disabled=false;sub.textContent='무료 견적 받기';D.subFail=true;refresh();er.textContent=(ok&&ok.msg==='timeout')?'접수 확인이 늦어지고 있어요. 이미 접수됐을 수 있으니 다시 누르지 말고 카카오톡으로 확인해 주세요.':((ok&&ok.msg)||'접수하지 못했어요. 잠시 후 다시 눌러주세요.');}});};
+ paintOtp();refresh();}
 function otpApi(body){if(!CFG.OTP_URL){return Promise.resolve(IS_TEST?(body.action==='send'?{ok:true}:{ok:body.code==='000000',token:'TEST',message:'테스트 모드: 000000을 입력하세요'}):{ok:false,message:'인증 서버 준비 중이에요'});}
  return fetch(CFG.OTP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();}).catch(function(){return {ok:false};});}
 /* ===== 접수 전송 (기존 접수 스크립트 형식에 맞춰 연결 예정) ===== */
@@ -491,6 +512,7 @@ function chipTxt(r){var e=r.edit;
  if(e==='days')return a.days==='협의'?'요일 협의':a.days;
  if(e==='scope')return trn(scopeText(a.scope),10);
  if(e==='extra')return a.extra==='추가 조건 없음'?'':'추가 조건';
+ if(e==='visit')return a.visit==='later'?'방문 나중에':fmtT(a.visit);
  return '';}
 function buildChips(rw,curKey){rw.innerHTML='';var n=0;ROWS.forEach(function(r){if(!r.ready()||r.keys.indexOf(curKey)>=0)return;if(r.keys[0]==='pv'&&curKey==='biz')return;var q=Q.filter(function(x){return x.k===r.edit;})[0];if(!q||!vis(q))return;var t=chipTxt(r);if(!t)return;n++;
   var c=btnEl('dch');c.textContent=t;c.setAttribute('aria-label',t+' 변경');c.onclick=function(){openSheet(r,curKey);};rw.appendChild(c);});rw.style.display=n?'flex':'none';}
@@ -519,7 +541,9 @@ function goBack(){var qs=Q.filter(vis),cur=curQ();if(editing){editing=null;draw(
 function draw(){if(SH){if(!vis(SH.q))sheetNext();else renderSheet();return;}root.innerHTML='';[].forEach.call(document.querySelectorAll('.tnbar'),function(x){x.parentNode.removeChild(x);});if(done)return;var cur=curQ();if(!cur)return;
  var W=el('div','tn');var qs=Q.filter(vis),has0=qs.some(function(q){return q!==cur&&has(q.k)&&qs.indexOf(q)<qs.indexOf(cur);});
  var bk=btnEl('tnbk','‹');bk.setAttribute('aria-label','뒤로');bk.style.visibility=(has0||editing)?'visible':'hidden';bk.onclick=goBack;W.appendChild(bk);
- if(!(a.addrMode&&cur.k==='biz')){var rw=el('div','tnrows');buildChips(rw,cur.k);W.appendChild(rw);}
+ if(!(a.addrMode&&cur.k==='biz')){var rw=el('div','tnrows');buildChips(rw,cur.k);
+  if(cur.k==='contact'&&!window.__chipOpen){var ts=[];ROWS.forEach(function(r){if(['biz','area','freq'].indexOf(r.edit)>=0&&r.ready()){var t0=chipTxt(r);if(t0)ts.push(t0);}});rw.innerHTML='';var sb=btnEl('dch');sb.textContent=ts.join(' · ');sb.style.maxWidth='100%';sb.onclick=function(){window.__chipOpen=true;draw();};rw.appendChild(sb);rw.style.display='flex';}
+  W.appendChild(rw);}
  W.appendChild(el('h1','tnh',F(cur.t)));var hh=F(cur.h);if(hh)W.appendChild(el('p','tns',hh));
  cur.ui(W,cur);
  W.querySelectorAll('.grid').forEach(function(g){var n=g.children.length;if(n>5&&!g.classList.contains('g2'))g.classList.add(n<=14?'t2':'t3');});
