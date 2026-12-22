@@ -101,6 +101,7 @@ html,body{background:#fff!important}.ccd-top,.ccd-foot{display:none!important}bo
 #kkdrf .tn .fld,#kkdrf .tn .fld:focus-within{border:0!important;border-bottom:2px solid #E5E8EB!important;box-shadow:none!important;outline:0!important}#kkdrf .tn .fld:focus-within{border-bottom-color:#191F28!important}#kkdrf .tn .fld input,#kkdrf .tn .fld input:focus{border:0!important;outline:0!important;box-shadow:none!important;background:none!important}
 
 .tnbar{position:fixed;left:0;right:0;bottom:0;padding:12px 24px calc(14px + env(safe-area-inset-bottom));background:#fff;z-index:60;max-width:520px;margin:0 auto}.tnbar .btn{display:flex;align-items:center;justify-content:center;width:100%;height:56px;background:#FF5A1F;color:#fff;border-radius:16px;font-size:17px;font-weight:700;border:0}
+#kkdrf .wh{position:relative;display:flex;height:132px;margin:18px 0 0}#kkdrf .whb{position:absolute;left:0;right:0;top:44px;height:44px;background:#F2F4F6;border-radius:12px;pointer-events:none}#kkdrf .whc{position:relative;flex:1;height:132px;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}#kkdrf .whc::-webkit-scrollbar{display:none}#kkdrf .whp{height:44px}#kkdrf .whi{height:44px;line-height:44px;text-align:center;font-size:18px;color:#191F28;scroll-snap-align:center;cursor:pointer}
 #kkdrf .vtr{display:flex;align-items:center;width:100%;box-sizing:border-box;border:0;background:#F2F4F6;border-radius:16px;padding:16px 18px;margin:0 0 8px;cursor:pointer;text-align:left;font-family:inherit}#kkdrf .vtr b{flex:1;font-size:17px;font-weight:600;color:#191F28}#kkdrf .vtr i{font-style:normal;color:#B0B8C1;font-size:20px}#kkdrf .vtr:active{background:#E5E8EB}#kkdrf .vlk{display:block;width:100%;background:none;border:0;padding:14px 0;color:#6B7684;font-size:15px;font-weight:600;text-align:center;cursor:pointer;font-family:inherit}#kkdrf .vlk.lt{color:#8B95A1;font-size:14px;font-weight:500;text-decoration:underline}#kkdrf .tnrows{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 14px;max-height:66px;overflow:hidden}#kkdrf .tnrows .dch{height:30px;padding:0 12px;border-radius:15px;font-size:13px;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #kkdrf .tn .grid.g7 .ch{justify-content:center;padding:0;font-size:16px}
 #kkdrf .tnh+*:not(.tns),#kkdrf .tns+*{margin-top:28px!important}
@@ -402,16 +403,23 @@ function vk(ms){var d=new Date(ms+9*3600000);return{y:d.getUTCFullYear(),mo:d.ge
 function vms(y,mo,d,h){return Date.UTC(y,mo,d,h-9,0);}
 function fmtT(ms){var k=vk(ms),h=k.h%12===0?12:k.h%12;return k.d+'일('+VWK[k.wd]+') '+(k.h<12?'오전 ':'오후 ')+h+'시';}
 function visitOpts(n){var t=vk(Date.now()),fd=2+(t.h>=18?1:0),out=[],i=0;while(out.length<n&&i<40){var ms=vms(t.y,t.mo,t.d+fd+i,15),k=vk(ms),ds=k.y+'-'+('0'+(k.mo+1)).slice(-2)+'-'+('0'+k.d).slice(-2);if(k.wd!==0&&k.wd!==6&&VHOL.indexOf(ds)<0)out.push(ms);i++;}return out;}
-function visitUI(B,q){var o=visitOpts(10);
+function wheelSheet(q,days){var HS=[9,10,11,12,13,14,15,16,17,18],ix=0,ih=6,IH=44;var ov=el('div','tnov');var bd=el('div','tnbd');ov.appendChild(bd);var sh=el('div','tnsh');
+ function close(){if(ov.parentNode)ov.parentNode.removeChild(ov);}bd.onclick=close;
+ sh.appendChild(el('h2','tnsht','언제가 편하세요?'));var w=el('div','wh'),band=el('div','whb');w.appendChild(band);sh.appendChild(w);
+ var go=btnEl('btn');function cur(){var k=vk(days[ix]);return vms(k.y,k.mo,k.d,HS[ih]);}function upd(){go.textContent=fmtT(cur())+'로 할게요';}
+ go.onclick=function(){var m=cur();close();set(q,m);};
+ function col(list,get,init,setv){var c=el('div','whc');c.appendChild(el('div','whp'));var it=[];list.forEach(function(v,i){var r=el('div','whi',esc(get(v)));r.onclick=function(){c.scrollTo({top:i*IH,behavior:'smooth'});};c.appendChild(r);it.push(r);});c.appendChild(el('div','whp'));
+  function paint(){var n=Math.max(0,Math.min(list.length-1,Math.round(c.scrollTop/IH)));it.forEach(function(r,i){var d=Math.abs(i-n);r.style.opacity=d===0?1:d===1?.35:.12;r.style.fontWeight=d===0?700:500;});return n;}
+  c.addEventListener('scroll',function(){setv(paint());upd();});w.appendChild(c);setTimeout(function(){c.scrollTop=init*IH;paint();},30);}
+ col(days,function(ms){var k=vk(ms);return (k.mo+1)+'월 '+k.d+'일 ('+VWK[k.wd]+')';},ix,function(n){ix=n;});
+ col(HS,function(h){return (h<12?'오전 ':'오후 ')+(h%12===0?12:h%12)+'시';},ih,function(n){ih=n;});
+ upd();sh.appendChild(go);ov.appendChild(sh);root.appendChild(ov);}
+function visitUI(B,q){var o=visitOpts(14);
+ var sp=el('div');sp.style.height='0';B.appendChild(sp);
  function row(ms){var b=btnEl('vtr','<b>'+esc(fmtT(ms))+'</b><i>›</i>');b.onclick=function(){set(q,ms);};return b;}
  o.slice(0,2).forEach(function(ms){B.appendChild(row(ms));});
- var more=el('div');more.style.cssText='display:none;margin-top:12px';
- var ds=el('select'),ts=el('select');ds.style.cssText=ts.style.cssText='width:100%;height:52px;border:0;border-radius:14px;background:#F2F4F6;font-size:17px;font-weight:600;color:#191F28;padding:0 14px;margin-bottom:10px';
- o.forEach(function(ms){var k=vk(ms),op=el('option');op.value=ms;op.textContent=fmtT(ms).replace(/ 오후 3시$/,'');ds.appendChild(op);});
- for(var hh=9;hh<=17;hh++){var op=el('option');op.value=hh;op.textContent=(hh<12?'오전 '+hh:'오후 '+(hh>12?hh-12:12))+'시';if(hh===15)op.selected=true;ts.appendChild(op);}
- var go=btnEl('dB','이 시간으로 할게요');go.style.cssText='display:block;width:100%;height:56px;border:0;border-radius:16px;background:#FF5A1F;color:#fff;font-size:17px;font-weight:700;margin-top:4px';go.onclick=function(){var k=vk(Number(ds.value));set(q,vms(k.y,k.mo,k.d,Number(ts.value)));};
- more.appendChild(ds);more.appendChild(ts);more.appendChild(go);
- var ob=btnEl('vlk','다른 날·시간이 편하세요?');ob.onclick=function(){more.style.display='block';ob.style.display='none';};B.appendChild(ob);B.appendChild(more);
+ var ob=btnEl('vtr','<b>다른 날·시간 고르기</b><i>›</i>');ob.onclick=function(){wheelSheet(q,o);};B.appendChild(ob);
+ setTimeout(function(){if(!B.isConnected)return;var f=window.innerHeight-B.getBoundingClientRect().bottom-96;if(f>0)sp.style.height=f+'px';},60);
  var lt=btnEl('vlk lt','나중에 정할게요');lt.onclick=function(){set(q,'later');};B.appendChild(lt);}
 function extraUI(B,q){B.appendChild(el('p','lb first','월 예산'));var f=el('div','fld'),bi=el('input');bi.inputMode='numeric';bi.placeholder='모르면 비워두세요';bi.value=D.budget;bi.oninput=function(){bi.value=bi.value.replace(/\D/g,'');D.budget=bi.value;};f.appendChild(bi);f.appendChild(el('b','','만원'));B.appendChild(f);
  var mb=btnEl('ch'+(D.more?' s':''),'<b style="display:block;font-size:16px">요청사항 추가</b><small style="display:block;font-size:13px;font-weight:500;opacity:.75;margin-top:2px">시간 제한 · 주차 · 기타 요청</small>');mb.style.cssText='width:100%;margin-top:20px;padding:16px';mb.onclick=function(){D.more=true;draw();};if(!D.more)B.appendChild(mb);
