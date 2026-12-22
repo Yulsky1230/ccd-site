@@ -190,6 +190,7 @@ function fmt(ms){var k=kst(ms);return k.d+'일('+WK[k.wd]+') '+hour(ms);}
 function now(){return Date.now()+(O&&O.clk||0);}
 function btn(t,cls,fn){var b=el('button',cls==null?'btn':cls,esc(t));b.type='button';b.onclick=fn;return b;}
 function api(p){var u=API+'?'+Object.keys(p).map(function(k){return k+'='+encodeURIComponent(p[k]);}).join('&');return fetch(u).then(function(r){return r.json();});}
+if(Q.get('src')==='50n'&&Q.get('rid')&&Q.get('addr')){try{api({vt:'osave',rid:Q.get('rid'),addr:Q.get('addr')}).catch(function(){});}catch(e){}}
 function act(p,okMsg){if(busy)return Promise.resolve();busy=true;p.id=ID;
   return api(p).then(function(r){busy=false;closeSheet();if(r.o){O=r.o;LASTSIG=sig(O);}if(!r.ok){toast(r.error||'다시 시도해 주세요');}else if(okMsg)toast(okMsg);render();return r;})
   .catch(function(){busy=false;toast('인터넷 연결을 확인해 주세요');});}
@@ -337,6 +338,7 @@ function renderStart(){
       nw.appendChild(ad);}}
   function done(){var t=SEL.t;
     var ov=el('div','done');ov.innerHTML='<div class="dc"><div class="ck2">✓</div><div class="dt">'+esc(fmt(t))+'로<br>정했어요</div><div class="nx1">'+(SRC?esc(eveText(t))+'까지 업체가<br>정해졌는지 카카오톡으로 알려 드려요.':'업체가 정해지면 늦어도 '+esc(dueText())+'까지<br>카카오톡으로 알려 드려요.')+'</div></div>';document.body.appendChild(ov);
+    if(SRC&&Q.get('rid')){try{api({vt:'osave',rid:Q.get('rid'),addr:a1v,at:t}).catch(function(){});}catch(e){}}
     api({vt:'onew',at:t,opt:SEL.opt,addr:a1v,addr2:a2v,park:park,biz:BIZ||'시험카페',ind:IND,gu:GU}).then(function(r){
       if(!r.ok){ov.remove();toast(r.error||'다시 시도해 주세요');return;}try{localStorage.setItem('kvt3Last',JSON.stringify({id:r.o.id,at:t,sid:Q.get('sid')||''}));}catch(e){}var tl=btn('시험: 업체 화면 보기 ›','lk2',function(){document.body.style.background='';location.href=location.pathname+'?o='+r.o.id;});tl.style.color='#B0B8C1';tl.style.fontSize='13px';tl.style.marginTop='40px';ov.querySelector('.dc').appendChild(tl);})
       .catch(function(){ov.remove();toast('인터넷 연결을 확인해 주세요');});}
