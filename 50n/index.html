@@ -305,7 +305,7 @@ function addrUI(B,q){var nameV=a.bizText||'';
  var ex=el('p','','예) 다산중앙로 82, 홍길동빌딩 3층');ex.style.cssText='font-size:13px;color:#8B95A1;margin:8px 2px 0';B.insertBefore(ex,tl);
  setTimeout(function(){try{i.focus({preventScroll:true});}catch(e){}},300);}
 function cityUI(B,q){
- if(a.pv!=='경기'){var ot=a.pv==='그 외 지역';B.appendChild(pick1(R[a.pv].split('|'),a.city,function(o){set(q,o,ot?['gu','dg']:null);}));if(ot)B.appendChild(el('p','sub','이 지역도 문의 받아요. 연결까지 조금 더 걸릴 수 있어요.'));return;}
+ if(a.pv!=='경기'){var ot=a.pv==='그 외 지역';B.appendChild(pick1(R[a.pv].split('|'),a.city,function(o){set(q,o,ot?['gu','dg']:null);}));if(ot)B.appendChild(el('p','sub','이 지역도 문의 받아요. 업체를 찾는 데 조금 더 걸릴 수 있어요.'));return;}
  var sr=el('div','sr');sr.innerHTML=svg('search');var si=el('input');si.type='search';si.placeholder='분당, 일산, 동탄처럼 검색';sr.appendChild(si);B.appendChild(sr);var res=el('div');B.appendChild(res);
  function go(c,g){var same=a.city===c;a.city=c;if(g){a.gu=g;delete a.dg;}else if(!same){delete a.gu;delete a.dg;}editing=null;ggAll=false;draw();}
  function paint(){res.innerHTML='';var s=si.value.trim();
@@ -367,7 +367,7 @@ function scopeUI(B,q){if(!D.scope)D.scope=(a.scope||BASE.map(function(x){return 
  function upd(){var t=D.scope.length?scopeText(D.scope):'';hint.textContent=!D.scope.length?'하나 이상 골라주세요':(t==='기본 청소'?'':t+' 청소해요');hint.style.display=hint.textContent?'':'none';}
  function row(x){var n=x[0],on=D.scope.indexOf(n)>=0;var b=btnEl('chip'+(on?' s':''));b.textContent=n;
   b.onclick=function(){var i=D.scope.indexOf(n);if(i>=0)D.scope.splice(i,1);else D.scope.push(n);b.classList.toggle('s',i<0);upd();};return b;}
- var g1=el('div','gh');g1.innerHTML='<b>기본 청소</b><span>기본 가격에 포함</span>';B.appendChild(g1);var l1=el('div','chips');BASE.forEach(function(x){l1.appendChild(row(x));});B.appendChild(l1);
+ var g1=el('div','gh');g1.innerHTML='<b>기본 청소</b><span>기본으로 해 드려요</span>';B.appendChild(g1);var l1=el('div','chips');BASE.forEach(function(x){l1.appendChild(row(x));});B.appendChild(l1);
  var g2=el('div','gh');g2.innerHTML='<b>추가로 필요한 곳</b><span>없으면 넘어가세요</span>';g2.style.marginTop='22px';B.appendChild(g2);var l2=el('div','chips');extraList().forEach(function(x){l2.appendChild(row(x));});B.appendChild(l2);
  upd();B.appendChild(hint);var ok=btnEl('btn');ok.textContent='확인';ok.onclick=function(){if(!D.scope.length)return;var v=D.scope.slice();D.scope=null;set(q,v);};B.appendChild(ok);}
 function timeUI(B,q){var l=el('div','lst');l.style.marginTop='12px';
