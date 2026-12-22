@@ -164,7 +164,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',functio
 var params=new URLSearchParams(location.search);
 /* 광고 표시(utm) 7일 보관: 사이트 안에서 다른 페이지를 다녀와도 광고 출처가 빠지지 않게 (2026-12-10) */
 (function(){try{var K='kkd_utm_preview',ks=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];if(ks.some(function(k){return params.get(k);})){var o={t:Date.now()};ks.forEach(function(k){o[k]=params.get(k)||'';});localStorage.setItem(K,JSON.stringify(o));}else{var o2=JSON.parse(localStorage.getItem(K)||'null');if(o2&&Date.now()-o2.t<7*864e5){ks.forEach(function(k){if(o2[k])params.set(k,o2[k]);});}}}catch(e){}})();
-var IS_TEST=true;var SKIP_OTP=params.get('skip')==='1';
+var IS_TEST=true;var FRONT=params.get('front')==='1';var SKIP_OTP=params.get('skip')==='1';
 /* ===== 광고 유입 전용 첫 화면 (utm_content로 판별, 그 외 유입은 기존 화면) ===== */
 var ADS={
  restaurant_cafe_owner_v1:{pri:['음식점','카페'],ey:'음식점·카페 사장님',h:'마감 끝난 뒤 청소,\n전문 업체에 맡기세요',s:'마감 청소 대신 퇴근하세요. 우리 동네 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'restaurant',k:'메가커피·명륜진사갈비',t:['밤 11시','다음 날 아침']},
@@ -234,9 +234,9 @@ var Q=[
  {k:'days',t:'어느 요일에 청소할까요?',c:function(){return false;}/* 12/22: 접수 뒤(/vt3 완료 화면)에서 선택으로 물어요. 기본은 '요일 협의 가능' */,ui:daysStepUI},
  {k:'scope',t:'어디까지 청소할까요?',h:'더 필요한 곳만 눌러 주세요.',ui:scopeUI},
  {k:'extra',t:'더 알려줄 게 있나요?',h:'없으면 그냥 다음을 눌러주세요.',c:function(){return false;}/* 12/22: 접수 뒤 완료 화면의 선택 항목으로 옮김 */,ui:extraUI},
- {k:'visit',t:'정확한 가격은\n직접 봐야 알 수 있어요',h:'업체가 잠깐 들러 무료로 봐 드려요. 언제가 편하세요?',ui:visitUI},
+ {k:'visit',c:function(){return !FRONT;},t:'정확한 가격은\n직접 봐야 알 수 있어요',h:'업체가 잠깐 들러 무료로 봐 드려요. 언제가 편하세요?',ui:visitUI},
  {k:'price',t:'',h:'',ui:function(){},c:function(){return !!window.__PRICE_SCREEN&&a.visit==='later';}}, /* 자리만: '나중에 정할게요' 뒤 예상 금액 화면을 나중에 여기 끼워요(window.__PRICE_SCREEN=true 로 켬, 지금은 꺼짐) */
- {k:'contact',t:'번호만 적으면 끝나요',h:function(){return typeof a.visit==='number'?fmtT(a.visit)+'에 갈 업체를 찾아서 알림톡으로 알려 드릴게요.':'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.';},ui:contactUI /* 이전 문구(되돌리기용): '업체 2곳이 연락드려요. 광고 문자는 없어요.' */}
+ {k:'contact',t:'번호만 적으면 끝나요',h:function(){return FRONT?'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.':typeof a.visit==='number'?fmtT(a.visit)+'에 갈 업체를 찾아서 알림톡으로 알려 드릴게요.':'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.';},ui:contactUI /* 이전 문구(되돌리기용): '업체 2곳이 연락드려요. 광고 문자는 없어요.' */}
 ];
 Q.forEach(function(q){if(['pv','city','gu','dg'].indexOf(q.k)>=0){var o=q.c;q.c=function(){return !!(a.noList||a.bizPicked)&&(!o||o());};}});
 var ROWS=[
@@ -478,7 +478,7 @@ function contactUI(B,q){
   if(!verified()){er.textContent=D.otpState?'인증번호를 입력해 주세요':'인증번호를 받아주세요';return;}
   if(!D.agree1||!D.agree2){er.textContent='필수 항목에 모두 동의해 주세요';return;}
   if(sending)return;sending=true;sub.disabled=true;sub.textContent='접수하는 중…';track('submit_attempt','submit');
-  (SKIP_OTP?Promise.resolve(true):submitLead()).then(function(ok){sending=false;if(ok===true){complete('contact');complete('consent');complete('submit');done=true;try{location.href='/vt3/?src=50n&biz='+encodeURIComponent(D.company.trim())+'&ind='+encodeURIComponent(a.ind||'')+'&gu='+encodeURIComponent(a.gu||a.city||'')+'&pv='+encodeURIComponent(a.pv||'')+'&py='+encodeURIComponent(a.area||'')+'&addr='+encodeURIComponent(a.coAddr||'')+'&sid='+Date.now().toString(36)+Math.random().toString(36).slice(2,7)+(window.__rid?'&rid='+encodeURIComponent(window.__rid):'')+(typeof a.visit==='number'?'&at='+a.visit:(a.visit==='later'?'&later=1':''))+(D.consentAt?'&cat='+encodeURIComponent(D.consentAt):'')+'&fq='+encodeURIComponent(a.freq||'');}catch(e){draw();}return;}else{sub.disabled=false;sub.textContent='무료 견적 받기';D.subFail=true;refresh();er.textContent=(ok&&ok.msg==='timeout')?'접수 확인이 늦어지고 있어요. 이미 접수됐을 수 있으니 다시 누르지 말고 카카오톡으로 확인해 주세요.':((ok&&ok.msg)||'접수하지 못했어요. 잠시 후 다시 눌러주세요.');}});};
+  (SKIP_OTP?Promise.resolve(true):submitLead()).then(function(ok){sending=false;if(ok===true){complete('contact');complete('consent');complete('submit');done=true;if(FRONT){frontDone();return;}try{location.href='/vt3/?src=50n&biz='+encodeURIComponent(D.company.trim())+'&ind='+encodeURIComponent(a.ind||'')+'&gu='+encodeURIComponent(a.gu||a.city||'')+'&pv='+encodeURIComponent(a.pv||'')+'&py='+encodeURIComponent(a.area||'')+'&addr='+encodeURIComponent(a.coAddr||'')+'&sid='+Date.now().toString(36)+Math.random().toString(36).slice(2,7)+(window.__rid?'&rid='+encodeURIComponent(window.__rid):'')+(typeof a.visit==='number'?'&at='+a.visit:(a.visit==='later'?'&later=1':''))+(D.consentAt?'&cat='+encodeURIComponent(D.consentAt):'')+'&fq='+encodeURIComponent(a.freq||'');}catch(e){draw();}return;}else{sub.disabled=false;sub.textContent='무료 견적 받기';D.subFail=true;refresh();er.textContent=(ok&&ok.msg==='timeout')?'접수 확인이 늦어지고 있어요. 이미 접수됐을 수 있으니 다시 누르지 말고 카카오톡으로 확인해 주세요.':((ok&&ok.msg)||'접수하지 못했어요. 잠시 후 다시 눌러주세요.');}});};
  paintOtp();refresh();}
 function otpApi(body){if(!CFG.OTP_URL){return Promise.resolve(IS_TEST?(body.action==='send'?{ok:true}:{ok:body.code==='000000',token:'TEST',message:'테스트 모드: 000000을 입력하세요'}):{ok:false,message:'인증 서버 준비 중이에요'});}
  return fetch(CFG.OTP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();}).catch(function(){return {ok:false};});}
@@ -552,6 +552,7 @@ function goBack(){var qs=Q.filter(vis),cur=curQ();if(editing){editing=null;draw(
  delete a[prev.k];if(prev.k==='ind')delete a.sub;
  if(pi<=bi||prev.k==='biz'||prev.k==='biz2'){['addrMode','noList','bizPicked','bizText','co','coAddr','coId','coVia','coLoc','pv','city','gu','dg','biz','biz2','coWarnList'].forEach(function(k){delete a[k];});D.company='';D.coAddr='';D.coId='';}
  editing=null;draw();}
+function frontDone(){root.innerHTML='';[].forEach.call(document.querySelectorAll('.tnbar'),function(x){x.parentNode.removeChild(x);});var d=el('div','done');d.style.cssText='text-align:left;padding:48px 0 0';d.innerHTML='<h2 class="tnt" style="font-size:28px;font-weight:700;margin:0 0 14px">접수됐어요</h2><p style="font-size:17px;color:#191F28;margin:0 0 6px">방문 견적 받으면 가격이 내려갈 수 있어요</p><p style="font-size:15px;color:#6B7684;margin:0">업체 번호는 알림톡으로 미리 알려드려요</p>';root.appendChild(d);window.scrollTo(0,0);}
 function draw(){if(SH){if(!vis(SH.q))sheetNext();else renderSheet();return;}root.innerHTML='';[].forEach.call(document.querySelectorAll('.tnbar'),function(x){x.parentNode.removeChild(x);});if(done)return;var cur=curQ();if(!cur)return;
  var W=el('div','tn');var qs=Q.filter(vis),has0=qs.some(function(q){return q!==cur&&has(q.k)&&qs.indexOf(q)<qs.indexOf(cur);});
  var bk=btnEl('tnbk','‹');bk.setAttribute('aria-label','뒤로');bk.style.visibility=(has0||editing)?'visible':'hidden';bk.onclick=goBack;W.appendChild(bk);
