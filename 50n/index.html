@@ -233,7 +233,7 @@ var Q=[
  {k:'days',t:'어느 요일에 청소할까요?',c:function(){return false;}/* 12/22: 접수 뒤(/vt3 완료 화면)에서 선택으로 물어요. 기본은 '요일 협의 가능' */,ui:daysStepUI},
  {k:'scope',t:'어디까지 청소할까요?',h:'기본 청소는 골라뒀어요. 더 필요한 곳만 추가해 주세요.',ui:scopeUI},
  {k:'extra',t:'더 알려줄 게 있나요?',h:'없으면 그냥 다음을 눌러주세요.',c:function(){return false;}/* 12/22: 접수 뒤 완료 화면의 선택 항목으로 옮김 */,ui:extraUI},
- {k:'visit',t:'무료 방문 견적,\n언제가 편하세요?',h:'마음에 안 들면 안 하셔도 돼요',ui:visitUI},
+ {k:'visit',t:'정확한 가격은\n직접 봐야 알 수 있어요',h:'업체가 잠깐 들러 무료로 봐 드려요. 언제가 편하세요?',ui:visitUI},
  {k:'price',t:'',h:'',ui:function(){},c:function(){return !!window.__PRICE_SCREEN&&a.visit==='later';}}, /* 자리만: '나중에 정할게요' 뒤 예상 금액 화면을 나중에 여기 끼워요(window.__PRICE_SCREEN=true 로 켬, 지금은 꺼짐) */
  {k:'contact',t:'번호만 적으면 끝나요',h:function(){return typeof a.visit==='number'?fmtT(a.visit)+'에 갈 업체를 찾아서 알림톡으로 알려 드릴게요.':'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.';},ui:contactUI /* 이전 문구(되돌리기용): '업체 2곳이 연락드려요. 광고 문자는 없어요.' */}
 ];
@@ -435,7 +435,7 @@ function contactUI(B,q){
  agAll.onclick=function(){var v=!(D.agree1&&D.agree2);D.agree1=v;D.agree2=v;a1.classList.toggle('s',v);a2.classList.toggle('s',v);syncAll();};
  var sub=btnEl('btn');sub.textContent='무료 견적 받기';B.appendChild(sub);
  /* 동의 줄 대신 버튼 하나 (SKY 12/22): 누르면 동의가 기록되고 인증문자가 나가요. 누르기 전에는 문자도 저장도 없어요. */
- var cl=el('p','tns');cl.style.cssText='margin:18px 0 8px;font-size:13px;color:#8B95A1;text-align:center';cl.innerHTML='개인정보 수집·제3자 제공 동의 (필수) · <u style="cursor:pointer">보기</u>';B.insertBefore(cl,agAll);cl.querySelector('u').onclick=function(){D.tAll=!D.tAll;agSub.style.display=D.tAll?'block':'none';};
+ var cl=el('p','tns');cl.style.cssText='margin:18px 0 8px;font-size:13px;color:#8B95A1;text-align:center';cl.innerHTML='개인정보 수집·이용, 업체 2곳 제공 동의 (필수) · <u style="cursor:pointer">보기</u>';B.insertBefore(cl,agAll);cl.querySelector('u').onclick=function(){D.tAll=!D.tAll;agSub.style.display=D.tAll?'block':'none';};
  var dB=btnEl('btn');dB.textContent='동의하고 인증번호 받기';B.insertBefore(dB,agAll);agAll.style.display='none';
  dB.onclick=function(){if(!phoneOk(pi.value)){er.textContent='휴대폰 번호를 확인해 주세요';return;}D.agree1=true;D.agree2=true;D.consentAt=new Date().toISOString();if(SKIP_OTP){/* 시험: 문자 없이 가짜 인증번호 칸을 지나가요 */D.otpState='sent';o.style.display='flex';oi.style.display='block';oi.value='123456';st.textContent='확인 중…';st.style.color='#8B95A1';refresh();setTimeout(function(){skipOk();oi.style.display='block';oi.disabled=true;refresh();setTimeout(function(){sub.onclick();},500);},900);return;}sendB.onclick();};
  var hint=el('p','tns');hint.textContent='인증번호를 맞게 적으면 바로 접수돼요.';hint.style.cssText='margin:10px 0 0;font-size:13px;color:#8B95A1';B.insertBefore(hint,er);
