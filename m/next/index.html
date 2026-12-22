@@ -418,7 +418,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     // 12/14 후기 유도: [연락 왔어요]를 누른 순간 아래에서 시트로 바로 물어봄
     if(d.acted&&d.acted.a==='ok'&&cs[d.acted.c]&&!cs[d.acted.c].rv){var rc=cs[d.acted.c],ri=d.acted.c;
       var dm=document.createElement('div');dm.className='dim';var sh=document.createElement('div');sh.className='sheet';
-      sh.innerHTML='<div style="font-size:13.5px;color:#8B95A1;font-weight:600;margin-bottom:6px">'+esc(rc.name)+'</div><h2>상담은 어떠셨나요?</h2><div class="row"><a class="y" href="'+self('good',ri)+'">좋았어요</a><a href="'+self('bad',ri)+'">아쉬웠어요</a></div><button class="later" type="button">나중에 할게요</button>';
+      sh.innerHTML='<div style="font-size:13.5px;color:#8B95A1;font-weight:600;margin-bottom:6px">'+esc(rc.name)+'</div><h2 style="margin-bottom:22px">상담은 어떠셨나요?</h2><div class="row"><a class="y" href="'+self('good',ri)+'">좋았어요</a><a href="'+self('bad',ri)+'">아쉬웠어요</a></div><button class="later" type="button">나중에 할게요</button>';
       var close=function(){dm.remove();sh.remove();};dm.onclick=close;sh.querySelector('.later').onclick=close;
       setTimeout(function(){document.body.appendChild(dm);document.body.appendChild(sh);},500);d.acted=null;}
     if(d.acted&&d.acted.a!=='no'){var nm=cs[d.acted.c]?cs[d.acted.c].name:'업체';toast(d.acted.a==='good'||d.acted.a==='bad'?(d.acted.a==='good'?'소중한 후기 감사합니다':'말씀 감사합니다. '+nm+'에 전달드릴게요'):d.acted.a==='ok'?nm+' 연락 받음으로 표시했어요':d.acted.a==='wait2'?'두 번째 업체도 계속 찾을게요':d.acted.a==='enough'?'한 곳으로 진행할게요':nm+'에 바로 연락하라고 전했어요');}
