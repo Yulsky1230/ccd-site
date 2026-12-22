@@ -272,8 +272,8 @@ function renderStart(){
     var l2=btn('시험: 새로 접수해 보기 ›','lk2',function(){localStorage.removeItem('kvt3Last');location.href=location.pathname+location.search;});l2.style.color='#B0B8C1';l2.style.fontSize='13px';dc.appendChild(l2);app.appendChild(dz);return;}
   // 토스식(SKY 12/21): 한 화면에 한 단계만. 다음 단계는 옆으로 넘어가고 앞 단계는 사라짐.
   // ① 주소+층·호수(가게 이름으로 찾음, 층·호수도 찾으면 미리 채움) → ② 시간 2개 → ③ 주차 → 끝(5초 [바꾸기] 뒤 확정·업체 공개)
-  var OPT=twoTimes(),addr=SRC?'':'서울 마포구 월드컵북로 12',park='',POP=-1,undoT=null,SEL=null,cur=0;
-  var FL=Q.get('fl');if(FL==null)FL=SRC?'':'2층 201호';var SKIP=!!FL;   // 토스식: 주소·층·호수 다 찾으면 주소 단계 건너뜀   // 시험: 기본은 층·호수까지 찾은 경우, ?fl= (빈 값)이면 못 찾은 경우
+  var OPT=twoTimes(),addr=SRC?(Q.get('addr')||''):'서울 마포구 월드컵북로 12',park='',POP=-1,undoT=null,SEL=null,cur=0;
+  var FL=Q.get('fl');if(FL==null)FL=SRC?'':'2층 201호';var SKIP=!!FL||(SRC&&!!addr);   // 토스식: 주소·층·호수 다 찾으면 주소 단계 건너뜀   // 시험: 기본은 층·호수까지 찾은 경우, ?fl= (빈 값)이면 못 찾은 경우
   api({vt:'ostats',ind:IND}).then(function(r){if(r&&r.ok&&r.s){POP=r.s.pop;if(cur===2)show(2);}}).catch(function(){});
   document.body.style.background='#fff';
   app.innerHTML='';var w=el('div','ts');app.appendChild(w);
