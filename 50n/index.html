@@ -98,6 +98,7 @@ html,body{background:#fff!important}.ccd-top,.ccd-foot{display:none!important}bo
 #kkdrf .tn .ch.big{height:64px}
 #kkdrf .tn .fld{background:none;border-radius:0;border-bottom:2px solid #E5E8EB;padding:10px 0}#kkdrf .tn .fld input{font-size:20px;font-weight:600}
 #kkdrf .tn .btn{height:56px;border-radius:16px;font-size:17px}
+#kkdrf .tn .fld,#kkdrf .tn .fld:focus-within{border:0!important;border-bottom:2px solid #E5E8EB!important;box-shadow:none!important;outline:0!important}#kkdrf .tn .fld:focus-within{border-bottom-color:#191F28!important}#kkdrf .tn .fld input,#kkdrf .tn .fld input:focus{border:0!important;outline:0!important;box-shadow:none!important;background:none!important}
 #kkdrf .tnn{font-size:13px;color:#8B95A1;margin:22px 0 0;text-align:center}
 </style>
 <script>
@@ -239,7 +240,7 @@ function bizFill(addr){var t=(addr||'').split(' ');if(!SIDO3.test(t[0]))return f
  if((R[pv]||'').split('|').indexOf(city)<0)return false;a.pv=pv;a.city=city;delete a.gu;delete a.dg;return true;}
 function bizUI(B,q,mode){
  var f=el('div','fld'),i=el('input');i.autocomplete='off';i.maxLength=60;i.placeholder='간판에 적힌 업체 이름';i.value=a.bizText||'';f.appendChild(i);B.appendChild(f);
- var hint=el('p','');hint.textContent='체인점은 \'비비큐 강남\'처럼 지점이나 동네까지 적어 주세요';hint.style.cssText='margin:8px 2px 0;font-size:13px;color:#8B95A1';B.appendChild(hint);
+ var hint=el('p','');hint.textContent='체인점은 지점 이름까지 적어 주세요';hint.style.cssText='margin:8px 2px 0;font-size:13px;color:#8B95A1';B.appendChild(hint);
  var lst=el('div','');lst.style.cssText='margin-top:12px';B.appendChild(lst);
  var nl=btnEl('lk',mode===2?'목록에 없어요 · 주소는 뒤에서 적을게요 ›':'목록에 없어요 ›');nl.style.cssText='display:none;margin-top:10px;color:#8B95A1;font-size:14px;background:none;border:0;padding:4px 0;cursor:pointer';B.appendChild(nl);
  var nm=function(x){return (x||'').replace(/\(주\)|주\)|주식회사|[^0-9a-zA-Z가-힣]/g,'').toLowerCase();};
