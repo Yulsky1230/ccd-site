@@ -330,8 +330,8 @@ function renderStart(){
     // 번호 앞에서 방문 시간을 이미 골랐다면(/50n ?at=) 바로 확정 화면, 나중에 정하기로 했다면(?later=1) 접수 완료 + [방문 시간 고르기]
     if(SRC&&AT>Date.now()&&!LP){SEL={t:AT,opt:'0'};done();return;}
     if(SRC&&LATER&&!LP){head(nw,'','접수됐어요','');nw.appendChild(el('p','ts-sub','업체가 정해지면 바로 알림톡으로 알려 드려요.'));nw.appendChild(el('p','ts-sub','방문 시간은 업체가 전화로 맞춰 드려요.'));
-      bt.style.display='block';go.disabled=false;go.textContent='방문 시간 고르기';go.onclick=function(){LP=true;bt.style.display='none';show(2);};
-      var ok2=btn('괜찮아요, 업체와 정할게요','ts-other',function(){toast('알겠어요. 업체가 정해지면 알림톡으로 알려 드려요.');});nw.appendChild(ok2);return;}
+      var pk=btn('방문 시간 고르기','btn',function(){LP=true;show(2);});pk.style.marginTop='28px';nw.appendChild(pk);
+      var ok2=btn('괜찮아요, 업체와 정할게요','ts-other',function(){pk.style.display='none';ok2.style.display='none';var dn=el('div','');dn.innerHTML='<p class="ts-sub" style="margin-top:28px;color:#191F28;font-weight:600">알겠어요. 더 하실 일은 없어요.</p><p class="ts-sub">업체가 정해지면 알림톡으로 알려 드릴게요.</p>';var lk=btn('방문 시간 고르기','ts-other',function(){LP=true;show(2);});dn.appendChild(lk);nw.appendChild(dn);});nw.appendChild(ok2);return;}
     if(SRC){head(nw,'','무료 방문 견적,\n언제가 편하세요?','마음에 안 들면 안 하셔도 돼요');var h1=nw.querySelector('.ts-h');h1.style.whiteSpace='pre-line';h1.style.fontSize='26px';h1.style.lineHeight='1.35';}else{head(nw,SKIP?'접수됐어요':'마지막이에요','방문 견적, 언제가 편하세요?','무료예요 · 직접 보면 가격이 내려갈 수 있어요');nw.querySelector('.ts-sub').style.whiteSpace='pre-line';}
     var ls=el('div','ts-list');nw.appendChild(ls);
     OPT.forEach(function(t,i){var tag=POP>=0?(POP===i?'가장 많이 골라요':''):'';
