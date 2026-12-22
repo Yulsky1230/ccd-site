@@ -479,7 +479,7 @@ function draw(){root.innerHTML='';[].forEach.call(document.querySelectorAll('.tn
  cur.ui(W,cur);
  W.querySelectorAll('.grid').forEach(function(g){var n=g.children.length;if(n>5&&!g.classList.contains('g2'))g.classList.add(n<=14?'t2':'t3');});
  if(cur.k==='ind')W.appendChild(el('p','tnn','무료 · 계약 의무 없음 · 1분이면 끝나요'));
- root.appendChild(W);userAct=true;reach(STAGE[cur.k]);if(STAGE[cur.k]==='contact')reach('consent');window.scrollTo(0,0);}
+ root.appendChild(W);var _tr=W.querySelector('.tnrows');if(_tr)_tr.scrollLeft=_tr.scrollWidth;userAct=true;reach(STAGE[cur.k]);if(STAGE[cur.k]==='contact')reach('consent');window.scrollTo(0,0);}
 reach('form');if(AD&&AD.ind){reach('type');var _n=Q.filter(vis).filter(function(x){return !has(x.k);})[0];if(!_n||STAGE[_n.k]!=='type')complete('type');}draw();
 })();
 </script>
