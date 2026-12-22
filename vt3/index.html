@@ -211,11 +211,12 @@ function found(){return (BIZ?euro(BIZ):'사업장 이름으로')+' 찾았어요.
 // 쉬는 날 건너뛰기 (서버 kkdV3Closed_와 같음): 일요일·공휴일, 사무실·병원은 토요일도
 var HOL='2026-12-25,2027-01-01,2027-02-06,2027-02-07,2027-02-08,2027-02-09,2027-03-01,2027-05-01,2027-05-03,2027-05-05,2027-05-13,2027-06-06,2027-07-17,2027-07-19,2027-08-15,2027-08-16,2027-09-14,2027-09-15,2027-09-16,2027-10-03,2027-10-04,2027-10-09,2027-10-11,2027-12-25,2027-12-27';
 function closed(ms){var k=kst(ms),d=k.y+'-'+('0'+(k.mo+1)).slice(-2)+'-'+('0'+k.d).slice(-2);if(k.wd===0||HOL.indexOf(d)>=0)return true;return k.wd===6&&/사무실|병원|의원|치과/.test(IND);}
+function nextWeekdays(y,mo,d,h,n){var out=[],i=0;while(out.length<n&&i<40){var t=kms(y,mo,d+i,h,0),k=kst(t),ds=k.y+'-'+('0'+(k.mo+1)).slice(-2)+'-'+('0'+k.d).slice(-2);if(k.wd!==0&&k.wd!==6&&HOL.indexOf(ds)<0)out.push(t);i++;}return out;}
 function nextOpen(y,mo,d,h,n){var out=[],i=0;while(out.length<n&&i<40){var t=kms(y,mo,d+i,h,0);if(!closed(t))out.push(t);i++;}return out;}
 // 첫 방문 날짜 규칙(SKY 12/22): 모두 모레부터, 저녁 6시 이후 접수는 하루 더 뒤(업체 모으는 시간 24시간 이상). 쉬는 날은 건너뜀. 2주 뒤 숫자 보고 여기 한 곳만 고치면 돼요.
 var DAY_RULE={first:2,lateHour:18,lateShift:1};
 function firstDay(){return DAY_RULE.first+(kst(Date.now()).h>=DAY_RULE.lateHour?DAY_RULE.lateShift:0);}
-function twoTimes(){var r=SRC?[firstDay(),[15,15]]:(REC[IND]||[2,[15,15]]),t=kst(Date.now());return nextOpen(t.y,t.mo,t.d+r[0],r[1][0],2);}
+function twoTimes(){var r=SRC?[firstDay(),[15,15]]:(REC[IND]||[2,[15,15]]),t=kst(Date.now());return SRC?nextWeekdays(t.y,t.mo,t.d+r[0],r[1][0],2):nextOpen(t.y,t.mo,t.d+r[0],r[1][0],2);}
 function dword(ms){var k=kst(ms),t=kst(Date.now()),n=Math.round((kms(k.y,k.mo,k.d,0)-kms(t.y,t.mo,t.d,0))/86400000);return n===1?'내일':n===2?'모레':WK[k.wd]+'요일';}
 // 접수 '늦어도' 시각 = Apps Script kkdDelayDue_ 와 같은 규칙 (밤 21~9시 문의 → 다음 영업일 오후 6시, 낮 → 24시간 뒤 정각 올림, 밤이면 아침 9시)
 function delayDue(at){var k=kst(at);
