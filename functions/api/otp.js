@@ -65,7 +65,10 @@ async function handle(ctx) {
       await kv.delete('try:' + phone);
     }
     var code = await codeFor(env.OTP_SECRET, phone, slot);
-    var ok = await solapiSend(env, phone, '[크크디] 인증번호는 ' + code + ' 입니다.');
+    var smsText = '[크크디] 인증번호는 ' + code + ' 입니다.';
+    // 시험 /50n에서 온 요청에만: 안드로이드 크롬 자동 입력(WebOTP)용 끝 줄. 실제 폼(/50·/56) 문자는 그대로예요. (65바이트라 단문)
+    if (body.form === '50n' && /^[a-z0-9.-]{4,80}$/.test(String(body.host || '')) && /(xn--2z1bn23ca\.com|ccd-site\.pages\.dev)$/.test(String(body.host))) smsText += '\n@' + body.host + ' #' + code;
+    var ok = await solapiSend(env, phone, smsText);
     if (!ok) return json({ ok: false, message: '인증번호를 보내지 못했어요. 번호를 확인해 주세요' });
     return json({ ok: true });
   }

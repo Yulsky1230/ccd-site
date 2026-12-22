@@ -230,9 +230,9 @@ var Q=[
  {k:'biz2',t:'업체 이름을 다시 찾아볼게요',h:function(){return [a.pv==='그 외 지역'?'':a.pv,a.city,a.gu,a.dg].filter(Boolean).join(' ')+' 안에서 찾아요';},c:function(){return false;},ui:function(B,q){}},
  {k:'area',t:'몇 평인가요?',h:'대략이면 돼요.',ui:areaUI},
   {k:'freq',t:'얼마나 자주 청소할까요?',ui:function(B,q){B.appendChild(pick1(FREQ,a.freq,function(o){if(o!==a.freq){D.days=[];D.nego=false;}set(q,o,['days']);}));}},
- {k:'days',t:'어느 요일에 청소할까요?',c:function(){return has('freq')&&dayMax()<7;},ui:daysStepUI},
+ {k:'days',t:'어느 요일에 청소할까요?',c:function(){return false;}/* 12/22: 접수 뒤(/vt3 완료 화면)에서 선택으로 물어요. 기본은 '요일 협의 가능' */,ui:daysStepUI},
  {k:'scope',t:'어디까지 청소할까요?',h:'기본 청소는 골라뒀어요. 더 필요한 곳만 추가해 주세요.',ui:scopeUI},
- {k:'extra',t:'더 알려줄 게 있나요?',h:'없으면 그냥 다음을 눌러주세요.',ui:extraUI},
+ {k:'extra',t:'더 알려줄 게 있나요?',h:'없으면 그냥 다음을 눌러주세요.',c:function(){return false;}/* 12/22: 접수 뒤 완료 화면의 선택 항목으로 옮김 */,ui:extraUI},
  {k:'visit',t:'무료 방문 견적,\n언제가 편하세요?',h:'마음에 안 들면 안 하셔도 돼요',ui:visitUI},
  {k:'price',t:'',h:'',ui:function(){},c:function(){return !!window.__PRICE_SCREEN&&a.visit==='later';}}, /* 자리만: '나중에 정할게요' 뒤 예상 금액 화면을 나중에 여기 끼워요(window.__PRICE_SCREEN=true 로 켬, 지금은 꺼짐) */
  {k:'contact',t:'번호만 적으면 끝나요',h:function(){return typeof a.visit==='number'?fmtT(a.visit)+'에 갈 업체를 찾아서 알림톡으로 알려 드릴게요.':'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.';},ui:contactUI /* 이전 문구(되돌리기용): '업체 2곳이 연락드려요. 광고 문자는 없어요.' */}
@@ -437,20 +437,21 @@ function contactUI(B,q){
  /* 동의 줄 대신 버튼 하나 (SKY 12/22): 누르면 동의가 기록되고 인증문자가 나가요. 누르기 전에는 문자도 저장도 없어요. */
  var cl=el('p','tns');cl.style.cssText='margin:18px 0 8px;font-size:13px;color:#8B95A1;text-align:center';cl.innerHTML='개인정보 수집·제3자 제공 동의 (필수) · <u style="cursor:pointer">보기</u>';B.insertBefore(cl,agAll);cl.querySelector('u').onclick=function(){D.tAll=!D.tAll;agSub.style.display=D.tAll?'block':'none';};
  var dB=btnEl('btn');dB.textContent='동의하고 인증번호 받기';B.insertBefore(dB,agAll);agAll.style.display='none';
- dB.onclick=function(){if(!phoneOk(pi.value)){er.textContent='휴대폰 번호를 확인해 주세요';return;}D.agree1=true;D.agree2=true;D.consentAt=new Date().toISOString();if(SKIP_OTP){if(D.otpToken)sub.onclick();return;}sendB.onclick();};
+ dB.onclick=function(){if(!phoneOk(pi.value)){er.textContent='휴대폰 번호를 확인해 주세요';return;}D.agree1=true;D.agree2=true;D.consentAt=new Date().toISOString();if(SKIP_OTP){/* 시험: 문자 없이 가짜 인증번호 칸을 지나가요 */D.otpState='sent';o.style.display='flex';oi.style.display='block';oi.value='123456';st.textContent='확인 중…';st.style.color='#8B95A1';refresh();setTimeout(function(){skipOk();oi.style.display='block';oi.disabled=true;refresh();setTimeout(function(){sub.onclick();},500);},900);return;}sendB.onclick();};
  var hint=el('p','tns');hint.textContent='인증번호를 맞게 적으면 바로 접수돼요.';hint.style.cssText='margin:10px 0 0;font-size:13px;color:#8B95A1';B.insertBefore(hint,er);
  function refresh(){var ph=phoneOk(pi.value);var pre=ph&&!D.agree1;cl.style.display=pre?'':'none';dB.style.display=pre?'':'none';agAll.style.display='none';agSub.style.display=(pre&&D.tAll)?'block':'none';hint.style.display=(D.otpState&&!verified()&&!SKIP_OTP)?'':'none';sendB.style.display=(D.otpState&&!verified())?'':'none';sub.style.display=(ph&&verified()&&D.subFail)?'':'none';}
  var hp=el('input','hp');hp.name='website';hp.tabIndex=-1;hp.autocomplete='off';B.appendChild(hp);
  function verified(){return !!D.otpToken;}
  function skipOk(){D.otpToken='TESTSKIP';o.style.display='flex';oi.style.display='none';st.textContent='✓ 인증됐어요 (시험)';st.style.color='#03B26C';sendB.style.display='none';}
  function paintOtp(){setTimeout(function(){try{refresh();}catch(e){}},0);if(verified()){st.textContent='✓ 인증됐어요';st.style.color='#03B26C';oi.disabled=true;}else if(otpLeft>0){st.textContent=Math.floor(otpLeft/60)+':'+String(otpLeft%60).padStart(2,'0');st.style.color='#8B95A1';}else if(D.otpState){st.textContent='시간 초과';st.style.color='#F04452';}}
- pi.oninput=function(){pi.value=phoneFmt(pi.value);if(pi.value!==D.phone){D.phone=pi.value;D.otpToken='';D.otpState='';D.agree1=false;D.agree2=false;}er.textContent='';if(SKIP_OTP){if(phoneOk(pi.value))skipOk();}refresh();};
+ pi.oninput=function(){pi.value=phoneFmt(pi.value);if(pi.value!==D.phone){D.phone=pi.value;D.otpToken='';D.otpState='';D.agree1=false;D.agree2=false;}er.textContent='';refresh();};
  sendB.onclick=function(){if(!phoneOk(pi.value)){er.textContent='휴대폰 번호를 확인해 주세요';return;}er.textContent='';sendB.textContent='보내는 중…';
-  otpApi({action:'send',phone:pi.value.replace(/\D/g,''),session:SESSION,host:location.hostname}).then(function(r){
+  otpApi({action:'send',phone:pi.value.replace(/\D/g,''),session:SESSION,host:location.hostname,form:'50n'}).then(function(r){
    if(!r||!r.ok){er.textContent=(r&&r.message)||'인증번호를 보내지 못했어요. 잠시 후 다시 눌러주세요.';sendB.textContent='1초 인증';return;}
    boLog('complete','otp_sent');D.otpState='sent';D.otp='';D.otpToken='';oi.value='';oi.disabled=false;o.style.display='flex';sendB.textContent='다시 받기';
    otpLeft=CFG.OTP_SECONDS;clearInterval(otpTimer);otpTimer=setInterval(function(){otpLeft--;paintOtp();if(otpLeft<=0)clearInterval(otpTimer);},1000);paintOtp();
    oi.focus();
+   if(window.OTPCredential){try{otpAbort=new AbortController();navigator.credentials.get({otp:{transport:['sms']},signal:otpAbort.signal}).then(function(c){if(c&&c.code){oi.value=c.code;oi.oninput();}}).catch(function(){});}catch(e){}}
   });};
  oi.oninput=function(){oi.value=oi.value.replace(/\D/g,'').slice(0,6);D.otp=oi.value;er.textContent='';if(oi.value.length===6)verify();};
  function verify(){if(verified()||otpLeft<=0)return;st.textContent='확인 중…';
@@ -464,7 +465,7 @@ function contactUI(B,q){
   if(!verified()){er.textContent=D.otpState?'인증번호를 입력해 주세요':'인증번호를 받아주세요';return;}
   if(!D.agree1||!D.agree2){er.textContent='필수 항목에 모두 동의해 주세요';return;}
   if(sending)return;sending=true;sub.disabled=true;sub.textContent='접수하는 중…';track('submit_attempt','submit');
-  (SKIP_OTP?Promise.resolve(true):submitLead()).then(function(ok){sending=false;if(ok===true){complete('contact');complete('consent');complete('submit');done=true;try{location.href='/vt3/?src=50n&biz='+encodeURIComponent(D.company.trim())+'&ind='+encodeURIComponent(a.ind||'')+'&gu='+encodeURIComponent(a.gu||a.city||'')+'&pv='+encodeURIComponent(a.pv||'')+'&py='+encodeURIComponent(a.area||'')+'&addr='+encodeURIComponent(a.coAddr||'')+'&sid='+Date.now().toString(36)+Math.random().toString(36).slice(2,7)+(window.__rid?'&rid='+encodeURIComponent(window.__rid):'')+(typeof a.visit==='number'?'&at='+a.visit:(a.visit==='later'?'&later=1':''))+(D.consentAt?'&cat='+encodeURIComponent(D.consentAt):'');}catch(e){draw();}return;}else{sub.disabled=false;sub.textContent='무료 견적 받기';D.subFail=true;refresh();er.textContent=(ok&&ok.msg==='timeout')?'접수 확인이 늦어지고 있어요. 이미 접수됐을 수 있으니 다시 누르지 말고 카카오톡으로 확인해 주세요.':((ok&&ok.msg)||'접수하지 못했어요. 잠시 후 다시 눌러주세요.');}});};
+  (SKIP_OTP?Promise.resolve(true):submitLead()).then(function(ok){sending=false;if(ok===true){complete('contact');complete('consent');complete('submit');done=true;try{location.href='/vt3/?src=50n&biz='+encodeURIComponent(D.company.trim())+'&ind='+encodeURIComponent(a.ind||'')+'&gu='+encodeURIComponent(a.gu||a.city||'')+'&pv='+encodeURIComponent(a.pv||'')+'&py='+encodeURIComponent(a.area||'')+'&addr='+encodeURIComponent(a.coAddr||'')+'&sid='+Date.now().toString(36)+Math.random().toString(36).slice(2,7)+(window.__rid?'&rid='+encodeURIComponent(window.__rid):'')+(typeof a.visit==='number'?'&at='+a.visit:(a.visit==='later'?'&later=1':''))+(D.consentAt?'&cat='+encodeURIComponent(D.consentAt):'')+'&fq='+encodeURIComponent(a.freq||'');}catch(e){draw();}return;}else{sub.disabled=false;sub.textContent='무료 견적 받기';D.subFail=true;refresh();er.textContent=(ok&&ok.msg==='timeout')?'접수 확인이 늦어지고 있어요. 이미 접수됐을 수 있으니 다시 누르지 말고 카카오톡으로 확인해 주세요.':((ok&&ok.msg)||'접수하지 못했어요. 잠시 후 다시 눌러주세요.');}});};
  paintOtp();refresh();}
 function otpApi(body){if(!CFG.OTP_URL){return Promise.resolve(IS_TEST?(body.action==='send'?{ok:true}:{ok:body.code==='000000',token:'TEST',message:'테스트 모드: 000000을 입력하세요'}):{ok:false,message:'인증 서버 준비 중이에요'});}
  return fetch(CFG.OTP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();}).catch(function(){return {ok:false};});}
