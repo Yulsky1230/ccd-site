@@ -203,7 +203,7 @@ function sorted(){return Object.keys(O.cos).filter(function(k){var c=O.cos[k];re
 // 업종별 추천: 시작일(병원·사무실·학원 내일, 그 밖 모레) + 많이 비는 시간 2개
 // 점심(12~2시)은 곳마다 달라 통째로 피함 → 모두 오후 3시 (SKY 12/21). 시작일만 업종별(병원·사무실·학원 내일, 그 밖 모레)
 var REC={'병원':[1,[15,15]],'학원':[1,[15,15]],'사무실':[1,[15,15]]};
-var SRC=Q.get('src')==='50t',PV=Q.get('pv')||'',GU=Q.get('gu')||'마포구',IND=Q.get('ind')||'카페',BIZ=(Q.get('biz')==null?'시험카페':Q.get('biz')).trim().slice(0,30);
+var SRC=/^(50t|50n)$/.test(Q.get('src')||''),PV=Q.get('pv')||'',GU=Q.get('gu')||'마포구',IND=Q.get('ind')||'카페',BIZ=(Q.get('biz')==null?'시험카페':Q.get('biz')).trim().slice(0,30);
 // 고객이 적은 사업장 이름으로 '○○치과로 찾았어요', 이름이 없으면 '사업장 이름으로 찾았어요' (SKY 12/21)
 function euro(w){var c=w.charCodeAt(w.length-1)-0xAC00;if(c<0||c>11171)return w+'로';var j=c%28;return w+(j===0||j===8?'로':'으로');}
 function found(){return (BIZ?euro(BIZ):'사업장 이름으로')+' 찾았어요.';}
@@ -266,7 +266,7 @@ function typeSearch(q,cb){kkLoad().then(function(pl){var cs=GU.replace(/[시군�
 function renderStart(){
   // 다시 열었을 때(SKY 스타일: 불확실성 제거) — 이미 정했으면 폼 대신 '정했어요' 상태
   var LS=null;try{LS=JSON.parse(localStorage.getItem('kvt3Last')||'null');}catch(e){}
-  if(LS&&!Q.has('new')&&LS.at>Date.now()&&(!SRC||(Q.get('sid')&&LS.sid===Q.get('sid')))){document.body.style.background='#fff';app.innerHTML='';var dz=el('div','done');dz.style.position='static';dz.style.minHeight='100vh';
+  if(LS&&!Q.has('new')&&LS.at>Date.now()&&(SRC?(Q.get('sid')&&LS.sid===Q.get('sid')):!Q.get('src'))){document.body.style.background='#fff';app.innerHTML='';var dz=el('div','done');dz.style.position='static';dz.style.minHeight='100vh';
     dz.innerHTML='<div class="dc"><div class="ck2">✓</div><div class="dt">'+esc(fmt(LS.at))+'<br>방문 견적이 접수돼 있어요</div><div class="nx1">업체가 정해지면 카카오톡으로 알려 드려요.<br>더 하실 일은 없어요.</div></div>';
     var dc=dz.querySelector('.dc');var l1=btn('시험: 업체 화면 보기 ›','lk2',function(){location.href=location.pathname+'?o='+LS.id;});l1.style.color='#B0B8C1';l1.style.fontSize='13px';l1.style.marginTop='40px';dc.appendChild(l1);
     var l2=btn('시험: 새로 접수해 보기 ›','lk2',function(){localStorage.removeItem('kvt3Last');location.href=location.pathname+location.search;});l2.style.color='#B0B8C1';l2.style.fontSize='13px';dc.appendChild(l2);app.appendChild(dz);return;}
