@@ -228,7 +228,7 @@ var Q=[
  {k:'gu',t:function(){return a.pv==='그 외 지역'?a.city+(OUTM[a.city]?' 어느 구인가요?':' 어디인가요?'):a.city+' 어느 구인가요?';},c:function(){return a.pv==='그 외 지역'?!!(a.city&&OUT[a.city]):a.pv==='경기'&&a.city&&GG[a.city]&&GG[a.city].length;},ui:function(B,q){if(a.pv==='그 외 지역'){B.appendChild(pick1(OUT[a.city].split('|'),a.gu,function(o){set(q,o,['dg']);}));return;}B.appendChild(pick1(GG[a.city],a.gu,function(o){set(q,o);}));}},
  {k:'dg',t:function(){return a.pv==='그 외 지역'?a.gu+' 어느 구인가요?':'동네까지 알려주세요';},h:function(){return a.pv==='그 외 지역'?'':'구가 없는 지역은 동네까지 알아야 가까운 업체를 찾을 수 있어요.';},c:function(){return a.pv==='그 외 지역'?!!(a.gu&&OUTGU[a.gu]):a.pv==='경기'&&a.city&&DONG[a.city];},ui:function(B,q){B.appendChild(pick1((a.pv==='그 외 지역'?OUTGU[a.gu]:DONG[a.city]).split('|'),a.dg,function(o){set(q,o);}));}},
  {k:'biz2',t:'업체 이름을 다시 찾아볼게요',h:function(){return [a.pv==='그 외 지역'?'':a.pv,a.city,a.gu,a.dg].filter(Boolean).join(' ')+' 안에서 찾아요';},c:function(){return false;},ui:function(B,q){}},
- {k:'area',t:'몇 평인가요?',h:'대략이면 돼요. 정확할수록 가견적이 정확해져요.',ui:areaUI},
+ {k:'area',t:'몇 평인가요?',h:'대략이면 돼요.',ui:areaUI},
   {k:'freq',t:'얼마나 자주 청소할까요?',ui:function(B,q){B.appendChild(pick1(FREQ,a.freq,function(o){if(o!==a.freq){D.days=[];D.nego=false;}set(q,o,['days']);}));}},
  {k:'days',t:'어느 요일에 청소할까요?',c:function(){return has('freq')&&dayMax()<7;},ui:daysStepUI},
  {k:'scope',t:'어디까지 청소할까요?',h:'기본 청소는 골라뒀어요. 더 필요한 곳만 추가해 주세요.',ui:scopeUI},
