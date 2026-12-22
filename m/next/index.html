@@ -155,7 +155,8 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
 .call.callp{background:#FF5C00;color:#fff}
 .chl{margin-top:10px;font-size:13.5px;color:#6B7684;line-height:1.5}
 .nh.cmp{padding-top:14px}.nh.cmp .eb{margin-bottom:12px}.nh.cmp .pop{width:56px;height:56px;margin-bottom:14px}.nh.cmp .pop svg{width:28px}.nh.cmp h1{font-size:23px}.nh.cmp .sb{font-size:14px;margin-top:6px}
-details.card{padding:0}details.card summary{list-style:none;cursor:pointer;padding:18px 20px;font-size:14.5px;color:#6B7684;display:flex;gap:8px;align-items:center}details.card summary::-webkit-details-marker{display:none}details.card summary b{color:#191F28;font-weight:700;flex:none}details.card summary span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}details.card summary::after{content:'›';color:#B0B8C1;font-size:20px;transition:transform .2s}details[open].card summary::after{transform:rotate(90deg)}details.card .bd{padding:0 20px 14px}.ask2{margin-top:14px;padding-top:14px;border-top:1px solid #F2F4F6}.ask2 a{width:100%;text-align:center;box-sizing:border-box}.ask2 a{font-size:13.5px;color:#6B7684;background:#F7F8FA;border-radius:10px;text-decoration:none;font-weight:600;padding:9px 16px;display:inline-block}.ask2 a:active{color:#4E5968}
+details.card{padding:0}details.card summary{list-style:none;cursor:pointer;padding:18px 20px;font-size:14.5px;color:#6B7684;display:flex;gap:8px;align-items:center}details.card summary::-webkit-details-marker{display:none}details.card summary b{color:#191F28;font-weight:700;flex:none}details.card summary span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}details.card summary::after{content:'›';color:#B0B8C1;font-size:20px;transition:transform .2s}details[open].card summary::after{transform:rotate(90deg)}details.card .bd{padding:0 20px 14px}.done2{margin-top:14px;padding-top:14px;border-top:1px solid #F2F4F6;font-size:14px;font-weight:600;color:#8B95A1;display:flex;align-items:center;gap:4px}.done2 svg{width:16px;height:16px}
+.ask.hl{background:#FFF8F3;margin-left:-8px;margin-right:-8px;padding-left:8px;padding-right:8px;border-radius:12px}.ask2{margin-top:14px;padding-top:14px;border-top:1px solid #F2F4F6}.ask2 a{width:100%;text-align:center;box-sizing:border-box}.ask2 a{font-size:13.5px;color:#6B7684;background:#F7F8FA;border-radius:10px;text-decoration:none;font-weight:600;padding:9px 16px;display:inline-block}.ask2 a:active{color:#4E5968}
 .ask a.y{background:#F2F4F6!important;color:#4E5968!important}.ask.hl span{color:#4E5968}
 .nh .pop.warn{background:#E5E8EB}.nh .pop.warn svg{stroke:#6B7684}
 .note2{text-align:center;color:#8B95A1;font-size:14px;margin:4px 0 12px;display:flex;align-items:center;justify-content:center;gap:8px}.note2 i{width:8px;height:8px;border-radius:50%;background:#FF5C00;animation:fl 1.4s infinite}
@@ -200,12 +201,10 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function company(c,i,ask){
     var st=c.st||'', h='<div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b><div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call callp" data-ci="'+i+'" href="'+tel(c.phone)+'">전화하기</a></div>'+tags(c);
     if(st==='ok'&&c.rv) h+='<div class="ask"><span class="ok">'+CHECK+(c.rv==='good'?'소중한 후기 감사합니다':'말씀 감사합니다. 업체에 전달드릴게요')+'</span></div>';
-    else if(st==='ok') h+='<div class="ask"><span>상담은 어떠셨어요?</span><a class="y" href="'+self('good',i)+'">좋았어요</a><a href="'+self('bad',i)+'">아쉬웠어요</a></div>';
+    else if(st==='ok') h+='<div class="done2">통화했어요 '+CHECK+'</div><div class="ask"><span>상담은 어떠셨어요?</span><a class="y" href="'+self('good',i)+'">좋았어요</a><a href="'+self('bad',i)+'">아쉬웠어요</a></div>';
     else if(st==='swap') h='<div class="co off"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b></div></div><div class="state sw">이 업체 대신 다른 업체를 찾고 있어요</div>';
-    else if(st==='no') h+='<div class="ask"><span>'+(c.noAt?esc(c.noAt)+'에 전했어요':'업체에 전했어요')+'</span><a class="y" href="'+self('ok',i)+'">이제 왔어요</a></div>';
-    else if(ask||a==='ok'||a==='no')h+='<div class="ask'+(ask?' hl':'')+'"><span>연락 왔나요?</span><a class="y" href="'+self('ok',i)+'">왔어요</a><a href="'+self('no',i)+'">아직이요</a></div>';
-    else if(called(i))h+='<div class="ask hl"><span>통화하셨나요?</span><a class="y" href="'+self('ok',i)+'">통화했어요</a><a href="'+self('no',i)+'">아직이요</a></div>';
-    else h+='<div class="ask2"><a href="'+self('no',i)+'">아직 연락이 없어요</a></div>';
+    else if(st==='no') h+='<div class="ask"><span>'+(c.noAt?esc(c.noAt)+'에 전했어요':'업체에 전했어요')+'</span><a class="y" href="'+self('ok',i)+'">통화했어요</a></div>';
+    else h+='<div class="ask'+(ask||called(i)?' hl':'')+'"><span>통화하셨나요?</span><a class="y" href="'+self('ok',i)+'">통화했어요</a><a href="'+self('no',i)+'">아직이요</a></div>';
     return h;
   }
   function fail(msg){app.innerHTML='<div class="cen in-up">'+icon(true)+'<h1>'+esc(msg)+'</h1><p>알림톡의 버튼으로 다시 열어주세요</p></div>';}
