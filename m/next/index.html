@@ -273,15 +273,16 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function sizeOf(d){var f=d.form||[];for(var i=0;i<f.length;i++)if(f[i][0]==='평수')return f[i][1];return '';}
   function renderPick(d){renderPick0(d);if(DEM&&!app.querySelector('.rst')){var l=document.createElement('a');l.className='done-link rst';l.style.cssText='font-size:13px;position:fixed;left:0;right:0;bottom:84px;padding:6px';l.href='?t=test'+Date.now()+'&s=match2';l.textContent='시험 처음부터 다시';app.appendChild(l);}}
   var JUST=false;
+  function callCard(c,i){return '<div class="card in-up"><div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b><div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call callp" data-ci="'+i+'" href="'+tel(c.phone)+'">전화하기</a></div></div>';}
   function pickMain(d,pk,cs){
-    var nm=pk.name||(cs[pk.c]&&cs[pk.c].name)||'업체', ch=pk.choice==='picked';
+    var ch=pk.choice==='picked', nm=pk.name||(cs[pk.c]&&cs[pk.c].name)||'업체';
     var fresh=!V&&ch&&(isNaN(Date.parse(pk.at||''))||Date.now()-Date.parse(pk.at||'')<9.5*60000);
-    var h='<div class="nh"><div class="eb in-up">'+esc(d.name)+' 고객님 · '+esc(d.industry)+' 정기청소</div><div class="pop"><svg viewBox="0 0 44 44"><path d="M10 23l8 8 16-17"/></svg></div><h1 class="in-up">'+(ch?esc(nm)+gwa(nm)+' 하기로<br>하셨어요':'알려 주셔서<br>고마워요')+'</h1>'+(ch?'':'<div class="sb in-up">더 좋은 업체를 찾는 데 쓸게요</div>')+'</div><div class="sc" style="padding-top:26px">';
-    if(ch&&cs[pk.c])h+='<div class="card in-up">'+company(cs[pk.c],pk.c,false)+'</div>';
+    var h='<div class="nh"><div class="eb in-up">'+esc(d.name)+' 고객님 · '+esc(d.industry)+' 정기청소</div><div class="pop"><svg viewBox="0 0 44 44"><path d="M10 23l8 8 16-17"/></svg></div><h1 class="in-up">'+(ch?esc(nm)+gwa(nm)+' 하기로<br>하셨어요':'천천히<br>비교해 보세요')+'</h1></div><div class="sc" style="padding-top:26px">';
+    if(ch){if(cs[pk.c])h+=callCard(cs[pk.c],pk.c);}else cs.forEach(function(c,i){h+=callCard(c,i);});
     if(fresh)h+='<a class="done-link in-up" href="#" data-undo="1">잘못 눌렀어요</a>';
-    if(!ch)h+='<a class="done-link in-up" href="/50/">다시 신청하기</a>';
     if(DEM)h+='<a class="done-link rst" style="font-size:13px" href="?t=test'+Date.now()+'&s=match2">시험 처음부터 다시</a>';
     app.innerHTML=h+'</div>';stagger();
+    if(!ch)bottom('<a class="btn" href="#" data-reask="1">업체를 정했어요</a>');
   }
   function renderPick0(d){
     [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
@@ -290,11 +291,11 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
       var nm=pk.name||(all[pk.c]&&all[pk.c].name)||'업체', h, p;
       if(pk.choice==='picked'){h=esc(nm)+gwa(nm)+'<br>하기로 하셨군요';p='알려 주셔서 고마워요.';}
       else if(pk.choice==='deciding'){h='천천히 정하세요';p='알려 주셔서 고마워요.<br>일주일 뒤에 한 번만 더 여쭤볼게요.';}
-      else{h='알려 주셔서 고마워요';p='더 좋은 업체를 찾는 데 쓸게요.';}
+      else{h='알려 주셔서 고마워요';p='더 좋은 업체를 찾는 데 쓸게요.<br>이 화면은 닫으셔도 돼요';}
       // 10분 안에는 '잘못 눌렀어요'로 다시 고를 수 있어요 (업체 알림은 10분 뒤에 가요, SKY 12/20)
       var at=Date.parse(pk.at||''), fresh=!V&&(isNaN(at)||Date.now()-at<9.5*60000);
-      app.innerHTML='<div class="pkd">'+(pk.choice==='picked'?'<img class="in-up" src="'+(location.protocol==='file:'?'u1F389.svg':'/m/u1F389.svg')+'" alt="">':'')+'<h1 class="in-up">'+h+'</h1><p class="in-up">'+p+'</p>'+(fresh?'<button type="button" class="pkn in-up" data-undo="1" style="margin-top:28px">잘못 눌렀어요</button>':'')+'</div>';
-      stagger();try{window.scrollTo(0,0);}catch(x){}bottom('<button type="button" class="btn" data-fin="1">완료</button>');return;
+      app.innerHTML='<div class="pkd">'+(pk.choice==='picked'?'<img class="in-up" src="'+(location.protocol==='file:'?'u1F389.svg':'/m/u1F389.svg')+'" alt="">':'')+'<h1 class="in-up">'+h+'</h1><p class="in-up">'+p+'</p>'+(fresh?'<button type="button" class="pkn in-up" data-undo="1" style="margin-top:28px">잘못 눌렀어요</button>':'')+(pk.choice==='neither'?'<a class="done-link in-up" href="/50/">다시 신청하기</a>':'')+'</div>';
+      stagger();try{window.scrollTo(0,0);}catch(x){}if(pk.choice!=='neither')bottom('<button type="button" class="btn" data-fin="1">완료</button>');return;
     }
     // [아직 연락 없어요]를 누른 업체는 목록에서 빼요(모두 그렇다면 다 보여요) — 데이터 분석 3번
     var ix=[];all.forEach(function(c,i){if(c.st!=='no')ix.push(i);});if(!ix.length)ix=all.map(function(c,i){return i;});
@@ -377,7 +378,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(a&&history.replaceState)history.replaceState(null,'',self());
     if(D===d)D=JSON.parse(JSON.stringify(d)),delete D.acted;
     var pk0=d.pick&&!pkOpen(d.pick)?d.pick:null;
-    if(pk0&&!JUST&&n&&!closed&&(pk0.choice==='picked'||pk0.choice==='neither')){pickMain(d,pk0,cs);return;}
+    if(pk0&&!JUST&&n&&!closed){if(pk0.choice==='neither'){renderPick(d);return;}pickMain(d,pk0,cs);return;}
     if(P==='nps'){renderNps(d);return;}
     var allQt=n&&cs.every(function(c){return c.qt;});
     var pend0=pk0&&pk0.choice==='deciding';
