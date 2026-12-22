@@ -152,7 +152,9 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
 .since{text-align:center;font-size:13px;color:#8B95A1;margin-top:14px}
 .chp{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.chp span{background:#F2F4F6;color:#4E5968;font-size:13px;font-weight:600;padding:6px 10px;border-radius:9px}
 .when{margin-top:14px;padding-top:14px;border-top:1px solid #F2F4F6;font-size:15px;font-weight:700;color:#4E5968}.when em{font-style:normal;color:#FF5C00}
-.nh2{margin:0 0 0}
+.call.callp{background:#FF5C00;color:#fff}.ask a.y{background:#F2F4F6!important;color:#4E5968!important}.ask.hl span{color:#4E5968}
+.nh .pop.warn{background:#E5E8EB}.nh .pop.warn svg{stroke:#6B7684}
+.note2{text-align:center;color:#8B95A1;font-size:14px;margin:4px 0 12px;display:flex;align-items:center;justify-content:center;gap:8px}.note2 i{width:8px;height:8px;border-radius:50%;background:#FF5C00;animation:fl 1.4s infinite}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.bar i b{transform:scaleX(1)}.bar i.now b{transform:scaleX(.55)}.ic path{stroke-dashoffset:0}}
 </style>
 </head>
@@ -189,7 +191,7 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
   var ONE=false, MORE='';
   function gwa(w){var c=String(w||'').charCodeAt(String(w||'').length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'과':'와';}
   function company(c,i,ask){
-    var st=c.st||'', h='<div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b><div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call" href="'+tel(c.phone)+'">전화</a></div>'+tags(c)+whenLine(D,c);
+    var st=c.st||'', h='<div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b><div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call callp" href="'+tel(c.phone)+'">전화하기</a></div>'+tags(c);
     if(st==='ok'&&c.rv) h+='<div class="ask"><span class="ok">'+CHECK+(c.rv==='good'?'소중한 후기 감사합니다':'말씀 감사합니다. 업체에 전달드릴게요')+'</span></div>';
     else if(st==='ok') h+='<div class="ask"><span>상담은 어떠셨어요?</span><a class="y" href="'+self('good',i)+'">좋았어요</a><a href="'+self('bad',i)+'">아쉬웠어요</a></div>';
     else if(st==='swap') h='<div class="co off"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b></div></div><div class="state sw">이 업체 대신 다른 업체를 찾고 있어요</div>';
@@ -208,6 +210,8 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
   function demoData(){var k0=s||'match2',nd=/nodue/.test(k0),k=k0.replace('-nodue',''),d=JSON.parse(JSON.stringify(DEMO));d.ok=true;if(!nd){d.dueAt=new Date(Date.now()+20*36e5).toISOString();d.dueLabel='내일 오후 2시';}
     d.companies=k==='wait'||k==='closed'?[]:k==='match1'||k==='late'?d.all.slice(0,1):d.all;if(k==='late')d.slow=true;if(k==='closed')d.state='closed';
     if(k==='mixed'){d.companies[0].st='ok';}
+    if(k==='okboth'){d.companies[0].st='ok';d.companies[1].st='ok';}
+    if(k==='oneok'){d.companies=d.all.slice(0,1);d.companies[0].st='ok';}
     if(k==='noold'){d.companies=d.all.slice(0,1);d.companies[0].st='no';d.companies[0].noAt='오후 4:30';d.companies[0].canSwap=true;}
     if(k==='swapping'){d.companies=d.all.slice(0,1);d.companies[0].st='swap';}
     if(k==='done'){d.state='done';}
@@ -334,7 +338,7 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
   });
   function copyUrl(u){try{navigator.clipboard.writeText(u).then(function(){toast('링크를 복사했어요');},function(){prompt('링크',u);});}catch(x){prompt('링크',u);}}
   // 약속 시각: 서버가 실제 안내 시각(d.dueAt ISO + d.dueLabel)을 줄 때만 보여 주고, 이미 지났으면 숨김
-  function dueSub(d){var l1='업체가 정해지면 어떤 곳인지 바로 알려 드려요';var ok=d&&d.dueLabel&&d.dueAt&&Date.parse(d.dueAt)>Date.now();return ok?l1+'<br>늦어지면 <b>'+esc(d.dueLabel)+'</b>까지 먼저 말씀드릴게요':l1;}
+  function dueSub(d){var l1='업체가 정해지면 어떤 곳인지 바로 알려 드려요';var ok=d&&d.dueLabel&&d.dueAt&&Date.parse(d.dueAt)>Date.now();return ok?l1+'<br>늦어지면 <b>'+esc(d.dueLabel)+'</b>까지 먼저 말씀드릴게요':l1+'<br>하루 정도 걸릴 수 있어요';}
   function render(d){
     [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
     var cs=(d.companies||[]).slice(0,2), n=cs.length, closed=d.state==='closed';
@@ -379,24 +383,29 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
     // 12/22 새 디자인: 큰 움직임 하나 + 큰 제목 + 안내 한 줄 + 단계 카드. 상태별 제목은 위에서 정한 head/sub 그대로, 기본(찾는 중·1곳·2곳)만 새 문구.
     var searching=(n===0&&!closed)||(swC&&!ask), connected=n>=1&&!ask&&!noC&&!swC&&!closed;
     if(!ask&&!noC&&!swC&&!closed&&!(n>=2&&okC===2)&&!(n===1&&MORE==='enough')){
+      var ctx=d.callTime&&CTL[d.callTime]?CTL[d.callTime]+'에':'곧';
+      var pc=cs.filter(function(c){return !c.st;});
       if(n===0){head='잘 맞는 업체를<br>찾고 있어요';sub=dueSub(d);}
-      else if(n===1){head=esc(cs[0].name)+'에서<br>곧 전화드려요';sub='';}
-      else {head='업체 2곳에서<br>곧 전화드려요';sub='두 곳 견적을 비교해 보세요';}
+      else if(okC>=1&&pc.length===0){head='통화하셨네요';sub='견적을 받아 보고 편한 곳과 진행하세요';}
+      else if(okC>=1){head=esc(pc[0].name)+'에서<br>'+ctx+' 전화드려요';sub='이미 통화한 업체와 견적을 비교해 보세요';}
+      else if(n===1){head=esc(cs[0].name)+'에서<br>'+ctx+' 전화드려요';sub='';}
+      else {head='업체 2곳에서<br>'+ctx+' 전화드려요';sub='두 곳 견적을 비교해 보세요';}
     }
     var mark='';
     if(searching)mark='<div class="orb in-up"><div class="rp"></div><div class="rp"></div><div class="rp"></div><i class="sp"></i><i class="sp"></i><i class="sp"></i><div class="core"><svg viewBox="0 0 44 44" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><circle cx="20" cy="20" r="11"/><path d="M29 29l9 9"/></svg></div></div>';
-    else if(closed||noC||ask)mark='<div class="pop warn"><svg viewBox="0 0 44 44"><path d="M22 11v15M22 33v.5" style="stroke-width:6"/></svg></div>';
+    else if(closed||noC||ask)mark='<div class="pop warn"><svg viewBox="0 0 44 44" style="stroke-dasharray:none;stroke-dashoffset:0;animation:none"><path d="M22 12v16M22 35v.5" style="stroke-width:6"/></svg></div>';
     else mark='<div class="pop"><svg viewBox="0 0 44 44"><path d="M10 23l8 8 16-17"/></svg></div>';
     var h='<div class="nh"><div class="eb in-up">'+esc(d.name)+' 고객님 · '+esc(d.industry)+' 정기청소</div>'+mark+'<h1 class="in-up">'+head+'</h1>'+(sub?'<div class="sb in-up">'+sub+'</div>':'')+'</div><div class="sc" style="padding-top:26px">';
     // 단계 카드(찾는 중·연결): 마감·못 찾음에서는 숨김
-    if(!closed){var ck='<div class="dot">'+CHECK+'</div>';
-      var s2=(n===0)?'<div class="sg now"><div class="dot"></div>찾는 중</div>':'<div class="sg on">'+ck+'찾기</div>';
-      var l2=(n===0)?'<div class="sl half"></div>':'<div class="sl on"></div>';
-      var s3=(n===0)?'<div class="sg"><div class="dot"></div>연결</div>':(n===1&&MORE!=='enough')?'<div class="sg now"><div class="dot"></div>2번째</div>':'<div class="sg on">'+ck+'연결</div>';
+    if(searching){var sn=swC?0:n;var ck='<div class="dot">'+CHECK+'</div>';
+      var s2=(sn===0)?'<div class="sg now"><div class="dot"></div>찾는 중</div>':'<div class="sg on">'+ck+'찾기</div>';
+      var l2=(sn===0)?'<div class="sl half"></div>':'<div class="sl on"></div>';
+      var s3=(sn===0)?'<div class="sg"><div class="dot"></div>연결</div>':(sn===1&&MORE!=='enough')?'<div class="sg now"><div class="dot"></div>2번째</div>':'<div class="sg on">'+ck+'연결</div>';
       h+='<div class="card in-up"><div class="stp"><div class="sg on">'+ck+'접수</div><div class="sl on"></div>'+s2+l2+s3+'</div><div class="since">문의 접수 '+esc(d.created)+'</div></div>';}
     if(n){cs.forEach(function(c,i){h+='<div class="card in-up">'+company(c,i,ask)+'</div>';});}
     if(n===1&&!closed&&d.slow&&MORE!=='enough'){h+='<div class="card in-up"><div class="lab">두 번째 업체</div><b style="font-size:17px">계속 찾고 있어요</b><div class="mu" style="margin-top:4px">두 곳을 비교하면 가격과 조건을 고르기 쉬워요.<br>보통 하루 정도 더 걸려요</div><a class="more" style="font-size:13px;color:#8B95A1" href="'+self('enough')+'">한 곳이면 충분해요</a></div>';}
-    var f=d.form||[];
+    if(n===1&&!closed&&!swC&&MORE!=='enough'&&!d.slow)h+='<div class="note2 in-up"><i></i>두 번째 업체를 찾고 있어요</div>';
+    var f=(d.form||[]).slice();if(!searching&&d.created)f.unshift(['문의 접수',d.created]);
     if(f.length){h+='<div class="card in-up"><div class="lab">내가 남긴 문의</div>'+f.map(function(r){return '<div class="kv"><span>'+esc(r[0])+'</span><em>'+esc(r[1])+'</em></div>';}).join('')+'</div>';}
     if(n&&!closed)h+='<a class="done-link in-up" href="'+self('done')+'">이미 업체를 정했어요</a>';
     h+='</div>';
