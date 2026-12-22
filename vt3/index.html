@@ -190,7 +190,7 @@ function fmt(ms){var k=kst(ms);return k.d+'일('+WK[k.wd]+') '+hour(ms);}
 function now(){return Date.now()+(O&&O.clk||0);}
 function btn(t,cls,fn){var b=el('button',cls==null?'btn':cls,esc(t));b.type='button';b.onclick=fn;return b;}
 function api(p){var u=API+'?'+Object.keys(p).map(function(k){return k+'='+encodeURIComponent(p[k]);}).join('&');return fetch(u).then(function(r){return r.json();});}
-if(Q.get('src')==='50n'&&Q.get('rid')&&Q.get('addr')){try{api({vt:'osave',rid:Q.get('rid'),addr:Q.get('addr')}).catch(function(){});}catch(e){}}
+if(Q.get('src')==='50n'&&Q.get('rid')&&Q.get('addr')){try{api({vt:'osave',rid:Q.get('rid'),addr:Q.get('addr'),cat:Q.get('cat')||''}).catch(function(){});}catch(e){}}
 function act(p,okMsg){if(busy)return Promise.resolve();busy=true;p.id=ID;
   return api(p).then(function(r){busy=false;closeSheet();if(r.o){O=r.o;LASTSIG=sig(O);}if(!r.ok){toast(r.error||'다시 시도해 주세요');}else if(okMsg)toast(okMsg);render();return r;})
   .catch(function(){busy=false;toast('인터넷 연결을 확인해 주세요');});}
@@ -275,7 +275,7 @@ function renderStart(){
     var l2=btn('시험: 새로 접수해 보기 ›','lk2',function(){localStorage.removeItem('kvt3Last');location.href=location.pathname+location.search;});l2.style.color='#B0B8C1';l2.style.fontSize='13px';dc.appendChild(l2);app.appendChild(dz);return;}
   // 토스식(SKY 12/21): 한 화면에 한 단계만. 다음 단계는 옆으로 넘어가고 앞 단계는 사라짐.
   // ① 주소+층·호수(가게 이름으로 찾음, 층·호수도 찾으면 미리 채움) → ② 시간 2개 → ③ 주차 → 끝(5초 [바꾸기] 뒤 확정·업체 공개)
-  var OPT=twoTimes(),addr=SRC?(Q.get('addr')||''):'서울 마포구 월드컵북로 12',park='',POP=-1,undoT=null,SEL=null,cur=0;
+  var AT=Number(Q.get('at'))||0,LATER=Q.get('later')==='1',LP=false;var OPT=twoTimes(),addr=SRC?(Q.get('addr')||''):'서울 마포구 월드컵북로 12',park='',POP=-1,undoT=null,SEL=null,cur=0;
   var FL=Q.get('fl');if(FL==null)FL=SRC?'':'2층 201호';var SKIP=!!FL||(SRC&&!!addr);   // 토스식: 주소·층·호수 다 찾으면 주소 단계 건너뜀   // 시험: 기본은 층·호수까지 찾은 경우, ?fl= (빈 값)이면 못 찾은 경우
   api({vt:'ostats',ind:IND}).then(function(r){if(r&&r.ok&&r.s){POP=r.s.pop;if(cur===2)show(2);}}).catch(function(){});
   document.body.style.background='#fff';
@@ -327,6 +327,11 @@ function renderStart(){
     if(SRC&&!a1v&&BIZ&&!window.__cand){window.__cand=1;candSearch(nw,function(v,fl){a1v=v;a1.value=v;if(fl&&!a2.value&&/^(B?\d+)$/i.test(fl)){a2.value=fl+'층';}adv.querySelector('span').textContent=v;adv.style.display='';a1.style.display='none';upd();var sb=nw.querySelector('.ts-sub');if(sb)sb.textContent='가게 검색으로 찾은 주소예요. 맞는지 봐 주세요.';var lst=nw.querySelector('.ts-cand');if(lst)lst.remove();setTimeout(function(){a2.focus();},200);});}
     if(!a2v)setTimeout(function(){a2.focus();},350);}
   function s2(nw){bt.style.display='none';
+    // 번호 앞에서 방문 시간을 이미 골랐다면(/50n ?at=) 바로 확정 화면, 나중에 정하기로 했다면(?later=1) 접수 완료 + [방문 시간 고르기]
+    if(SRC&&AT>Date.now()&&!LP){SEL={t:AT,opt:'0'};done();return;}
+    if(SRC&&LATER&&!LP){head(nw,'','접수됐어요','');nw.appendChild(el('p','ts-sub','업체가 정해지면 바로 알림톡으로 알려 드려요.'));nw.appendChild(el('p','ts-sub','방문 시간은 업체가 전화로 맞춰 드려요.'));
+      bt.style.display='block';go.disabled=false;go.textContent='방문 시간 고르기';go.onclick=function(){LP=true;bt.style.display='none';show(2);};
+      var ok2=btn('괜찮아요, 업체와 정할게요','ts-other',function(){toast('알겠어요. 업체가 정해지면 알림톡으로 알려 드려요.');});nw.appendChild(ok2);return;}
     if(SRC){head(nw,'','무료 방문 견적,\n언제가 편하세요?','마음에 안 들면 안 하셔도 돼요');var h1=nw.querySelector('.ts-h');h1.style.whiteSpace='pre-line';h1.style.fontSize='26px';h1.style.lineHeight='1.35';}else{head(nw,SKIP?'접수됐어요':'마지막이에요','방문 견적, 언제가 편하세요?','무료예요 · 직접 보면 가격이 내려갈 수 있어요');nw.querySelector('.ts-sub').style.whiteSpace='pre-line';}
     var ls=el('div','ts-list');nw.appendChild(ls);
     OPT.forEach(function(t,i){var tag=POP>=0?(POP===i?'가장 많이 골라요':''):'';
@@ -337,8 +342,8 @@ function renderStart(){
       else ad.innerHTML=esc((SRC&&BIZ?BIZ+' · ':'')+sh)+' · <u>변경</u>';
       nw.appendChild(ad);}}
   function done(){var t=SEL.t;
-    var ov=el('div','done');ov.innerHTML='<div class="dc"><div class="ck2">✓</div><div class="dt">'+esc(fmt(t))+'로<br>정했어요</div><div class="nx1">'+(SRC?esc(eveText(t))+'까지 업체가<br>정해졌는지 카카오톡으로 알려 드려요.':'업체가 정해지면 늦어도 '+esc(dueText())+'까지<br>카카오톡으로 알려 드려요.')+'</div></div>';document.body.appendChild(ov);
-    if(SRC&&Q.get('rid')){try{api({vt:'osave',rid:Q.get('rid'),addr:a1v,at:t}).catch(function(){});}catch(e){}}
+    var ov=el('div','done');ov.innerHTML='<div class="dc"><div class="ck2">✓</div><div class="dt">'+esc(fmt(t))+'로<br>정했어요</div><div class="nx1">'+(SRC?esc(eveText(t))+'까지 업체가<br>정해졌는지 알림톡으로 알려 드려요.':'업체가 정해지면 늦어도 '+esc(dueText())+'까지<br>카카오톡으로 알려 드려요.')+'</div></div>';document.body.appendChild(ov);
+    if(SRC&&Q.get('rid')){try{api({vt:'osave',rid:Q.get('rid'),addr:a1v,at:t,cat:Q.get('cat')||''}).catch(function(){});}catch(e){}}
     api({vt:'onew',at:t,opt:SEL.opt,addr:a1v,addr2:a2v,park:park,biz:BIZ||'시험카페',ind:IND,gu:GU}).then(function(r){
       if(!r.ok){ov.remove();toast(r.error||'다시 시도해 주세요');return;}try{localStorage.setItem('kvt3Last',JSON.stringify({id:r.o.id,at:t,sid:Q.get('sid')||''}));}catch(e){}var tl=btn('시험: 업체 화면 보기 ›','lk2',function(){document.body.style.background='';location.href=location.pathname+'?o='+r.o.id;});tl.style.color='#B0B8C1';tl.style.fontSize='13px';tl.style.marginTop='40px';ov.querySelector('.dc').appendChild(tl);})
       .catch(function(){ov.remove();toast('인터넷 연결을 확인해 주세요');});}
