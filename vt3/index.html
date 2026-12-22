@@ -221,7 +221,10 @@ function delayDue(at){var k=kst(at);
   if(k.h>=21||k.h<9){var d=kst(at+(k.h>=21?86400000:0));return kms(d.y,d.mo,d.d,18,0);}
   var t=at+24*H,kk=kst(t);t=kms(kk.y,kk.mo,kk.d,kk.h,0)+((kk.mi||new Date(t).getSeconds())?H:0);
   var h=kst(t).h;if(h>=21)t+=(24-h+9)*H;else if(h<9)t+=(9-h)*H;return t;}
-function eveText(t){var k=kst(t);return dword(kms(k.y,k.mo,k.d-1,18,0));}
+// 마감 시각 = 방문 전날 저녁 6시와 접수 72시간 뒤 중 이른 쪽(72시간이 밤 9시~아침 9시면 아침 9시). 실제 오더 마감(바른오더)과 같게 맞출 것.
+function eveText(t){var k=kst(t),eve=kms(k.y,k.mo,k.d-1,18,0),n=Date.now(),a=n+72*H,ak=kst(a);
+  if(ak.h>=21)a=kms(ak.y,ak.mo,ak.d+1,9,0);else if(ak.h<9)a=kms(ak.y,ak.mo,ak.d,9,0);
+  var m=Math.min(eve,a),mk=kst(m);return dword(m)+' '+(mk.h===18?'저녁 6시':hour(m));}
 function dueText(){var t=delayDue(Date.now()),k=kst(t),n=kst(Date.now());var dd=Math.round((kms(k.y,k.mo,k.d,0)-kms(n.y,n.mo,n.d,0))/86400000);
   return (dd===0?'오늘':dd===1?'내일':dd===2?'모레':k.d+'일')+' '+hour(t);}
 
@@ -327,7 +330,7 @@ function renderStart(){
       else ad.innerHTML=esc((SRC&&BIZ?BIZ+' · ':'')+sh)+' · <u>변경</u>';
       nw.appendChild(ad);}}
   function done(){var t=SEL.t;
-    var ov=el('div','done');ov.innerHTML='<div class="dc"><div class="ck2">✓</div><div class="dt">'+esc(fmt(t))+'로<br>정했어요</div><div class="nx1">'+(SRC?esc(eveText(t))+' 저녁 6시까지 업체가<br>정해졌는지 카카오톡으로 알려 드려요.':'업체가 정해지면 늦어도 '+esc(dueText())+'까지<br>카카오톡으로 알려 드려요.')+'</div></div>';document.body.appendChild(ov);
+    var ov=el('div','done');ov.innerHTML='<div class="dc"><div class="ck2">✓</div><div class="dt">'+esc(fmt(t))+'로<br>정했어요</div><div class="nx1">'+(SRC?esc(eveText(t))+'까지 업체가<br>정해졌는지 카카오톡으로 알려 드려요.':'업체가 정해지면 늦어도 '+esc(dueText())+'까지<br>카카오톡으로 알려 드려요.')+'</div></div>';document.body.appendChild(ov);
     api({vt:'onew',at:t,opt:SEL.opt,addr:a1v,addr2:a2v,park:park,biz:BIZ||'시험카페',ind:IND,gu:GU}).then(function(r){
       if(!r.ok){ov.remove();toast(r.error||'다시 시도해 주세요');return;}try{localStorage.setItem('kvt3Last',JSON.stringify({id:r.o.id,at:t,sid:Q.get('sid')||''}));}catch(e){}var tl=btn('시험: 업체 화면 보기 ›','lk2',function(){document.body.style.background='';location.href=location.pathname+'?o='+r.o.id;});tl.style.color='#B0B8C1';tl.style.fontSize='13px';tl.style.marginTop='40px';ov.querySelector('.dc').appendChild(tl);})
       .catch(function(){ov.remove();toast('인터넷 연결을 확인해 주세요');});}
