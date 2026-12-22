@@ -155,7 +155,8 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
 .call.callp{background:#FF5C00;color:#fff}
 .chl{margin-top:10px;font-size:13.5px;color:#6B7684;line-height:1.5}
 .nh.cmp{padding-top:14px}.nh.cmp .eb{margin-bottom:12px}.nh.cmp .pop{width:56px;height:56px;margin-bottom:14px}.nh.cmp .pop svg{width:28px}.nh.cmp h1{font-size:23px}.nh.cmp .sb{font-size:14px;margin-top:6px}
-details.card{padding:0}details.card summary{list-style:none;cursor:pointer;padding:18px 20px;font-size:14.5px;color:#6B7684;display:flex;gap:8px;align-items:center}details.card summary::-webkit-details-marker{display:none}details.card summary b{color:#191F28;font-weight:700;flex:none}details.card summary span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}details.card summary::after{content:'›';color:#B0B8C1;font-size:20px;transition:transform .2s}details[open].card summary::after{transform:rotate(90deg)}details.card .bd{padding:0 20px 14px}.ask a.y{background:#F2F4F6!important;color:#4E5968!important}.ask.hl span{color:#4E5968}
+details.card{padding:0}details.card summary{list-style:none;cursor:pointer;padding:18px 20px;font-size:14.5px;color:#6B7684;display:flex;gap:8px;align-items:center}details.card summary::-webkit-details-marker{display:none}details.card summary b{color:#191F28;font-weight:700;flex:none}details.card summary span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}details.card summary::after{content:'›';color:#B0B8C1;font-size:20px;transition:transform .2s}details[open].card summary::after{transform:rotate(90deg)}details.card .bd{padding:0 20px 14px}.ask2{margin-top:12px;padding-top:12px;border-top:1px solid #F2F4F6;text-align:center}.ask2 a{font-size:13.5px;color:#8B95A1;text-decoration:none;font-weight:600;padding:6px 10px;display:inline-block}.ask2 a:active{color:#4E5968}
+.ask a.y{background:#F2F4F6!important;color:#4E5968!important}.ask.hl span{color:#4E5968}
 .nh .pop.warn{background:#E5E8EB}.nh .pop.warn svg{stroke:#6B7684}
 .note2{text-align:center;color:#8B95A1;font-size:14px;margin:4px 0 12px;display:flex;align-items:center;justify-content:center;gap:8px}.note2 i{width:8px;height:8px;border-radius:50%;background:#FF5C00;animation:fl 1.4s infinite}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.bar i b{transform:scaleX(1)}.bar i.now b{transform:scaleX(.55)}.ic path{stroke-dashoffset:0}}
@@ -193,13 +194,18 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   // 업체 한 곳: 이름·번호·전화 + 연락 여부를 업체별로
   var ONE=false, MORE='';
   function gwa(w){var c=String(w||'').charCodeAt(String(w||'').length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'과':'와';}
+  function called(i){if(DEM&&s==='called')return true;try{return !!localStorage.getItem('kkd_call_'+t+'_'+i);}catch(e){return false;}}
+  document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a.call[data-ci]');if(a)try{localStorage.setItem('kkd_call_'+t+'_'+a.getAttribute('data-ci'),Date.now());}catch(e){}});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&D&&!DEM)render(D);});
   function company(c,i,ask){
-    var st=c.st||'', h='<div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b><div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call callp" href="'+tel(c.phone)+'">전화하기</a></div>'+tags(c);
+    var st=c.st||'', h='<div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b><div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call callp" data-ci="'+i+'" href="'+tel(c.phone)+'">전화하기</a></div>'+tags(c);
     if(st==='ok'&&c.rv) h+='<div class="ask"><span class="ok">'+CHECK+(c.rv==='good'?'소중한 후기 감사합니다':'말씀 감사합니다. 업체에 전달드릴게요')+'</span></div>';
     else if(st==='ok') h+='<div class="ask"><span>상담은 어떠셨어요?</span><a class="y" href="'+self('good',i)+'">좋았어요</a><a href="'+self('bad',i)+'">아쉬웠어요</a></div>';
     else if(st==='swap') h='<div class="co off"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b></div></div><div class="state sw">이 업체 대신 다른 업체를 찾고 있어요</div>';
-    else if(st==='no') h+='<div class="ask"><span>연락 요청 보냄'+(c.noAt?' · '+esc(c.noAt):'')+'</span><a class="y" href="'+self('ok',i)+'">이제 왔어요</a></div>';
-    else if(ask||a==='ok'||a==='no'||c.atMs==null||Date.now()-c.atMs>=864e5)h+='<div class="ask'+(ask?' hl':'')+'"><span>연락 왔나요?</span><a class="y" href="'+self('ok',i)+'">왔어요</a><a href="'+self('no',i)+'">아직이요</a></div>';
+    else if(st==='no') h+='<div class="ask"><span>업체에 바로 전했어요'+(c.noAt?' · '+esc(c.noAt):'')+'</span><a class="y" href="'+self('ok',i)+'">이제 왔어요</a></div>';
+    else if(ask||a==='ok'||a==='no')h+='<div class="ask'+(ask?' hl':'')+'"><span>연락 왔나요?</span><a class="y" href="'+self('ok',i)+'">왔어요</a><a href="'+self('no',i)+'">아직이요</a></div>';
+    else if(called(i))h+='<div class="ask hl"><span>'+esc(short(c.name))+gwa(short(c.name))+' 통화하셨나요?</span><a class="y" href="'+self('ok',i)+'">통화했어요</a><a href="'+self('no',i)+'">아직이요</a></div>';
+    else h+='<div class="ask2"><a href="'+self('no',i)+'">아직 연락이 없어요</a></div>';
     return h;
   }
   function fail(msg){app.innerHTML='<div class="cen in-up">'+icon(true)+'<h1>'+esc(msg)+'</h1><p>알림톡의 버튼으로 다시 열어주세요</p></div>';}
@@ -342,7 +348,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   });
   function copyUrl(u){try{navigator.clipboard.writeText(u).then(function(){toast('링크를 복사했어요');},function(){prompt('링크',u);});}catch(x){prompt('링크',u);}}
   // 약속 시각: 서버가 실제 안내 시각(d.dueAt ISO + d.dueLabel)을 줄 때만 보여 주고, 이미 지났으면 숨김
-  function dueSub(d){var l1='이 화면은 닫으셔도 돼요<br>정해지면 어떤 곳인지 알림톡으로 알려 드려요';var ok=d&&d.dueLabel&&d.dueAt&&Date.parse(d.dueAt)>Date.now();return ok?l1+'<br>늦어지면 <b>'+esc(d.dueLabel)+'</b>까지 먼저 말씀드릴게요':l1+'<br>하루 정도 걸릴 수 있어요';}
+  function dueSub(d){return '정해지면 알림톡으로 알려 드릴게요';}
   function render(d){
     [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
     var cs=(d.companies||[]).slice(0,2), n=cs.length, closed=d.state==='closed';
