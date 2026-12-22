@@ -165,6 +165,7 @@ input.in.need{box-shadow:inset 0 0 0 2px #FF5A1F;background:#FFF8F5}
 .ts-bt .btn:disabled{background:#FFD3C2;opacity:1}
 .sm.pick{background:#FF5A1F;color:#fff;padding:10px 16px;font-size:14px}
 .bt.off button{opacity:.45}.card.ask{border:1.5px solid #191F28}.card.ask p{font-size:16px;font-weight:700;margin:0 0 10px;color:#191F28}.st.pr{font-size:16px;font-weight:700;color:#191F28}
+.wh{position:relative;display:flex;height:132px;margin:14px 0 0}.whb{position:absolute;left:0;right:0;top:44px;height:44px;background:#F2F4F6;border-radius:12px;pointer-events:none}.whc{position:relative;flex:1;height:132px;overflow-y:scroll;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}.whc::-webkit-scrollbar{display:none}.whp{height:44px}.whi{height:44px;line-height:44px;text-align:center;font-size:18px;color:#191F28;scroll-snap-align:center;cursor:pointer;letter-spacing:-0.02em}
 </style>
 </head>
 <body>
@@ -309,18 +310,20 @@ function renderStart(){
       if(!r.ok){ov.remove();toast(r.error||'다시 시도해 주세요');return;}try{localStorage.setItem('kvt3Last',JSON.stringify({id:r.o.id,at:t}));}catch(e){}var tl=btn('시험: 업체 화면 보기 ›','lk2',function(){document.body.style.background='';location.href=location.pathname+'?o='+r.o.id;});tl.style.color='#B0B8C1';tl.style.fontSize='13px';tl.style.marginTop='40px';ov.querySelector('.dc').appendChild(tl);})
       .catch(function(){ov.remove();toast('인터넷 연결을 확인해 주세요');});}
   // 다른 날 시트: 날짜 칩 + 시간 칩 → [○일 ○시로 할게요], 맨 아래 회색 '방문 견적은 안 받을래요' (v18 취소 길)
-  function timeSheet(){var lk=kst(Date.now()),days=nextOpen(lk.y,lk.mo,lk.d+1,0,14),hh=15,sd=days[0];sheet(function(s){
+  function timeSheet(){var lk=kst(Date.now()),days=nextOpen(lk.y,lk.mo,lk.d+1,0,14),HS=[9,10,11,12,13,14,15,16,17,18],ix=0,ih=6,IH=44;sheet(function(s){
     s.appendChild(el('h3','','언제가 편하세요?'));
-    s.appendChild(el('div','sl','날짜'));
-    var dr=el('div','cr');dr.style.flexWrap='nowrap';dr.style.overflowX='auto';dr.style.paddingBottom='4px';s.appendChild(dr);
-    s.appendChild(el('div','sl','시간'));
-    var tr=el('div','cr');s.appendChild(tr);
-    var go=btn('','btn',function(){var t=kms(kst(sd).y,kst(sd).mo,kst(sd).d,hh,0);SEL={t:t,opt:'x'};closeSheet();done();});go.style.marginTop='20px';
-    function upd(){var t=kms(kst(sd).y,kst(sd).mo,kst(sd).d,hh,0);go.textContent=fmt(t)+'로 할게요';}
-    days.forEach(function(d){var k=kst(d),c=el('button','chip'+(d===sd?' on':''),esc((k.mo+1)+'/'+k.d+'('+WK[k.wd]+')'));c.type='button';c.style.flex='none';c.onclick=function(){sd=d;[].forEach.call(dr.children,function(x){x.classList.remove('on');});c.classList.add('on');upd();};dr.appendChild(c);});
-    for(var h=9;h<=18;h++){(function(h){var c=el('button','chip'+(h===hh?' on':''),esc(hour(kms(2026,0,1,h,0))));c.type='button';c.onclick=function(){hh=h;[].forEach.call(tr.children,function(x){x.classList.remove('on');});c.classList.add('on');upd();};tr.appendChild(c);})(h);}
-    upd();s.appendChild(go);
-    var nv=btn('이 날짜가 모두 어려워요','ts-other',function(){closeSheet();callStep();});nv.style.marginTop='6px';s.appendChild(nv);});}
+    var w=el('div','wh'),band=el('div','whb');w.appendChild(band);s.appendChild(w);
+    var go=btn('','btn',function(){var k=kst(days[ix]);SEL={t:kms(k.y,k.mo,k.d,HS[ih],0),opt:'x'};closeSheet();done();});go.style.marginTop='18px';
+    function upd(){var k=kst(days[ix]);go.textContent=fmt(kms(k.y,k.mo,k.d,HS[ih],0))+'로 할게요';}
+    function col(list,get,init,set){var c=el('div','whc');var pd=el('div','whp');c.appendChild(pd);var it=[];
+      list.forEach(function(v,i){var r=el('div','whi',esc(get(v)));r.onclick=function(){c.scrollTo({top:i*IH,behavior:'smooth'});};c.appendChild(r);it.push(r);});
+      c.appendChild(el('div','whp'));
+      var tm=0;function paint(){var n=Math.max(0,Math.min(list.length-1,Math.round(c.scrollTop/IH)));it.forEach(function(r,i){var d=Math.abs(i-n);r.style.opacity=d===0?1:d===1?.35:.12;r.style.fontWeight=d===0?700:500;});return n;}
+      c.addEventListener('scroll',function(){var n=paint();set(n);upd();});
+      w.appendChild(c);setTimeout(function(){c.scrollTop=init*IH;paint();},30);return c;}
+    col(days,function(d){var k=kst(d);return (k.mo+1)+'월 '+k.d+'일 ('+WK[k.wd]+')';},ix,function(n){ix=n;});
+    col(HS,function(h){return hour(kms(2026,0,1,h,0));},ih,function(n){ih=n;});
+    upd();s.appendChild(go);});}
   function noVisit(){sheet(function(s){s.appendChild(el('h3','','방문 견적 없이 할까요?'));
     var ul=el('div','nx');ul.style.marginTop='12px';ul.innerHTML='<div><span>·</span>직접 보지 않으면 정확한 견적이 어려워요</div><div><span>·</span>가격이 내려갈 기회가 사라져요</div><div><span>·</span>방문 견적은 무료예요</div>';s.appendChild(ul);
     s.appendChild(btn('방문 견적 받을게요','btn',function(){closeSheet();}));
