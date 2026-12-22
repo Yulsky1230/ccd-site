@@ -155,7 +155,7 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
 .call.callp{background:#FF5C00;color:#fff}
 .chl{margin-top:10px;font-size:13.5px;color:#6B7684;line-height:1.5}
 .nh.cmp{padding-top:14px}.nh.cmp .eb{margin-bottom:12px}.nh.cmp .pop{width:56px;height:56px;margin-bottom:14px}.nh.cmp .pop svg{width:28px}.nh.cmp h1{font-size:23px}.nh.cmp .sb{font-size:14px;margin-top:6px}
-details.card{padding:0}details.card summary{list-style:none;cursor:pointer;padding:18px 20px;font-size:14.5px;color:#6B7684;display:flex;gap:8px;align-items:center}details.card summary::-webkit-details-marker{display:none}details.card summary b{color:#191F28;font-weight:700;flex:none}details.card summary span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}details.card summary::after{content:'›';color:#B0B8C1;font-size:20px;transition:transform .2s}details[open].card summary::after{transform:rotate(90deg)}details.card .bd{padding:0 20px 14px}.done2{margin-top:14px;padding-top:14px;border-top:1px solid #F2F4F6;font-size:14px;font-weight:600;color:#8B95A1;display:flex;align-items:center;gap:4px}.done2 svg{width:16px;height:16px}
+details.card{padding:0}details.card summary{list-style:none;cursor:pointer;padding:18px 20px;font-size:14.5px;color:#6B7684;display:flex;gap:8px;align-items:center}details.card summary::-webkit-details-marker{display:none}details.card summary b{color:#191F28;font-weight:700;flex:none}details.card summary span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}details.card summary::after{content:'›';color:#B0B8C1;font-size:20px;transition:transform .2s}details[open].card summary::after{transform:rotate(90deg)}details.card .bd{padding:0 20px 14px}.ask.one a{flex:1;text-align:center}.done2.d3{margin-top:0;padding-top:10px;border-top:0}.done2{margin-top:14px;padding-top:14px;border-top:1px solid #F2F4F6;font-size:14px;font-weight:600;color:#8B95A1;display:flex;align-items:center;gap:4px}.done2 svg{width:16px;height:16px}
 .ask.hl{background:#FFF8F3;margin-left:-8px;margin-right:-8px;padding-left:8px;padding-right:8px;border-radius:12px}.ask2{margin-top:14px;padding-top:14px;border-top:1px solid #F2F4F6}.ask2 a{width:100%;text-align:center;box-sizing:border-box}.ask2 a{font-size:13.5px;color:#6B7684;background:#F7F8FA;border-radius:10px;text-decoration:none;font-weight:600;padding:9px 16px;display:inline-block}.ask2 a:active{color:#4E5968}
 .ask a.y{background:#F2F4F6!important;color:#4E5968!important}.ask.hl span{color:#4E5968}
 .nh .pop.warn{background:#E5E8EB}.nh .pop.warn svg{stroke:#6B7684}
@@ -200,8 +200,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&D&&!DEM)render(D);});
   function company(c,i,ask){
     var st=c.st||'', h='<div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b><div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call callp" data-ci="'+i+'" href="'+tel(c.phone)+'">전화하기</a></div>'+tags(c);
-    if(st==='ok'&&c.rv) h+='<div class="ask"><span class="ok">'+CHECK+(c.rv==='good'?'소중한 후기 감사합니다':'말씀 감사합니다. 업체에 전달드릴게요')+'</span></div>';
-    else if(st==='ok') h+='<div class="done2">통화했어요 '+CHECK+'</div><div class="ask"><span>상담은 어떠셨어요?</span><a class="y" href="'+self('good',i)+'">좋았어요</a><a href="'+self('bad',i)+'">아쉬웠어요</a></div>';
+    if(st==='ok') h+='<div class="done2">통화했어요 '+CHECK+(c.rv?' · '+(c.rv==='good'?'좋았어요':'아쉬웠어요'):'')+'</div>'+(c.qt?'<div class="done2 d3">견적 받았어요 '+CHECK+'</div>':'<div class="ask one"><a class="y" href="'+self('qt',i)+'">견적 받았어요</a></div>');
     else if(st==='swap') h='<div class="co off"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b></div></div><div class="state sw">이 업체 대신 다른 업체를 찾고 있어요</div>';
     else if(st==='no') h+='<div class="ask"><span>'+(c.noAt?esc(c.noAt)+'에 전했어요':'업체에 전했어요')+'</span><a class="y" href="'+self('ok',i)+'">통화했어요</a></div>';
     else h+='<div class="ask'+(ask||called(i)?' hl':'')+'"><span>통화하셨나요?</span><a class="y" href="'+self('ok',i)+'">통화했어요</a><a href="'+self('no',i)+'">아직이요</a></div>';
@@ -218,6 +217,9 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function demoData(){var k0=s||'match2',nd=/nodue/.test(k0),k=k0.replace('-nodue',''),d=JSON.parse(JSON.stringify(DEMO));d.ok=true;if(!nd){d.dueAt=new Date(Date.now()+20*36e5).toISOString();d.dueLabel='내일 오후 2시';}
     d.companies=k==='wait'||k==='closed'?[]:k==='match1'||k==='late'?d.all.slice(0,1):d.all;if(k==='late')d.slow=true;if(k==='closed')d.state='closed';
     d.companies.forEach(function(c){c.atMs=Date.now()-(k==='asklate'?30:2)*36e5;});
+    if(k==='called1'){d.companies[0].st='ok';}
+    if(k==='qt1'){d.companies[0].st='ok';d.companies[0].qt=true;}
+    if(k==='qt2'){d.companies.forEach(function(c){c.st='ok';c.qt=true;});}
     if(k==='mixed'){d.companies[0].st='ok';}
     if(k==='okboth'){d.companies[0].st='ok';d.companies[1].st='ok';}
     if(k==='oneok'){d.companies=d.all.slice(0,1);d.companies[0].st='ok';}
@@ -228,6 +230,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     var i=ci!=null?+ci:(d.companies.length===1?0:-1);
     if(i>=0&&d.companies[i]&&(a==='ok'||a==='no')){d.companies[i].st=a;if(a==='no')d.companies[i].noAt='오후 4:30';d.acted={a:a,c:i};}
     if(i>=0&&d.companies[i]&&(a==='good'||a==='bad')){d.companies[i].st='ok';d.companies[i].rv=a;d.acted={a:a,c:i};}
+    if(i>=0&&d.companies[i]&&a==='qt'){d.companies[i].st='ok';d.companies[i].qt=true;}
     if(a==='done')d.state='done';
     if(a==='enough'&&d.companies.length===1){d.second=a;d.acted={a:a};}
     return d;}
@@ -357,7 +360,8 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(a&&history.replaceState)history.replaceState(null,'',self());
     if(D===d)D=JSON.parse(JSON.stringify(d)),delete D.acted;
     if(P==='nps'){renderNps(d);return;}
-    if(P==='pick'&&n&&!closed&&d.state!=='done'){renderPick(d);return;}
+    var allQt=n&&cs.every(function(c){return c.qt;});
+    if((P==='pick'||allQt)&&n&&!closed&&d.state!=='done'){renderPick(d);return;}
     if(a==='done'||d.state==='done'){
       app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">업체를 정하셨군요<br>축하드려요</h1><p class="in-up">이제 매칭 알림은 더 보내지 않을게요<br>청소하시다 궁금한 점은 업체에 바로 물어보세요</p></div>'+(n?'<div class="sc" style="padding-top:32px"><div class="card in-up"><div class="lab">연결된 업체</div>'+cs.map(function(c){return '<div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b><div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call" href="'+tel(c.phone)+'">전화</a></div>';}).join('<div class="sep"></div>')+'</div></div>':'');
       stagger();return;
@@ -401,6 +405,8 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
       else if(n===1){head=esc(cs[0].name)+'에서<br>'+ctx+' 전화드려요';sub='';}
       else {head='업체 2곳에서<br>'+ctx+' 전화드려요';sub='두 곳 견적을 비교해 보세요';}
     }
+    if(!ask&&!noC&&!swC&&!closed&&okC>=1){var rq=cs.filter(function(c){return !c.qt;}),anyq=cs.some(function(c){return c.qt;});
+      if(anyq&&rq.length){head=esc(rq[0].name)+' 견적도<br>받아 보세요';}else head='이제 방문 견적을<br>받아 보세요';sub='방문 날짜는 업체와 통화로 정하시면 돼요';}
     var mark='';
     if(searching)mark='<div class="orb in-up"><div class="rp"></div><div class="rp"></div><div class="rp"></div><i class="sp"></i><i class="sp"></i><i class="sp"></i><div class="core"><svg viewBox="0 0 44 44" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><circle cx="20" cy="20" r="11"/><path d="M29 29l9 9"/></svg></div></div>';
     else if(closed||noC||ask)mark='<div class="pop warn"><svg viewBox="0 0 44 44" style="stroke-dasharray:none;stroke-dashoffset:0;animation:none"><path d="M22 12v16M22 35v.5" style="stroke-width:6"/></svg></div>';
@@ -412,7 +418,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(n===1&&!closed&&!swC&&MORE!=='enough'&&!d.slow)h+='<div class="note2 in-up"><i></i>두 번째 업체를 찾고 있어요</div>';
     var f=(d.form||[]).slice();var sm=f.map(function(r){return r[1];}).join(' · ');if(!searching&&d.created)f.unshift(['문의 접수',d.created]);else if(searching&&d.created)f.unshift(['문의 접수',d.created]);
     if(f.length){h+='<details class="card in-up"><summary><b>내가 남긴 문의</b><span>'+esc(sm)+'</span></summary><div class="bd">'+f.map(function(r){return '<div class="kv"><span>'+esc(r[0])+'</span><em>'+esc(r[1])+'</em></div>';}).join('')+'</div></details>';}
-    if(n&&!closed)h+='<a class="done-link in-up" href="'+self().replace(/&p=pick/,'')+'&p=pick">이미 업체를 정했어요</a>';
+    if(n&&!closed&&cs.some(function(c){return c.qt;}))h+='<a class="done-link in-up" href="'+self().replace(/&p=pick/,'')+'&p=pick">업체를 정했어요</a>';
     h+='</div>';
     app.innerHTML=h;stagger();
     if(closed) bottom('<a class="btn" href="/50/">다시 신청하기</a>');
