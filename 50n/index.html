@@ -99,6 +99,8 @@ html,body{background:#fff!important}.ccd-top,.ccd-foot{display:none!important}bo
 #kkdrf .tn .fld{background:none;border-radius:0;border-bottom:2px solid #E5E8EB;padding:10px 0}#kkdrf .tn .fld input{font-size:20px;font-weight:600}
 #kkdrf .tn .btn{height:56px;border-radius:16px;font-size:17px}
 #kkdrf .tn .fld,#kkdrf .tn .fld:focus-within{border:0!important;border-bottom:2px solid #E5E8EB!important;box-shadow:none!important;outline:0!important}#kkdrf .tn .fld:focus-within{border-bottom-color:#191F28!important}#kkdrf .tn .fld input,#kkdrf .tn .fld input:focus{border:0!important;outline:0!important;box-shadow:none!important;background:none!important}
+
+.tnbar{position:fixed;left:0;right:0;bottom:0;padding:12px 24px calc(14px + env(safe-area-inset-bottom));background:#fff;z-index:60;max-width:520px;margin:0 auto}.tnbar .btn{display:flex;align-items:center;justify-content:center;width:100%;height:56px;background:#FF5A1F;color:#fff;border-radius:16px;font-size:17px;font-weight:700;border:0}
 #kkdrf .tnn{font-size:13px;color:#8B95A1;margin:22px 0 0;text-align:center}
 </style>
 <script>
@@ -204,12 +206,12 @@ var Q=[
  {k:'ind',t:'어떤 곳을 청소할까요?',ui:function(B,q){var w=el('div','grid g2'),pri=AD&&AD.pri&&!D.allInd?AD.pri:null;IND.forEach(function(x){if(pri&&pri.indexOf(x[0])<0)return;var b=btnEl('ch lf'+(pri?' big':'')+(a.ind===x[0]?' s':''),svg(x[1])+'<span>'+x[0]+'</span>');b.onclick=function(){b.className+=' s';setTimeout(function(){set(q,x[0],['sub','etc','scope']);},150);};w.appendChild(b);});B.appendChild(w);if(pri){var m=btnEl('morei','다른 업종이에요');m.onclick=function(){D.allInd=true;draw();};B.appendChild(m);}}},
  {k:'sub',t:function(){return {'병원':'어떤 병원인가요?','뷰티':'어떤 매장인가요?','운동·레슨':'어떤 시설인가요?'}[a.ind]||'조금 더 자세히 알려주세요';},c:function(){return SUBI[a.ind];},ui:function(B,q){B.appendChild(pick1(SUBI[a.ind],a.sub,function(o){set(q,o,['etc','scope']);}));}},
  {k:'etc',t:'어떤 곳인지 적어주세요',h:'예) 교회, 공방, 매장 창고',c:needEtc,ui:etcUI},
- {k:'biz',t:'업체 이름을 적어 주세요',c:function(){return !a.noList;},ui:function(B,q){bizUI(B,q,1);}},
+ {k:'biz',t:function(){return a.addrMode?'주소를 알려 주세요':'업체 이름을 적어 주세요';},h:function(){return '';},c:function(){return !a.noList;},ui:function(B,q){bizUI(B,q);}},
  {k:'pv',t:'어느 지역인가요?',ui:function(B,q){B.appendChild(pick1(['서울','경기','인천','그 외 지역'],a.pv,function(o){set(q,o,['city','gu','dg']);},'g2'));}},
  {k:'city',t:function(){return a.pv==='경기'?'경기 어디인가요?':a.pv==='그 외 지역'?'어느 지역인가요?':a.pv+' 어느 구인가요?';},c:function(){return a.pv;},ui:cityUI},
  {k:'gu',t:function(){return a.pv==='그 외 지역'?a.city+(OUTM[a.city]?' 어느 구인가요?':' 어디인가요?'):a.city+' 어느 구인가요?';},c:function(){return a.pv==='그 외 지역'?!!(a.city&&OUT[a.city]):a.pv==='경기'&&a.city&&GG[a.city]&&GG[a.city].length;},ui:function(B,q){if(a.pv==='그 외 지역'){B.appendChild(pick1(OUT[a.city].split('|'),a.gu,function(o){set(q,o,['dg']);}));return;}B.appendChild(pick1(GG[a.city],a.gu,function(o){set(q,o);}));}},
  {k:'dg',t:function(){return a.pv==='그 외 지역'?a.gu+' 어느 구인가요?':'동네까지 알려주세요';},h:function(){return a.pv==='그 외 지역'?'':'구가 없는 지역은 동네까지 알아야 가까운 업체를 찾을 수 있어요.';},c:function(){return a.pv==='그 외 지역'?!!(a.gu&&OUTGU[a.gu]):a.pv==='경기'&&a.city&&DONG[a.city];},ui:function(B,q){B.appendChild(pick1((a.pv==='그 외 지역'?OUTGU[a.gu]:DONG[a.city]).split('|'),a.dg,function(o){set(q,o);}));}},
- {k:'biz2',t:'업체 이름을 다시 찾아볼게요',h:function(){return [a.pv==='그 외 지역'?'':a.pv,a.city,a.gu,a.dg].filter(Boolean).join(' ')+' 안에서 찾아요';},c:function(){return !!a.noList;},ui:function(B,q){bizUI(B,q,2);}},
+ {k:'biz2',t:'업체 이름을 다시 찾아볼게요',h:function(){return [a.pv==='그 외 지역'?'':a.pv,a.city,a.gu,a.dg].filter(Boolean).join(' ')+' 안에서 찾아요';},c:function(){return false;},ui:function(B,q){}},
  {k:'area',t:'몇 평인가요?',h:'대략이면 돼요. 정확할수록 가견적이 정확해져요.',ui:areaUI},
   {k:'freq',t:'얼마나 자주 청소할까요?',ui:function(B,q){B.appendChild(pick1(FREQ,a.freq,function(o){if(o!==a.freq){D.days=[];D.nego=false;}set(q,o,['days']);}));}},
  {k:'days',t:'어느 요일에 청소할까요?',c:function(){return has('freq')&&dayMax()<7;},ui:daysStepUI},
@@ -238,27 +240,54 @@ var SIDO3=/^(서울|경기|인천)$/;
 function bizFill(addr){var t=(addr||'').split(' ');if(!SIDO3.test(t[0]))return false;var pv=t[0],city=t[1];
  if(pv==='경기'){var gs=GG[city];if(!gs)return false;if(gs.length&&gs.indexOf(t[2])<0)return false;a.pv=pv;a.city=city;delete a.gu;delete a.dg;if(gs.length)a.gu=t[2];return true;}
  if((R[pv]||'').split('|').indexOf(city)<0)return false;a.pv=pv;a.city=city;delete a.gu;delete a.dg;return true;}
-function bizUI(B,q,mode){
+function guessRegion(t){var out=[];['서울','인천'].forEach(function(pv){R[pv].split('|').forEach(function(g){if(t.indexOf(g)>=0)out.push([pv,g]);});});
+ Object.keys(GG).forEach(function(c){if(t.indexOf(c)>=0){var hit=GG[c].filter(function(g){return t.indexOf(g)>=0;});out.push(['경기',c,hit[0]||'']);}});
+ var sd=['서울','경기','인천'].filter(function(x){return t.indexOf(x)>=0;});if(sd.length===1&&out.length>1)out=out.filter(function(x){return x[0]===sd[0];});
+ if(out.length!==1)return false;var o=out[0];return bizFill(o[0]+' '+o[1]+(o[2]?' '+o[2]:''));}
+function dongFill(x,y){return kkdKakao().then(function(){return new Promise(function(res){if(!(a.pv==='경기'&&DONG[a.city]&&!a.dg&&x&&y))return res();try{new kakao.maps.services.Geocoder().coord2RegionCode(x,y,function(rs,st){if(st==='OK'&&rs){rs.forEach(function(r){if(r.region_type==='H'&&DONG[a.city].split('|').indexOf(r.region_3depth_name)>=0)a.dg=r.region_3depth_name;});}res();});}catch(e){res();}});}).catch(function(){});}
+function bizDone(q,name,ad,id,via,x,y,textOnly){a.co=name;D.company=name;a.coAddr=ad;a.coId=id||'';a.coVia=via;D.coAddr=ad;D.coId=id||'';D.coVia=via;
+ var ok=textOnly?guessRegion(ad):bizFill(ad);
+ var fin=function(ok2){if(ok2){a.bizPicked=1;set(q,'ok');}else{delete a.pv;delete a.city;delete a.gu;delete a.dg;a.noList=1;draw();}};
+ if(ok){dongFill(x,y).then(function(){fin(true);});return;}
+ if(textOnly&&KAKAO_JS_KEY){kkdKakao().then(function(){new kakao.maps.services.Geocoder().addressSearch(ad,function(rs,st){var r=st==='OK'&&rs&&rs[0],ad2=r&&((r.road_address&&r.road_address.address_name)||r.address_name)||'';if(ad2&&bizFill(ad2)){dongFill(r.x,r.y).then(function(){fin(true);});}else fin(false);});}).catch(function(){fin(false);});return;}
+ fin(false);}
+function bizUI(B,q){if(a.addrMode){addrUI(B,q);return;}
  var f=el('div','fld'),i=el('input');i.autocomplete='off';i.maxLength=60;i.placeholder='간판에 적힌 업체 이름';i.value=a.bizText||'';f.appendChild(i);B.appendChild(f);
  var hint=el('p','');hint.textContent='체인점은 지점 이름까지 적어 주세요';hint.style.cssText='margin:8px 2px 0;font-size:13px;color:#8B95A1';B.appendChild(hint);
  var lst=el('div','');lst.style.cssText='margin-top:12px';B.appendChild(lst);
- var nl=btnEl('lk',mode===2?'목록에 없어요 · 주소는 뒤에서 적을게요 ›':'목록에 없어요 ›');nl.style.cssText='display:none;margin-top:10px;color:#8B95A1;font-size:14px;background:none;border:0;padding:4px 0;cursor:pointer';B.appendChild(nl);
+ var none=el('div','');none.style.display='none';var nmsg=el('p','','지도에서 못 찾았어요');nmsg.style.cssText='font-size:15px;color:#4E5968;margin:6px 2px 0';none.appendChild(nmsg);var nb=btnEl('btn','주소로 찾기');none.appendChild(nb);B.appendChild(none);
+ var nl=btnEl('lk','목록에 없어요 ›');nl.style.cssText='display:none;margin-top:10px;color:#8B95A1;font-size:14px;background:none;border:0;padding:4px 0;cursor:pointer';B.appendChild(nl);
  var nm=function(x){return (x||'').replace(/\(주\)|주\)|주식회사|[^0-9a-zA-Z가-힣]/g,'').toLowerCase();};
  function okName(qv,pn){var a1=nm(qv),b1=nm(pn);if(a1.length<2)return false;var ca=a1.replace(/[가-힣]{1,5}점$/,'')||a1;return b1.indexOf(ca)>=0||(a1.indexOf(b1)>=0&&b1.length>=3)||b1.replace(/[가-힣]{1,5}점$/,'').indexOf(ca)>=0;}
  var seq=0,tm=0;
- function pick(r){var ad=r.road_address_name||r.address_name||'';a.co=r.place_name;D.company=r.place_name;a.coAddr=ad;a.coId=r.id||'';a.coVia='search';D.coAddr=ad;D.coId=r.id||'';D.coVia='search';
-  if(mode===1){if(bizFill(ad)){a.bizPicked=1;set(q,'ok');}else{a.noList=1;a.bizText=r.place_name;draw();}}else{set(q,'ok');}}
- function search(qv){var my=++seq;kkdKakao().then(function(pl){var run=function(t){return new Promise(function(res){pl.keywordSearch(t,function(rs,st){res(st==='OK'&&rs?rs:[]);},{size:15});});};
-  var gu=(a.gu||a.city||''),jobs=[run(qv)];if(mode===2&&gu)jobs.push(run(gu+' '+qv));
-  Promise.all(jobs).then(function(L){if(my!==seq)return;var seen={},all=[];(L[1]||[]).concat(L[0]).forEach(function(r){if(!seen[r.id]){seen[r.id]=1;all.push(r);}});
-   all=all.filter(function(r){return okName(qv,r.place_name);});
-   if(mode===2){var cs=gu.replace(/[시군구]$/,'');var inR=function(r){var ad=(r.road_address_name||'')+(r.address_name||'');return a.pv&&ad.indexOf(a.pv)>=0&&(!cs||ad.indexOf(cs)>=0);};all=all.filter(inR).concat(all.filter(function(r){return !inR(r);}).slice(0,0));}
-   lst.innerHTML='';all.slice(0,4).forEach(function(r){var it=btnEl('ch','');it.style.cssText='display:block;width:100%;text-align:left;margin:0 0 6px;padding:12px 16px;height:auto';var n=el('b','',r.place_name);n.style.cssText='display:block;font-size:15px;color:#191F28';var d=el('span','',(r.road_address_name||r.address_name||'').replace(/^(서울특별시|서울|경기도|경기|인천광역시|인천)\s*/,''));d.style.cssText='display:block;font-size:13px;color:#8B95A1;margin-top:2px';it.appendChild(n);it.appendChild(d);it.onclick=function(){pick(r);};lst.appendChild(it);});
-   nl.style.display='block';});}).catch(function(){nl.style.display='block';});}
- i.addEventListener('input',function(){var v=i.value.trim();a.bizText=v;clearTimeout(tm);lst.innerHTML='';nl.style.display=v.length>=2?'block':'none';if(v.length<2)return;tm=setTimeout(function(){search(v);},250);});
- nl.onclick=function(){var v=i.value.trim();if(mode===1){a.noList=1;a.bizText=v;draw();}else{a.co=v;D.company=v;a.coAddr='';a.coId='';a.coVia='';D.coAddr='';D.coId='';D.coVia='';set(q,'manual');}};
- if(i.value.trim().length>=2){nl.style.display='block';search(i.value.trim());}
+ function toAddr(){a.bizText=i.value.trim();a.addrMode=1;draw();}
+ nb.onclick=toAddr;nl.onclick=toAddr;
+ function search(qv){var my=++seq;kkdKakao().then(function(pl){pl.keywordSearch(qv,function(rs,st){if(my!==seq)return;var all=(st==='OK'&&rs?rs:[]).filter(function(r){return okName(qv,r.place_name);}).slice(0,4);
+   lst.innerHTML='';none.style.display=all.length?'none':'block';nl.style.display=all.length?'block':'none';
+   all.forEach(function(r){var it=btnEl('ch','');it.style.cssText='display:block;width:100%;text-align:left;margin:0 0 6px;padding:12px 16px;height:auto';var n=el('b','',r.place_name);n.style.cssText='display:block;font-size:15px;color:#191F28';var d=el('span','',(r.road_address_name||r.address_name||'').replace(/^(서울특별시|서울|경기도|경기|인천광역시|인천)\s*/,''));d.style.cssText='display:block;font-size:13px;color:#8B95A1;margin-top:2px';it.appendChild(n);it.appendChild(d);it.onclick=function(){bizDone(q,r.place_name,r.road_address_name||r.address_name||'',r.id,'search',r.x,r.y,false);};lst.appendChild(it);});
+  },{size:15});}).catch(function(){if(my===seq){none.style.display='block';}});}
+ i.addEventListener('input',function(){var v=i.value.trim();a.bizText=v;clearTimeout(tm);lst.innerHTML='';none.style.display='none';nl.style.display='none';if(v.length<2)return;tm=setTimeout(function(){search(v);},250);});
+ if(i.value.trim().length>=2)search(i.value.trim());
  setTimeout(function(){try{i.focus({preventScroll:true});}catch(e){}},300);}
+function addrUI(B,q){var nameV=a.bizText||'';
+ var f=el('div','fld'),i=el('input');i.autocomplete='off';i.maxLength=80;i.placeholder='건물 이름이나 도로명';f.appendChild(i);B.appendChild(f);
+ var tl=el('div','');tl.style.marginTop='12px';B.appendChild(tl);var msg=el('p','');msg.style.cssText='font-size:14px;color:#6B7684;margin:12px 2px 0;line-height:1.5';B.appendChild(msg);
+ var bar=el('div','tnbar');var go=btnEl('btn','이 주소로 할게요');go.style.margin='0';bar.appendChild(go);bar.style.display='none';document.body.appendChild(bar);
+ var vv=window.visualViewport;function place(){bar.style.bottom=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop)+'px':'0';}
+ if(vv){vv.addEventListener('resize',place);vv.addEventListener('scroll',place);}place();
+ function typed(){var v=i.value.trim();if(!v)return;bizDone(q,nameV,v,'', 'address',0,0,true);}
+ go.onclick=typed;i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();typed();}};
+ function rows(rs){tl.innerHTML='';rs.slice(0,4).forEach(function(r){var it=btnEl('ch','');it.style.cssText='display:block;width:100%;text-align:left;margin:0 0 6px;padding:12px 16px;height:auto';var n=el('b','',r.name);n.style.cssText='display:block;font-size:15px;color:#191F28';var d=el('span','',r.addr.replace(/^(서울특별시|서울|경기도|경기|인천광역시|인천)\s*/,''));d.style.cssText='display:block;font-size:13px;color:#8B95A1;margin-top:2px';it.appendChild(n);it.appendChild(d);it.onclick=function(){bizDone(q,nameV,r.addr,r.id,'address',r.x,r.y,false);};tl.appendChild(it);});}
+ var seq=0,tm=0;
+ function find(v){var my=++seq;kkdKakao().then(function(pl){pl.keywordSearch(v,function(rs,st){if(my!==seq)return;var out=[];if(st==='OK'&&rs)rs.forEach(function(r){var ad=r.road_address_name||r.address_name||'';if(ad)out.push({name:r.place_name,addr:ad,id:r.id,x:r.x,y:r.y});});
+   if(out.length){rows(out);return;}
+   new kakao.maps.services.Geocoder().addressSearch(v,function(r2,s2){if(my!==seq)return;var o2=[];if(s2==='OK'&&r2)r2.forEach(function(r){var ad=(r.road_address&&r.road_address.address_name)||r.address_name||'';if(ad)o2.push({name:ad,addr:ad,id:'',x:r.x,y:r.y});});rows(o2);});},{size:10});}).catch(function(){});}
+ i.addEventListener('input',function(){var v=i.value.trim();clearTimeout(tm);bar.style.display=v?'block':'none';tl.innerHTML='';if(v.length<2)return;tm=setTimeout(function(){find(v);},300);});
+ var HT='현재 위치로 찾기',busy=false;var here=btnEl('lk',HT);here.style.cssText='display:block;margin:14px 2px 0;background:none;border:0;padding:6px 0;font-size:14px;color:#8B95A1;text-decoration:underline;cursor:pointer';
+ function fail(){busy=false;here.textContent=HT;msg.textContent='위치를 못 찾았어요. 주소를 적어 주세요';i.focus();}
+ here.onclick=function(){if(busy)return;if(!navigator.geolocation){fail();return;}busy=true;msg.textContent='';here.textContent='찾는 중…';var to=setTimeout(function(){if(busy)fail();},12000);
+  navigator.geolocation.getCurrentPosition(function(pos){if(!busy)return;kkdKakao().then(function(){new kakao.maps.services.Geocoder().coord2Address(pos.coords.longitude,pos.coords.latitude,function(rs,st){if(!busy)return;var r=st==='OK'&&rs&&rs[0],ad=r&&((r.road_address&&r.road_address.address_name)||(r.address&&r.address.address_name))||'';clearTimeout(to);if(!ad){fail();return;}busy=false;here.textContent=HT;msg.innerHTML='';var q1=el('div','',ad+', 여기가 맞나요?');q1.style.cssText='color:#191F28;font-size:16px;font-weight:600;margin-bottom:10px';msg.appendChild(q1);var y=btnEl('btn','맞아요');y.style.marginTop='0';y.onclick=function(){bizDone(q,nameV,ad,'','address',pos.coords.longitude,pos.coords.latitude,false);};msg.appendChild(y);});}).catch(function(){clearTimeout(to);fail();});},function(){clearTimeout(to);fail();},{timeout:10000,maximumAge:60000});};
+ B.appendChild(here);setTimeout(function(){try{i.focus({preventScroll:true});}catch(e){}},300);}
 function cityUI(B,q){
  if(a.pv!=='경기'){var ot=a.pv==='그 외 지역';B.appendChild(pick1(R[a.pv].split('|'),a.city,function(o){set(q,o,ot?['gu','dg']:null);}));if(ot)B.appendChild(el('p','sub','이 지역도 문의 받아요. 연결까지 조금 더 걸릴 수 있어요.'));return;}
  var sr=el('div','sr');sr.innerHTML=svg('search');var si=el('input');si.type='search';si.placeholder='분당, 일산, 동탄처럼 검색';sr.appendChild(si);B.appendChild(sr);var res=el('div');B.appendChild(res);
@@ -432,12 +461,12 @@ function submitLead(){var reqId=uuid(),token=uuid(),body=payload(reqId,token);
 /* ===== 그리기 ===== */
 function rotPair(i){var r=AD.rot;return r[i%r.length];}
 function curQ(){var qs=Q.filter(vis);return editing?qs.filter(function(q){return q.k===editing;})[0]:qs.filter(function(q){return !has(q.k);})[0];}
-function goBack(){var qs=Q.filter(vis),cur=curQ(),idx=cur?qs.indexOf(cur):qs.length,prev=null;for(var i=idx-1;i>=0;i--){if(has(qs[i].k)){prev=qs[i];break;}}if(!prev)return;
+function goBack(){var qs=Q.filter(vis),cur=curQ();if(cur&&cur.k==='biz'&&a.addrMode){delete a.addrMode;draw();return;}var idx=cur?qs.indexOf(cur):qs.length,prev=null;for(var i=idx-1;i>=0;i--){if(has(qs[i].k)){prev=qs[i];break;}}if(!prev)return;
  var bi=Q.map(function(q){return q.k;}).indexOf('biz'),pi=Q.map(function(q){return q.k;}).indexOf(prev.k);
  delete a[prev.k];if(prev.k==='ind')delete a.sub;
- if(pi<=bi||prev.k==='biz'||prev.k==='biz2'){['noList','bizPicked','bizText','co','coAddr','coId','coVia','coLoc','pv','city','gu','dg','biz','biz2','coWarnList'].forEach(function(k){delete a[k];});D.company='';D.coAddr='';D.coId='';}
+ if(pi<=bi||prev.k==='biz'||prev.k==='biz2'){['addrMode','noList','bizPicked','bizText','co','coAddr','coId','coVia','coLoc','pv','city','gu','dg','biz','biz2','coWarnList'].forEach(function(k){delete a[k];});D.company='';D.coAddr='';D.coId='';}
  editing=null;draw();}
-function draw(){root.innerHTML='';if(done)return;var cur=curQ();if(!cur)return;
+function draw(){root.innerHTML='';[].forEach.call(document.querySelectorAll('.tnbar'),function(x){x.parentNode.removeChild(x);});if(done)return;var cur=curQ();if(!cur)return;
  var W=el('div','tn');var qs=Q.filter(vis),has0=qs.some(function(q){return q!==cur&&has(q.k)&&qs.indexOf(q)<qs.indexOf(cur);});
  var bk=btnEl('tnbk','‹');bk.setAttribute('aria-label','뒤로');bk.style.visibility=has0?'visible':'hidden';bk.onclick=goBack;W.appendChild(bk);
  W.appendChild(el('h1','tnh',F(cur.t)));var hh=F(cur.h);if(hh)W.appendChild(el('p','tns',hh));
