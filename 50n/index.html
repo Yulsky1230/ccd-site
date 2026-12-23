@@ -604,11 +604,14 @@ function goBack(){var qs=Q.filter(vis),cur=curQ();if(editing){editing=null;draw(
  editing=null;draw();}
 /* 12/23 방문 견적 시험: 접수 직후 완료 화면에서 방문 희망 시간 묻기. 꺼져 있으면(기본) 아무것도 안 해요. 켜기: VT_PICK_ON=true 또는 주소 끝 ?vtpick=1(시험). 서버도 KKD_VT_PICK=Y 여야 저장해요. */
 var VT_PICK_ON=false,VT_URL='https://script.google.com/macros/s/AKfycbw8W4w-2QJTlvJIaIZRW3HD0rLdLtDtELQXOOXytldm2Yd02zJVHLlAz5GCcFcewuWrbQ/exec',VT_WIN=180000;
-function vtDays(n,from){var o=[],d=new Date(Date.now()+9*3600000);d.setUTCHours(0,0,0,0);d=new Date(d.getTime()+from*86400000);var HOL={'2026-12-25':1,'2027-01-01':1},W=['일','월','화','수','목','금','토'];
- while(o.length<n){var w=d.getUTCDay(),k=d.toISOString().slice(0,10);if(w>0&&w<6&&!HOL[k])o.push({y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),w:W[w]});d=new Date(d.getTime()+86400000);}return o;}
+function vtAllowed(now){var HOL={'2026-12-25':1,'2027-01-01':1},W=['일','월','화','수','목','금','토'],o=[],k=new Date((now||Date.now())+9*3600000);k.setUTCHours(0,0,0,0);
+ for(var i=2;i<=7;i++){var d=new Date(k.getTime()+i*86400000),w=d.getUTCDay(),key=d.toISOString().slice(0,10);if(w===0||w===6||HOL[key])continue;
+  /* 문자 '못 찾음'이 나가는 전날 18시가 오더를 올린 지 72시간 안(여유 1시간)이어야 해요 */
+  if(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-1,9)>(now||Date.now())+71*3600000)continue;
+  o.push({y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),w:W[w]});}return o;}
 function vtLabel(x,h){return x.m+'월 '+x.d+'일('+x.w+') '+(h<12?'오전 '+h:'오후 '+(h>12?h-12:h))+'시';}
 function vtMs(x,h){return Date.UTC(x.y,x.m-1,x.d,h-9,0,0);}
-function vtPick(d){var P=new URLSearchParams(location.search);if(!(VT_PICK_ON||P.get('vtpick')==='1'))return;if(!window.__rid&&P.get('kkd_test')!=='1')return;
+function vtPick(d){var P=new URLSearchParams(location.search);if(!(VT_PICK_ON||P.get('vtpick')==='1'))return;if(!window.__rid&&P.get('kkd_test')!=='1')return;var LA=vtAllowed();if(!LA.length)return;
  var h2=d.querySelector('h2'),p=d.querySelector('p.fdu:last-of-type');if(!h2||!p)return;var o={h:h2.innerHTML,p:p.innerHTML};
  h2.innerHTML='언제 방문하면<br>좋을까요?';p.innerHTML='접수는 끝났어요.<br>마음에 안 들면 안 하셔도 돼요.';
  var w=el('div','');w.style.cssText='margin-top:22px';var bs='display:block;width:100%;border-radius:14px;padding:17px;text-align:center;font-weight:700;font-size:17px;margin-top:10px;background:#F2F4F6;color:#191F28;border:0;font-family:inherit;cursor:pointer';
@@ -617,10 +620,10 @@ function vtPick(d){var P=new URLSearchParams(location.search);if(!(VT_PICK_ON||P
   var t=setTimeout(fail,8000);
   fetch(VT_URL+'?vt=osave&rid='+encodeURIComponent(window.__rid||'')+'&at='+ms+(P.get('kkd_test')==='1'?'&test=1':'')).then(function(r){return r.json();}).then(function(j){clearTimeout(t);if(done)return;done=true;
    if(!(j&&j.ok&&!j.dry||j&&j.ok&&P.get('kkd_test')==='1')){back();return;}
-   h2.innerHTML='이 시간으로<br>업체를 찾을게요';p.innerHTML='<span style="display:inline-block;background:#F2F4F6;border-radius:20px;padding:9px 16px;font-size:18px;font-weight:700;color:#191F28">'+label+'</span><br><br>업체가 정해지면 문자로 알려 드려요.<br>시간은 업체가 전화로 확정해요.';
+   h2.innerHTML=label+'에<br>방문해요';p.innerHTML='갈 업체가 정해지면<br>바로 알려 드릴게요.';
    if(w.parentNode)w.parentNode.removeChild(w);}).catch(function(){clearTimeout(t);fail();});}
- vtDays(2,4).forEach(function(x){var b=el('button','',vtLabel(x,15));b.style.cssText=bs;b.onclick=function(){send(vtMs(x,15),vtLabel(x,15));};w.appendChild(b);});
- var ob=el('button','','다른 시간 고르기');ob.style.cssText=bs;ob.onclick=function(){var t0=Date.now()+9*3600000,ds=vtDays(8,2).filter(function(x){return Date.UTC(x.y,x.m-1,x.d)-t0<8*86400000;}),sel=el('select'),ts=el('select'),sty='width:100%;padding:15px;border-radius:12px;border:1px solid #E5E8EB;font-size:17px;margin-top:10px;font-family:inherit;background:#fff';
+ LA.slice(0,2).forEach(function(x){var b=el('button','',vtLabel(x,15));b.style.cssText=bs;b.onclick=function(){send(vtMs(x,15),vtLabel(x,15));};w.appendChild(b);});
+ var ob=el('button','','다른 시간 고르기');ob.style.cssText=bs;ob.onclick=function(){var ds=LA,sel=el('select'),ts=el('select'),sty='width:100%;padding:15px;border-radius:12px;border:1px solid #E5E8EB;font-size:17px;margin-top:10px;font-family:inherit;background:#fff';
   ds.forEach(function(x,i){var o2=el('option','',x.m+'월 '+x.d+'일('+x.w+')');o2.value=i;sel.appendChild(o2);});for(var h=9;h<=17;h++){var o3=el('option','',(h<12?'오전 '+h:'오후 '+(h>12?h-12:h))+'시');o3.value=h;if(h===15)o3.selected=true;ts.appendChild(o3);}
   sel.style.cssText=ts.style.cssText=sty;w.innerHTML='';w.appendChild(sel);w.appendChild(ts);var ok=el('button','','이 시간으로 전하기');ok.style.cssText=bs.replace('#F2F4F6','#FF5A1F').replace('#191F28','#fff');ok.onclick=function(){var x=ds[+sel.value],hh=+ts.value;send(vtMs(x,hh),vtLabel(x,hh));};w.appendChild(ok);};
  w.appendChild(ob);d.appendChild(w);setTimeout(function(){if(w.parentNode&&w.style.opacity!=='.5')back();},VT_WIN);}
