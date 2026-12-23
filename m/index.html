@@ -346,7 +346,7 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
     h+='<div class="barl in-up">'+segs.map(function(l,i){return '<span class="'+(i<=n||i===nowIdx?'on':'')+'">'+l+'</span>';}).join('')+'</div></div><div class="sc">';
     if(n){cs.forEach(function(c,i){h+='<div class="card in-up"><div class="lab">'+(i===0?'첫 번째 업체':'두 번째 업체')+'</div>'+company(c,i,ask)+'</div>';});}
     if(n===1&&!closed&&d.slow&&MORE!=='enough'){h+='<div class="card in-up"><div class="lab">두 번째 업체</div>'+(false?'':'<b style="font-size:17px">계속 찾고 있어요</b><div class="mu" style="margin-top:4px">두 곳을 비교하면 가격과 조건을 고르기 쉬워요.<br>보통 하루 정도 더 걸려요</div><a class="more" style="font-size:13px;color:#8B95A1" href="'+self('enough')+'">한 곳이면 충분해요</a>')+'</div>';}
-    if(n&&!noC&&!swC&&!ask){h+='<div class="card in-up"><div class="lab">이렇게 진행하세요</div><div class="tip"><span class="n">1</span><span>업체 전화 받기</span></div><div class="tip"><span class="n">2</span><span>무료 방문 견적 잡기</span></div><div class="tip"><span class="n">3</span><span>견적 보고 편한 곳과 진행</span></div></div>';}
+    if(n&&!noC&&!swC&&!ask){h+='<div class="card in-up"><div class="lab">이렇게 진행하세요</div><div class="tip"><span class="n">1</span><span>업체 전화 받기</span></div><div class="tip"><span class="n">2</span><span>통화로 견적 상담하기</span></div><div class="tip"><span class="n">3</span><span>견적 보고 편한 곳과 진행</span></div></div>';}
     if(!n&&!closed){h+='<div class="card in-up"><div class="tip" style="margin:0"><span class="n">!</span><span>정해지면 알림톡으로 바로 알려드려요</span></div></div>';}
     h+='<div class="card in-up"><div class="lab">진행 기록</div><div class="tl">';
     h+='<div class="st done"><div class="dt">'+CHECK+'</div><div><b>문의 접수</b><div class="s">'+esc(d.created)+'</div></div></div>';

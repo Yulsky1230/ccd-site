@@ -364,7 +364,7 @@ function draw(){root.innerHTML='';var qs=Q.filter(vis),answered=qs.filter(functi
   if(!userAct&&!editing){if(AD.img){var ba=el('div','adba'),im=el('img');im.src='../img/hero/'+AD.img+'.webp';im.alt='';im.width=720;im.height=392;ba.appendChild(im);ba.appendChild(el('span','adtg l',AD.t[0]));ba.appendChild(el('span','adtg r',AD.t[1]));top.appendChild(ba);}
    var ok=el('p','adok');ok.innerHTML=(AD.k?'<b class="adrot">'+(AD.rot?rotPair(ROTI):AD.k)+'</b>'+(/사무실$|0/.test(AD.k)?'':' 지점')+'도 크크디로 찾았어요':'누적 10만 건 · 정기청소 전문 매칭');top.appendChild(ok);if(AD.rot&&!ROTT){ROTT=setInterval(function(){var r=document.querySelector('#kkdrf .adrot');if(!r)return;r.classList.add('out');setTimeout(function(){ROTI++;r.textContent=rotPair(ROTI);r.classList.remove('out');},250);},2200);}}}
  else{top.appendChild(el('p','ey','정기청소 무료 견적 비교'));top.appendChild(el('h3','h',done?'접수됐어요':'우리 사업장에 맞는\n업체 2곳을 찾아드려요'));}
- if(done){var dn=el('div','dn');dn.appendChild(el('p','','방문 견적 받으면 가격이 내려갈 수 있어요'));dn.appendChild(el('p','dn2','업체 번호는 알림톡으로 미리 알려드려요'));top.appendChild(dn);}
+ if(done){var dn=el('div','dn');dn.appendChild(el('p','','업체가 전화하면 견적을 상담해 보세요'));dn.appendChild(el('p','dn2','업체 번호는 알림톡으로 미리 알려드려요'));top.appendChild(dn);}
  var bar=el('div','bar'),bi=el('i');if(!userAct&&!editing&&!done&&AD)bar.style.display='none';bi.style.width=(done?100:Math.max(4,Math.round(answered/qs.length*100)))+'%';bar.appendChild(bi);top.appendChild(bar);
  var rows=ROWS.filter(function(r){return r.ready();});
  if(rows.length){var rw=el('div','rws');rows.forEach(function(r){var on=editing&&r.keys.indexOf(editing)>=0;var w=el('div','rw');w.appendChild(el('span','v',r.text()));
