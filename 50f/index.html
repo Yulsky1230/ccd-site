@@ -89,6 +89,7 @@
 html,body{background:#fff!important}.ccd-top,.ccd-foot{display:none!important}body>div[style*="F2F4F6"]{background:#fff!important}
 #kkdrf{background:#fff;padding:0 24px 80px;min-height:100vh}
 #kkdrf .tn{padding-top:6px;animation:kkdrfUp .3s cubic-bezier(.2,.8,.2,1)}
+#kkdrf .adon .tnbk{display:none}#kkdrf .adtop{margin:10px 0 22px}#kkdrf .adon .tnh{font-size:20px;margin-top:0}#kkdrf .adon .tnh+*:not(.tns),#kkdrf .adon .tns+*{margin-top:12px!important}
 #kkdrf .tnbk{display:block;width:44px;height:48px;margin-left:-14px;font-size:34px;line-height:48px;color:#191F28;text-align:center}
 #kkdrf .tnh{font-size:26px;line-height:1.38;font-weight:700;letter-spacing:-.6px;margin:8px 0 0;white-space:pre-line}
 #kkdrf .tns{word-break:keep-all;font-size:15px;line-height:1.5;color:#6B7684;margin:10px 0 0}
@@ -642,16 +643,21 @@ function frontDone(){try{if(window.__rid&&(a.coAddr||D.consentAt)){var _u='https
  +'<h2 class="fdu" style="font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.5px;margin:0 0 14px;animation-delay:.12s">잘 맞는 업체를<br>찾고 있어요</h2>'
  +'<p class="fdu" style="font-size:16px;line-height:1.6;color:#6B7684;margin:0;animation-delay:.24s">정해지면 업체 정보와 번호를<br>알림톡으로 보내 드려요.</p>';
  root.appendChild(d);try{if(VTF&&typeof a.visit==='number')vtDoneText(d,a.visit);else vtPick(d);}catch(e){}window.scrollTo(0,0);}
+/* 시험(?vtflow=1): 기존 폼(/50) 첫 화면의 광고 문구·전후 사진·업체 이름 줄을 같은 자리(질문 위)에 그대로. 첫 화면에서만 보여요 */
+var FIRSTK=null;function adTop(W){var top=el('div','adtop'),ar=el('div','adrow');ar.appendChild(el('span','adfree','무료 견적 비교'));top.appendChild(ar);top.appendChild(el('h3','h adh',AD.h));
+ if(AD.img){var ba=el('div','adba'),im=el('img');im.src='../img/hero/'+AD.img+'.webp';im.alt='';im.width=720;im.height=392;ba.appendChild(im);ba.appendChild(el('span','adtg l',AD.t[0]));ba.appendChild(el('span','adtg r',AD.t[1]));top.appendChild(ba);}
+ var ok=el('p','adok');ok.innerHTML=(AD.k?'<b class="adrot">'+(AD.rot?rotPair(ROTI):AD.k)+'</b>'+(/사무실$|0/.test(AD.k)?'':' 지점')+'도 크크디로 찾았어요':'누적 10만 건 · 정기청소 전문 매칭');top.appendChild(ok);W.appendChild(top);
+ if(AD.rot&&!ROTT)ROTT=setInterval(function(){var r=document.querySelector('#kkdrf .adrot');if(!r)return;r.classList.add('out');setTimeout(function(){ROTI++;r.textContent=rotPair(ROTI);r.classList.remove('out');},250);},2200);}
 function draw(){if(SH){if(!vis(SH.q))sheetNext();else renderSheet();return;}root.innerHTML='';[].forEach.call(document.querySelectorAll('.tnbar'),function(x){x.parentNode.removeChild(x);});if(done)return;var cur=curQ();if(!cur)return;
  var W=el('div','tn');var qs=Q.filter(vis),has0=qs.some(function(q){return q!==cur&&has(q.k)&&qs.indexOf(q)<qs.indexOf(cur);});
- var bk=btnEl('tnbk','‹');bk.setAttribute('aria-label','뒤로');bk.style.visibility=(has0||editing)?'visible':'hidden';bk.onclick=goBack;W.appendChild(bk);
+ var bk=btnEl('tnbk','‹');bk.setAttribute('aria-label','뒤로');bk.style.visibility=(has0||editing)?'visible':'hidden';bk.onclick=goBack;W.appendChild(bk);if(FIRSTK===null)FIRSTK=cur.k;var adOn=VTF&&AD&&!editing&&cur.k===FIRSTK;if(adOn){W.className+=' adon';adTop(W);}
  if(!(a.addrMode&&cur.k==='biz')){var rw=el('div','tnrows');buildChips(rw,cur.k);
   if(cur.k==='contact'&&!window.__chipOpen){var ts=[];ROWS.forEach(function(r){if(['biz','area','freq'].indexOf(r.edit)>=0&&r.ready()){var t0=chipTxt(r);if(t0)ts.push(t0);}});rw.innerHTML='';var sb=btnEl('dch');sb.textContent=ts.join(' · ');sb.style.maxWidth='100%';sb.onclick=function(){window.__chipOpen=true;draw();};rw.appendChild(sb);rw.style.display='flex';}
   W.appendChild(rw);}
  W.appendChild(el('h1','tnh',F(cur.t)));var hh=F(cur.h);if(hh)W.appendChild(el('p','tns',hh));
  cur.ui(W,cur);
  W.querySelectorAll('.grid').forEach(function(g){var n=g.children.length;if(n>5&&!g.classList.contains('g2'))g.classList.add(n<=14?'t2':'t3');});
- if(cur.k==='ind')W.appendChild(el('p','tnn','무료 · 계약 의무 없음 · 1분이면 끝나요'));
+ if(cur.k==='ind'||adOn)W.appendChild(el('p','tnn','무료 · 계약 의무 없음 · 1분이면 끝나요'));
  root.appendChild(W);userAct=true;reach(STAGE[cur.k]);if(STAGE[cur.k]==='contact')reach('consent');window.scrollTo(0,0);}
 if(params.get('vtdemo')==='1'){frontDone();return;}
 reach('form');if(AD&&AD.ind){reach('type');var _n=Q.filter(vis).filter(function(x){return !has(x.k);})[0];if(!_n||STAGE[_n.k]!=='type')complete('type');}draw();
