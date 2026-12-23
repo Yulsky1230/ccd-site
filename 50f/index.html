@@ -611,7 +611,7 @@ function vtLabel(x,h){return x.m+'월 '+x.d+'일('+x.w+') '+(h<12?'오전 '+h:'�
 function vtMs(x,h){return Date.UTC(x.y,x.m-1,x.d,h-9,0,0);}
 function vtPick(d){var P=new URLSearchParams(location.search);if(!(VT_PICK_ON||P.get('vtpick')==='1'))return;if(!window.__rid&&P.get('kkd_test')!=='1')return;var LA=vtAllowed();if(!LA.length)return;
  var h2=d.querySelector('h2'),p=d.querySelector('p.fdu:last-of-type');if(!h2||!p)return;var o={h:h2.innerHTML,p:p.innerHTML};
- h2.innerHTML='언제 방문하면<br>좋을까요?';p.innerHTML='접수는 끝났어요.<br>마음에 안 들면 안 하셔도 돼요.';
+ h2.innerHTML='언제가<br>편하세요?';p.innerHTML='업체가 잠깐 들러<br>무료로 봐 드려요.';
  var w=el('div','');w.style.cssText='margin-top:22px';var bs='display:block;width:100%;border-radius:14px;padding:17px;text-align:center;font-weight:700;font-size:17px;margin-top:10px;background:#F2F4F6;color:#191F28;border:0;font-family:inherit;cursor:pointer';
  function back(){if(w.parentNode)w.parentNode.removeChild(w);h2.innerHTML=o.h;p.innerHTML=o.p;}
  function send(ms,label){w.style.opacity='.5';var done=false;function fail(){if(done)return;done=true;back();}
