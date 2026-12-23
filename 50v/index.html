@@ -245,7 +245,7 @@ var Q=[
  {k:'days',t:'어느 요일에 청소할까요?',c:function(){return false;}/* 12/22: 접수 뒤(/vt3 완료 화면)에서 선택으로 물어요. 기본은 '요일 협의 가능'. 앞부분 버전(FRONT)은 /50과 같게 접수 전에 물어요 */,ui:daysStepUI},
  {k:'scope',t:'어디까지 청소할까요?',h:'더 필요한 곳만 눌러 주세요.',ui:scopeUI},
  {k:'extra',t:'더 알려줄 게 있나요?',h:'없으면 그냥 다음을 눌러주세요.',c:function(){return false;}/* 12/22: 접수 뒤 완료 화면의 선택 항목으로 옮김. 앞부분 버전(FRONT)은 청소 범위 화면의 작은 링크 '더 알려 줄 게 있어요'(moreSheetF)로 접수 때 함께 넘겨요 */,ui:extraUI},
- {k:'visit',c:function(){return !FRONT||VTV;},t:VTV?(AGAIN?'방문 견적,\n언제가 편하세요?':'무료 방문 견적,\n언제가 편하세요?'):'정확한 가격은\n직접 봐야 알 수 있어요',h:VTV?'업체가 직접 보면 가격이 더 내려갈 수 있어요.':'업체가 잠깐 들러 무료로 봐 드려요. 언제가 편하세요?',ui:visitUI},
+ {k:'visit',c:function(){return !FRONT||(VTV&&(AGAIN||vtElig()));},t:VTV?(AGAIN?'방문 견적,\n언제가 편하세요?':'무료 방문 견적,\n언제가 편하세요?'):'정확한 가격은\n직접 봐야 알 수 있어요',h:VTV?'업체가 직접 보면 가격이 더 내려갈 수 있어요.':'업체가 잠깐 들러 무료로 봐 드려요. 언제가 편하세요?',ui:visitUI},
  {k:'price',t:'',h:'',ui:function(){},c:function(){return !!window.__PRICE_SCREEN&&a.visit==='later';}}, /* 자리만: '나중에 정할게요' 뒤 예상 금액 화면을 나중에 여기 끼워요(window.__PRICE_SCREEN=true 로 켬, 지금은 꺼짐) */
  {k:'contact',t:VTV?'번호를 적어 주세요':'번호만 적으면 끝나요',h:function(){return VTV?'인증하면 접수되고, 방문 시간만 고르면 끝나요.':FRONT?'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.':typeof a.visit==='number'?fmtT(a.visit)+'에 갈 업체를 찾아서 알림톡으로 알려 드릴게요.':'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.';},ui:contactUI /* 이전 문구(되돌리기용): '업체 2곳이 연락드려요. 광고 문자는 없어요.' */}
 ];
@@ -484,9 +484,10 @@ var VWK=['일','월','화','수','목','금','토'],VHOL='2026-12-25,2027-01-01,
 function vk(ms){var d=new Date(ms+9*3600000);return{y:d.getUTCFullYear(),mo:d.getUTCMonth(),d:d.getUTCDate(),wd:d.getUTCDay(),h:d.getUTCHours()};}
 function vms(y,mo,d,h){return Date.UTC(y,mo,d,h-9,0);}
 function fmtT(ms){var k=vk(ms),h=k.h%12===0?12:k.h%12;return k.d+'일('+VWK[k.wd]+') '+(k.h<12?'오전 ':'오후 ')+h+'시';}
-/* 전날이 주말·공휴일이면(월요일 등) 저녁에 연락을 챙길 사람이 정해질 때까지 안 받아요. 열기: VT_MON=true + 서버 속성 KKD_VT_MON=Y (12/23) */
-var VT_MON=false;function vtEveOff(k){if(VT_MON||!VTV)return false;var p=vk(vms(k.y,k.mo,k.d-1,12));return p.wd===0||p.wd===6||VHOL.indexOf(p.y+'-'+('0'+(p.mo+1)).slice(-2)+'-'+('0'+p.d).slice(-2))>=0;}
-function visitOpts(n){var t=vk(Date.now()),fd=2+(t.h>=18?1:0),out=[],i=0;while(out.length<n&&i<40){var ms=vms(t.y,t.mo,t.d+fd+i,15),k=vk(ms),ds=k.y+'-'+('0'+(k.mo+1)).slice(-2)+'-'+('0'+k.d).slice(-2);if(k.wd!==0&&k.wd!==6&&VHOL.indexOf(ds)<0&&!vtEveOff(k))out.push(ms);i++;}return out;}
+/* 방문 시간은 서울·경기·인천의 음식점·카페 아닌 고객만 골라요(SKY 12/23 23:38, 서버 kkdVtElig_와 같은 기준) */
+function vtElig(){return ['서울','경기','인천'].indexOf(a.pv)>=0&&['음식점','카페'].indexOf(a.ind)<0;}
+/* 월~토(SKY 12/23 23:35). 일요일과 공휴일 당일만 빼요 */
+function visitOpts(n){var t=vk(Date.now()),fd=2+(t.h>=18?1:0),out=[],i=0;while(out.length<n&&i<40){var ms=vms(t.y,t.mo,t.d+fd+i,15),k=vk(ms),ds=k.y+'-'+('0'+(k.mo+1)).slice(-2)+'-'+('0'+k.d).slice(-2);if(k.wd!==0&&VHOL.indexOf(ds)<0)out.push(ms);i++;}return out;}
 function wheelSheet(q,days,cb){var HS=[10,11,12,13,14,15,16,17,18],ix=0,ih=5,IH=44;var ov=el('div','tnov');var bd=el('div','tnbd');ov.appendChild(bd);var sh=el('div','tnsh');
  function close(){if(ov.parentNode)ov.parentNode.removeChild(ov);}bd.onclick=close;
  sh.appendChild(el('h2','tnsht','언제가 편하세요?'));var w=el('div','wh'),band=el('div','whb');w.appendChild(band);sh.appendChild(w);
@@ -659,16 +660,17 @@ function vtDoneText(d,ms){var h2=d.querySelector('h2'),p=d.querySelector('p.fdu:
  h2.innerHTML=hh(k)+'에<br>첫 번째 업체가 가요';h2.insertAdjacentHTML('beforebegin','<p class="fdu" style="display:inline-block;margin:0 0 12px;padding:7px 14px;border-radius:99px;background:#F2F4F6;font-size:15px;font-weight:600;color:#4E5968;animation-delay:.06s">'+(k.mo+1)+'월 '+k.d+'일('+VWK[k.wd]+')</p>');p.innerHTML='두 번째 업체는 '+hh(k2)+'로 잡아 둘게요.';var hr=VTF?'/m/next2/?t=test'+Date.now()+'&s=vtwait&at='+ms:window.__vk?'/m/next2/?k='+encodeURIComponent(window.__vk):'';function add(){var go=el('a','btn','내 방문 일정 보기');go.href=hr;go.style.cssText='display:flex;align-items:center;justify-content:center;margin-top:28px;text-decoration:none';d.appendChild(go);}if(hr)add();else window.__vkOn=function(){hr='/m/next2/?k='+encodeURIComponent(window.__vk);add();};
  if(VTF&&!LATE)vtPanel(d,ms);}
 /* 접수 직후 주소·동·방문 시간·동의 시각을 서버에 저장. 접수 줄이 아직 없거나 통신이 끊기면 3초 간격으로 다시. 시간까지 저장됐을 때만 ok, 아니면 no(지금 흐름 그대로) */
-function vtSave(ok,no){var at=VTR&&typeof a.visit==='number'?a.visit:0,n=0,E=encodeURIComponent,q=AGAIN?'?vt=oagain&k='+E(params.get('k')||'')+'&at='+at+(LATE?'&addr='+E(a.coAddr||''):''):'?vt=osave&rid='+E(window.__rid||'')+'&addr='+E(a.coAddr||'')+'&dg='+E(a.dg||a.dong||'')+'&cat='+E(D.consentAt||'')+(at?'&at='+at:'');if(IS_TEST)q+='&test=1';
+function vtLb(ms){var k=vk(ms);return (k.mo+1)+'월 '+k.d+'일('+VWK[k.wd]+') '+(k.h<12?'오전 ':'오후 ')+(k.h%12||12)+'시';}/* 화면에 보인 글자도 같이 보내 서버가 저장할 시각과 견줘요 */
+function vtSave(ok,no){var at=VTR&&typeof a.visit==='number'?a.visit:0,n=0,E=encodeURIComponent,q=AGAIN?'?vt=oagain&k='+E(params.get('k')||'')+'&at='+at+(LATE?'&addr='+E(a.coAddr||''):''):'?vt=osave&rid='+E(window.__rid||'')+'&addr='+E(a.coAddr||'')+'&dg='+E(a.dg||a.dong||'')+'&cat='+E(D.consentAt||'')+(at?'&at='+at:'');if(at)q+='&lb='+E(vtLb(at));if(IS_TEST)q+='&test=1';
  /* 접수 줄이 늦게 생기면(1~4분) 서버가 시간을 맡아 둠. 줄이 생기면 일정 주소를 받아 버튼을 붙여요 */
  function late(){var m=0;(function w(){if(++m>20)return;setTimeout(function(){fetch(VT_URL+q).then(function(r){return r.json();}).then(function(j){if(j&&j.k){window.__vk=j.k;if(window.__vkOn)window.__vkOn();window.__vkOn=null;}else w();}).catch(w);},15000);})();}
- function again(){if(++n<6)setTimeout(go,3000);else no();}
- function go(){fetch(VT_URL+q,{keepalive:true}).then(function(r){return r.json();}).then(function(j){if(at&&j&&j.ok&&Number(j.at)===at){window.__vk=j.k||'';ok();if(j.wait)late();}else if(j&&(j.error==='used'||j.error==='past')){no(j.error);}else if(j&&(j.error==='not_found'||j.error==='busy'))again();else no();}).catch(again);}
+ function again(){if(++n<6)setTimeout(go,3000);else no('net');}
+ function go(){fetch(VT_URL+q,{keepalive:true}).then(function(r){return r.json();}).then(function(j){if(at&&j&&j.ok&&Number(j.at)===at){window.__vk=j.k||'';ok();if(j.wait)late();}else if(j&&(j.error==='used'||j.error==='past')){no(j.error);}else if(j&&(j.error==='not_found'||j.error==='busy'))again();else no(j&&j.error);}).catch(again);}
  go();}
 /* 번호 인증이 끝나면 문의는 이미 접수됨(업체를 못 만나고 사라지지 않게). 서버는 10분 동안 방문 시간을 기다리고, 안 고르면 지금 방식대로 진행해요. 같은 접수 번호에 시간만 더하니 두 번 접수되지 않아요 */
 var VTP='kkd_vt_pend';
 function vtHold(){a.contact=1;try{sessionStorage.setItem(VTP,JSON.stringify({t:Date.now(),rid:window.__rid||'',c:D.consentAt||'',a:a}));}catch(e){}
- if(VTR&&window.__rid){var n=0,E=encodeURIComponent,u='?vt=osave&hold=1&rid='+E(window.__rid)+'&addr='+E(a.coAddr||'')+'&dg='+E(a.dg||a.dong||'')+'&cat='+E(D.consentAt||'')+(IS_TEST?'&test=1':'');(function go(){fetch(VT_URL+u,{keepalive:true}).then(function(r){return r.json();}).then(function(j){if(j&&(j.error==='not_found'||j.error==='busy')&&++n<6)setTimeout(go,3000);}).catch(function(){if(++n<6)setTimeout(go,3000);});})();}
+ if(VTR&&window.__rid&&vtElig()){var n=0,E=encodeURIComponent,u='?vt=osave&hold=1&rid='+E(window.__rid)+'&addr='+E(a.coAddr||'')+'&dg='+E(a.dg||a.dong||'')+'&cat='+E(D.consentAt||'')+(IS_TEST?'&test=1':'');(function go(){fetch(VT_URL+u,{keepalive:true}).then(function(r){return r.json();}).then(function(j){if(j&&(j.error==='not_found'||j.error==='busy')&&++n<6)setTimeout(go,3000);}).catch(function(){if(++n<6)setTimeout(go,3000);});})();}
  draw();}
 function vtBack(){if(!VTV||AGAIN)return;try{var p=JSON.parse(sessionStorage.getItem(VTP)||'null');if(!p||Date.now()-p.t>72e5)return;Object.keys(p.a).forEach(function(k){a[k]=p.a[k];});delete a.visit;window.__rid=p.rid;D.consentAt=p.c;}catch(e){}}/* 시간 고르기 전에 화면이 새로 열려도 이어서 */
 function frontDone(){try{sessionStorage.removeItem(VTP);}catch(e){}root.innerHTML='';[].forEach.call(document.querySelectorAll('.tnbar'),function(x){x.parentNode.removeChild(x);});
@@ -681,8 +683,11 @@ function frontDone(){try{sessionStorage.removeItem(VTP);}catch(e){}root.innerHTM
  root.appendChild(d);window.scrollTo(0,0);
  if(LATE)d.querySelector('p.fdu').textContent='방문 시간을 정했어요';if(VTF){if(typeof a.visit==='number')vtDoneText(d,a.visit);return;}
  var tx=d.querySelector('p.fdu:last-of-type');if(VTR)tx.style.visibility='hidden';
- if(AGAIN&&params.get('mv')==='1'){d.querySelector('p.fdu').textContent='방문 날을 바꿨어요';}if(AGAIN||window.__rid)vtSave(function(){tx.style.visibility='';vtDoneText(d,a.visit);},function(er){tx.style.visibility='';if(!AGAIN)return;if(er==='used'||er==='past'){d.querySelector('p.fdu').textContent='';d.querySelector('h2').innerHTML=er==='used'?'이미 바꾸셨어요':'방문 시간이 지났어요';tx.innerHTML='궁금한 점이 있으면 편하게 물어보세요.';var kb=el('a','btn','크크디에 물어보기');kb.href='https://pf.kakao.com/_bxdDCn';kb.style.cssText='display:flex;align-items:center;justify-content:center;margin-top:28px;text-decoration:none';d.appendChild(kb);return;}
-  d.querySelector('p.fdu').textContent='';d.querySelector('h2').innerHTML='저장하지 못했어요';tx.innerHTML='한 번만 다시 눌러 주세요.';var b=btnEl('btn','다시 누르기');b.onclick=function(){frontDone();};b.style.marginTop='22px';d.appendChild(b);});
+ if(AGAIN&&params.get('mv')==='1'){d.querySelector('p.fdu').textContent='방문 날을 바꿨어요';}
+ /* 시간을 골랐으면 저장이 확인된 뒤에만 완료 화면. 실패하면 완료 대신 다시 누르기(SKY 12/23 23:32) */
+ if(AGAIN||window.__rid){var lb=d.querySelector('p.fdu'),h2=d.querySelector('h2'),pick=typeof a.visit==='number',lt=lb.textContent,ht=h2.innerHTML;if(pick){lb.textContent='';h2.innerHTML='방문 시간을<br>저장하고 있어요';}
+ vtSave(function(){lb.textContent=lt;tx.style.visibility='';vtDoneText(d,a.visit);},function(er){tx.style.visibility='';lb.textContent=lt;h2.innerHTML=ht;if(!AGAIN&&!pick)return;lb.textContent='';if(er==='used'||er==='past'){h2.innerHTML=er==='used'?(LATE?'이미 정하셨어요':'이미 바꾸셨어요'):'방문 시간이 지났어요';tx.innerHTML='궁금한 점이 있으면 편하게 물어보세요.';var kb=el('a','btn','크크디에 물어보기');kb.href='https://pf.kakao.com/_bxdDCn';kb.style.cssText='display:flex;align-items:center;justify-content:center;margin-top:28px;text-decoration:none';d.appendChild(kb);return;}
+  var bt=er==='bad_time';h2.innerHTML=bt?'이 시간은<br>고를 수 없어요':'저장하지 못했어요';tx.innerHTML=bt?'다른 시간을 골라 주세요.':'한 번만 다시 눌러 주세요.';var b=btnEl('btn',bt?'다른 시간 고르기':'다시 누르기');b.onclick=function(){if(bt){delete a.visit;done=false;draw();}else frontDone();};b.style.marginTop='22px';d.appendChild(b);});}
  else tx.style.visibility='';}
 /* 기존 폼(/50) 첫 화면의 광고 문구·전후 사진·업체 이름 줄을 같은 자리(질문 위)에. 첫 화면에서만 (SKY OK 12/23) */
 var FIRSTK=null;function adTop(W){var top=el('div','adtop'),ar=el('div','adrow');ar.appendChild(el('span','adfree','무료 견적 비교'));top.appendChild(ar);top.appendChild(el('h3','h adh',AD.h));
