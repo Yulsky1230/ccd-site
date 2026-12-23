@@ -229,7 +229,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(k==='called1'){d.companies[0].st='ok';}
     if(k==='qt1'){d.companies[0].st='ok';d.companies[0].qt=true;}
     if(k==='qt2'){d.companies.forEach(function(c){c.st='ok';c.qt=true;});}
-    if(/^vt/.test(k)){var past=/past/.test(k0);d.vt='12월 29일(화) 오후 3시';d.vtMs=Date.now()+(past?-3:120)*36e5;d.form=d.form.concat([['방문 견적',d.vt]]);d.created='12월 23일 오후 12:10';if(/^vtwait|^vtredo/.test(k))d.companies=[];if(/^vtredo/.test(k))d.redo=true;else if(/^vt1/.test(k))d.companies=d.all.slice(0,1);d.companies.forEach(function(c,i){c.vt=i?'12월 29일(화) 오후 4시':d.vt;c.at='12월 29일 오후 3:00';});}
+    if(/^vt/.test(k)){var past=/past/.test(k0);d.vt='12월 29일(화) 오후 3시';d.vtMs=Date.now()+(past?-3:120)*36e5;d.form=d.form.concat([['방문 견적',d.vt]]);d.created='12월 23일 오후 12:10';if(/^vtwait|^vtkeep/.test(k))d.companies=[];if(/^vtkeep/.test(k))d.vtKeep=true;else if(/^vt1/.test(k))d.companies=d.all.slice(0,1);d.companies.forEach(function(c,i){c.vt=i?'12월 29일(화) 오후 4시':d.vt;c.at='12월 29일 오후 3:00';});}
     if(k==='mixed'){d.companies[0].st='ok';}
     if(k==='okboth'){d.companies[0].st='ok';d.companies[1].st='ok';}
     if(k==='oneok'){d.companies=d.all.slice(0,1);d.companies[0].st='ok';}
@@ -286,22 +286,6 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   var VTW=['일','월','화','수','목','금','토'];
   function vtDays(n,from){var o=[],d=new Date(Date.now()+9*36e5);d.setUTCHours(0,0,0,0);d=new Date(d.getTime()+from*864e5);var H={'2026-12-25':1,'2027-01-01':1};while(o.length<n){var w=d.getUTCDay(),k=d.toISOString().slice(0,10);if(w>0&&w<6&&!H[k])o.push({y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),w:VTW[w]});d=new Date(d.getTime()+864e5);}return o;}
   function vtLab(x,h){return x.m+'월 '+x.d+'일('+x.w+') '+(h<12?'오전 '+h:'오후 '+(h>12?h-12:h))+'시';}
-  function renderRedo(d){
-    [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
-    app.innerHTML='<div class="nh"><div class="eb in-up">'+esc(d.name)+' 고객님 · '+esc(d.industry)+' 정기청소</div><div class="pop warn"><svg viewBox="0 0 44 44" style="stroke-dasharray:none;stroke-dashoffset:0;animation:none"><path d="M22 12v16M22 35v.5" style="stroke-width:6"/></svg></div><h1 class="in-up">편한 시간을<br>다시 골라 주세요</h1><div class="sb in-up">방문할 업체를 아직 못 찾아서 죄송해요</div></div>';
-    stagger();
-    var ds=vtDays(2,4),bs=ds.map(function(x,i){return '<button type="button" class="btn sub" data-rd="'+i+'">'+vtLab(x,15)+'</button>';}).join('')+'<button type="button" class="btn sub" data-rd="other">다른 시간 고르기</button>';
-    bottom(bs);
-    function done(label,ms){[].forEach.call(document.querySelectorAll('.bt,.dim,.sheet'),function(x){x.remove();});
-      app.innerHTML='<div class="cen"><div class="pop"><svg viewBox="0 0 44 44"><path d="M10 23l8 8 16-17"/></svg></div><h1 class="in-up">'+esc(label)+'로<br>업체를 다시 찾을게요</h1><p class="in-up">정해지면 바로 문자로 알려 드릴게요</p></div>';stagger();
-      if(!V&&!DEM)fetch(VT_URL+'?vt=oredo&t='+encodeURIComponent(t)+'&at='+ms).catch(function(){toast('저장이 안 됐어요. 잠시 후 다시 눌러 주세요');});}
-    document.querySelector('.bt').addEventListener('click',function(ev){var b=ev.target.closest('[data-rd]');if(!b)return;var w=b.getAttribute('data-rd');
-      if(w!=='other'){var x=ds[+w];done(vtLab(x,15),Date.UTC(x.y,x.m-1,x.d,6,0,0));return;}
-      var dm=document.createElement('div');dm.className='dim';var sh=document.createElement('div');sh.className='sheet';var dd=vtDays(10,3);
-      sh.innerHTML='<h2 style="margin-bottom:14px">언제가 편하세요?</h2><select id="rdd" style="width:100%;padding:15px;border-radius:12px;border:1px solid #E5E8EB;font-size:17px;margin-bottom:10px">'+dd.map(function(x,i){return '<option value="'+i+'">'+x.m+'월 '+x.d+'일('+x.w+')</option>';}).join('')+'</select><select id="rdh" style="width:100%;padding:15px;border-radius:12px;border:1px solid #E5E8EB;font-size:17px;margin-bottom:14px">'+[9,10,11,12,13,14,15,16,17].map(function(h){return '<option value="'+h+'"'+(h===15?' selected':'')+'>'+(h<12?'오전 '+h:'오후 '+(h>12?h-12:h))+'시</option>';}).join('')+'</select><button type="button" class="btn" id="rdok">이 시간으로 할게요</button>';
-      document.body.appendChild(dm);document.body.appendChild(sh);dm.onclick=function(){dm.remove();sh.remove();};
-      sh.querySelector('#rdok').onclick=function(){var x=dd[+sh.querySelector('#rdd').value],h=+sh.querySelector('#rdh').value;dm.remove();sh.remove();done(vtLab(x,h),Date.UTC(x.y,x.m-1,x.d,h-9,0,0));};});
-  }
   function act(x,list){
     if(!D)return;var d=JSON.parse(JSON.stringify(D)),sent=[];
     list.forEach(function(c){var co=d.companies[c];if(!co)return;
@@ -354,12 +338,12 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     var all=(d.companies||[]).slice(0,2), pk=pkOpen(d.pick)?null:d.pick, eb=[String(d.region||'').split(' ').slice(-1)[0],d.industry,sizeOf(d)].filter(Boolean).join(' ')+' 정기청소';
     if(pk&&pk.choice){
       var nm=pk.name||(all[pk.c]&&all[pk.c].name)||'업체', h, p;
-      if(pk.choice==='picked'){h=esc(nm)+gwa(nm)+'<br>하기로 하셨군요';p='알려 주셔서 고마워요.';}
+      if(pk.choice==='picked'){h=d.vt?esc(nm)+' 업체와<br>하기로 하셨군요':esc(nm)+gwa(nm)+'<br>하기로 하셨군요';p='알려 주셔서 고마워요.';}
       else if(pk.choice==='deciding'){h='천천히 정하세요';p='알려 주셔서 고마워요.<br>일주일 뒤에 한 번만 더 여쭤볼게요.';}
       else{h='알려 주셔서 고마워요';p='더 좋은 업체를 찾는 데 쓸게요.<br>이 화면은 닫으셔도 돼요';}
       // 10분 안에는 '잘못 눌렀어요'로 다시 고를 수 있어요 (업체 알림은 10분 뒤에 가요, SKY 12/20)
       var at=Date.parse(pk.at||''), fresh=!V&&(isNaN(at)||Date.now()-at<9.5*60000);
-      app.innerHTML='<div class="pkd">'+(pk.choice==='picked'?'<img class="in-up" src="'+(location.protocol==='file:'?'u1F389.svg':'/m/u1F389.svg')+'" alt="">':'')+'<h1 class="in-up">'+h+'</h1><p class="in-up">'+p+'</p>'+(fresh?'<button type="button" class="pkn in-up" data-undo="1" style="margin-top:28px">잘못 눌렀어요</button>':'')+(pk.choice==='neither'?'<a class="done-link in-up" href="/50/">다시 신청하기</a>':'')+(pk.choice==='picked'&&all[pk.c]&&all[pk.c].rv?'<div class="rvq in-up"><div style="font-weight:700;color:#4E5968">'+(all[pk.c].rv==='good'?'소중한 후기 감사합니다':'말씀 감사합니다. 업체에 전달드릴게요')+'</div></div>':'')+(pk.choice==='picked'&&all[pk.c]&&!all[pk.c].rv?'<div class="rvq in-up">'+esc(short(nm))+' 상담은 어떠셨나요?<div class="rr"><a href="#" data-rv="good">좋았어요</a><a href="#" data-rv="bad">아쉬웠어요</a></div></div>':'')+'</div>';
+      app.innerHTML='<div class="pkd">'+(pk.choice==='picked'?'<img class="in-up" src="'+(location.protocol==='file:'?'u1F389.svg':'/m/u1F389.svg')+'" alt="">':'')+'<h1 class="in-up">'+h+'</h1><p class="in-up">'+p+'</p>'+(fresh?'<button type="button" class="pkn in-up" data-undo="1" style="margin-top:28px">잘못 눌렀어요</button>':'')+(pk.choice==='neither'?'<a class="done-link in-up" href="/50/">다시 신청하기</a>':'')+(!d.vt&&pk.choice==='picked'&&all[pk.c]&&all[pk.c].rv?'<div class="rvq in-up"><div style="font-weight:700;color:#4E5968">'+(all[pk.c].rv==='good'?'소중한 후기 감사합니다':'말씀 감사합니다. 업체에 전달드릴게요')+'</div></div>':'')+(!d.vt&&pk.choice==='picked'&&all[pk.c]&&!all[pk.c].rv?'<div class="rvq in-up">'+esc(short(nm))+' 상담은 어떠셨나요?<div class="rr"><a href="#" data-rv="good">좋았어요</a><a href="#" data-rv="bad">아쉬웠어요</a></div></div>':'')+'</div>';
       stagger();try{window.scrollTo(0,0);}catch(x){}if(pk.choice!=='neither')bottom('<button type="button" class="btn" data-fin="1">완료</button>');return;
     }
     // [아직 연락 없어요]를 누른 업체는 목록에서 빼요(모두 그렇다면 다 보여요) — 데이터 분석 3번
@@ -373,7 +357,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   document.addEventListener('click',function(e){
     if(e.target.closest&&e.target.closest('[data-fin]')){JUST=false;[].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});if(D)render(D);try{window.scrollTo(0,0);}catch(x){}return;}
     if(e.target.closest&&e.target.closest('[data-reask]')){e.preventDefault();if(D){var w2=JSON.parse(JSON.stringify(D));delete w2.pick;D=w2;SIG=strip(w2);renderPick(w2);try{window.scrollTo(0,0);}catch(x){}}return;}
-    var un=e.target.closest&&e.target.closest('[data-undo]');if(un&&D&&D.pick){e.preventDefault();JUST=false;if(DEM)try{sessionStorage.removeItem('kkd_dp_'+t);}catch(x){}var w=JSON.parse(JSON.stringify(D));delete w.pick;D=w;SIG=strip(w);renderPick(w);if(!V&&!DEM){try{localStorage.setItem(CK,SIG);}catch(x){}fetch(SB+'/rest/v1/rpc/kkd_customer_pick_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_choice:'deciding',p_idx:null})}).catch(function(){});}try{window.scrollTo(0,0);}catch(x){}return;}
+    var un=e.target.closest&&e.target.closest('[data-undo]');if(un&&D&&D.pick){e.preventDefault();JUST=false;if(DEM)try{sessionStorage.removeItem('kkd_dp_'+t);}catch(x){}var w=JSON.parse(JSON.stringify(D));delete w.pick;D=w;SIG=strip(w);renderPick(w);if(!V&&!DEM){try{localStorage.setItem(CK,SIG);}catch(x){}(w.vt?vtReact('pick','deciding',null):fetch(SB+'/rest/v1/rpc/kkd_customer_pick_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_choice:'deciding',p_idx:null})})).catch(function(){});}try{window.scrollTo(0,0);}catch(x){}return;}
     var el=e.target.closest&&e.target.closest('[data-pick]');if(!el||!D||(D.pick&&!pkOpen(D.pick)))return;
     var ch=el.getAttribute('data-pick'),c=ch==='picked'?+el.getAttribute('data-c'):null,cs=D.companies||[];
     var d=JSON.parse(JSON.stringify(D));d.pick={choice:ch,c:c,name:c!=null&&cs[c]?cs[c].name:'',at:new Date().toISOString()};D=d;SIG=strip(d);JUST=true;if(DEM)try{sessionStorage.setItem('kkd_dp_'+t,JSON.stringify(d.pick));}catch(x){}renderPick(d);
@@ -441,7 +425,6 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     // 한 번 누른 뒤 새로고침해도 다시 눌리지 않게 주소에서 버튼 값 지우기
     if(a&&history.replaceState)history.replaceState(null,'',self());
     if(D===d)D=JSON.parse(JSON.stringify(d)),delete D.acted;
-    if(d.vt&&d.redo&&!(d.companies||[]).length){renderRedo(d);return;}
     var pk0=d.pick&&!pkOpen(d.pick)?d.pick:null;
     if(pk0&&!JUST&&n&&!closed){if(pk0.choice==='neither'){renderPick(d);return;}pickMain(d,pk0,cs);return;}
     if(P==='nps'){renderNps(d);return;}
@@ -496,7 +479,8 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(pend0&&allQt&&!closed){head='천천히 정하세요';sub='정하시면 아래에서 알려 주세요';}
     var VTM=!!d.vt, vtPast=VTM&&d.vtMs&&Date.now()>=d.vtMs;
     if(VTM&&!closed&&!ask&&!noC&&!swC&&!pend0&&!(n&&cs.every(function(c){return c.qt;}))){
-      if(n===0){head='방문할 업체를<br>찾고 있어요';sub=esc(d.vt)+'에 방문해요';}
+      if(n===0&&d.vtKeep){head='방문할 업체를<br>계속 찾고 있어요';sub='정해지면 바로 알려 드릴게요';}
+      else if(n===0){head='방문할 업체를<br>찾고 있어요';sub=esc(d.vt)+'에 방문해요';}
       else if(!vtPast){head=n===1?esc(cs[0].name)+' 업체가<br>방문해요':'업체 2곳이<br>방문해요';sub=esc(d.vt)+(n>=2&&cs[1].vt?' · '+esc(String(cs[1].vt).replace(/^.*\) /,'')):'');}
       else{head='방문 견적을<br>받아 보세요';sub='';}
     }
