@@ -349,7 +349,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function vtWho(d,f){return (d.companies||[]).slice(0,2).map(f);}
   function vtRel(d){return d.vtMs&&new Date(d.vtMs+324e5).toISOString().slice(0,10)===new Date(Date.now()+324e5).toISOString().slice(0,10)?'오늘':'내일';}
   function renderVtHard(d){
-    if(REAL&&d.vtMs&&Date.now()>d.vtMs+36e5){doneUI('방문 시간이 지났어요','이 화면은 닫으셔도 돼요');return;}
+    if(REAL&&(d.past||d.vtMs&&Date.now()>d.vtMs)){doneUI('방문 시간이 지났어요','이 화면은 닫으셔도 돼요');return;}
     [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
     app.innerHTML='<div class="nh"><div class="eb in-up">'+esc(d.name)+' 고객님 · '+esc(d.industry)+' 정기청소</div><h1 class="in-up" style="margin-top:14px">'+vtRel(d)+' 방문 견적을<br>취소하시겠어요?</h1><div class="sb in-up">'+vtWho(d,function(c){return esc(short(c.name))+' 업체';}).join('와 ')+'가<br>고객님을 위해 '+vtRel(d)+' 시간을 비워 뒀어요.<div style="margin-top:12px">견적만 보고 안 하셔도 괜찮아요.</div></div></div>';
     stagger();bottom('<button type="button" class="btn" data-act="vtstay">그대로 받을게요</button><button type="button" class="btn sub" style="background:#E5E8EB" data-act="vthard">취소할게요</button>');
@@ -516,7 +516,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(d.vtStop){renderVtStop(d);return;}
     if(d.vtHard){renderVtHardDone(d);return;}
     if(d.vtStay){renderVtStay(d);return;}
-    if(d.vt&&P==='hard'&&(d.companies||[]).length){renderVtHard(d);return;}
+    if(d.vt&&P==='hard'&&((d.companies||[]).length||d.past)){renderVtHard(d);return;}
     if(d.vt&&d.vtKeep&&P==='keep'&&!d.keptAck){renderVtKeep(d);return;}
     var pk0=d.pick&&!pkOpen(d.pick)?d.pick:null;
     if(pk0&&!JUST&&n&&!closed){if(pk0.choice==='neither'){renderPick(d);return;}pickMain(d,pk0,cs);return;}
