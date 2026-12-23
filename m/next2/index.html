@@ -394,7 +394,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
       if(x==='vtstay'){var h4=JSON.parse(JSON.stringify(D));h4.vtStay=1;D=h4;SIG=strip(h4);render(h4);return;}   // 그대로 받기: 아무 데도 안 알려요
       if(x==='fin'){var h3=JSON.parse(JSON.stringify(D));h3.fin=1;D=h3;SIG=strip(h3);render(h3);return;}
       if(x==='vthardundo'){var h2=JSON.parse(JSON.stringify(D));delete h2.vtHard;D=h2;SIG=strip(h2);if(!V&&!DEM)vtReact('hardundo',null,null).catch(function(){});render(h2);return;}
-      if(x==='absent'){var d2=JSON.parse(JSON.stringify(D));d2.absent=1;D=d2;SIG=strip(d2);if(!V&&!DEM)api('absent',null).catch(function(){toast('저장이 안 됐어요. 잠시 후 다시 눌러주세요');});render(d2);toast('관리자에게 전했어요');return;}
+      if(x==='absent'){var d2=JSON.parse(JSON.stringify(D));d2.absent=1;D=d2;SIG=strip(d2);if(!V&&!DEM)(REAL?vtReact('absent',null,null):api('absent',null)).catch(function(){toast('저장이 안 됐어요. 잠시 후 다시 눌러주세요');});render(d2);toast('관리자에게 전했어요');return;}
       var kind=x==='call'?'ok':'no';
       if(c!=null)act(kind,[+c]);else if(cs.length===1)act(kind,[0]);else whichSheet(kind);return;}
     var r=e.target.closest&&e.target.closest('[data-rv]');
@@ -441,7 +441,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   document.addEventListener('click',function(e){
     if(e.target.closest&&e.target.closest('[data-fin]')){JUST=false;[].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});if(D)render(D);try{window.scrollTo(0,0);}catch(x){}return;}
     if(e.target.closest&&e.target.closest('[data-reask]')){e.preventDefault();if(D){var w2=JSON.parse(JSON.stringify(D));delete w2.pick;D=w2;SIG=strip(w2);renderPick(w2);try{window.scrollTo(0,0);}catch(x){}}return;}
-    var un=e.target.closest&&e.target.closest('[data-undo]');if(un&&D&&D.pick){e.preventDefault();JUST=false;if(DEM)try{sessionStorage.removeItem('kkd_dp_'+t);}catch(x){}var w=JSON.parse(JSON.stringify(D));delete w.pick;D=w;SIG=strip(w);renderPick(w);if(!V&&!DEM){try{localStorage.setItem(CK,SIG);}catch(x){}(w.vt?vtReact('pick','deciding',null):fetch(SB+'/rest/v1/rpc/kkd_customer_pick_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_choice:'deciding',p_idx:null})})).catch(function(){});}try{window.scrollTo(0,0);}catch(x){}return;}
+    var un=e.target.closest&&e.target.closest('[data-undo]');if(un&&D&&D.pick){e.preventDefault();var OP=D;JUST=false;if(DEM)try{sessionStorage.removeItem('kkd_dp_'+t);}catch(x){}var w=JSON.parse(JSON.stringify(D));delete w.pick;D=w;SIG=strip(w);renderPick(w);if(!V&&!DEM){try{localStorage.setItem(CK,SIG);}catch(x){}(w.vt?vtReact('pick','deciding',null):fetch(SB+'/rest/v1/rpc/kkd_customer_pick_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_choice:'deciding',p_idx:null})})).catch(function(){if(w.vt&&REAL){D=OP;SIG=strip(OP);renderPick(OP);toast('이미 업체에 알려 드렸어요');}});}try{window.scrollTo(0,0);}catch(x){}return;}
     var el=e.target.closest&&e.target.closest('[data-pick]');if(!el||!D||(D.pick&&!pkOpen(D.pick)))return;
     var ch=el.getAttribute('data-pick'),c=ch==='picked'?+el.getAttribute('data-c'):null,cs=D.companies||[];
     var d=JSON.parse(JSON.stringify(D));d.pick={choice:ch,c:c,name:c!=null&&cs[c]?cs[c].name:'',at:new Date().toISOString()};D=d;SIG=strip(d);JUST=true;if(DEM)try{sessionStorage.setItem('kkd_dp_'+t,JSON.stringify(d.pick));}catch(x){}renderPick(d);
