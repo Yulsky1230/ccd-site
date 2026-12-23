@@ -232,7 +232,11 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function nmPage(d,save){
     if(d.done){doneUI('알겠어요','고객님께 바로 여쭤볼게요<br>확인되면 연결비를 돌려드려요');return;}
     if(d.late){doneUI('누를 수 있는<br>시간이 지났어요','크크디 LAB 채팅으로 알려 주세요');return;}
-    if(d.early){doneUI('아직 방문 시간 전이에요','고객님을 못 만나면 그때 눌러 주세요');return;}
+    if(d.off){doneUI('이 방문은<br>취소됐어요','방문하지 않으셔도 돼요');return;}
+    if(d.early){
+      var tx='안녕하세요. 크크디에서 연결된 '+d.co+'입니다.\n'+d.when+'에 견적 보러 방문할 예정이에요.'+(d.ok?'':'\n그 시간에 괜찮으실까요?'),ios=/iPhone|iPad|Mac/.test(navigator.userAgent);
+      clr();app.innerHTML='<div class="nh"><div class="eb in-up">'+esc(d.name)+'</div><h1 class="in-up" style="margin-top:14px">'+esc(d.when)+'<br>방문이에요</h1><div class="sb in-up">'+(d.ok?'고객님이 확인했어요':'고객님이 아직 답이 없어요<br>출발 전에 연락해 보세요')+'</div><div class="in-up" style="margin-top:26px;padding:18px;border-radius:16px;background:#fff;font-size:15px;line-height:1.6;color:#4E5968;text-align:left;white-space:pre-line">'+esc(tx)+'</div></div>';stagger();
+      bottom('<a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="sms:'+esc(d.tel)+(ios?'&':'?')+'body='+encodeURIComponent(tx)+'">고객님께 문자 보내기</a><a class="btn sub" style="display:flex;align-items:center;justify-content:center;text-decoration:none;background:#E5E8EB" href="tel:'+esc(d.tel)+'">전화하기</a>');return;}
     clr();app.innerHTML='<div class="nh"><div class="eb in-up">'+esc(d.name)+'</div><h1 class="in-up" style="margin-top:14px">고객님을<br>못 만나셨나요?</h1><div class="sb in-up">누르면 고객님께 바로 문자가 가요<br>잠깐만 기다려 봐 주세요</div></div>';stagger();
     bottom('<button type="button" class="btn" id="nm">못 만났어요</button>');document.getElementById('nm').onclick=function(){var b=this;b.disabled=true;save('missed').then(function(){d.done=1;nmPage(d,save);}).catch(function(){b.disabled=false;toast('저장이 안 됐어요. 다시 눌러 주세요');});};
   }
@@ -259,7 +263,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
         if(j.p==='nm'||j.p==='met'){(j.p==='nm'?nmPage:metPage)(j.d,function(e){return kSend(K,'&e='+e);});return;}
         location.replace('/m/next2/?t=real'+encodeURIComponent(K)+(j.p?'&p='+encodeURIComponent(j.p):''));return;
       }
-      if(j.p==='met'||j.p==='nm'){(j.p==='nm'?nmPage:metPage)({name:'엘랑카페 다산점',co:'엘랑 업체',h:'오후 3시'},function(){return Promise.resolve();});return;}
+      if(j.p==='met'||j.p==='nm'){(j.p==='nm'?nmPage:metPage)({name:'엘랑카페 다산점',co:'엘랑 업체',h:'오후 3시',early:/early/.test(j.s||'')?1:0,ok:/ok$/.test(j.s||'')?1:0,when:'오늘 오후 3시',tel:'01000000000'},function(){return Promise.resolve();});return;}
       if(j.p==='q'){quotePage({name:'시험'},function(){return Promise.resolve();});return;}
       if(j.p==='again'){location.replace('/50v/?again=1');return;}   // 시험: [다시 찾기] = 문의폼의 시간 고르기 한 화면
       location.replace('/m/next2/?t=test'+encodeURIComponent(K)+'&s='+encodeURIComponent(j.s)+(j.p?'&p='+encodeURIComponent(j.p):'')+'&at='+Number(j.at));
@@ -279,7 +283,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(k==='called1'){d.companies[0].st='ok';}
     if(k==='qt1'){d.companies[0].st='ok';d.companies[0].qt=true;}
     if(k==='qt2'){d.companies.forEach(function(c){c.st='ok';c.qt=true;});}
-    if(/^vt/.test(k)){var past=/past/.test(k0);var _a=Number(new URLSearchParams(location.search).get('at')),_l=function(m){var x=new Date(m+324e5),h=x.getUTCHours();return (x.getUTCMonth()+1)+'월 '+x.getUTCDate()+'일('+'일월화수목금토'.charAt(x.getUTCDay())+') '+(h<12?'오전 ':'오후 ')+(h%12||12)+'시';};if(!(_a>0))_a=Date.UTC(2026,11,29,6);d.vt=_l(_a);d.vtMs=Date.now()+(past?-3:120)*36e5;d.form=d.form.concat([['방문 견적',d.vt]]);d.created='12월 23일 오후 12:10';if(/^vtwait|^vtkeep|^vtstop/.test(k))d.companies=[];if(/^vtkeep/.test(k))d.vtKeep=true;else if(/^vt1/.test(k))d.companies=d.all.slice(0,1);d.companies.forEach(function(c,i){c.name=i?'반짝':'엘랑';c.vt=_l(_a+i*36e5);c.vtMs=d.vtMs+i*36e5;if(past)c.quote=i?32:35;c.at='12월 23일 오후 5:00';});}
+    if(/^vt/.test(k)){var past=/past/.test(k0);var _a=Number(new URLSearchParams(location.search).get('at')),_l=function(m){var x=new Date(m+324e5),h=x.getUTCHours();return (x.getUTCMonth()+1)+'월 '+x.getUTCDate()+'일('+'일월화수목금토'.charAt(x.getUTCDay())+') '+(h<12?'오전 ':'오후 ')+(h%12||12)+'시';};if(!(_a>0))_a=Date.UTC(2026,11,29,6);d.vt=_l(_a);d.vtMs=Date.now()+(past?-3:/today/.test(k0)?.02:120)*36e5;d.vtMove=1;d.form=d.form.concat([['방문 견적',d.vt]]);d.created='12월 23일 오후 12:10';if(/^vtwait|^vtkeep|^vtstop/.test(k))d.companies=[];if(/^vtkeep/.test(k))d.vtKeep=true;else if(/^vt1/.test(k))d.companies=d.all.slice(0,1);d.companies.forEach(function(c,i){c.name=i?'반짝':'엘랑';c.vt=_l(_a+i*36e5);c.vtMs=d.vtMs+i*36e5;if(past)c.quote=i?32:35;c.at='12월 23일 오후 5:00';});}
     if(k==='mixed'){d.companies[0].st='ok';}
     if(k==='okboth'){d.companies[0].st='ok';d.companies[1].st='ok';}
     if(k==='oneok'){d.companies=d.all.slice(0,1);d.companies[0].st='ok';}
@@ -348,15 +352,25 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   // 방문 전날: 못 오게 됐을 때 (12/23 SKY). 열기만 해서는 처리 안 되고 버튼을 눌러야 해요
   function vtWho(d,f){return (d.companies||[]).slice(0,2).map(f);}
   function vtRel(d){return d.vtMs&&new Date(d.vtMs+324e5).toISOString().slice(0,10)===new Date(Date.now()+324e5).toISOString().slice(0,10)?'오늘':'내일';}
+  function vtTm(c){return String(c.vt||'').replace(/^.*\) /,'');}
+  function vtScr(h,sub,b1,a1,b2,a2){
+    [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
+    app.innerHTML='<div class="nh"><h1 class="in-up" style="margin-top:34px">'+h+'</h1>'+(sub?'<div class="sb in-up">'+sub+'</div>':'')+'</div>';stagger();
+    bottom('<button type="button" class="btn" data-act="'+a1+'">'+b1+'</button><button type="button" class="btn sub" style="background:#E5E8EB" data-act="'+a2+'">'+b2+'</button>');
+  }
+  // 방문 전날 확인(12/23 SKY): 만날게요 / 어려워요 → 날짜 바꾸기 먼저, 취소는 그다음
   function renderVtHard(d){
     if(REAL&&(d.past||d.vtMs&&Date.now()>d.vtMs)){doneUI('방문 시간이 지났어요','이 화면은 닫으셔도 돼요');return;}
-    [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
-    app.innerHTML='<div class="nh"><div class="eb in-up">'+esc(d.name)+' 고객님 · '+esc(d.industry)+' 정기청소</div><h1 class="in-up" style="margin-top:14px">'+vtRel(d)+' 방문 견적을<br>취소하시겠어요?</h1><div class="sb in-up">'+vtWho(d,function(c){return esc(short(c.name))+' 업체';}).join('와 ')+'가<br>고객님을 위해 '+vtRel(d)+' 시간을 비워 뒀어요.<div style="margin-top:12px">견적만 보고 안 하셔도 괜찮아요.</div></div></div>';
-    stagger();bottom('<button type="button" class="btn" data-act="vtstay">그대로 받을게요</button><button type="button" class="btn sub" style="background:#E5E8EB" data-act="vthard">취소할게요</button>');
+    var cs=(d.companies||[]).slice(0,2),r=vtRel(d),who=cs.length>1?'두 업체가':esc(short((cs[0]||{}).name||''))+' 업체가';
+    if(d.vtNo&&d.vtMove){vtScr('다른 날로<br>바꿔 드릴까요?','','다른 날로 바꿀게요','vtmove','취소할게요','vthard');return;}
+    if(d.vtNo){vtScr(r+' 방문을<br>취소하시겠어요?',who+' 고객님을 위해 시간을 비워 뒀어요','그대로 받을게요','vtstay','취소할게요','vthard');return;}
+    vtScr(r+' 업체를<br>만나실 수 있나요?',who+' 고객님을 위해 시간을 비워 뒀어요','네, 만날게요','vtstay',r+'은 어려워요','vtno');
   }
   function renderVtStay(d){
+    if(REAL&&(d.past||d.vtMs&&Date.now()>d.vtMs)){doneUI('방문 시간이 지났어요','이 화면은 닫으셔도 돼요');return;}
     [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
-    app.innerHTML='<div class="cen"><div class="pop"><svg viewBox="0 0 44 44"><path d="M10 23l8 8 16-17"/></svg></div><h1 class="in-up">좋아요</h1><p class="in-up">'+(d.fin?'이 화면은 닫으셔도 돼요':vtRel(d)+' '+vtWho(d,function(c){return esc(String(c.vt||'').replace(/^.*\) /,''))+'에 '+esc(short(c.name))+' 업체';}).join(',<br>')+'가 갈게요')+'</p></div>';
+    var cs=(d.companies||[]).slice(0,2);
+    app.innerHTML='<div class="cen"><div class="pop"><svg viewBox="0 0 44 44"><path d="M10 23l8 8 16-17"/></svg></div><h1 class="in-up">'+(d.fin?'확인했어요':vtRel(d)+' '+esc(vtTm(cs[0]||{}))+'에<br>만나요')+'</h1><p class="in-up">'+(d.fin?'이 화면은 닫으셔도 돼요':cs.length>1?'두 곳 견적을 비교하면<br>더 좋은 조건으로 고를 수 있어요':'견적만 보고 안 하셔도 돼요')+'</p>'+(d.fin?'':'<button type="button" class="pkn in-up" data-act="vtno" style="margin-top:28px">'+vtRel(d)+'은 어려워졌어요</button>')+'</div>';
     stagger();if(!d.fin)bottom('<button type="button" class="btn" data-act="fin">완료</button>');
   }
   function renderVtHardDone(d){
@@ -393,7 +407,9 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
       if(x==='vtstop'){var k3=JSON.parse(JSON.stringify(D));k3.vtStop={at:new Date().toISOString()};D=k3;SIG=strip(k3);if(!V&&!DEM)vtReact('stop',null,null).catch(function(){toast('저장이 안 됐어요. 잠시 후 다시 눌러 주세요');});render(k3);return;}
       if(x==='vtundo'){var k4=JSON.parse(JSON.stringify(D));delete k4.vtStop;k4.keptAck=1;D=k4;SIG=strip(k4);if(!V&&!DEM)vtReact('resume',null,null).catch(function(){});render(k4);toast('계속 찾을게요');return;}
       if(x==='vthard'){var h1=JSON.parse(JSON.stringify(D));h1.vtHard=1;D=h1;SIG=strip(h1);if(!V&&!DEM)vtReact('hard',null,null).catch(function(){delete h1.vtHard;D=h1;SIG=strip(h1);render(h1);toast('저장이 안 됐어요. 잠시 후 다시 눌러 주세요');});render(h1);return;}
-      if(x==='vtstay'){var h4=JSON.parse(JSON.stringify(D));h4.vtStay=1;D=h4;SIG=strip(h4);render(h4);return;}   // 그대로 받기: 아무 데도 안 알려요
+      if(x==='vtstay'){var h4=JSON.parse(JSON.stringify(D)),o4=D;h4.vtOk=1;delete h4.vtNo;D=h4;SIG=strip(h4);if(!V&&!DEM)vtReact('meet',null,null).catch(function(){D=o4;SIG=strip(o4);render(o4);toast('저장이 안 됐어요. 다시 눌러 주세요');});render(h4);return;}
+      if(x==='vtno'){var h5=JSON.parse(JSON.stringify(D));h5.vtNo=1;D=h5;SIG=strip(h5);render(h5);return;}
+      if(x==='vtmove'){location.href=REAL?'/50f/?again=1&k='+encodeURIComponent(t.slice(4))+'&mv=1':'/50v/?again=1&mv=1';return;}
       if(x==='fin'){var h3=JSON.parse(JSON.stringify(D));h3.fin=1;D=h3;SIG=strip(h3);render(h3);return;}
       if(x==='vthardundo'){var h2=JSON.parse(JSON.stringify(D));delete h2.vtHard;D=h2;SIG=strip(h2);if(!V&&!DEM)vtReact('hardundo',null,null).catch(function(){h2.vtHard=1;D=h2;SIG=strip(h2);render(h2);toast('이미 업체에 알려 드렸어요');});render(h2);return;}
       if(x==='came'||x==='late'){var ci2=+b.getAttribute('data-c'),d3=JSON.parse(JSON.stringify(D)),bk=D;if(x==='came')d3.companies[ci2].came=1;else d3.companies[ci2].na=1;D=d3;SIG=strip(d3);render(d3);
@@ -515,7 +531,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(D===d)D=JSON.parse(JSON.stringify(d)),delete D.acted;
     if(d.vtStop){renderVtStop(d);return;}
     if(d.vtHard){renderVtHardDone(d);return;}
-    if(d.vtStay){renderVtStay(d);return;}
+    if(d.vtOk&&!d.vtNo&&P==='hard'){renderVtStay(d);return;}
     if(d.vt&&P==='hard'&&((d.companies||[]).length||d.past)){renderVtHard(d);return;}
     if(d.vt&&d.vtKeep&&P==='keep'&&!d.keptAck){renderVtKeep(d);return;}
     var pk0=d.pick&&!pkOpen(d.pick)?d.pick:null;
