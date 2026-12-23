@@ -310,17 +310,34 @@ function bizUI(B,q){if(a.addrMode||a.ind==='건물'){addrUI(B,q);return;}
  var none=el('div','');none.style.display='none';var nmsg=el('p','','지도에서 못 찾았어요');nmsg.style.cssText='font-size:15px;color:#4E5968;margin:6px 2px 0';none.appendChild(nmsg);var nb=btnEl('btn','주소로 찾기');none.appendChild(nb);B.appendChild(none);
  var nl=btnEl('lk','목록에 없어요 ›');nl.style.cssText='display:none;margin-top:10px;color:#8B95A1;font-size:14px;background:none;border:0;padding:4px 0;cursor:pointer';B.appendChild(nl);
  var nm=function(x){return (x||'').replace(/\(주\)|주\)|주식회사|[^0-9a-zA-Z가-힣]/g,'').toLowerCase();};
- function okName(qv,pn){var a1=nm(qv),b1=nm(pn);if(a1.length<2)return false;var ca=a1.replace(/[가-힣]{1,5}점$/,'')||a1;return b1.indexOf(ca)>=0||(a1.indexOf(b1)>=0&&b1.length>=3)||b1.replace(/[가-힣]{1,5}점$/,'').indexOf(ca)>=0;}
- var seq=0,tm=0;
+ var seq=0,tm=0,HINT=hint.textContent;
  function toAddr(){a.bizText=i.value.trim();a.addrMode=1;draw();}
  nb.onclick=toAddr;nl.onclick=toAddr;
- function gather(pl,qv){var tries=[qv];for(var n=qv.length-1;n>=3&&tries.length<5;n--)tries.push(qv.slice(0,n));var all=[],seen={};
-  return tries.reduce(function(p,t,ti){return p.then(function(){if(all.length)return;return new Promise(function(res){pl.keywordSearch(t,function(rs,st){(st==='OK'&&rs?rs:[]).forEach(function(r){if(!seen[r.id]&&okName(qv,r.place_name)&&(ti===0||nm(r.place_name).indexOf(nm(qv))>=0)){seen[r.id]=1;all.push(r);}});res();},{size:15});});});},Promise.resolve()).then(function(){return all;});}
- function search(qv){var my=++seq;kkdKakao().then(function(pl){gather(pl,qv).then(function(all0){if(my!==seq)return;var all=all0.slice(0,4);
-   lst.innerHTML='';none.style.display=all.length?'none':'block';nl.style.display=all.length?'block':'none';
-   all.forEach(function(r){var it=btnEl('ch','');it.style.cssText='display:block;width:100%;text-align:left;margin:0 0 6px;padding:12px 16px;height:auto';var n=el('b','',r.place_name);n.style.cssText='display:block;font-size:15px;color:#191F28';var d=el('span','',(r.road_address_name||r.address_name||'').replace(/^(서울특별시|서울|경기도|경기|인천광역시|인천)\s*/,''));d.style.cssText='display:block;font-size:13px;color:#8B95A1;margin-top:2px';it.appendChild(n);it.appendChild(d);it.onclick=function(){bizDone(q,r.place_name,r.road_address_name||r.address_name||'',r.id,'search',r.x,r.y,false,r.category_group_code,r.category_name);};lst.appendChild(it);});
+ /* 지도가 찾아 준 곳은 거르지 않고 다 보여 줘요(12/23 SKY). '메가커피'→'메가MGC커피', '스벅'→'스타벅스'처럼 적은 이름과 지도 이름이 다른 곳이 많아요. 순서만 바꿔요: 이름이 똑같은 곳, 서울·경기·인천 먼저 / 주차장·ATM은 뒤로 */
+ function ask(pl,t,o){return new Promise(function(res){try{pl.keywordSearch(t,function(rs,st,pg){res({a:st==='OK'&&rs?rs:[],n:(pg&&pg.totalCount)||0,more:!!(pg&&pg.hasNextPage)});},o);}catch(e){res({a:[],n:0});}});}
+ function near(r){return SIDO3.test((r.address_name||r.road_address_name||'').split(' ')[0]);}
+ function metro(){try{return new kakao.maps.LatLngBounds(new kakao.maps.LatLng(36.89,126.35),new kakao.maps.LatLng(38.3,127.85));}catch(e){return null;}}
+ function order(rs,qv){var k=nm(qv),junk=/주차장|ATM|충전소|화장실/;return rs.map(function(r,x){return {r:r,x:x,s:(!junk.test(qv)&&junk.test(r.place_name+' '+(r.category_name||''))?4:0)+(near(r)?0:2)-(nm(r.place_name)===k?1:0)};}).sort(function(p,q2){return p.s-q2.s||p.x-q2.x;}).map(function(o){return o.r;});}
+ function gather(pl,qv){return ask(pl,qv,{size:15}).then(function(f){
+   if(!f.a.length)return loose(pl,qv);
+   if(f.a.length<3&&!f.a.some(function(r){return nm(r.place_name).indexOf(nm(qv).slice(0,2))>=0;}))return loose(pl,qv).then(function(g){return {a:g.a.concat(f.a),q:g.q||qv,o:{size:15},more:false};});/* 스타벅스다산점 → 엉뚱한 한 곳만 나올 때 */
+   var bd=f.n>15&&f.a.some(near)&&!f.a.every(near)?metro():null;/* 전국에 흩어진 체인이면 서울·경기·인천을 따로 한 번 더 */
+   if(!bd)return {a:f.a,q:qv,o:{size:15},more:f.more};
+   return ask(pl,qv,{size:15,bounds:bd}).then(function(m){return m.a.length?{a:m.a.concat(f.a),q:qv,o:{size:15,bounds:bd},more:m.more}:{a:f.a,q:qv,o:{size:15},more:f.more};});});}
+ /* 하나도 없을 때만: 붙여 쓴 지점 이름을 띄어 보고(청담어학원미금 → 청담어학원 미금), 그래도 없으면 뒤 글자를 줄여서 */
+ function loose(pl,qv){var t=qv.replace(/\s+/g,''),tr=[];for(var n=t.length-1;n>=3&&tr.length<8;n--){tr.push([t.slice(0,n)+' '+t.slice(n),t.slice(0,n)]);tr.push([t.slice(0,n),t.slice(0,n)]);}
+  tr.sort(function(x,y){return (y[0].indexOf(' ')>0)-(x[0].indexOf(' ')>0);});
+  return tr.reduce(function(p,c){return p.then(function(g){if(g.a.length)return g;return ask(pl,c[0],{size:15}).then(function(f){return {a:f.a.filter(function(r){return nm(r.place_name).indexOf(nm(c[1]))>=0;}),q:c[0],o:{size:15},more:false};});});},Promise.resolve({a:[]}));}
+ function search(qv){var my=++seq;kkdKakao().then(function(pl){gather(pl,qv).then(function(g){if(my!==seq)return;var seen={},all=[],shown=0,page=1;
+   function add(rs){order(rs,qv).forEach(function(r){if(!seen[r.id]){seen[r.id]=1;all.push(r);}});}add(g.a);
+   lst.innerHTML='';none.style.display=all.length?'none':'block';nl.style.display=all.length?'block':'none';hint.textContent=all.length>5?'지점이나 동네까지 적으면 바로 나와요':HINT;
+   var mb=btnEl('ch','더 보기');mb.style.cssText='display:none;width:100%;justify-content:center;text-align:center;margin:0 0 6px;padding:12px 16px;height:auto;font-size:15px;color:#4E5968';lst.appendChild(mb);
+   function row(r){var it=btnEl('ch','');it.style.cssText='display:block;width:100%;text-align:left;margin:0 0 6px;padding:12px 16px;height:auto';var n=el('b','',r.place_name);n.style.cssText='display:block;font-size:15px;color:#191F28';var d=el('span','',(r.road_address_name||r.address_name||'').replace(/^(서울특별시|서울|경기도|경기|인천광역시|인천)\s*/,''));d.style.cssText='display:block;font-size:13px;color:#8B95A1;margin-top:2px';it.appendChild(n);it.appendChild(d);it.onclick=function(){bizDone(q,r.place_name,r.road_address_name||r.address_name||'',r.id,'search',r.x,r.y,false,r.category_group_code,r.category_name);};lst.insertBefore(it,mb);}
+   function paint(k){all.slice(shown,shown+k).forEach(row);shown=Math.min(all.length,shown+k);mb.style.display=shown<all.length||g.more?'block':'none';}
+   mb.onclick=function(){if(shown+10<=all.length||!g.more){paint(10);return;}mb.disabled=true;var o={page:++page};Object.keys(g.o).forEach(function(k){o[k]=g.o[k];});ask(pl,g.q,o).then(function(f){if(my!==seq)return;mb.disabled=false;g.more=f.more;add(f.a);paint(10);});};
+   paint(5);
   });}).catch(function(){if(my===seq){none.style.display='block';}});}
- i.addEventListener('input',function(){var v=i.value.trim();a.bizText=v;clearTimeout(tm);lst.innerHTML='';none.style.display='none';nl.style.display='none';if(v.length<2)return;tm=setTimeout(function(){search(v);},250);});
+ i.addEventListener('input',function(){var v=i.value.trim();a.bizText=v;clearTimeout(tm);seq++;lst.innerHTML='';hint.textContent=HINT;none.style.display='none';nl.style.display='none';if(v.length<2)return;tm=setTimeout(function(){search(v);},250);});
  if(i.value.trim().length>=2)search(i.value.trim());
  setTimeout(function(){try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();i.inputMode='text';i.focus({preventScroll:true});}catch(e){}},300);}
 function addrUI(B,q){var bld=a.ind==='건물',nameV=bld?'':(a.bizText||'');
