@@ -483,11 +483,11 @@ function vk(ms){var d=new Date(ms+9*3600000);return{y:d.getUTCFullYear(),mo:d.ge
 function vms(y,mo,d,h){return Date.UTC(y,mo,d,h-9,0);}
 function fmtT(ms){var k=vk(ms),h=k.h%12===0?12:k.h%12;return k.d+'일('+VWK[k.wd]+') '+(k.h<12?'오전 ':'오후 ')+h+'시';}
 function visitOpts(n){var t=vk(Date.now()),fd=2+(t.h>=18?1:0),out=[],i=0;while(out.length<n&&i<40){var ms=vms(t.y,t.mo,t.d+fd+i,15),k=vk(ms),ds=k.y+'-'+('0'+(k.mo+1)).slice(-2)+'-'+('0'+k.d).slice(-2);if(k.wd!==0&&k.wd!==6&&VHOL.indexOf(ds)<0)out.push(ms);i++;}return out;}
-function wheelSheet(q,days){var HS=[9,10,11,12,13,14,15,16,17,18],ix=0,ih=6,IH=44;var ov=el('div','tnov');var bd=el('div','tnbd');ov.appendChild(bd);var sh=el('div','tnsh');
+function wheelSheet(q,days,cb){var HS=[9,10,11,12,13,14,15,16,17,18],ix=0,ih=6,IH=44;var ov=el('div','tnov');var bd=el('div','tnbd');ov.appendChild(bd);var sh=el('div','tnsh');
  function close(){if(ov.parentNode)ov.parentNode.removeChild(ov);}bd.onclick=close;
  sh.appendChild(el('h2','tnsht','언제가 편하세요?'));var w=el('div','wh'),band=el('div','whb');w.appendChild(band);sh.appendChild(w);
  var go=btnEl('btn');function cur(){var k=vk(days[ix]);return vms(k.y,k.mo,k.d,HS[ih]);}function upd(){go.textContent=fmtT(cur())+'로 할게요';}
- go.onclick=function(){var m=cur();close();set(q,m);};
+ go.onclick=function(){var m=cur();close();if(cb)cb(m);else set(q,m);};
  function col(list,get,init,setv){var c=el('div','whc');c.appendChild(el('div','whp'));var it=[];list.forEach(function(v,i){var r=el('div','whi',esc(get(v)));r.onclick=function(){c.scrollTo({top:i*IH,behavior:'smooth'});};c.appendChild(r);it.push(r);});c.appendChild(el('div','whp'));
   function paint(){var n=Math.max(0,Math.min(list.length-1,Math.round(c.scrollTop/IH)));it.forEach(function(r,i){var d=Math.abs(i-n);r.style.opacity=d===0?1:d===1?.35:.12;r.style.fontWeight=d===0?700:500;});return n;}
   c.addEventListener('scroll',function(){setv(paint());upd();});w.appendChild(c);setTimeout(function(){c.scrollTop=init*IH;paint();},30);}
@@ -496,12 +496,24 @@ function wheelSheet(q,days){var HS=[9,10,11,12,13,14,15,16,17,18],ix=0,ih=6,IH=4
  upd();sh.appendChild(go);ov.appendChild(sh);root.appendChild(ov);}
 function visitUI(B,q){var o=visitOpts(14);if(VTV){var lim=Date.now()+9*864e5;o=o.filter(function(m,i){return i<2||m<=lim;});}
  var sp=el('div');sp.style.height='0';B.appendChild(sp);
- function row(ms){var b=btnEl('vtr','<b>'+esc(fmtT(ms))+(VTV?'<em>추천</em>':'')+'</b><i>›</i>');b.onclick=function(){set(q,ms);};return b;}
+ if(VTV){visitPick(B,q,o);return;}
+ function row(ms){var b=btnEl('vtr','<b>'+esc(fmtT(ms))+'</b><i>›</i>');b.onclick=function(){set(q,ms);};return b;}
  o.slice(0,2).forEach(function(ms){B.appendChild(row(ms));});
  var ob=btnEl('vtr','<b>다른 날·시간 고르기</b><i>›</i>');ob.onclick=function(){wheelSheet(q,o);};B.appendChild(ob);
- if(VTV){var nt=el('p','','견적만 보고 안 하셔도 돼요');nt.style.cssText='margin:14px 2px 0;font-size:13px;color:#8B95A1;text-align:center';B.appendChild(nt);}
- if(!VTV)setTimeout(function(){if(!B.isConnected)return;var f=window.innerHeight-B.getBoundingClientRect().bottom-96;if(f>0)sp.style.height=f+'px';},60);
- if(!VTV){var lt=btnEl('vlk lt','나중에 정할게요');lt.onclick=function(){set(q,'later');};B.appendChild(lt);}}
+ setTimeout(function(){if(!B.isConnected)return;var f=window.innerHeight-B.getBoundingClientRect().bottom-96;if(f>0)sp.style.height=f+'px';},60);
+ var lt=btnEl('vlk lt','나중에 정할게요');lt.onclick=function(){set(q,'later');};B.appendChild(lt);}
+/* 방문 시간: 누르면 바로 넘어가지 않고, 접수 전에 두 번째 업체 시각까지 보여 준 뒤 [다음] (SKY 12/23 17:31) */
+function visitPick(B,q,o){var sel=typeof a.visit==='number'?a.visit:0,box=el('div'),hm=function(m){var k=vk(m);return (k.h<12?'오전 ':'오후 ')+(k.h%12||12)+'시';};B.appendChild(box);
+ function pick(m){sel=m;paint();}
+ function paint(){box.innerHTML='';var top=o.slice(0,2),other=sel&&top.indexOf(sel)<0;
+  function row(t,on,fn,tag){var b=btnEl('vtr','<b>'+esc(t)+(tag?'<em>추천</em>':'')+'</b><i>'+(on?'✓':'›')+'</i>');if(on){b.style.background='#FFF1E8';b.querySelector('i').style.color='#E8470F';b.setAttribute('aria-pressed','true');}b.onclick=fn;box.appendChild(b);}
+  top.forEach(function(m){row(fmtT(m),m===sel,function(){pick(m);},true);});
+  row(other?fmtT(sel):'다른 날·시간 고르기',other,function(){wheelSheet(q,o,pick);});
+  if(!sel){var nt=el('p','','견적만 보고 안 하셔도 돼요');nt.style.cssText='margin:14px 2px 0;font-size:13px;color:#8B95A1;text-align:center';box.appendChild(nt);return;}
+  var t2=el('div','v2');t2.innerHTML='첫 번째 업체는 <b>'+hm(sel)+'</b>,<br>두 번째 업체는 <b>'+hm(sel+36e5)+'</b>에 가요';t2.style.cssText='margin:22px 2px 0;font-size:17px;line-height:1.55;color:#4E5968;text-align:center';[].forEach.call(t2.querySelectorAll('b'),function(x){x.style.color='#191F28';});box.appendChild(t2);
+  var go=btnEl('btn','다음');go.style.marginTop='20px';go.onclick=function(){go.disabled=true;set(q,sel);};box.appendChild(go);
+  setTimeout(function(){var r=go.getBoundingClientRect();if(r.bottom>window.innerHeight)go.scrollIntoView({block:'end'});},30);}
+ paint();}
 function extraUI(B,q){B.appendChild(el('p','lb first','월 예산'));var f=el('div','fld'),bi=el('input');bi.inputMode='numeric';bi.placeholder='모르면 비워두세요';bi.value=D.budget;bi.oninput=function(){bi.value=bi.value.replace(/\D/g,'');D.budget=bi.value;};f.appendChild(bi);f.appendChild(el('b','','만원'));B.appendChild(f);
  var mb=btnEl('ch'+(D.more?' s':''),'<b style="display:block;font-size:16px">요청사항 추가</b><small style="display:block;font-size:13px;font-weight:500;opacity:.75;margin-top:2px">시간 제한 · 주차 · 기타 요청</small>');mb.style.cssText='width:100%;margin-top:20px;padding:16px';mb.onclick=function(){D.more=true;draw();};if(!D.more)B.appendChild(mb);
  if(D.more){
@@ -638,7 +650,7 @@ function goBack(){var qs=Q.filter(vis),cur=curQ();if(editing){editing=null;draw(
  editing=null;draw();}
 var VT_URL='https://script.google.com/macros/s/AKfycbw8W4w-2QJTlvJIaIZRW3HD0rLdLtDtELQXOOXytldm2Yd02zJVHLlAz5GCcFcewuWrbQ/exec';
 function vtPanel(d,ms){var tp=el('div','');tp.style.cssText='margin:26px 0 0;padding:16px;border-radius:14px;background:#F2F4F6;text-align:left;font-size:14px;color:#4E5968';tp.innerHTML='<b>시험 버튼</b><br>접수 문자는 자동으로 가요. 다시 누르면 또 보내요';function tm(){var n=new Date(),h=n.getHours();return (h<12?'오전 ':'오후 ')+(h%12||12)+':'+('0'+n.getMinutes()).slice(-2);}function tl(v){[].forEach.call(tp.querySelectorAll('button'),function(x){x.disabled=v;x.style.opacity=v?'.6':'';});}
- [['1','접수 문자'],['2','업체 2곳이 함께 정해짐 (1통)'],['6','한 곳 먼저, 나중에 한 곳 더 (2통)'],['5','방문 전날 문자 (2곳)'],['7','방문 전날 문자 (한 곳만 정해짐)'],['12','방문 날 아침, 답이 없을 때 한 번 더'],['4','방문 다음 날 문자'],['','업체를 못 찾았을 때'],['3','전날 못 찾음 문자'],['','업체가 취소했을 때'],['8','한 곳은 그대로 올 때'],['9','올 업체가 없을 때'],['','업체가 고객을 못 만났을 때'],['10','만나셨나요? 문자'],['','업체가 받는 문자'],['13','고객님이 확인했어요 문자'],['14','방문 날, 고객 답이 없을 때'],['11','월 견적 적기 문자']].forEach(function(z){if(!z[0]){var gl=el('div','',z[1]);gl.style.cssText='margin-top:18px;font-weight:700';tp.appendChild(gl);return;}var tb=el('button','',z[1]);tb.style.cssText='display:block;width:100%;margin-top:8px;padding:14px;border-radius:12px;border:0;background:#fff;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer';tb.onclick=function(){tl(true);tb.textContent='보내는 중… (1분까지 걸릴 수 있어요)';fetch(VT_URL+(z[0]==='1'?'?vt=osave&test=1&at=':'?vt=otest&step='+z[0]+'&at=')+ms,{keepalive:true}).then(function(r){return r.json();}).then(function(j){tb.textContent=(j&&j.ok&&j.sms==='ACCEPTED'?'✓ '+tm()+'에 보냈어요 · ':'안 갔어요, 다시 눌러 주세요 · ')+z[1];tl(false);}).catch(function(){tb.textContent='안 갔어요, 다시 눌러 주세요 · '+z[1];tl(false);});};tp.appendChild(tb);if(z[0]==='1')setTimeout(function(){tb.onclick();},0);});d.appendChild(tp);}
+ [['1','접수 문자'],['2','업체 2곳이 함께 정해짐 (1통)'],['6','한 곳 먼저, 나중에 한 곳 더 (2통)'],['5','방문 전날 문자 (2곳)'],['7','방문 전날 문자 (한 곳만 정해짐)'],['12','방문 날 아침, 답이 없을 때 한 번 더'],['4','방문 다음 날 문자'],['','업체를 못 찾았을 때'],['3','전날 못 찾음 문자'],['','업체가 취소했을 때'],['8','한 곳은 그대로 올 때'],['9','올 업체가 없을 때'],['','고객이 끝까지 답이 없을 때'],['17','업체 한 곳이 안 가기로 했을 때'],['','업체가 말없이 안 왔을 때'],['18','사과 문자'],['','업체가 고객을 못 만났을 때'],['10','만나셨나요? 문자'],['','업체가 받는 문자'],['15','연결되자마자'],['13','전날, 고객이 확인했을 때'],['16','전날 저녁 8시, 아직 답이 없을 때'],['14','방문 날, 고객 답이 없을 때'],['11','월 견적 적기 문자']].forEach(function(z){if(!z[0]){var gl=el('div','',z[1]);gl.style.cssText='margin-top:18px;font-weight:700';tp.appendChild(gl);return;}var tb=el('button','',z[1]);tb.style.cssText='display:block;width:100%;margin-top:8px;padding:14px;border-radius:12px;border:0;background:#fff;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer';tb.onclick=function(){tl(true);tb.textContent='보내는 중… (1분까지 걸릴 수 있어요)';fetch(VT_URL+(z[0]==='1'?'?vt=osave&test=1&at=':'?vt=otest&step='+z[0]+'&at=')+ms,{keepalive:true}).then(function(r){return r.json();}).then(function(j){tb.textContent=(j&&j.ok&&j.sms==='ACCEPTED'?'✓ '+tm()+'에 보냈어요 · ':'안 갔어요, 다시 눌러 주세요 · ')+z[1];tl(false);}).catch(function(){tb.textContent='안 갔어요, 다시 눌러 주세요 · '+z[1];tl(false);});};tp.appendChild(tb);if(z[0]==='1')setTimeout(function(){tb.onclick();},0);});d.appendChild(tp);}
 function vtDoneText(d,ms){var h2=d.querySelector('h2'),p=d.querySelector('p.fdu:last-of-type'),k=vk(ms),k2=vk(ms+36e5),hh=function(x){return (x.h<12?'오전 ':'오후 ')+(x.h%12||12)+'시';};
  h2.innerHTML=hh(k)+'에<br>첫 번째 업체가 가요';h2.insertAdjacentHTML('beforebegin','<p class="fdu" style="display:inline-block;margin:0 0 12px;padding:7px 14px;border-radius:99px;background:#F2F4F6;font-size:15px;font-weight:600;color:#4E5968;animation-delay:.06s">'+(k.mo+1)+'월 '+k.d+'일('+VWK[k.wd]+')</p>');p.innerHTML='두 번째 업체는 '+hh(k2)+'로 잡아 둘게요.';
  if(VTF)vtPanel(d,ms);}
