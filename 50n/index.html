@@ -602,6 +602,28 @@ function goBack(){var qs=Q.filter(vis),cur=curQ();if(editing){editing=null;draw(
  delete a[prev.k];if(prev.k==='ind')delete a.sub;
  if(pi<=bi||prev.k==='biz'||prev.k==='biz2'){['dong','addrMode','noList','bizPicked','bizText','co','coAddr','coId','coVia','coLoc','pv','city','gu','dg','biz','biz2','coWarnList'].forEach(function(k){delete a[k];});D.company='';D.coAddr='';D.coId='';}
  editing=null;draw();}
+/* 12/23 방문 견적 시험: 접수 직후 완료 화면에서 방문 희망 시간 묻기. 꺼져 있으면(기본) 아무것도 안 해요. 켜기: VT_PICK_ON=true 또는 주소 끝 ?vtpick=1(시험). 서버도 KKD_VT_PICK=Y 여야 저장해요. */
+var VT_PICK_ON=false,VT_URL='https://script.google.com/macros/s/AKfycbw8W4w-2QJTlvJIaIZRW3HD0rLdLtDtELQXOOXytldm2Yd02zJVHLlAz5GCcFcewuWrbQ/exec',VT_WIN=180000;
+function vtDays(n,from){var o=[],d=new Date(Date.now()+9*3600000);d.setUTCHours(0,0,0,0);d=new Date(d.getTime()+from*86400000);var HOL={'2026-12-25':1,'2027-01-01':1},W=['일','월','화','수','목','금','토'];
+ while(o.length<n){var w=d.getUTCDay(),k=d.toISOString().slice(0,10);if(w>0&&w<6&&!HOL[k])o.push({y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),w:W[w]});d=new Date(d.getTime()+86400000);}return o;}
+function vtLabel(x,h){return x.m+'월 '+x.d+'일('+x.w+') '+(h<12?'오전 '+h:'오후 '+(h>12?h-12:h))+'시';}
+function vtMs(x,h){return Date.UTC(x.y,x.m-1,x.d,h-9,0,0);}
+function vtPick(d){var P=new URLSearchParams(location.search);if(!(VT_PICK_ON||P.get('vtpick')==='1'))return;if(!window.__rid&&P.get('kkd_test')!=='1')return;
+ var h2=d.querySelector('h2'),p=d.querySelector('p.fdu:last-of-type');if(!h2||!p)return;var o={h:h2.innerHTML,p:p.innerHTML};
+ h2.innerHTML='언제 방문하면<br>좋을까요?';p.innerHTML='접수는 끝났어요.<br>마음에 안 들면 안 하셔도 돼요.';
+ var w=el('div','');w.style.cssText='margin-top:22px';var bs='display:block;width:100%;border-radius:14px;padding:17px;text-align:center;font-weight:700;font-size:17px;margin-top:10px;background:#F2F4F6;color:#191F28;border:0;font-family:inherit;cursor:pointer';
+ function back(){if(w.parentNode)w.parentNode.removeChild(w);h2.innerHTML=o.h;p.innerHTML=o.p;}
+ function send(ms,label){w.style.opacity='.5';var done=false;function fail(){if(done)return;done=true;back();}
+  var t=setTimeout(fail,8000);
+  fetch(VT_URL+'?vt=osave&rid='+encodeURIComponent(window.__rid||'')+'&at='+ms+(P.get('kkd_test')==='1'?'&test=1':'')).then(function(r){return r.json();}).then(function(j){clearTimeout(t);if(done)return;done=true;
+   if(!(j&&j.ok&&!j.dry||j&&j.ok&&P.get('kkd_test')==='1')){back();return;}
+   h2.innerHTML='이 시간으로<br>업체를 찾을게요';p.innerHTML='<span style="display:inline-block;background:#F2F4F6;border-radius:20px;padding:9px 16px;font-size:18px;font-weight:700;color:#191F28">'+label+'</span><br><br>업체가 정해지면 문자로 알려 드려요.<br>시간은 업체가 전화로 확정해요.';
+   if(w.parentNode)w.parentNode.removeChild(w);}).catch(function(){clearTimeout(t);fail();});}
+ vtDays(2,4).forEach(function(x){var b=el('button','',vtLabel(x,15));b.style.cssText=bs;b.onclick=function(){send(vtMs(x,15),vtLabel(x,15));};w.appendChild(b);});
+ var ob=el('button','','다른 시간 고르기');ob.style.cssText=bs;ob.onclick=function(){var ds=vtDays(10,3),sel=el('select'),ts=el('select'),sty='width:100%;padding:15px;border-radius:12px;border:1px solid #E5E8EB;font-size:17px;margin-top:10px;font-family:inherit;background:#fff';
+  ds.forEach(function(x,i){var o2=el('option','',x.m+'월 '+x.d+'일('+x.w+')');o2.value=i;sel.appendChild(o2);});for(var h=9;h<=17;h++){var o3=el('option','',(h<12?'오전 '+h:'오후 '+(h>12?h-12:h))+'시');o3.value=h;if(h===15)o3.selected=true;ts.appendChild(o3);}
+  sel.style.cssText=ts.style.cssText=sty;w.innerHTML='';w.appendChild(sel);w.appendChild(ts);var ok=el('button','','이 시간으로 전하기');ok.style.cssText=bs.replace('#F2F4F6','#FF5A1F').replace('#191F28','#fff');ok.onclick=function(){var x=ds[+sel.value],hh=+ts.value;send(vtMs(x,hh),vtLabel(x,hh));};w.appendChild(ok);};
+ w.appendChild(ob);d.appendChild(w);setTimeout(function(){if(w.parentNode&&w.style.opacity!=='.5')back();},VT_WIN);}
 function frontDone(){try{if(window.__rid&&(a.coAddr||D.consentAt)){var _u='https://script.google.com/macros/s/AKfycbw8W4w-2QJTlvJIaIZRW3HD0rLdLtDtELQXOOXytldm2Yd02zJVHLlAz5GCcFcewuWrbQ/exec?vt=osave&rid='+encodeURIComponent(window.__rid)+'&addr='+encodeURIComponent(a.coAddr||'')+'&cat='+encodeURIComponent(D.consentAt||'');fetch(_u).catch(function(){});}}catch(e){}root.innerHTML='';[].forEach.call(document.querySelectorAll('.tnbar'),function(x){x.parentNode.removeChild(x);});
  var st=document.getElementById('kkdfd');if(!st){st=document.createElement('style');st.id='kkdfd';st.textContent='#kkdrf .fdo{position:relative;width:170px;height:170px;margin:8px auto 18px}#kkdrf .fdo .rp{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#FFE3D1 0,#FFF1E8 60%,rgba(255,241,232,0) 70%);animation:fdr 3.2s ease-out infinite;opacity:0}#kkdrf .fdo .rp:nth-child(2){animation-delay:1.06s}#kkdrf .fdo .rp:nth-child(3){animation-delay:2.12s}@keyframes fdr{0%{transform:scale(.45);opacity:.9}100%{transform:scale(1.05);opacity:0}}#kkdrf .fdo .core{position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px;border-radius:50%;background:linear-gradient(145deg,#FFB488,#FF6A1A);box-shadow:0 12px 26px rgba(255,92,0,.26);animation:fdb 2.8s ease-in-out infinite;display:flex;align-items:center;justify-content:center}@keyframes fdb{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}#kkdrf .fdo .core svg{width:38px;height:38px;stroke:#fff!important}#kkdrf .fdu{animation:fdu .6s cubic-bezier(.2,.8,.2,1) both}@keyframes fdu{from{opacity:0;transform:translateY(14px)}}';document.head.appendChild(st);}
  var d=el('div','done');d.style.cssText='text-align:center;padding:28px 0 0';
@@ -609,7 +631,7 @@ function frontDone(){try{if(window.__rid&&(a.coAddr||D.consentAt)){var _u='https
  +'<p class="fdu" style="font-size:15px;font-weight:700;color:#FF5A1F;margin:0 0 8px">접수됐어요</p>'
  +'<h2 class="fdu" style="font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.5px;margin:0 0 14px;animation-delay:.12s">잘 맞는 업체를<br>찾고 있어요</h2>'
  +'<p class="fdu" style="font-size:16px;line-height:1.6;color:#6B7684;margin:0;animation-delay:.24s">정해지면 업체 정보와 번호를<br>알림톡으로 보내 드려요.</p>';
- root.appendChild(d);window.scrollTo(0,0);}
+ root.appendChild(d);try{vtPick(d);}catch(e){}window.scrollTo(0,0);}
 function draw(){if(SH){if(!vis(SH.q))sheetNext();else renderSheet();return;}root.innerHTML='';[].forEach.call(document.querySelectorAll('.tnbar'),function(x){x.parentNode.removeChild(x);});if(done)return;var cur=curQ();if(!cur)return;
  var W=el('div','tn');var qs=Q.filter(vis),has0=qs.some(function(q){return q!==cur&&has(q.k)&&qs.indexOf(q)<qs.indexOf(cur);});
  var bk=btnEl('tnbk','‹');bk.setAttribute('aria-label','뒤로');bk.style.visibility=(has0||editing)?'visible':'hidden';bk.onclick=goBack;W.appendChild(bk);
