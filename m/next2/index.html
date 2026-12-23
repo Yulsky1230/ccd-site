@@ -229,7 +229,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(k==='called1'){d.companies[0].st='ok';}
     if(k==='qt1'){d.companies[0].st='ok';d.companies[0].qt=true;}
     if(k==='qt2'){d.companies.forEach(function(c){c.st='ok';c.qt=true;});}
-    if(/^vt/.test(k)){var past=/past/.test(k0);d.vt='12월 29일(화) 오후 3시';d.vtMs=Date.now()+(past?-3:120)*36e5;d.form=d.form.concat([['방문 견적',d.vt]]);d.created='12월 23일 오후 12:10';if(/^vtwait|^vtkeep/.test(k))d.companies=[];if(/^vtkeep/.test(k))d.vtKeep=true;else if(/^vt1/.test(k))d.companies=d.all.slice(0,1);d.companies.forEach(function(c,i){c.vt=i?'12월 29일(화) 오후 4시':d.vt;c.at='12월 29일 오후 3:00';});}
+    if(/^vt/.test(k)){var past=/past/.test(k0);d.vt='12월 29일(화) 오후 3시';d.vtMs=Date.now()+(past?-3:120)*36e5;d.form=d.form.concat([['방문 견적',d.vt]]);d.created='12월 23일 오후 12:10';if(/^vtwait|^vtkeep|^vtstop/.test(k))d.companies=[];if(/^vtkeep/.test(k))d.vtKeep=true;else if(/^vt1/.test(k))d.companies=d.all.slice(0,1);d.companies.forEach(function(c,i){c.vt=i?'12월 29일(화) 오후 4시':d.vt;c.at='12월 29일 오후 3:00';});}
     if(k==='mixed'){d.companies[0].st='ok';}
     if(k==='okboth'){d.companies[0].st='ok';d.companies[1].st='ok';}
     if(k==='oneok'){d.companies=d.all.slice(0,1);d.companies[0].st='ok';}
@@ -286,6 +286,16 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   var VTW=['일','월','화','수','목','금','토'];
   function vtDays(n,from){var o=[],d=new Date(Date.now()+9*36e5);d.setUTCHours(0,0,0,0);d=new Date(d.getTime()+from*864e5);var H={'2026-12-25':1,'2027-01-01':1};while(o.length<n){var w=d.getUTCDay(),k=d.toISOString().slice(0,10);if(w>0&&w<6&&!H[k])o.push({y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),w:VTW[w]});d=new Date(d.getTime()+864e5);}return o;}
   function vtLab(x,h){return x.m+'월 '+x.d+'일('+x.w+') '+(h<12?'오전 '+h:'오후 '+(h>12?h-12:h))+'시';}
+  function renderVtKeep(d){
+    [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
+    app.innerHTML='<div class="nh"><div class="eb in-up">'+esc(d.name)+' 고객님 · '+esc(d.industry)+' 정기청소</div><div class="pop warn"><svg viewBox="0 0 44 44" style="stroke-dasharray:none;stroke-dashoffset:0;animation:none"><path d="M22 12v16M22 35v.5" style="stroke-width:6"/></svg></div><h1 class="in-up">업체를 계속<br>찾아 드릴까요?</h1><div class="sb in-up">아무것도 안 누르시면 계속 찾아요</div></div>';
+    stagger();bottom('<button type="button" class="btn" data-act="vtkeep">계속 찾아 주세요</button><button type="button" class="btn sub" data-act="vtstop">그만 찾을게요</button>');
+  }
+  function renderVtStop(d){
+    [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
+    var at=Date.parse((d.vtStop&&d.vtStop.at)||''),fresh=!V&&(isNaN(at)||Date.now()-at<9.5*60000);
+    app.innerHTML='<div class="cen"><div class="pop"><svg viewBox="0 0 44 44"><path d="M10 23l8 8 16-17"/></svg></div><h1 class="in-up">알겠어요</h1><p class="in-up">더 연락드리지 않을게요<br>기다리게 해 드려 정말 죄송해요</p>'+(fresh?'<button type="button" class="pkn in-up" data-act="vtundo" style="margin-top:28px">잘못 눌렀어요</button>':'')+'</div>';stagger();
+  }
   function act(x,list){
     if(!D)return;var d=JSON.parse(JSON.stringify(D)),sent=[];
     list.forEach(function(c){var co=d.companies[c];if(!co)return;
@@ -311,6 +321,9 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     var b=e.target.closest&&e.target.closest('[data-act]');
     if(b&&D){var x=b.getAttribute('data-act'),c=b.getAttribute('data-c'),cs=D.companies||[];
       if(x==='qt'){act('qt',cs.map(function(z,k){return k;}));return;}
+      if(x==='vtkeep'){var k2=JSON.parse(JSON.stringify(D));k2.keptAck=1;D=k2;if(!V&&!DEM)vtReact('keep',null,null).catch(function(){});render(k2);toast('계속 찾을게요');return;}
+      if(x==='vtstop'){var k3=JSON.parse(JSON.stringify(D));k3.vtStop={at:new Date().toISOString()};D=k3;SIG=strip(k3);if(!V&&!DEM)vtReact('stop',null,null).catch(function(){toast('저장이 안 됐어요. 잠시 후 다시 눌러 주세요');});render(k3);return;}
+      if(x==='vtundo'){var k4=JSON.parse(JSON.stringify(D));delete k4.vtStop;k4.keptAck=1;D=k4;SIG=strip(k4);if(!V&&!DEM)vtReact('resume',null,null).catch(function(){});render(k4);toast('계속 찾을게요');return;}
       if(x==='absent'){var d2=JSON.parse(JSON.stringify(D));d2.absent=1;D=d2;SIG=strip(d2);if(!V&&!DEM)api('absent',null).catch(function(){toast('저장이 안 됐어요. 잠시 후 다시 눌러주세요');});render(d2);toast('관리자에게 전했어요');return;}
       var kind=x==='call'?'ok':'no';
       if(c!=null)act(kind,[+c]);else if(cs.length===1)act(kind,[0]);else whichSheet(kind);return;}
@@ -425,6 +438,8 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     // 한 번 누른 뒤 새로고침해도 다시 눌리지 않게 주소에서 버튼 값 지우기
     if(a&&history.replaceState)history.replaceState(null,'',self());
     if(D===d)D=JSON.parse(JSON.stringify(d)),delete D.acted;
+    if(d.vtStop){renderVtStop(d);return;}
+    if(d.vt&&d.vtKeep&&P==='keep'&&!d.keptAck){renderVtKeep(d);return;}
     var pk0=d.pick&&!pkOpen(d.pick)?d.pick:null;
     if(pk0&&!JUST&&n&&!closed){if(pk0.choice==='neither'){renderPick(d);return;}pickMain(d,pk0,cs);return;}
     if(P==='nps'){renderNps(d);return;}

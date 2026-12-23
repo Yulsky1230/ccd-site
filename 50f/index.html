@@ -603,11 +603,10 @@ function goBack(){var qs=Q.filter(vis),cur=curQ();if(editing){editing=null;draw(
  editing=null;draw();}
 /* 12/23 방문 견적 시험: 접수 직후 완료 화면에서 방문 희망 시간 묻기. 꺼져 있으면(기본) 아무것도 안 해요. 켜기: VT_PICK_ON=true 또는 주소 끝 ?vtpick=1(시험). 서버도 KKD_VT_PICK=Y 여야 저장해요. */
 var VT_PICK_ON=false,VT_URL='https://script.google.com/macros/s/AKfycbw8W4w-2QJTlvJIaIZRW3HD0rLdLtDtELQXOOXytldm2Yd02zJVHLlAz5GCcFcewuWrbQ/exec',VT_WIN=180000;
-function vtAllowed(now){var HOL={'2026-12-25':1,'2027-01-01':1},W=['일','월','화','수','목','금','토'],o=[],k=new Date((now||Date.now())+9*3600000);k.setUTCHours(0,0,0,0);
- for(var i=2;i<=7;i++){var d=new Date(k.getTime()+i*86400000),w=d.getUTCDay(),key=d.toISOString().slice(0,10);if(w===0||w===6||HOL[key])continue;
-  /* 문자 '못 찾음'이 나가는 전날 18시가 오더를 올린 지 72시간 안(여유 1시간)이어야 해요 */
-  if(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-1,9)>(now||Date.now())+71*3600000)continue;
-  o.push({y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),w:W[w]});}return o;}
+function vtAllowed(now){var HOL={'2026-12-25':1,'2027-01-01':1},W=['일','월','화','수','목','금','토'],o=[],n=now||Date.now(),k=new Date(n+9*3600000),late=k.getUTCHours()>=18;k.setUTCHours(0,0,0,0);
+ /* 모레부터(저녁 6시 이후 접수는 하루 뒤부터), 쉬는 날 뺀 평일. 먼저 두 날은 연휴로 일주일을 넘어도 보여 주고, 나머지(다른 시간)는 일주일까지 */
+ for(var i=late?3:2;i<=30;i++){var d=new Date(k.getTime()+i*86400000),w=d.getUTCDay(),key=d.toISOString().slice(0,10);if(w===0||w===6||HOL[key])continue;
+  if(o.length>=2&&i>7)break;o.push({y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),w:W[w]});}return o;}
 function vtLabel(x,h){return x.m+'월 '+x.d+'일('+x.w+') '+(h<12?'오전 '+h:'오후 '+(h>12?h-12:h))+'시';}
 function vtMs(x,h){return Date.UTC(x.y,x.m-1,x.d,h-9,0,0);}
 function vtPick(d){var P=new URLSearchParams(location.search);if(!(VT_PICK_ON||P.get('vtpick')==='1'))return;if(!window.__rid&&P.get('kkd_test')!=='1')return;var LA=vtAllowed();if(!LA.length)return;
