@@ -219,6 +219,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   if(K){app.innerHTML='<div class="cen in-up"><p>잠시만요</p></div>';
     fetch('https://script.google.com/macros/s/AKfycbw8W4w-2QJTlvJIaIZRW3HD0rLdLtDtELQXOOXytldm2Yd02zJVHLlAz5GCcFcewuWrbQ/exec?vt=olink&k='+encodeURIComponent(K)).then(function(r){return r.json();}).then(function(j){
       if(!j||!j.ok){fail('주소가 맞지 않거나 기간이 지났어요');return;}
+      if(j.p==='again'){location.replace('/50v/?again=1');return;}   // 시험: [다시 찾기] = 문의폼의 시간 고르기 한 화면
       location.replace('/m/next2/?t=test'+encodeURIComponent(K)+'&s='+encodeURIComponent(j.s)+(j.p?'&p='+encodeURIComponent(j.p):'')+'&at='+Number(j.at));
     }).catch(function(){fail('잠시 후 다시 열어 주세요');});return;}
   if(!t){fail('링크가 올바르지 않아요');return;}
