@@ -231,6 +231,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   // 업체: 고객을 못 만났어요 (방문 날 문자의 주소)
   function nmPage(d,save){
     if(d.done){doneUI('알겠어요','고객님께 바로 여쭤볼게요<br>확인되면 연결비를 돌려드려요');return;}
+    if(d.late){doneUI('누를 수 있는<br>시간이 지났어요','크크디 LAB 채팅으로 알려 주세요');return;}
     if(d.early){doneUI('아직 방문 시간 전이에요','고객님을 못 만나면 그때 눌러 주세요');return;}
     clr();app.innerHTML='<div class="nh"><div class="eb in-up">'+esc(d.name)+'</div><h1 class="in-up" style="margin-top:14px">고객님을<br>못 만나셨나요?</h1><div class="sb in-up">누르면 고객님께 바로 문자가 가요<br>잠깐만 기다려 봐 주세요</div></div>';stagger();
     bottom('<button type="button" class="btn" id="nm">못 만났어요</button>');document.getElementById('nm').onclick=function(){var b=this;b.disabled=true;save('missed').then(function(){d.done=1;nmPage(d,save);}).catch(function(){b.disabled=false;toast('저장이 안 됐어요. 다시 눌러 주세요');});};
@@ -348,6 +349,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function vtWho(d,f){return (d.companies||[]).slice(0,2).map(f);}
   function vtRel(d){return d.vtMs&&new Date(d.vtMs+324e5).toISOString().slice(0,10)===new Date(Date.now()+324e5).toISOString().slice(0,10)?'오늘':'내일';}
   function renderVtHard(d){
+    if(REAL&&(d.past||d.vtMs&&Date.now()>d.vtMs)){doneUI('방문 시간이 지났어요','이 화면은 닫으셔도 돼요');return;}
     [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
     app.innerHTML='<div class="nh"><div class="eb in-up">'+esc(d.name)+' 고객님 · '+esc(d.industry)+' 정기청소</div><h1 class="in-up" style="margin-top:14px">'+vtRel(d)+' 방문 견적을<br>취소하시겠어요?</h1><div class="sb in-up">'+vtWho(d,function(c){return esc(short(c.name))+' 업체';}).join('와 ')+'가<br>고객님을 위해 '+vtRel(d)+' 시간을 비워 뒀어요.<div style="margin-top:12px">견적만 보고 안 하셔도 괜찮아요.</div></div></div>';
     stagger();bottom('<button type="button" class="btn" data-act="vtstay">그대로 받을게요</button><button type="button" class="btn sub" style="background:#E5E8EB" data-act="vthard">취소할게요</button>');
@@ -390,7 +392,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
       if(x==='vtkeep'){var k2=JSON.parse(JSON.stringify(D));k2.keptAck=1;D=k2;if(!V&&!DEM)vtReact('keep',null,null).catch(function(){});render(k2);toast('계속 찾을게요');return;}
       if(x==='vtstop'){var k3=JSON.parse(JSON.stringify(D));k3.vtStop={at:new Date().toISOString()};D=k3;SIG=strip(k3);if(!V&&!DEM)vtReact('stop',null,null).catch(function(){toast('저장이 안 됐어요. 잠시 후 다시 눌러 주세요');});render(k3);return;}
       if(x==='vtundo'){var k4=JSON.parse(JSON.stringify(D));delete k4.vtStop;k4.keptAck=1;D=k4;SIG=strip(k4);if(!V&&!DEM)vtReact('resume',null,null).catch(function(){});render(k4);toast('계속 찾을게요');return;}
-      if(x==='vthard'){var h1=JSON.parse(JSON.stringify(D));h1.vtHard=1;D=h1;SIG=strip(h1);if(!V&&!DEM)vtReact('hard',null,null).catch(function(){toast('저장이 안 됐어요. 잠시 후 다시 눌러 주세요');});render(h1);return;}
+      if(x==='vthard'){var h1=JSON.parse(JSON.stringify(D));h1.vtHard=1;D=h1;SIG=strip(h1);if(!V&&!DEM)vtReact('hard',null,null).catch(function(){delete h1.vtHard;D=h1;SIG=strip(h1);render(h1);toast('저장이 안 됐어요. 잠시 후 다시 눌러 주세요');});render(h1);return;}
       if(x==='vtstay'){var h4=JSON.parse(JSON.stringify(D));h4.vtStay=1;D=h4;SIG=strip(h4);render(h4);return;}   // 그대로 받기: 아무 데도 안 알려요
       if(x==='fin'){var h3=JSON.parse(JSON.stringify(D));h3.fin=1;D=h3;SIG=strip(h3);render(h3);return;}
       if(x==='vthardundo'){var h2=JSON.parse(JSON.stringify(D));delete h2.vtHard;D=h2;SIG=strip(h2);if(!V&&!DEM)vtReact('hardundo',null,null).catch(function(){h2.vtHard=1;D=h2;SIG=strip(h2);render(h2);toast('이미 업체에 알려 드렸어요');});render(h2);return;}
@@ -514,7 +516,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(d.vtStop){renderVtStop(d);return;}
     if(d.vtHard){renderVtHardDone(d);return;}
     if(d.vtStay){renderVtStay(d);return;}
-    if(d.vt&&P==='hard'&&(d.companies||[]).length){renderVtHard(d);return;}
+    if(d.vt&&P==='hard'&&((d.companies||[]).length||d.past)){renderVtHard(d);return;}
     if(d.vt&&d.vtKeep&&P==='keep'&&!d.keptAck){renderVtKeep(d);return;}
     var pk0=d.pick&&!pkOpen(d.pick)?d.pick:null;
     if(pk0&&!JUST&&n&&!closed){if(pk0.choice==='neither'){renderPick(d);return;}pickMain(d,pk0,cs);return;}
@@ -568,13 +570,13 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(!ask&&!noC&&!swC&&!closed&&okC>=1){var rq=cs.filter(function(c){return !c.qt;}),anyq=cs.some(function(c){return c.qt;});
       if(anyq&&rq.length){head=esc(rq[0].name)+' 견적도<br>받아 보세요';}else head='이제 방문 견적을<br>받아 보세요';sub='방문 날짜는 업체와 통화로 정하시면 돼요';}
     if(pend0&&allQt&&!closed){head='천천히 정하세요';sub='정하시면 아래에서 알려 주세요';}
-    var VTM=!!d.vt, vtPast=VTM&&d.vtMs&&Date.now()>=d.vtMs, vtAsk=-1, vn=-1;
+    var VTM=!!d.vt, vtPast=VTM&&d.vtMs&&Date.now()>=d.vtMs, vtAsk=-1, vn=-1, vnA=-1;
     if(VTM&&!closed&&!ask&&!noC&&!swC&&!pend0&&!(n&&cs.every(function(c){return c.qt;}))){
       if(n===0&&d.vtKeep){head='방문할 업체를<br>계속 찾고 있어요';sub='정해지면 바로 알려 드릴게요';}
       else if(n===0){head='방문할 업체를<br>찾고 있어요';sub=esc(d.vt)+'에 방문해요';}
       else if(!vtPast){head=n===1?esc(cs[0].name)+' 업체가<br>방문해요':'업체 2곳이<br>방문해요';sub=esc(d.vt)+(n>=2&&cs[1].vt?' · '+esc(String(cs[1].vt).replace(/^.*\) /,'')):'');}
       else{   // 방문 시각이 지난 업체마다 따로 물어요
-        vtAsk=cs.findIndex(function(c){return Date.now()>=(c.vtMs||d.vtMs)&&!c.came&&!c.na;});if(vtAsk<0)vtAsk=cs.some(function(c){return Date.now()<(c.vtMs||0);})?-1:cs.findIndex(function(c){return c.na&&!c.came;});
+        vtAsk=cs.findIndex(function(c){return Date.now()>=(c.vtMs||d.vtMs)&&!c.came&&!c.na;});vnA=cs.findIndex(function(c){return c.na&&!c.came;});if(vtAsk<0&&vnA>=0&&(!cs.some(function(c){return c.came;})||cs.some(function(c){return Date.now()<(c.vtMs||0);})))vtAsk=vnA;
         vn=cs.findIndex(function(c){return Date.now()<(c.vtMs||0);});
         if(vtAsk>=0&&cs[vtAsk].na){head=esc(cs[vtAsk].name)+' 업체를<br>확인하고 있어요';sub='이제 왔으면 눌러 주세요';}
         else if(vtAsk>=0){head=esc(cs[vtAsk].name)+' 업체가<br>왔나요?';sub='';}
@@ -607,7 +609,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     h+='</div>';
     app.innerHTML=h;stagger();
     if(closed) bottom('<a class="btn" href="/50/">다시 신청하기</a>');
-    else if(vtBar){if(vtAsk>=0)bottom('<button type="button" class="btn" data-act="came" data-c="'+vtAsk+'">왔어요</button>'+(cs[vtAsk].na?'':'<button type="button" class="btn sub" data-act="late" data-c="'+vtAsk+'">아직 안 왔어요</button>'));else if(vn<0)bottom('<button type="button" class="btn" data-act="qt">업체 정하기</button>');}
+    else if(vtBar){if(vtAsk>=0)bottom('<button type="button" class="btn" data-act="came" data-c="'+vtAsk+'">왔어요</button>'+(cs[vtAsk].na?'':'<button type="button" class="btn sub" data-act="late" data-c="'+vtAsk+'">아직 안 왔어요</button>'));else if(vn<0)bottom('<button type="button" class="btn" data-act="qt">업체 정하기</button>'+(vnA>=0?'<button type="button" class="btn sub" data-act="came" data-c="'+vnA+'">'+esc(short(cs[vnA].name))+' 업체도 왔어요</button>':''));}
     else if(bar){
       if(allCalled)bottom('<button type="button" class="btn" data-act="qt">견적 받았어요</button>');
       else if(okN>=1){var r1=short(cs[remC[0]].name);bottom('<button type="button" class="btn" data-act="call" data-c="'+remC[0]+'">'+esc(r1)+gwa(r1)+'도 통화했어요</button>'+(cs[remC[0]].st?'':'<button type="button" class="lnk" data-act="none" data-c="'+remC[0]+'">아직 연락이 없어요</button>'));}
