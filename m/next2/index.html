@@ -294,6 +294,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     fetch(VT_URL+'?vt=olink&k='+encodeURIComponent(K)).then(function(r){return r.json();}).then(function(j){
       if(!j||!j.ok){fail('주소가 맞지 않거나 기간이 지났어요');return;}
       if(j.real){
+        if(j.p==='late'){location.replace('/50f/?again=1&late=1&k='+encodeURIComponent(K));return;}   // 시간·주소 다시 받기
         if(j.p==='again'){if(j.used)doneUI('이미 새로 찾고 있어요','정해지면 문자로 알려 드릴게요',j.sk?lk('/m/next2/?k='+encodeURIComponent(j.sk),'내 방문 일정 보기'):askBtn());else location.replace('/50f/?again=1&k='+encodeURIComponent(K));return;}
         if(j.p==='gone'){goneUI();return;}
         if(j.p==='vi'){viPage(j.d);return;}
