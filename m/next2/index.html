@@ -213,7 +213,14 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(D&&D.vt&&c.vt)h='<div style="font-size:16px;font-weight:700;color:#191F28;margin-bottom:12px">'+esc(c.vt)+'</div>'+h;
     return h;
   }
-  function fail(msg){app.innerHTML='<div class="cen in-up">'+icon(true)+'<h1>'+esc(msg)+'</h1><p>알림톡의 버튼으로 다시 열어주세요</p></div>';}
+  function fail(msg){app.innerHTML='<div class="cen in-up">'+icon(true)+'<h1>'+esc(msg)+'</h1><p>'+(q.get('k')?'문자의 주소를 다시 눌러 주세요':'알림톡의 버튼으로 다시 열어주세요')+'</p></div>';}
+  // 문자 속 짧은 주소(크크디.com/코드 → ?k=코드): 서버에 물어 어떤 화면인지 받아 열어요. 여는 것만으로는 아무것도 바뀌지 않아요
+  var K=q.get('k')||'';
+  if(K){app.innerHTML='<div class="cen in-up"><p>잠시만요</p></div>';
+    fetch('https://script.google.com/macros/s/AKfycbw8W4w-2QJTlvJIaIZRW3HD0rLdLtDtELQXOOXytldm2Yd02zJVHLlAz5GCcFcewuWrbQ/exec?vt=olink&c='+encodeURIComponent(K)).then(function(r){return r.json();}).then(function(j){
+      if(!j||!j.ok){fail('주소가 맞지 않거나 기간이 지났어요');return;}
+      location.replace('/m/next2/?t=test'+encodeURIComponent(K)+'&s='+encodeURIComponent(j.s)+(j.p?'&p='+encodeURIComponent(j.p):'')+'&at='+Number(j.at));
+    }).catch(function(){fail('잠시 후 다시 열어 주세요');});return;}
   if(!t){fail('링크가 올바르지 않아요');return;}
 
   // 미리보기용 예시 (t=test… / demo…): 실제 고객 데이터 없이 화면만 보여줌
@@ -296,6 +303,17 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     var at=Date.parse((d.vtStop&&d.vtStop.at)||''),fresh=!V&&(isNaN(at)||Date.now()-at<9.5*60000);
     app.innerHTML='<div class="cen"><div class="pop"><svg viewBox="0 0 44 44"><path d="M10 23l8 8 16-17"/></svg></div><h1 class="in-up">알겠어요</h1><p class="in-up">더 연락드리지 않을게요<br>기다리게 해 드려 정말 죄송해요</p>'+(fresh?'<button type="button" class="pkn in-up" data-act="vtundo" style="margin-top:28px">잘못 눌렀어요</button>':'')+'</div>';stagger();
   }
+  // 방문 전날: 못 오게 됐을 때 (12/23 SKY). 열기만 해서는 처리 안 되고 버튼을 눌러야 해요
+  function renderVtHard(d){
+    [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
+    app.innerHTML='<div class="nh"><div class="eb in-up">'+esc(d.name)+' 고객님 · '+esc(d.industry)+' 정기청소</div><h1 class="in-up" style="margin-top:14px">내일 방문이<br>어려우세요?</h1><div class="sb in-up">'+(d.companies||[]).map(function(c){return esc(String(c.vt||'').replace(/^.*\) /,''))+' '+esc(short(c.name))+' 업체';}).join('<br>')+'</div></div>';
+    stagger();bottom('<button type="button" class="btn" data-act="vthard">네, 어려워요</button>');
+  }
+  function renderVtHardDone(d){
+    [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
+    app.innerHTML='<div class="cen"><div class="pop"><svg viewBox="0 0 44 44"><path d="M10 23l8 8 16-17"/></svg></div><h1 class="in-up">알겠어요</h1><p class="in-up">'+(d.fin?'이 화면은 닫으셔도 돼요':'업체에는 저희가 말할게요')+'</p>'+(d.fin?'':'<button type="button" class="pkn in-up" data-act="vthardundo" style="margin-top:28px">잘못 눌렀어요</button>')+'</div>';
+    stagger();if(!d.fin)bottom('<button type="button" class="btn" data-act="fin">완료</button>');
+  }
   function act(x,list){
     if(!D)return;var d=JSON.parse(JSON.stringify(D)),sent=[];
     list.forEach(function(c){var co=d.companies[c];if(!co)return;
@@ -324,6 +342,9 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
       if(x==='vtkeep'){var k2=JSON.parse(JSON.stringify(D));k2.keptAck=1;D=k2;if(!V&&!DEM)vtReact('keep',null,null).catch(function(){});render(k2);toast('계속 찾을게요');return;}
       if(x==='vtstop'){var k3=JSON.parse(JSON.stringify(D));k3.vtStop={at:new Date().toISOString()};D=k3;SIG=strip(k3);if(!V&&!DEM)vtReact('stop',null,null).catch(function(){toast('저장이 안 됐어요. 잠시 후 다시 눌러 주세요');});render(k3);return;}
       if(x==='vtundo'){var k4=JSON.parse(JSON.stringify(D));delete k4.vtStop;k4.keptAck=1;D=k4;SIG=strip(k4);if(!V&&!DEM)vtReact('resume',null,null).catch(function(){});render(k4);toast('계속 찾을게요');return;}
+      if(x==='vthard'){var h1=JSON.parse(JSON.stringify(D));h1.vtHard=1;D=h1;SIG=strip(h1);if(!V&&!DEM)vtReact('hard',null,null).catch(function(){toast('저장이 안 됐어요. 잠시 후 다시 눌러 주세요');});render(h1);return;}
+      if(x==='fin'){var h3=JSON.parse(JSON.stringify(D));h3.fin=1;D=h3;SIG=strip(h3);render(h3);return;}
+      if(x==='vthardundo'){var h2=JSON.parse(JSON.stringify(D));delete h2.vtHard;D=h2;SIG=strip(h2);if(!V&&!DEM)vtReact('hardundo',null,null).catch(function(){});render(h2);return;}
       if(x==='absent'){var d2=JSON.parse(JSON.stringify(D));d2.absent=1;D=d2;SIG=strip(d2);if(!V&&!DEM)api('absent',null).catch(function(){toast('저장이 안 됐어요. 잠시 후 다시 눌러주세요');});render(d2);toast('관리자에게 전했어요');return;}
       var kind=x==='call'?'ok':'no';
       if(c!=null)act(kind,[+c]);else if(cs.length===1)act(kind,[0]);else whichSheet(kind);return;}
@@ -353,18 +374,19 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
       var nm=pk.name||(all[pk.c]&&all[pk.c].name)||'업체', h, p;
       if(pk.choice==='picked'){h=d.vt?esc(nm)+' 업체와<br>하기로 하셨군요':esc(nm)+gwa(nm)+'<br>하기로 하셨군요';p='알려 주셔서 고마워요.';}
       else if(pk.choice==='deciding'){h='천천히 정하세요';p='알려 주셔서 고마워요.<br>일주일 뒤에 한 번만 더 여쭤볼게요.';}
+      else if(d.vt){h='알겠어요';p='업체에는 저희가 말할게요';}
       else{h='알려 주셔서 고마워요';p='더 좋은 업체를 찾는 데 쓸게요.<br>이 화면은 닫으셔도 돼요';}
       // 10분 안에는 '잘못 눌렀어요'로 다시 고를 수 있어요 (업체 알림은 10분 뒤에 가요, SKY 12/20)
-      var at=Date.parse(pk.at||''), fresh=!V&&(isNaN(at)||Date.now()-at<9.5*60000);
-      app.innerHTML='<div class="pkd">'+(pk.choice==='picked'?'<img class="in-up" src="'+(location.protocol==='file:'?'u1F389.svg':'/m/u1F389.svg')+'" alt="">':'')+'<h1 class="in-up">'+h+'</h1><p class="in-up">'+p+'</p>'+(fresh?'<button type="button" class="pkn in-up" data-undo="1" style="margin-top:28px">잘못 눌렀어요</button>':'')+(pk.choice==='neither'?'<a class="done-link in-up" href="/50/">다시 신청하기</a>':'')+(!d.vt&&pk.choice==='picked'&&all[pk.c]&&all[pk.c].rv?'<div class="rvq in-up"><div style="font-weight:700;color:#4E5968">'+(all[pk.c].rv==='good'?'소중한 후기 감사합니다':'말씀 감사합니다. 업체에 전달드릴게요')+'</div></div>':'')+(!d.vt&&pk.choice==='picked'&&all[pk.c]&&!all[pk.c].rv?'<div class="rvq in-up">'+esc(short(nm))+' 상담은 어떠셨나요?<div class="rr"><a href="#" data-rv="good">좋았어요</a><a href="#" data-rv="bad">아쉬웠어요</a></div></div>':'')+'</div>';
-      stagger();try{window.scrollTo(0,0);}catch(x){}if(pk.choice!=='neither')bottom('<button type="button" class="btn" data-fin="1">완료</button>');return;
+      var at=Date.parse(pk.at||''), fresh=!V&&(isNaN(at)||Date.now()-at<9.5*60000);if(d.fin){fresh=false;p='이 화면은 닫으셔도 돼요';}
+      app.innerHTML='<div class="pkd">'+(pk.choice==='picked'?'<img class="in-up" src="'+(location.protocol==='file:'?'u1F389.svg':'/m/u1F389.svg')+'" alt="">':'')+'<h1 class="in-up">'+h+'</h1><p class="in-up">'+p+'</p>'+(fresh?'<button type="button" class="pkn in-up" data-undo="1" style="margin-top:28px">잘못 눌렀어요</button>':'')+(pk.choice==='neither'&&!d.vt?'<a class="done-link in-up" href="/50/">다시 신청하기</a>':'')+(!d.vt&&pk.choice==='picked'&&all[pk.c]&&all[pk.c].rv?'<div class="rvq in-up"><div style="font-weight:700;color:#4E5968">'+(all[pk.c].rv==='good'?'소중한 후기 감사합니다':'말씀 감사합니다. 업체에 전달드릴게요')+'</div></div>':'')+(!d.vt&&pk.choice==='picked'&&all[pk.c]&&!all[pk.c].rv?'<div class="rvq in-up">'+esc(short(nm))+' 상담은 어떠셨나요?<div class="rr"><a href="#" data-rv="good">좋았어요</a><a href="#" data-rv="bad">아쉬웠어요</a></div></div>':'')+'</div>';
+      stagger();try{window.scrollTo(0,0);}catch(x){}if(pk.choice!=='neither')bottom('<button type="button" class="btn" data-fin="1">완료</button>');else if(d.vt&&!d.fin)bottom('<button type="button" class="btn" data-act="fin">완료</button>');return;
     }
     // [아직 연락 없어요]를 누른 업체는 목록에서 빼요(모두 그렇다면 다 보여요) — 데이터 분석 3번
     var ix=[];all.forEach(function(c,i){if(c.st!=='no')ix.push(i);});if(!ix.length)ix=all.map(function(c,i){return i;});
     var h='<div class="pk"><div class="eyebrow in-up">'+esc(eb)+'</div><h1 class="in-up">어느 업체와<br>하기로 하셨나요?</h1>';
-    ix.forEach(function(i){var c=all[i];h+='<button type="button" class="pkc in-up" data-pick="picked" data-c="'+i+'"><span class="lg">'+esc(short(c.name).charAt(0))+'</span><span><b>'+esc(c.name)+'</b><span class="s">'+(D&&D.vt&&c.vt?esc(c.vt)+'에 방문했어요':esc(day(c.at))+'에 안내드렸어요')+'</span></span><i>›</i></button>';});
+    ix.forEach(function(i){var c=all[i];h+='<button type="button" class="pkc in-up" data-pick="picked" data-c="'+i+'"><span class="lg">'+esc(short(c.name).charAt(0))+'</span><span><b>'+esc(c.name)+'</b><span class="s">'+(D&&D.vt&&c.vt?esc(c.vt)+' 방문':esc(day(c.at))+'에 안내드렸어요')+'</span></span><i>›</i></button>';});
     h+='<button type="button" class="pkw in-up" data-pick="deciding">아직 정하는 중이에요</button>';
-    h+='<button type="button" class="pkn in-up" data-pick="neither">'+(ix.length>1?'두 곳 모두 안 하기로 했어요':'안 하기로 했어요')+'</button></div>';
+    h+=d.vt?'<button type="button" class="pkw in-up" data-pick="neither" style="margin-top:8px">이번엔 안 할게요</button><p class="in-up" style="margin:10px 0 0;font-size:13px;color:#8B95A1;text-align:center">거절은 크크디가 대신 전할게요</p></div>':'<button type="button" class="pkn in-up" data-pick="neither">'+(ix.length>1?'두 곳 모두 안 하기로 했어요':'안 하기로 했어요')+'</button></div>';
     app.innerHTML=h;stagger();
   }
   document.addEventListener('click',function(e){
@@ -439,6 +461,8 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(a&&history.replaceState)history.replaceState(null,'',self());
     if(D===d)D=JSON.parse(JSON.stringify(d)),delete D.acted;
     if(d.vtStop){renderVtStop(d);return;}
+    if(d.vtHard){renderVtHardDone(d);return;}
+    if(d.vt&&P==='hard'&&(d.companies||[]).length){renderVtHard(d);return;}
     if(d.vt&&d.vtKeep&&P==='keep'&&!d.keptAck){renderVtKeep(d);return;}
     var pk0=d.pick&&!pkOpen(d.pick)?d.pick:null;
     if(pk0&&!JUST&&n&&!closed){if(pk0.choice==='neither'){renderPick(d);return;}pickMain(d,pk0,cs);return;}
