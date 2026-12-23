@@ -175,7 +175,7 @@ var params=new URLSearchParams(location.search);
 (function(){try{var K='kkd_utm_preview',ks=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];if(ks.some(function(k){return params.get(k);})){var o={t:Date.now()};ks.forEach(function(k){o[k]=params.get(k)||'';});localStorage.setItem(K,JSON.stringify(o));}else{var o2=JSON.parse(localStorage.getItem(K)||'null');if(o2&&Date.now()-o2.t<7*864e5){ks.forEach(function(k){if(o2[k])params.set(k,o2[k]);});}}}catch(e){}})();
 var SHOW_DONG=false;/* 동까지 지역에 붙이기: 바른오더 확인 뒤 true */var VTF=params.get('vtflow')==='1';var AGAIN=params.get('again')==='1',LATE=AGAIN&&params.get('late')==='1';/* LATE: 시간·주소가 저장되지 않은 고객에게 보내는 링크. 날짜·시간 → 주소 두 화면 *//* 못 찾음 문자의 [다시 찾기]: 시간 고르기 한 화면만 *//* 시험 전용: 방문 시간을 번호 앞에 끼운 흐름. 실제 접수·인증번호는 쓰지 않아요 */var IS_TEST=params.get('kkd_test')==='1'||VTF;
 /* 방문 견적 스위치. VT_ON=false 면 실제 고객 화면은 지금과 똑같아요. 켜기: true (서버 속성 KKD_VT_PICK=Y 를 먼저). 미리 보기: ?kkd_test=1&vtreal=1 */
-var VT_ON=true,VTR=!VTF&&(VT_ON||(IS_TEST&&params.get('vtreal')==='1')||(AGAIN&&/^\w{7}$/.test(params.get('k')||''))),VTV=VTF||VTR;var FRONT=true;var ORDER_B=true;var SKIP_OTP=VTF;
+/* nv=1: 방문 시간을 묻지 않는 같은 폼 (SKY 12/24) */var NOVT=params.get('nv')==='1'&&!AGAIN;var VT_ON=true,VTR=!VTF&&!NOVT&&(VT_ON||(IS_TEST&&params.get('vtreal')==='1')||(AGAIN&&/^\w{7}$/.test(params.get('k')||''))),VTV=VTF||VTR;var FRONT=true;var ORDER_B=true;var SKIP_OTP=VTF;
 /* ===== 광고 유입 전용 첫 화면 (utm_content로 판별, 그 외 유입은 기존 화면) ===== */
 var ADS={
  restaurant_cafe_owner_v1:{pri:['음식점','카페'],ey:'음식점·카페 사장님',h:'마감 끝난 뒤 청소,\n전문 업체에 맡기세요',s:'마감 청소 대신 퇴근하세요. 우리 동네 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'restaurant',k:'메가커피·명륜진사갈비',t:['밤 11시','다음 날 아침']},
@@ -210,7 +210,7 @@ function track(kind,stage){if(IS_TEST)return;try{if(window.gtag)gtag('event','kk
 // 바른오더 관리자센터 문의폼 통계(Funnel)로 단계 기록을 직접 보내요. 공개용 publishable 키만 쓰고, 실패해도 폼은 그대로 동작해요.
 var BO_FUNNEL='https://ermhotfporehahfbuptt.supabase.co/rest/v1/rpc/form_funnel_log',BO_PUB='sb_publishable_MKasfsG9VVK-9TsBhDhMOw_sviELJHT';
 var BO_SRC=(function(){try{var u=params.get('utm_source');if(u)return u.slice(0,60);var r=document.referrer?new URL(document.referrer).hostname:'';return r&&r!==location.hostname?r.slice(0,60):'';}catch(e){return '';}})();
-/* 단계 기록 version = v2__업종__광고 (SKY 12/19: 업종·광고별 이탈 보기) */function boVer(){var i='none';IND.some(function(x){if(x[0]===a.ind){i=x[1];return true;}return false;});return ('v3f__'+i+'__'+ADK).toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,30);}function boLog(kind,stage){if(IS_TEST)return;try{fetch(BO_FUNNEL,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:BO_PUB},body:JSON.stringify({p_form:'regular',p_version:boVer(),p_stage:stage,p_kind:kind,p_session:String(SESSION).replace(/[^A-Za-z0-9_-]/g,'').slice(0,40),p_source:BO_SRC||null})}).catch(function(){});}catch(e){}}
+/* 단계 기록 version = v2__업종__광고 (SKY 12/19: 업종·광고별 이탈 보기) */function boVer(){var i='none';IND.some(function(x){if(x[0]===a.ind){i=x[1];return true;}return false;});return ((NOVT?'v3g__':'v3f__')+i+'__'+ADK).toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,30);}function boLog(kind,stage){if(IS_TEST)return;try{fetch(BO_FUNNEL,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:BO_PUB},body:JSON.stringify({p_form:'regular',p_version:boVer(),p_stage:stage,p_kind:kind,p_session:String(SESSION).replace(/[^A-Za-z0-9_-]/g,'').slice(0,40),p_source:BO_SRC||null})}).catch(function(){});}catch(e){}}
 function reach(stage){if(!stage||sentStage['r'+stage])return;sentStage['r'+stage]=1;boLog('view',stage);if(stage==='form')track('form_view','intro');else track('step_view',stage);}
 function complete(stage){if(!stage||sentStage['c'+stage])return;sentStage['c'+stage]=1;boLog('complete',stage);if(stage==='submit')track('submit_success','success');else track('step_complete',stage);}
 /* ===== 유틸 ===== */
@@ -229,25 +229,31 @@ function baseSet(){var o={};BF().forEach(function(x){o[x[0]]=1;});return o;}
 function scopeText(arr){var bs=baseSet(),b=arr.filter(function(x){return bs[x];}),e=arr.filter(function(x){return !bs[x];});var t=b.length===BF().length?'기본 청소':b.join('·');return e.length?(t?t+' + ':'')+e.join(', '):t;}
 function phoneFmt(v){v=v.replace(/\D/g,'').slice(0,11);if(v.length<4)return v;if(v.length<8)return v.slice(0,3)+'-'+v.slice(3);return v.slice(0,3)+'-'+v.slice(3,v.length-4)+'-'+v.slice(-4);}
 function phoneOk(v){return /^01[016789]\d{7,8}$/.test(v.replace(/\D/g,''));}
+/* 병원 광고로 온 고객에게는 병원 종류를 묻지 않고 병원 이름으로 채워요 (SKY 12/24). 이름으로 모르면 '종류 확인 필요' */
+/* nv=1 새 폼 (SKY 12/24): 하루 가격 제목, 횟수 버튼 6개, 사무실은 주소만 */var F6=true;/* 업종별로 많이 고른 횟수 5개만 먼저(12/4~12/23 문의 185건), 나머지는 '다른 횟수' */var FQ={'학원':['월 1회','월 2회','주 1회','주 2회','주 3회'],'병원':['주 1회','주 2회','주 3회','주 5회','주 6회'],'음식점':['월 1회','주 1회','주 2회','주 6회','주 7일']};FQ['카페']=FQ['음식점'];var DAYP={clinic_price:'병원 정기청소,\n하루 2만 원부터',clinic:'병원 정기청소,\n하루 1만 2천 원부터',clinic_patient:'병원 정기청소,\n하루 1만 2천 원부터',academy_price:'학원 정기청소,\n하루 1만 4천 원부터',academy_parent:'학원 정기청소,\n하루 7천 원부터',office:'학원 정기청소,\n하루 7천 원부터',office_price:'사무실 정기청소,\n하루 5천 원부터',office_monday:'사무실 정기청소,\n하루 5천 원부터',restaurant_cafe:'음식점·카페 정기청소,\n하루 5천 원부터'};function dayH(){return NOVT&&DAYP[ADK]||'';}
+var NOSUB=NOVT&&/^clinic/.test(ADK);
+function askSub(){return !!SUBI[a.ind]&&!(NOSUB&&a.ind==='병원');}
+/* 치과·한의원·동물병원은 이름(새 폼은 카카오 업종도)에 분명히 있을 때만. 둘 이상 겹치거나 단서가 없으면 빈 값(틀리게 적는 것보다 모르는 게 나아요) */
+function hospKind(n,c){var t=String(n||'')+' '+String(c||''),k=[];if(/기공/.test(t))return '';if(/동물\s*(병원|의료|메디컬|의원|클리닉|치과|한의원|안과)/.test(t))return '동물병원';if(/치과(?!학)/.test(t))k.push('치과');if(/한의원|한방\s*(병원|의원|클리닉)/.test(t))k.push('한의원');if(k.length)return k.length===1?k[0]:'';return /의원|내과|외과|소아과|소아청소년과|이비인후과|피부과|산부인과|안과|비뇨|의학과|신경과|통증/.test(t)?'의원':'';}
 /* ===== 질문 ===== */
 var Q=[
  {k:'ind',t:'어떤 곳을 청소할까요?',ui:function(B,q){var w=el('div','grid g2'),pri=AD&&AD.pri&&!D.allInd?AD.pri:null;IND.forEach(function(x){if(pri&&pri.indexOf(x[0])<0)return;var b=btnEl('ch lf'+(pri?' big':'')+(a.ind===x[0]?' s':''),svg(x[1])+'<span>'+indLabel(x[0])+'</span>');b.onclick=function(){b.className+=' s';setTimeout(function(){set(q,x[0],['sub','etc','scope','area','areaApprox','areaFloor','floor']);},150);};w.appendChild(b);});B.appendChild(w);if(pri){var m=btnEl('morei','다른 업종이에요');m.onclick=function(){D.allInd=true;draw();};B.appendChild(m);}}},
- {k:'sub',t:function(){return {'병원':'어떤 병원인가요?','뷰티':'어떤 매장인가요?','운동·레슨':'어떤 시설인가요?'}[a.ind]||'조금 더 자세히 알려주세요';},c:function(){return SUBI[a.ind];},ui:function(B,q){B.appendChild(pick1(SUBI[a.ind],a.sub,function(o){set(q,o,['etc','scope']);}));}},
+ {k:'sub',t:function(){return {'병원':'어떤 병원인가요?','뷰티':'어떤 매장인가요?','운동·레슨':'어떤 시설인가요?'}[a.ind]||'조금 더 자세히 알려주세요';},c:askSub,ui:function(B,q){B.appendChild(pick1(SUBI[a.ind],a.sub,function(o){set(q,o,['etc','scope']);}));}},
  {k:'etc',t:'어떤 곳인지 적어주세요',h:'예) 교회, 공방, 매장 창고',c:needEtc,ui:etcUI},
- {k:'biz',t:function(){return a.ind==='건물'?'건물 주소를 적어 주세요':a.addrMode?'주소를 알려 주세요':'업체 이름을 적어 주세요';},h:function(){return '';},c:function(){return !a.noList;},ui:function(B,q){bizUI(B,q);}},
+ {k:'biz',t:function(){return a.ind==='건물'?'건물 주소를 적어 주세요':offA()?'사무실 주소를 알려 주세요':a.addrMode?'주소를 알려 주세요':'업체 이름을 적어 주세요';},h:function(){return '';},c:function(){return !a.noList;},ui:function(B,q){bizUI(B,q);}},
  {k:'pv',t:'어느 지역인가요?',ui:function(B,q){B.appendChild(pick1(['서울','경기','인천','그 외 지역'],a.pv,function(o){set(q,o,['city','gu','dg']);},'g2'));}},
  {k:'city',t:function(){return a.pv==='경기'?'경기 어디인가요?':a.pv==='그 외 지역'?'어느 지역인가요?':a.pv+' 어느 구인가요?';},c:function(){return a.pv;},ui:cityUI},
  {k:'gu',t:function(){return a.pv==='그 외 지역'?a.city+(OUTM[a.city]?' 어느 구인가요?':' 어디인가요?'):a.city+' 어느 구인가요?';},c:function(){return a.pv==='그 외 지역'?!!(a.city&&OUT[a.city]):a.pv==='경기'&&a.city&&GG[a.city]&&GG[a.city].length;},ui:function(B,q){if(a.pv==='그 외 지역'){B.appendChild(pick1(OUT[a.city].split('|'),a.gu,function(o){set(q,o,['dg']);}));return;}B.appendChild(pick1(GG[a.city],a.gu,function(o){set(q,o);}));}},
  {k:'dg',t:function(){return a.pv==='그 외 지역'?a.gu+' 어느 구인가요?':'동네까지 알려주세요';},h:function(){return a.pv==='그 외 지역'?'':'구가 없는 지역은 동네까지 알아야 가까운 업체를 찾을 수 있어요.';},c:function(){return a.pv==='그 외 지역'?!!(a.gu&&OUTGU[a.gu]):a.pv==='경기'&&a.city&&DONG[a.city];},ui:function(B,q){B.appendChild(pick1((a.pv==='그 외 지역'?OUTGU[a.gu]:DONG[a.city]).split('|'),a.dg,function(o){set(q,o);}));}},
  {k:'biz2',t:'업체 이름을 다시 찾아볼게요',h:function(){return [a.pv==='그 외 지역'?'':a.pv,a.city,a.gu,a.dg].filter(Boolean).join(' ')+' 안에서 찾아요';},c:function(){return false;},ui:function(B,q){}},
  {k:'area',t:function(){return a.ind==='건물'?'몇 층 건물인가요?':'몇 평인가요?';},h:function(){return a.ind==='건물'?'층수만 적어 주세요.':'대략이면 돼요.';},ui:function(B,q){if(a.ind==='건물')floorUI(B,q);else areaUI(B,q);}},
-  {k:'freq',t:'얼마나 자주 청소할까요?',ui:function(B,q){B.appendChild(pick1(FREQ,a.freq,function(o){if(o!==a.freq){D.days=[];D.nego=false;}set(q,o,['days']);}));}},
+  {k:'freq',t:'얼마나 자주 청소할까요?',ui:function(B,q){var pk=function(o){if(o!==a.freq){D.days=[];D.nego=false;}set(q,o,['days']);};if(!NOVT||!F6){B.appendChild(pick1(FREQ,a.freq,pk));return;}var F=FQ[a.ind]||FQ['학원'],M='다른 횟수',RS=FREQ.filter(function(x){return F.indexOf(x)<0;}),bx=el('div');B.appendChild(bx);function few(){bx.innerHTML='';bx.appendChild(pick1(F.concat(M),RS.indexOf(a.freq)>=0?M:a.freq,function(o){if(o===M)many();else pk(o);},'g2'));}function many(){bx.innerHTML='';bx.appendChild(pick1(RS,a.freq,pk,'g2'));var bk=btnEl('lk','이전 횟수 보기');bk.style.cssText='display:block;margin:12px auto 0;background:none;border:0;padding:8px 12px;font-size:15px;color:#6B7684;cursor:pointer';bk.onclick=few;bx.appendChild(bk);}few();}},
  {k:'days',t:'어느 요일에 청소할까요?',c:function(){return false;}/* 12/22: 접수 뒤(/vt3 완료 화면)에서 선택으로 물어요. 기본은 '요일 협의 가능'. 앞부분 버전(FRONT)은 /50과 같게 접수 전에 물어요 */,ui:daysStepUI},
  {k:'scope',t:'어디까지 청소할까요?',h:'더 필요한 곳만 눌러 주세요.',ui:scopeUI},
  {k:'extra',t:'더 알려줄 게 있나요?',h:'없으면 그냥 다음을 눌러주세요.',c:function(){return false;}/* 12/22: 접수 뒤 완료 화면의 선택 항목으로 옮김. 앞부분 버전(FRONT)은 청소 범위 화면의 작은 링크 '더 알려 줄 게 있어요'(moreSheetF)로 접수 때 함께 넘겨요 */,ui:extraUI},
  {k:'visit',c:function(){return !FRONT||(VTV&&(AGAIN||vtElig()));},t:VTV?(AGAIN?'방문 견적,\n언제가 편하세요?':'무료 방문 견적,\n언제가 편하세요?'):'정확한 가격은\n직접 봐야 알 수 있어요',h:VTV?'업체가 직접 보면 가격이 더 내려갈 수 있어요.':'업체가 잠깐 들러 무료로 봐 드려요. 언제가 편하세요?',ui:visitUI},
  {k:'price',t:'',h:'',ui:function(){},c:function(){return !!window.__PRICE_SCREEN&&a.visit==='later';}}, /* 자리만: '나중에 정할게요' 뒤 예상 금액 화면을 나중에 여기 끼워요(window.__PRICE_SCREEN=true 로 켬, 지금은 꺼짐) */
- {k:'contact',t:VTV?'번호를 적어 주세요':'번호만 적으면 끝나요',h:function(){return VTV?'인증하면 접수되고, 방문 시간만 고르면 끝나요.':FRONT?'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.':typeof a.visit==='number'?fmtT(a.visit)+'에 갈 업체를 찾아서 알림톡으로 알려 드릴게요.':'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.';},ui:contactUI /* 이전 문구(되돌리기용): '업체 2곳이 연락드려요. 광고 문자는 없어요.' */}
+ {k:'contact',t:function(){return NOVT?'마지막이에요.\n번호를 적어 주세요':(VTV?'번호를 적어 주세요':'번호만 적으면 끝나요');},h:function(){if(!NOVT){return VTV?'인증하면 접수되고, 방문 시간만 고르면 끝나요.':FRONT?'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.':typeof a.visit==='number'?fmtT(a.visit)+'에 갈 업체를 찾아서 알림톡으로 알려 드릴게요.':'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.';}return VTV&&vtElig()?'':(VTV||NOVT)?'인증하면 바로 접수돼요.':FRONT?'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.':typeof a.visit==='number'?fmtT(a.visit)+'에 갈 업체를 찾아서 알림톡으로 알려 드릴게요.':'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.';},ui:contactUI /* 이전 문구(되돌리기용): '업체 2곳이 연락드려요. 광고 문자는 없어요.' */}
 ];
 Q.forEach(function(q){if(['pv','city','gu','dg'].indexOf(q.k)>=0){var o=q.c;q.c=function(){return !!(a.noList||a.bizPicked)&&(!o||o());};}});
 if(ORDER_B){var mv=['biz','pv','city','gu','dg','biz2'].map(function(k){return Q.filter(function(x){return x.k===k;})[0];}),rest=Q.filter(function(x){return mv.indexOf(x)<0;}),ia=rest.map(function(x){return x.k;}),fa=ia.indexOf('freq'),aa=ia.indexOf('area'),t=rest[fa];rest[fa]=rest[aa];rest[aa]=t;var ci2=rest.map(function(x){return x.k;}).indexOf('contact');rest.splice.apply(rest,[ci2,0].concat(mv));Q.length=0;rest.forEach(function(x){Q.push(x);});}
@@ -294,20 +300,21 @@ function detectInd(name,grp,cat){var n=name||'',c=cat||'';
  if(/카페|커피|coffee|cafe/i.test(n))return{i:'카페',s:'',st:1};
  if(/식당|치킨|피자|국밥|고깃집|횟집|분식|김밥|족발|보쌈|호프|주점|냉면|칼국수|삼겹/.test(n))return{i:'음식점',s:'',st:1};
  return null;}
-function autoInd(name,grp,cat){var d=detectInd(name,grp,cat);if(!d)return;var same=a.ind===d.i;if((a.ind==='건물')!==(d.i==='건물')){delete a.area;delete a.areaApprox;delete a.areaFloor;delete a.floor;D.areaOk='';}if(same&&!(SUBI[d.i]&&d.s&&a.sub!==d.s&&d.st))return;
+function autoInd(name,grp,cat){var d=detectInd(name,grp,cat);if(NOSUB){a.kcat=cat||'';if(a.ind==='병원'&&(!d||d.i==='병원')){var hk=hospKind(name,cat);if(hk)a.sub=hk;else delete a.sub;return;}}if(!d)return;var same=a.ind===d.i;if((a.ind==='건물')!==(d.i==='건물')){delete a.area;delete a.areaApprox;delete a.areaFloor;delete a.floor;D.areaOk='';}if(same&&!(SUBI[d.i]&&d.s&&a.sub!==d.s&&d.st))return;
  if(!same)delete a.etc;
  a.ind=d.i;if(SUBI[d.i])a.sub=d.s||a.sub;else delete a.sub;if(a.scope){var ok={};BF().forEach(function(x){ok[x[0]]=1;});extraList().forEach(function(x){ok[x[0]]=1;});a.scope=a.scope.filter(function(x){return ok[x];});}D.scope=null;}
-function bldFix(){if(a.ind!=='건물'||(D.company||'').trim())return;var lb=a.dong||a.dg||a.gu||a.city||'';a.co=D.company=(lb?lb+' ':'')+'상가·건물';}
+function bldFix(){if(offA()&&!(D.company||'').trim()){a.co=D.company=[a.gu||a.city||'','사무실'].filter(Boolean).join(' ');return;}if(a.ind!=='건물'||(D.company||'').trim())return;var lb=a.dong||a.dg||a.gu||a.city||'';a.co=D.company=(lb?lb+' ':'')+'상가·건물';}
 /* 가게 찾기 기록(12/23): 어디서 나가는지 보려고 횟수만 남겨요. 검색한 글자·주소는 안 남기고 화면도 그대로 */
 var plSent={};function placeLog(k){if(plSent[k])return;plSent[k]=1;boLog(k==='pick'||k==='addr'?'complete':'view','place_'+k);}
-function bizDone(q,name,ad,id,via,x,y,textOnly,grp,cat){if(LATE){a.coAddr=ad;set(q,'ok');return;}placeLog(via==='search'?'pick':'addr');if(a.ind!=='건물')autoInd(name,grp,cat);a.co=name;D.company=name;a.coAddr=ad;a.coId=id||'';a.coVia=via;D.coAddr=ad;D.coId=id||'';D.coVia=via;
+function bizDone(q,name,ad,id,via,x,y,textOnly,grp,cat){if(LATE){a.coAddr=ad;set(q,'ok');return;}placeLog(via==='search'?'pick':'addr');if(a.ind!=='건물'&&!offA())autoInd(name,grp,cat);a.co=name;D.company=name;a.coAddr=ad;a.coId=id||'';a.coVia=via;D.coAddr=ad;D.coId=id||'';D.coVia=via;
  var ok=textOnly?guessRegion(ad):bizFill(ad);
  var fired=false,fin0=function(ok2){if(fired)return;fired=true;fin(ok2);};var fin=function(ok2){if(ok2){a.bizPicked=1;bldFix();set(q,'ok');}else{delete a.pv;delete a.city;delete a.gu;delete a.dg;a.noList=1;draw();}};
  if(ok){var needXY=textOnly&&KAKAO_JS_KEY&&a.pv==='경기'&&DONG[a.city];
   (needXY?kkdKakao().then(function(){return new Promise(function(res){new kakao.maps.services.Geocoder().addressSearch(ad,function(rs,st){var r=st==='OK'&&rs&&rs[0];if(r){x=r.x;y=r.y;}res();});});}).catch(function(){}):Promise.resolve()).then(function(){return dongFill(x,y);}).then(function(){fin0(true);});setTimeout(function(){fin0(true);},3000);return;}
  if(textOnly&&KAKAO_JS_KEY){setTimeout(function(){fin0(false);},4000);kkdKakao().then(function(){new kakao.maps.services.Geocoder().addressSearch(ad,function(rs,st){var r=st==='OK'&&rs&&rs[0],ad2=r&&((r.road_address&&r.road_address.address_name)||r.address_name)||'';if(ad2&&bizFill(ad2)){dongFill(r.x,r.y).then(function(){fin0(true);});}else fin0(false);});}).catch(function(){fin0(false);});return;}
  fin0(false);}
-function bizUI(B,q){if(a.addrMode||a.ind==='건물'){addrUI(B,q);return;}
+function offA(){return NOVT&&a.ind==='사무실';}
+function bizUI(B,q){if(a.addrMode||a.ind==='건물'||offA()){addrUI(B,q);return;}
  var f=el('div','fld'),i=el('input');i.type='text';i.inputMode='text';i.setAttribute('enterkeyhint','search');i.setAttribute('autocapitalize','off');i.autocomplete='off';i.maxLength=60;i.placeholder='간판에 적힌 업체 이름';i.value=a.bizText||'';f.appendChild(i);B.appendChild(f);
  var hint=el('p','');hint.textContent='체인점은 지점 이름까지 적어 주세요';hint.style.cssText='margin:8px 2px 0;font-size:13px;color:#8B95A1';B.appendChild(hint);
  var lst=el('div','');lst.style.cssText='margin-top:12px';B.appendChild(lst);
@@ -344,7 +351,7 @@ function bizUI(B,q){if(a.addrMode||a.ind==='건물'){addrUI(B,q);return;}
  i.addEventListener('input',function(){var v=i.value.trim();a.bizText=v;clearTimeout(tm);seq++;lst.innerHTML='';hint.textContent=HINT;none.style.display='none';nl.style.display='none';if(v.length<2)return;tm=setTimeout(function(){search(v);},250);});
  if(i.value.trim().length>=2)search(i.value.trim());
  setTimeout(function(){try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();i.inputMode='text';i.focus({preventScroll:true});}catch(e){}},300);}
-function addrUI(B,q){var bld=a.ind==='건물',nameV=bld?'':(a.bizText||'');
+function addrUI(B,q){var bld=a.ind==='건물'||offA(),nameV=bld?'':(a.bizText||'');
  var f=el('div','fld'),i=el('input');i.type='text';i.inputMode='text';i.setAttribute('enterkeyhint','search');i.autocomplete='off';i.maxLength=80;i.placeholder=bld?'주소나 건물 이름':'건물 이름이나 도로명';f.appendChild(i);B.appendChild(f);
  var tl=el('div','');tl.style.marginTop='12px';B.appendChild(tl);var msg=el('p','');msg.style.cssText='font-size:14px;color:#6B7684;margin:12px 2px 0;line-height:1.5';B.appendChild(msg);
  var bar=el('div','tnbar');var go=btnEl('btn','이 주소로 할게요');go.style.margin='0';bar.appendChild(go);bar.style.display='none';document.body.appendChild(bar);
@@ -352,7 +359,7 @@ function addrUI(B,q){var bld=a.ind==='건물',nameV=bld?'':(a.bizText||'');
  if(vv){vv.addEventListener('resize',place);vv.addEventListener('scroll',place);}place();
  function typed(){var v=i.value.trim();if(!v)return;bizDone(q,nameV,v,'', 'address',0,0,true);}
  go.onclick=typed;i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();typed();}};
- function rows(rs){tl.innerHTML='';rs.slice(0,4).forEach(function(r){var it=btnEl('ch','');it.style.cssText='display:block;width:100%;text-align:left;margin:0 0 6px;padding:12px 16px;height:auto';var n=el('b','',r.name);n.style.cssText='display:block;font-size:15px;color:#191F28';var d=el('span','',r.addr.replace(/^(서울특별시|서울|경기도|경기|인천광역시|인천)\s*/,''));d.style.cssText='display:block;font-size:13px;color:#8B95A1;margin-top:2px';it.appendChild(n);it.appendChild(d);it.onclick=function(){bizDone(q,bld?(r.id?r.name:''):nameV,r.addr,r.id,'address',r.x,r.y,false);};tl.appendChild(it);});}
+ function rows(rs){tl.innerHTML='';rs.slice(0,4).forEach(function(r){var it=btnEl('ch','');it.style.cssText='display:block;width:100%;text-align:left;margin:0 0 6px;padding:12px 16px;height:auto';var n=el('b','',r.name);n.style.cssText='display:block;font-size:15px;color:#191F28';var d=el('span','',r.addr.replace(/^(서울특별시|서울|경기도|경기|인천광역시|인천)\s*/,''));d.style.cssText='display:block;font-size:13px;color:#8B95A1;margin-top:2px';it.appendChild(n);it.appendChild(d);it.onclick=function(){bizDone(q,offA()?'':bld?(r.id?r.name:''):nameV,r.addr,r.id,'address',r.x,r.y,false);};tl.appendChild(it);});}
  var seq=0,tm=0;
  function find(v){var my=++seq;placeLog('try');kkdKakao().then(function(pl){pl.keywordSearch(v,function(rs,st){if(my!==seq)return;var out=[];if(st==='OK'&&rs)rs.forEach(function(r){var ad=r.road_address_name||r.address_name||'';if(ad)out.push({name:r.place_name,addr:ad,id:r.id,x:r.x,y:r.y});});
    if(out.length){rows(out);return;}
@@ -591,20 +598,20 @@ var DET={'운동·레슨':{'헬스장':'gym','PT샵':'pt','필라테스·요가'
 function legacy(){var c=CAT[a.ind]||['unknown',typeText()],cat=c[0],det='',t=c[1],other='';
  if(DET[a.ind]){det=DET[a.ind][a.sub]||'other';t=(det==='gym')?'헬스장':(det==='hair'?'헤어샵':'다른 업종');if(t==='다른 업종')other=a.sub==='기타'?(a.etc||''):a.sub;}
  else if(cat==='photo_studio')det='photo_studio';
- else if(cat==='hospital'&&a.sub)other=a.sub==='기타'?(a.etc||''):a.sub;
+ else if(cat==='hospital'&&(NOSUB||a.sub))other=a.sub==='기타'?(a.etc||''):(NOSUB?(hospKind(D.company,NOVT?'':a.kcat)||'종류 확인 필요'):(a.sub||''));
  else if(cat==='other')other=a.etc||'';
  return {cat:cat,det:det,type:t,other:other};}
 function kkdRef(){try{var K='kkd_ref',v=sessionStorage.getItem(K);if(v===null){var r=document.referrer||'';if(r){var u=new URL(r);r=u.host+u.pathname+(u.host.indexOf('google')>-1||u.host.indexOf('naver')>-1||u.host.indexOf('daum')>-1||u.host.indexOf('bing')>-1?u.search:'');}v='ref:'+(r||'direct');v=v.slice(0,150);sessionStorage.setItem(K,v);}return v;}catch(e){return '';}}
-function payload(reqId,token){var lg=legacy();var sc=[],other=[];a.scope.forEach(function(x){if(SCOPE_MAP[x])sc.push(SCOPE_MAP[x]);else other.push(x);});if(other.length)sc.push('기타 요청사항');
+function payload(reqId,token){var kc=D.company;if(NOVT&&!offA()&&D.coVia==='search'){D.company=(a.bizText||'').trim()||kc;}var lg=legacy();var coName=D.company;D.company=kc;var sc=[],other=[];a.scope.forEach(function(x){if(SCOPE_MAP[x])sc.push(SCOPE_MAP[x]);else other.push(x);});if(other.length)sc.push('기타 요청사항');
  var req=[];if(a.areaFloor)req.push('건물 '+a.floor+'층');if(a.areaApprox)req.push(parseFloat(a.area)>=150?'평수: 150평 이상 (대략, 방문 때 확인)':'평수: 약 '+a.area+'평 (대략, 방문 때 확인)');if(limitText())req.push(((D.cs&&D.ce)||D.csAny?'':'출입·청소 시간 제한: ')+limitText());if(D.budget)req.push('월 예산: '+D.budget+'만원');if(D.req.trim())req.push(D.req.trim());
  return {formKey:'ccd-step-lead-v2',source:'크크디 홈페이지 단계형 신청',formVersion:CFG.FORM_VERSION,layoutVersion:'ccd-site',metadataVersion:'1',
   sessionId:SESSION,requestId:reqId,receiptToken:token,testMode:IS_TEST?'1':'0',
   utmSource:params.get('utm_source')||'',utmMedium:params.get('utm_medium')||'',utmCampaign:params.get('utm_campaign')||'',utmContent:params.get('utm_content')||'',utmTerm:params.get('utm_term')||(params.get('utm_source')?'':kkdRef()),
-  type:lg.type,typeOther:lg.other,industryCategory:lg.cat,industryCategoryLabel:a.ind,industryDetail:lg.det,industryDetailLabel:a.sub||'',
-  frequency:a.freq,area:a.areaFloor?'':a.area,location:[a.pv==='그 외 지역'?'':a.pv,a.city,a.gu,a.dg||(SHOW_DONG?a.dong:'')].filter(Boolean).join(' '),
+  type:lg.type,typeOther:lg.other,industryCategory:lg.cat,industryCategoryLabel:a.ind,industryDetail:lg.det,industryDetailLabel:NOVT&&a.ind==='병원'?lg.other:(a.sub||''),
+  frequency:a.freq,area:a.areaFloor?'':a.area,location:[a.pv==='그 외 지역'?'':a.pv,a.city,a.gu,NOVT?'':(a.dg||(SHOW_DONG?a.dong:''))].filter(Boolean).join(' '),
   scope:sc.join(', '),scopeOther:other.join(', '),preferredDays:a.freq==='주 7일'?'주 7일':(D.days.length?daysSorted().map(function(d){return d+'요일';}).join(', '):'요일 협의 가능'),
   parkingSupport:D.park==='무료주차 가능'?'무료주차 가능':(D.park?'주차 지원 불가':''),additionalRequest:req.join('\n'),
-  currentProviderStatus:'',currentProviderName:'',company:D.company.trim(),bizAddr:D.coAddr||'',bizPlaceId:D.coId||'',bizVia:D.coVia||(KAKAO_JS_KEY?'text':''),phone:D.phone,otpToken:D.otpToken,website:''};}
+  currentProviderStatus:'',currentProviderName:'',company:coName.trim(),bizAddr:NOVT?'':(D.coAddr||''),bizPlaceId:D.coId||'',bizVia:D.coVia||(KAKAO_JS_KEY?'text':''),phone:D.phone,otpToken:D.otpToken,website:''};}
 function originOk(o){return o==='https://script.google.com'||o==='https://script.googleusercontent.com'||/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(o);}
 function submitLead(){var reqId=uuid(),token=uuid(),body=payload(reqId,token);window.__rid=reqId;
  return new Promise(function(res){var fr=document.createElement('iframe');fr.name='ccdf'+Date.now();fr.style.display='none';document.body.appendChild(fr);
@@ -632,7 +639,7 @@ function chipTxt(r){var e=r.edit;
 function buildChips(rw,curKey){rw.innerHTML='';var n=0;ROWS.forEach(function(r){if(!r.ready()||r.keys.indexOf(curKey)>=0)return;if(r.keys[0]==='pv'&&curKey==='biz')return;var q=Q.filter(function(x){return x.k===r.edit;})[0];if(!q||!vis(q))return;var t=chipTxt(r);if(!t)return;n++;
   var c=btnEl('dch');c.textContent=t;c.setAttribute('aria-label',t+' 변경');c.onclick=function(){openSheet(r,curKey);};rw.appendChild(c);});rw.style.display=n?'flex':'none';}
 function snapRestore(){var A=JSON.parse(SH.sa),Dd=JSON.parse(SH.sd);Object.keys(a).forEach(function(k){delete a[k];});Object.keys(D).forEach(function(k){delete D[k];});Object.assign(a,A);Object.assign(D,Dd);}
-function openSheet(r,curKey){if(SH)return;var q=Q.filter(function(x){return x.k===r.edit;})[0];if(!q)return;var fromInd=false;if(r.edit==='ind'&&SUBI[a.ind]){q=Q.filter(function(x){return x.k==='sub';})[0];fromInd=true;}if(r.edit==='biz')delete a.addrMode;if(r.edit==='scope')D.scope=a.scope.slice();
+function openSheet(r,curKey){if(SH)return;var q=Q.filter(function(x){return x.k===r.edit;})[0];if(!q)return;var fromInd=false;if(r.edit==='ind'&&askSub()){q=Q.filter(function(x){return x.k==='sub';})[0];fromInd=true;}if(r.edit==='biz')delete a.addrMode;if(r.edit==='scope')D.scope=a.scope.slice();
  SH={q:q,curKey:curKey,fromInd:fromInd,sa:JSON.stringify(a),sd:JSON.stringify(D),first:null,pop:false};try{history.pushState({kkdSheet:1},'');SH.pop=true;}catch(e){}renderSheet();}
 function renderSheet(){[].forEach.call(document.querySelectorAll('.tnov,.tnbar'),function(x){x.parentNode.removeChild(x);});if(!SH)return;var q=SH.q;
  var ov=el('div','tnov');var bd=el('div','tnbd');bd.onclick=function(){closeSheet(false);};ov.appendChild(bd);
@@ -664,7 +671,7 @@ function vtDoneText(d,ms){var h2=d.querySelector('h2'),p=d.querySelector('p.fdu:
  if(VTF&&!LATE)vtPanel(d,ms);}
 /* 접수 직후 주소·동·방문 시간·동의 시각을 서버에 저장. 접수 줄이 아직 없거나 통신이 끊기면 3초 간격으로 다시. 시간까지 저장됐을 때만 ok, 아니면 no(지금 흐름 그대로) */
 function vtLb(ms){var k=vk(ms);return (k.mo+1)+'월 '+k.d+'일('+VWK[k.wd]+') '+(k.h<12?'오전 ':'오후 ')+(k.h%12||12)+'시';}/* 화면에 보인 글자도 같이 보내 서버가 저장할 시각과 견줘요 */
-function vtSave(ok,no){var at=VTR&&typeof a.visit==='number'?a.visit:0,n=0,E=encodeURIComponent,q=AGAIN?'?vt=oagain&k='+E(params.get('k')||'')+'&at='+at+(LATE?'&addr='+E(a.coAddr||''):''):'?vt=osave&rid='+E(window.__rid||'')+'&addr='+E(a.coAddr||'')+'&dg='+E(a.dg||a.dong||'')+'&cat='+E(D.consentAt||'')+(at?'&at='+at:'');if(at)q+='&lb='+E(vtLb(at));if(IS_TEST)q+='&test=1';
+function vtSave(ok,no){if(NOVT){ok();return;}/* 새 폼은 접수 확인 뒤에만 여기로 와요. 방문 서버에는 아무것도 안 보내요 */var at=VTR&&typeof a.visit==='number'?a.visit:0,n=0,E=encodeURIComponent,q=AGAIN?'?vt=oagain&k='+E(params.get('k')||'')+'&at='+at+(LATE?'&addr='+E(a.coAddr||''):''):'?vt=osave&rid='+E(window.__rid||'')+'&addr='+E(NOVT?'':(a.coAddr||''))+'&dg='+E(NOVT?'':(a.dg||a.dong||''))+'&cat='+E(D.consentAt||'')+(at?'&at='+at:'');if(at)q+='&lb='+E(vtLb(at));if(IS_TEST)q+='&test=1';
  /* 접수 줄이 늦게 생기면(1~4분) 서버가 시간을 맡아 둠. 줄이 생기면 일정 주소를 받아 버튼을 붙여요 */
  function late(){var m=0;(function w(){if(++m>20)return;setTimeout(function(){fetch(VT_URL+q).then(function(r){return r.json();}).then(function(j){if(j&&j.k){window.__vk=j.k;if(window.__vkOn)window.__vkOn();window.__vkOn=null;}else w();}).catch(w);},15000);})();}
  function again(){if(++n<6)setTimeout(go,3000);else no('net');}
@@ -696,8 +703,8 @@ function frontDone(){try{sessionStorage.removeItem(VTP);}catch(e){}root.innerHTM
   var bt=er==='bad_time';h2.innerHTML=bt?'이 시간은<br>고를 수 없어요':'저장하지 못했어요';tx.innerHTML=bt?'다른 시간을 골라 주세요.':'한 번만 다시 눌러 주세요.';var b=btnEl('btn',bt?'다른 시간 고르기':'다시 누르기');b.onclick=function(){if(bt){delete a.visit;done=false;draw();}else frontDone();};b.style.marginTop='22px';d.appendChild(b);});});}
  else tx.style.visibility='';}
 /* 기존 폼(/50) 첫 화면의 광고 문구·전후 사진·업체 이름 줄을 같은 자리(질문 위)에. 첫 화면에서만 (SKY OK 12/23) */
-var FIRSTK=null;function adTop(W){var top=el('div','adtop'),ar=el('div','adrow');ar.appendChild(el('span','adfree','무료 견적 비교'));top.appendChild(ar);top.appendChild(el('h3','h adh',AD.h));
- if(AD.img){var ba=el('div','adba'),im=el('img');im.src='../img/hero/'+AD.img+'.webp';im.alt='';im.width=720;im.height=392;ba.appendChild(im);ba.appendChild(el('span','adtg l',AD.t[0]));ba.appendChild(el('span','adtg r',AD.t[1]));top.appendChild(ba);}
+var FIRSTK=null;function adTop(W){var top=el('div','adtop'),ar=el('div','adrow');ar.appendChild(el('span','adfree','무료 견적 비교'));top.appendChild(ar);top.appendChild(el('h3','h adh',dayH()||AD.h));
+ if(AD.img){var ba=el('div','adba'),im=el('img');im.src='../img/hero/'+AD.img+(NOVT&&AD.img==='clinic'?'-nv':'')+'.webp';im.alt='';im.width=720;im.height=392;ba.appendChild(im);ba.appendChild(el('span','adtg l',AD.t[0]));ba.appendChild(el('span','adtg r',AD.t[1]));top.appendChild(ba);}
  var ok=el('p','adok');ok.innerHTML=(AD.k?'<b class="adrot">'+(AD.rot?rotPair(ROTI):AD.k)+'</b>'+(/사무실$|0/.test(AD.k)?'':' 지점')+'도 크크디로 찾았어요':'누적 10만 건 · 정기청소 전문 매칭');top.appendChild(ok);W.appendChild(top);
  if(AD.rot&&!ROTT)ROTT=setInterval(function(){var r=document.querySelector('#kkdrf .adrot');if(!r)return;r.classList.add('out');setTimeout(function(){ROTI++;r.textContent=rotPair(ROTI);r.classList.remove('out');},250);},2200);}
 function draw(){if(SH){if(!vis(SH.q))sheetNext();else renderSheet();return;}root.innerHTML='';[].forEach.call(document.querySelectorAll('.tnbar'),function(x){x.parentNode.removeChild(x);});if(done)return;var cur=curQ();if(!cur){if(VTV){done=true;frontDone();}return;}
@@ -709,7 +716,7 @@ function draw(){if(SH){if(!vis(SH.q))sheetNext();else renderSheet();return;}root
  W.appendChild(el('h1','tnh',F(cur.t)));var hh=F(cur.h);if(hh)W.appendChild(el('p','tns',hh));
  cur.ui(W,cur);
  W.querySelectorAll('.grid').forEach(function(g){var n=g.children.length;if(n>5&&!g.classList.contains('g2'))g.classList.add(n<=14?'t2':'t3');});
- if(cur.k==='ind'||adOn)W.appendChild(el('p','tnn','무료 · 계약 의무 없음 · 1분이면 끝나요'));
+ if(cur.k==='ind'||adOn){W.appendChild(el('p','tnn','무료 · 계약 의무 없음 · 1분이면 끝나요'));if(adOn&&dayH()){var dn=el('p','tnn','월 금액을 30일로 나눴어요 · 평수와 횟수에 따라 달라요');dn.style.cssText='margin-top:4px;font-size:12px';W.appendChild(dn);}}
  root.appendChild(W);userAct=true;reach(STAGE[cur.k]);if(STAGE[cur.k]==='contact')reach('consent');window.scrollTo(0,0);}
 vtBack();reach('form');if(AD&&AD.ind){reach('type');var _n=Q.filter(vis).filter(function(x){return !has(x.k);})[0];if(!_n||STAGE[_n.k]!=='type')complete('type');}draw();
 })();
