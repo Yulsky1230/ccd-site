@@ -567,7 +567,7 @@ function contactUI(B,q){
  oi.oninput=function(){oi.value=oi.value.replace(/\D/g,'').slice(0,6);D.otp=oi.value;er.textContent='';if(oi.value.length===6)verify();};
  function verify(){if(verified()||otpLeft<=0)return;st.textContent='확인 중…';
   otpApi({action:'verify',phone:pi.value.replace(/\D/g,''),code:oi.value,session:SESSION}).then(function(r){
-   if(r&&r.ok&&r.token){boLog('complete','otp_ok');D.otpToken=r.token;try{if(otpAbort)otpAbort.abort();}catch(e){}clearInterval(otpTimer);paintOtp();setTimeout(function(){sub.onclick();},400);}
+   if(r&&r.ok&&r.token){boLog('complete','otp_ok');D.otpToken=r.token;try{if(otpAbort)otpAbort.abort();}catch(e){}clearInterval(otpTimer);paintOtp();setTimeout(function(){sub.onclick();},VTR?120:400);}
    else{boLog('view','otp_fail');st.textContent='';er.textContent=(r&&r.message)||'인증번호가 맞지 않아요';}});}
  sub.onclick=function(){
   if(hp.value)return;
@@ -576,7 +576,10 @@ function contactUI(B,q){
   if(!verified()){er.textContent=D.otpState?'인증번호를 입력해 주세요':'인증번호를 받아주세요';return;}
   if(!D.agree1||!D.agree2){er.textContent='필수 항목에 모두 동의해 주세요';return;}
   if(sending)return;sending=true;sub.disabled=true;sub.textContent='접수하는 중…';track('submit_attempt','submit');
+  if(VTR&&!SKIP_OTP&&vtElig()){/* 접수가 끝나기를 기다리지 않고 방문 시간 화면부터(SKY 12/24 '좀 더 빠르게'). 완료 화면은 접수와 시간 저장이 둘 다 확인된 뒤에만 */
+   D.subFail=false;window.__subMsg='';window.__sub=submitLead().then(function(ok){sending=false;window.__sub=null;if(ok===true){complete('contact');complete('consent');complete('submit');vtHold(true);return true;}return subBack(ok);});a.contact=1;draw();return;}
   (SKIP_OTP?Promise.resolve(true):submitLead()).then(function(ok){sending=false;if(ok===true){complete('contact');complete('consent');complete('submit');if(VTV){vtHold();return;}done=true;if(FRONT){frontDone();return;}try{location.href='/vt3/?src=50n&biz='+encodeURIComponent(D.company.trim())+'&ind='+encodeURIComponent(a.ind||'')+'&gu='+encodeURIComponent(a.gu||a.city||'')+'&pv='+encodeURIComponent(a.pv||'')+'&py='+encodeURIComponent(a.area||'')+'&addr='+encodeURIComponent(a.coAddr||'')+'&sid='+Date.now().toString(36)+Math.random().toString(36).slice(2,7)+(window.__rid?'&rid='+encodeURIComponent(window.__rid):'')+(typeof a.visit==='number'?'&at='+a.visit:(a.visit==='later'?'&later=1':''))+(D.consentAt?'&cat='+encodeURIComponent(D.consentAt):'')+'&fq='+encodeURIComponent(a.freq||'');}catch(e){draw();}return;}else{sub.disabled=false;sub.textContent='무료 견적 받기';D.subFail=true;refresh();er.textContent=(ok&&ok.msg==='timeout')?'접수 확인이 늦어지고 있어요. 이미 접수됐을 수 있으니 다시 누르지 말고 카카오톡으로 확인해 주세요.':((ok&&ok.msg)||'접수하지 못했어요. 잠시 후 다시 눌러주세요.');}});};
+ if(window.__subMsg){er.textContent=window.__subMsg;if(!/늦어지고/.test(window.__subMsg))sub.textContent='다시 접수하기';}
  paintOtp();refresh();}
 function otpApi(body){if(!CFG.OTP_URL){return Promise.resolve(IS_TEST?(body.action==='send'?{ok:true}:{ok:body.code==='000000',token:'TEST',message:'테스트 모드: 000000을 입력하세요'}):{ok:false,message:'인증 서버 준비 중이에요'});}
  return fetch(CFG.OTP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();}).catch(function(){return {ok:false};});}
@@ -669,9 +672,12 @@ function vtSave(ok,no){var at=VTR&&typeof a.visit==='number'?a.visit:0,n=0,E=enc
  go();}
 /* 번호 인증이 끝나면 문의는 이미 접수됨(업체를 못 만나고 사라지지 않게). 서버는 10분 동안 방문 시간을 기다리고, 안 고르면 지금 방식대로 진행해요. 같은 접수 번호에 시간만 더하니 두 번 접수되지 않아요 */
 var VTP='kkd_vt_pend';
-function vtHold(){a.contact=1;try{sessionStorage.setItem(VTP,JSON.stringify({t:Date.now(),rid:window.__rid||'',c:D.consentAt||'',a:a}));}catch(e){}
+/* 뒤에서 하던 접수가 안 되면 번호 화면으로 돌아가 다시 누르게. 고른 시간은 남겨 두고, 응답이 늦은 것뿐이면 시간도 서버에 맡겨 둬요 */
+function subBack(ok){var tm=ok&&ok.msg==='timeout';if(tm&&typeof a.visit==='number')try{vtSave(function(){},function(){});}catch(e){}
+ window.__subMsg=tm?'접수 확인이 늦어지고 있어요. 이미 접수됐을 수 있으니 다시 누르지 말고 카카오톡으로 확인해 주세요.':((ok&&ok.msg)||'접수하지 못했어요. 한 번만 다시 눌러 주세요.');done=false;delete a.contact;D.subFail=true;[].forEach.call(document.querySelectorAll('.tnov'),function(x){x.parentNode.removeChild(x);});draw();return false;}
+function vtHold(quiet){a.contact=1;if(quiet&&done)return;/* 이미 시간을 골랐으면 바로 이어서 시간이 저장돼요 */try{sessionStorage.setItem(VTP,JSON.stringify({t:Date.now(),rid:window.__rid||'',c:D.consentAt||'',a:a}));}catch(e){}
  if(VTR&&window.__rid&&vtElig()){var n=0,E=encodeURIComponent,u='?vt=osave&hold=1&rid='+E(window.__rid)+'&addr='+E(a.coAddr||'')+'&dg='+E(a.dg||a.dong||'')+'&cat='+E(D.consentAt||'')+(IS_TEST?'&test=1':'');(function go(){fetch(VT_URL+u,{keepalive:true}).then(function(r){return r.json();}).then(function(j){if(j&&(j.error==='not_found'||j.error==='busy')&&++n<6)setTimeout(go,3000);}).catch(function(){if(++n<6)setTimeout(go,3000);});})();}
- draw();}
+ if(!quiet)draw();}
 function vtBack(){if(!VTV||AGAIN)return;try{var p=JSON.parse(sessionStorage.getItem(VTP)||'null');if(!p||Date.now()-p.t>72e5)return;Object.keys(p.a).forEach(function(k){a[k]=p.a[k];});delete a.visit;window.__rid=p.rid;D.consentAt=p.c;}catch(e){}}/* 시간 고르기 전에 화면이 새로 열려도 이어서 */
 function frontDone(){try{sessionStorage.removeItem(VTP);}catch(e){}root.innerHTML='';[].forEach.call(document.querySelectorAll('.tnbar'),function(x){x.parentNode.removeChild(x);});
  var st=document.getElementById('kkdfd');if(!st){st=document.createElement('style');st.id='kkdfd';st.textContent='#kkdrf .fdo{position:relative;width:170px;height:170px;margin:8px auto 18px}#kkdrf .fdo .rp{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#FFE3D1 0,#FFF1E8 60%,rgba(255,241,232,0) 70%);animation:fdr 3.2s ease-out infinite;opacity:0}#kkdrf .fdo .rp:nth-child(2){animation-delay:1.06s}#kkdrf .fdo .rp:nth-child(3){animation-delay:2.12s}@keyframes fdr{0%{transform:scale(.45);opacity:.9}100%{transform:scale(1.05);opacity:0}}#kkdrf .fdo .core{position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px;border-radius:50%;background:linear-gradient(145deg,#FFB488,#FF6A1A);box-shadow:0 12px 26px rgba(255,92,0,.26);animation:fdb 2.8s ease-in-out infinite;display:flex;align-items:center;justify-content:center}@keyframes fdb{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}#kkdrf .fdo .core svg{width:38px;height:38px;stroke:#fff!important}#kkdrf .fdu{animation:fdu .6s cubic-bezier(.2,.8,.2,1) both}@keyframes fdu{from{opacity:0;transform:translateY(14px)}}';document.head.appendChild(st);}
@@ -686,8 +692,8 @@ function frontDone(){try{sessionStorage.removeItem(VTP);}catch(e){}root.innerHTM
  if(AGAIN&&params.get('mv')==='1'){d.querySelector('p.fdu').textContent='방문 날을 바꿨어요';}
  /* 시간을 골랐으면 저장이 확인된 뒤에만 완료 화면. 실패하면 완료 대신 다시 누르기(SKY 12/23 23:32) */
  if(AGAIN||window.__rid){var lb=d.querySelector('p.fdu'),h2=d.querySelector('h2'),pick=typeof a.visit==='number',lt=lb.textContent,ht=h2.innerHTML;if(pick){lb.textContent='';h2.innerHTML='방문 시간을<br>저장하고 있어요';}
- vtSave(function(){lb.textContent=lt;tx.style.visibility='';vtDoneText(d,a.visit);},function(er){tx.style.visibility='';lb.textContent=lt;h2.innerHTML=ht;if(!AGAIN&&!pick)return;lb.textContent='';if(er==='used'||er==='past'){h2.innerHTML=er==='used'?(LATE?'이미 정하셨어요':'이미 바꾸셨어요'):'방문 시간이 지났어요';tx.innerHTML='궁금한 점이 있으면 편하게 물어보세요.';var kb=el('a','btn','크크디에 물어보기');kb.href='https://pf.kakao.com/_bxdDCn';kb.style.cssText='display:flex;align-items:center;justify-content:center;margin-top:28px;text-decoration:none';d.appendChild(kb);return;}
-  var bt=er==='bad_time';h2.innerHTML=bt?'이 시간은<br>고를 수 없어요':'저장하지 못했어요';tx.innerHTML=bt?'다른 시간을 골라 주세요.':'한 번만 다시 눌러 주세요.';var b=btnEl('btn',bt?'다른 시간 고르기':'다시 누르기');b.onclick=function(){if(bt){delete a.visit;done=false;draw();}else frontDone();};b.style.marginTop='22px';d.appendChild(b);});}
+ (window.__sub||Promise.resolve(true)).then(function(sok){if(sok!==true)return;vtSave(function(){lb.textContent=lt;tx.style.visibility='';vtDoneText(d,a.visit);},function(er){tx.style.visibility='';lb.textContent=lt;h2.innerHTML=ht;if(!AGAIN&&!pick)return;lb.textContent='';if(er==='used'||er==='past'){h2.innerHTML=er==='used'?(LATE?'이미 정하셨어요':'이미 바꾸셨어요'):'방문 시간이 지났어요';tx.innerHTML='궁금한 점이 있으면 편하게 물어보세요.';var kb=el('a','btn','크크디에 물어보기');kb.href='https://pf.kakao.com/_bxdDCn';kb.style.cssText='display:flex;align-items:center;justify-content:center;margin-top:28px;text-decoration:none';d.appendChild(kb);return;}
+  var bt=er==='bad_time';h2.innerHTML=bt?'이 시간은<br>고를 수 없어요':'저장하지 못했어요';tx.innerHTML=bt?'다른 시간을 골라 주세요.':'한 번만 다시 눌러 주세요.';var b=btnEl('btn',bt?'다른 시간 고르기':'다시 누르기');b.onclick=function(){if(bt){delete a.visit;done=false;draw();}else frontDone();};b.style.marginTop='22px';d.appendChild(b);});});}
  else tx.style.visibility='';}
 /* 기존 폼(/50) 첫 화면의 광고 문구·전후 사진·업체 이름 줄을 같은 자리(질문 위)에. 첫 화면에서만 (SKY OK 12/23) */
 var FIRSTK=null;function adTop(W){var top=el('div','adtop'),ar=el('div','adrow');ar.appendChild(el('span','adfree','무료 견적 비교'));top.appendChild(ar);top.appendChild(el('h3','h adh',AD.h));
