@@ -237,7 +237,7 @@ var Q=[
  {k:'extra',t:'더 알려줄 게 있나요?',h:'없으면 그냥 다음을 눌러주세요.',c:function(){return false;}/* 12/22: 접수 뒤 완료 화면의 선택 항목으로 옮김. 앞부분 버전(FRONT)은 청소 범위 화면의 작은 링크 '더 알려 줄 게 있어요'(moreSheetF)로 접수 때 함께 넘겨요 */,ui:extraUI},
  {k:'visit',c:function(){return !FRONT||VTF;},t:VTF?'언제가 편하세요?':'정확한 가격은\n직접 봐야 알 수 있어요',h:VTF?'업체가 잠깐 들러 무료로 봐 드려요.':'업체가 잠깐 들러 무료로 봐 드려요. 언제가 편하세요?',ui:visitUI},
  {k:'price',t:'',h:'',ui:function(){},c:function(){return !!window.__PRICE_SCREEN&&a.visit==='later';}}, /* 자리만: '나중에 정할게요' 뒤 예상 금액 화면을 나중에 여기 끼워요(window.__PRICE_SCREEN=true 로 켬, 지금은 꺼짐) */
- {k:'contact',t:'번호만 적으면 끝나요',h:function(){return FRONT?'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.':typeof a.visit==='number'?fmtT(a.visit)+'에 갈 업체를 찾아서 알림톡으로 알려 드릴게요.':'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.';},ui:contactUI /* 이전 문구(되돌리기용): '업체 2곳이 연락드려요. 광고 문자는 없어요.' */}
+ {k:'contact',t:'번호만 적으면 끝나요',h:function(){return VTF?'업체를 찾아서 문자로 알려 드릴게요. 무료예요.':FRONT?'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.':typeof a.visit==='number'?fmtT(a.visit)+'에 갈 업체를 찾아서 알림톡으로 알려 드릴게요.':'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.';},ui:contactUI /* 이전 문구(되돌리기용): '업체 2곳이 연락드려요. 광고 문자는 없어요.' */}
 ];
 Q.forEach(function(q){if(['pv','city','gu','dg'].indexOf(q.k)>=0){var o=q.c;q.c=function(){return !!(a.noList||a.bizPicked)&&(!o||o());};}});
 if(ORDER_B){var mv=['biz','pv','city','gu','dg','biz2'].map(function(k){return Q.filter(function(x){return x.k===k;})[0];}),rest=Q.filter(function(x){return mv.indexOf(x)<0;}),ia=rest.map(function(x){return x.k;}),fa=ia.indexOf('freq'),aa=ia.indexOf('area'),t=rest[fa];rest[fa]=rest[aa];rest[aa]=t;var ci2=rest.map(function(x){return x.k;}).indexOf('contact');rest.splice.apply(rest,[ci2,0].concat(mv));Q.length=0;rest.forEach(function(x){Q.push(x);});}
