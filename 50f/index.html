@@ -244,7 +244,7 @@ var Q=[
  {k:'pv',t:'어느 지역인가요?',ui:function(B,q){B.appendChild(pick1(['서울','경기','인천','그 외 지역'],a.pv,function(o){set(q,o,['city','gu','dg']);},'g2'));}},
  {k:'city',t:function(){return a.pv==='경기'?'경기 어디인가요?':a.pv==='그 외 지역'?'어느 지역인가요?':a.pv+' 어느 구인가요?';},c:function(){return a.pv;},ui:cityUI},
  {k:'gu',t:function(){return a.pv==='그 외 지역'?a.city+(OUTM[a.city]?' 어느 구인가요?':' 어디인가요?'):a.city+' 어느 구인가요?';},c:function(){return a.pv==='그 외 지역'?!!(a.city&&OUT[a.city]):a.pv==='경기'&&a.city&&GG[a.city]&&GG[a.city].length;},ui:function(B,q){if(a.pv==='그 외 지역'){B.appendChild(pick1(OUT[a.city].split('|'),a.gu,function(o){set(q,o,['dg']);}));return;}B.appendChild(pick1(GG[a.city],a.gu,function(o){set(q,o);}));}},
- {k:'dg',t:function(){return a.pv==='그 외 지역'?a.gu+' 어느 구인가요?':'동네까지 알려주세요';},h:function(){return a.pv==='그 외 지역'?'':'구가 없는 지역은 동네까지 알아야 가까운 업체를 찾을 수 있어요.';},c:function(){return a.pv==='그 외 지역'?!!(a.gu&&OUTGU[a.gu]):a.pv==='경기'&&a.city&&DONG[a.city];},ui:function(B,q){B.appendChild(pick1((a.pv==='그 외 지역'?OUTGU[a.gu]:DONG[a.city]).split('|'),a.dg,function(o){set(q,o);}));}},
+ {k:'dg',t:function(){return a.pv==='그 외 지역'?a.gu+' 어느 구인가요?':'동네까지 알려주세요';},h:function(){return a.pv==='그 외 지역'?'':'구가 없는 지역은 동네까지 알아야 가까운 업체를 찾을 수 있어요.';},c:function(){return a.pv==='그 외 지역'?!!(a.gu&&OUTGU[a.gu]):!NOVT&&a.pv==='경기'&&a.city&&DONG[a.city];},ui:function(B,q){B.appendChild(pick1((a.pv==='그 외 지역'?OUTGU[a.gu]:DONG[a.city]).split('|'),a.dg,function(o){set(q,o);}));}},
  {k:'biz2',t:'업체 이름을 다시 찾아볼게요',h:function(){return [a.pv==='그 외 지역'?'':a.pv,a.city,a.gu,a.dg].filter(Boolean).join(' ')+' 안에서 찾아요';},c:function(){return false;},ui:function(B,q){}},
  {k:'area',t:function(){return a.ind==='건물'?'몇 층 건물인가요?':'몇 평인가요?';},h:function(){return a.ind==='건물'?'층수만 적어 주세요.':'대략이면 돼요.';},ui:function(B,q){if(a.ind==='건물')floorUI(B,q);else areaUI(B,q);}},
   {k:'freq',t:'얼마나 자주 청소할까요?',ui:function(B,q){var pk=function(o){if(o!==a.freq){D.days=[];D.nego=false;}set(q,o,['days']);};if(!NOVT||!F6){B.appendChild(pick1(FREQ,a.freq,pk));return;}var F=FQ[a.ind]||FQ['학원'],M='다른 횟수',RS=FREQ.filter(function(x){return F.indexOf(x)<0;}),bx=el('div');B.appendChild(bx);function few(){bx.innerHTML='';bx.appendChild(pick1(F.map(fqN).concat(M),RS.indexOf(a.freq)>=0?M:fqN(a.freq),function(o){if(o===M)many();else pk(o==='매일'?'주 7일':o);},'g2'));}function many(){bx.innerHTML='';bx.appendChild(pick1(RS.map(fqN),fqN(a.freq),function(o){pk(o==='매일'?'주 7일':o);},'g2'));var bk=btnEl('lk','이전 횟수 보기');bk.style.cssText='display:block;margin:12px auto 0;background:none;border:0;padding:8px 12px;font-size:15px;color:#6B7684;cursor:pointer';bk.onclick=few;bx.appendChild(bk);}few();}},
@@ -305,7 +305,7 @@ function autoInd(name,grp,cat){var d=detectInd(name,grp,cat);if(NOSUB){a.kcat=ca
  a.ind=d.i;if(SUBI[d.i])a.sub=d.s||a.sub;else delete a.sub;if(a.scope){var ok={};BF().forEach(function(x){ok[x[0]]=1;});extraList().forEach(function(x){ok[x[0]]=1;});a.scope=a.scope.filter(function(x){return ok[x];});}D.scope=null;}
 function bldFix(){if(offA()&&!(D.company||'').trim()){a.co=D.company=[a.gu||a.city||'','사무실'].filter(Boolean).join(' ');return;}if(a.ind!=='건물'||(D.company||'').trim())return;var lb=a.dong||a.dg||a.gu||a.city||'';a.co=D.company=(lb?lb+' ':'')+'상가·건물';}
 /* 가게 찾기 기록(12/23): 어디서 나가는지 보려고 횟수만 남겨요. 검색한 글자·주소는 안 남기고 화면도 그대로 */
-var plSent={};function placeLog(k){if(plSent[k])return;plSent[k]=1;boLog(k==='pick'||k==='addr'?'complete':'view','place_'+k);}
+var plSent={};function placeLog(k){if(plSent[k])return;plSent[k]=1;boLog(k==='pick'||k==='addr'||k==='name'?'complete':'view','place_'+k);}
 function bizDone(q,name,ad,id,via,x,y,textOnly,grp,cat){if(LATE){a.coAddr=ad;set(q,'ok');return;}placeLog(via==='search'?'pick':'addr');if(a.ind!=='건물'&&!offA())autoInd(name,grp,cat);a.co=name;D.company=name;a.coAddr=ad;a.coId=id||'';a.coVia=via;D.coAddr=ad;D.coId=id||'';D.coVia=via;
  var ok=textOnly?guessRegion(ad):bizFill(ad);
  var fired=false,fin0=function(ok2){if(fired)return;fired=true;fin(ok2);};var fin=function(ok2){if(ok2){a.bizPicked=1;bldFix();set(q,'ok');}else{delete a.pv;delete a.city;delete a.gu;delete a.dg;a.noList=1;draw();}};
@@ -318,11 +318,11 @@ function bizUI(B,q){if(a.addrMode||a.ind==='건물'||offA()){addrUI(B,q);return;
  var f=el('div','fld'),i=el('input');i.type='text';i.inputMode='text';i.setAttribute('enterkeyhint','search');i.setAttribute('autocapitalize','off');i.autocomplete='off';i.maxLength=60;i.placeholder='간판에 적힌 업체 이름';i.value=a.bizText||'';f.appendChild(i);B.appendChild(f);
  var hint=el('p','');hint.textContent='체인점은 지점 이름까지 적어 주세요';hint.style.cssText='margin:8px 2px 0;font-size:13px;color:#8B95A1';B.appendChild(hint);
  var lst=el('div','');lst.style.cssText='margin-top:12px';B.appendChild(lst);
- var none=el('div','');none.style.display='none';var nmsg=el('p','','지도에서 못 찾았어요');nmsg.style.cssText='font-size:15px;color:#4E5968;margin:6px 2px 0';none.appendChild(nmsg);var nb=btnEl('btn','주소로 찾기');none.appendChild(nb);B.appendChild(none);
- var nl=btnEl('lk','목록에 없어요 ›');nl.style.cssText='display:none;margin-top:10px;color:#8B95A1;font-size:14px;background:none;border:0;padding:4px 0;cursor:pointer';B.appendChild(nl);
+ var none=el('div','');none.style.display='none';var nmsg=el('p','',NOVT?'지도에 없어도 괜찮아요':'지도에서 못 찾았어요');nmsg.style.cssText='font-size:15px;color:#4E5968;margin:6px 2px 0';none.appendChild(nmsg);var nb=btnEl('btn',NOVT?'이 이름으로 계속하기':'주소로 찾기');none.appendChild(nb);B.appendChild(none);
+ var nl=btnEl('lk',NOVT?'여기 없어요. 적은 이름으로 할게요 ›':'목록에 없어요 ›');nl.style.cssText='display:none;margin-top:10px;color:#8B95A1;font-size:14px;background:none;border:0;padding:4px 0;cursor:pointer';B.appendChild(nl);
  var nm=function(x){return (x||'').replace(/\(주\)|주\)|주식회사|[^0-9a-zA-Z가-힣]/g,'').toLowerCase();};
  var seq=0,tm=0,HINT=hint.textContent;
- function toAddr(){a.bizText=i.value.trim();a.addrMode=1;draw();}
+ function toAddr(){a.bizText=i.value.trim();if(NOVT){/* 지도에 없으면 주소를 적게 하지 않고, 적은 이름은 그대로 두고 지역만 골라요 */if(a.bizText.length<2)return;autoInd(a.bizText,'','');a.co=D.company=a.bizText;D.coVia='text';D.coId=D.coAddr=a.coAddr='';placeLog('name');a.noList=1;['pv','city','gu','dg','dong'].forEach(function(k){delete a[k];});draw();return;}a.addrMode=1;draw();}
  nb.onclick=toAddr;nl.onclick=toAddr;
  /* 지도가 찾아 준 곳은 거르지 않고 다 보여 줘요(12/23 SKY). '메가커피'→'메가MGC커피', '스벅'→'스타벅스'처럼 적은 이름과 지도 이름이 다른 곳이 많아요. 순서만 바꿔요: 이름이 똑같은 곳, 서울·경기·인천 먼저 / 주차장·ATM은 뒤로 */
  function ask(pl,t,o){return new Promise(function(res){try{pl.keywordSearch(t,function(rs,st,pg){if(st==='ERROR')placeLog('err');res({a:st==='OK'&&rs?rs:[],n:(pg&&pg.totalCount)||0,more:!!(pg&&pg.hasNextPage)});},o);}catch(e){res({a:[],n:0});}});}
@@ -608,7 +608,7 @@ function payload(reqId,token){var kc=D.company;if(NOVT&&!offA()&&D.coVia==='sear
   sessionId:SESSION,requestId:reqId,receiptToken:token,testMode:IS_TEST?'1':'0',
   utmSource:params.get('utm_source')||'',utmMedium:params.get('utm_medium')||'',utmCampaign:params.get('utm_campaign')||'',utmContent:params.get('utm_content')||'',utmTerm:params.get('utm_term')||(params.get('utm_source')?'':kkdRef()),
   type:lg.type,typeOther:lg.other,industryCategory:lg.cat,industryCategoryLabel:a.ind,industryDetail:lg.det,industryDetailLabel:NOVT&&a.ind==='병원'?lg.other:(a.sub||''),
-  frequency:a.freq,area:a.areaFloor?'':a.area,location:[a.pv==='그 외 지역'?'':a.pv,a.city,a.gu,NOVT?'':(a.dg||(SHOW_DONG?a.dong:''))].filter(Boolean).join(' '),
+  frequency:a.freq,area:a.areaFloor?'':a.area,location:[a.pv==='그 외 지역'?'':a.pv,a.city,a.gu,NOVT&&!a.noList?'':(a.dg||(SHOW_DONG?a.dong:''))].filter(Boolean).join(' '),
   scope:sc.join(', '),scopeOther:other.join(', '),preferredDays:a.freq==='주 7일'?'주 7일':(D.days.length?daysSorted().map(function(d){return d+'요일';}).join(', '):'요일 협의 가능'),
   parkingSupport:D.park==='무료주차 가능'?'무료주차 가능':(D.park?'주차 지원 불가':''),additionalRequest:req.join('\n'),
   currentProviderStatus:'',currentProviderName:'',company:coName.trim(),bizAddr:NOVT?'':(D.coAddr||''),bizPlaceId:D.coId||'',bizVia:D.coVia||(KAKAO_JS_KEY?'text':''),phone:D.phone,otpToken:D.otpToken,website:''};}
@@ -656,7 +656,7 @@ function closeSheet(applied){if(!SH)return;var S=SH;SH=null;[].forEach.call(docu
  else if(applied)draw();}
 window.addEventListener('popstate',function(){if(window.__kkdIgn){window.__kkdIgn=false;return;}if(SH){SH.pop=false;closeSheet(false);}});
 function curQ(){var qs=Q.filter(vis);return editing?qs.filter(function(q){return q.k===editing;})[0]:qs.filter(function(q){return !has(q.k);})[0];}
-function goBack(){var qs=Q.filter(vis),cur=curQ();if(editing){editing=null;draw();return;}if(cur&&cur.k==='biz'&&a.addrMode){delete a.addrMode;draw();return;}var idx=cur?qs.indexOf(cur):qs.length,prev=null;for(var i=idx-1;i>=0;i--){if(has(qs[i].k)){prev=qs[i];break;}}if(!prev)return;
+function goBack(){var qs=Q.filter(vis),cur=curQ();if(editing){editing=null;draw();return;}if(NOVT&&a.noList&&cur&&cur.k==='pv'){delete a.noList;delete a.co;D.company='';draw();return;}if(cur&&cur.k==='biz'&&a.addrMode){delete a.addrMode;draw();return;}var idx=cur?qs.indexOf(cur):qs.length,prev=null;for(var i=idx-1;i>=0;i--){if(has(qs[i].k)){prev=qs[i];break;}}if(!prev)return;
  /* 가게를 골라서 자동으로 채운 지역·동네 질문으로는 돌아가지 않고 업체 이름으로 (12/23) */
  if(a.bizPicked&&['pv','city','gu','dg'].indexOf(prev.k)>=0){var bq=qs.filter(function(x){return x.k==='biz';})[0];if(bq)prev=bq;}
  var bi=Q.map(function(q){return q.k;}).indexOf('biz'),pi=Q.map(function(q){return q.k;}).indexOf(prev.k);
