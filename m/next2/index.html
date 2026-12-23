@@ -217,7 +217,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   // 문자 속 짧은 주소(크크디.com/코드 → ?k=코드): 서버에 물어 어떤 화면인지 받아 열어요. 여는 것만으로는 아무것도 바뀌지 않아요
   var K=q.get('k')||'';
   if(K){app.innerHTML='<div class="cen in-up"><p>잠시만요</p></div>';
-    fetch('https://script.google.com/macros/s/AKfycbw8W4w-2QJTlvJIaIZRW3HD0rLdLtDtELQXOOXytldm2Yd02zJVHLlAz5GCcFcewuWrbQ/exec?vt=olink&c='+encodeURIComponent(K)).then(function(r){return r.json();}).then(function(j){
+    fetch('https://script.google.com/macros/s/AKfycbw8W4w-2QJTlvJIaIZRW3HD0rLdLtDtELQXOOXytldm2Yd02zJVHLlAz5GCcFcewuWrbQ/exec?vt=olink&k='+encodeURIComponent(K)).then(function(r){return r.json();}).then(function(j){
       if(!j||!j.ok){fail('주소가 맞지 않거나 기간이 지났어요');return;}
       location.replace('/m/next2/?t=test'+encodeURIComponent(K)+'&s='+encodeURIComponent(j.s)+(j.p?'&p='+encodeURIComponent(j.p):'')+'&at='+Number(j.at));
     }).catch(function(){fail('잠시 후 다시 열어 주세요');});return;}
