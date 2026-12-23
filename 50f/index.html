@@ -110,6 +110,7 @@ html,body{background:#fff!important}.ccd-top,.ccd-foot{display:none!important}bo
 #kkdrf .tnn{font-size:13px;color:#8B95A1;margin:22px 0 0;text-align:center}
 #kkdrf .tnov{position:fixed;inset:0;z-index:100;font-family:Pretendard,-apple-system,sans-serif;color:#191F28}#kkdrf .tnbd{position:absolute;inset:0;background:rgba(0,0,0,.45)}
 #kkdrf .tnsh{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:#fff;border-radius:24px 24px 0 0;max-height:86vh;overflow-y:auto;padding:26px 24px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box;animation:kkdrfUp .25s cubic-bezier(.2,.8,.2,1)}
+#kkdrf .tnsh.kb{bottom:auto;max-height:none;animation:none}
 #kkdrf .tnsht{font-size:22px;line-height:1.4;font-weight:700;letter-spacing:-.5px;margin:0 0 4px;white-space:pre-line}#kkdrf .tnsh .tns{font-size:14px;color:#6B7684;margin:6px 0 0}
 #kkdrf .tnsh .grid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:20px}#kkdrf .tnsh .grid.g2{grid-template-columns:1fr 1fr}#kkdrf .tnsh .grid.t2{grid-template-columns:1fr 1fr}#kkdrf .tnsh .grid.t3{grid-template-columns:repeat(3,1fr)}#kkdrf .tnsh .grid.g7{grid-template-columns:repeat(7,1fr)}
 #kkdrf .tnsh .ch{display:flex;align-items:center;gap:8px;width:100%;height:52px;padding:0 16px;border-radius:14px;background:#F2F4F6;font-size:16px;font-weight:600;border:0;color:#191F28;cursor:pointer}#kkdrf .tnsh .grid.t3 .ch,.tnsh .grid.g7 .ch{justify-content:center;padding:0}#kkdrf .tnsh .ch.s{background:rgba(255,90,31,.12);color:#E8470F}
@@ -159,7 +160,13 @@ var a={},SH=null,editing=null;window.__a=a;var _x=null,ggAll=false,done=false,se
 var D={scope:null,tf:'',tt:'',nego:false,budget:'',more:false,days:[],park:'',req:'',company:'',phone:'',otp:'',otpToken:'',otpState:'',agree1:false,agree2:false,t1:false,t2:false};
 var root=document.getElementById('kkdrf');
 /* 키보드가 입력칸을 가리지 않게 (12/20 개선): 입력칸을 화면 위쪽(헤더 아래)으로 올리고, 아래에 여백을 둬서 다음 칸·버튼까지 보이게 */
-function keepVisible(t){if(!t||!/^(INPUT|TEXTAREA)$/.test(t.tagName)||t.type==='hidden'||t.readOnly)return;root.style.paddingBottom='60vh';var go=function(){var r=t.getBoundingClientRect(),vv=window.visualViewport,vh=vv?vv.height:window.innerHeight,off=vv?vv.offsetTop:0;if(r.top-off<76||r.bottom-off>vh*0.45){window.scrollTo({top:window.scrollY+r.top-off-96,behavior:'smooth'});}};setTimeout(go,120);setTimeout(go,400);setTimeout(go,800);}
+/* 칩을 눌러 고치는 창(.tnsh)은 아래에 붙어 있어 키보드에 가려져요 → 글자를 적는 창은 화면 위부터 채워서, 적는 칸과 목록이 늘 키보드 위에 오게 (12/23) */
+var TOUCH=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+function sheetFit(sh){var vv=window.visualViewport;sh.style.top=((vv?vv.offsetTop:0)+12)+'px';sh.style.height=((vv?vv.height:window.innerHeight)-12)+'px';sh.style.paddingBottom=vv&&window.innerHeight-vv.height>120?'96px':'60vh';}/* 키보드 높이를 알려 주지 않는 브라우저는 아래 여백을 넉넉히 → 밀어서 끝까지 볼 수 있게 */
+function sheetFull(sh){if(!TOUCH||!sh)return;sh.classList.add('kb');sheetFit(sh);}
+function sheetShow(t,sh){sheetFull(sh);var go=function(){if(!t.isConnected)return;var r=t.getBoundingClientRect(),b=sh.getBoundingClientRect(),y=r.top-b.top;if(y<60||r.bottom-b.top>b.height*0.4)sh.scrollTop+=y-110;};setTimeout(go,120);setTimeout(go,500);}
+if(window.visualViewport)['resize','scroll'].forEach(function(n){window.visualViewport.addEventListener(n,function(){[].forEach.call(document.querySelectorAll('.tnsh.kb'),sheetFit);});});
+function keepVisible(t){if(!t||!/^(INPUT|TEXTAREA)$/.test(t.tagName)||t.type==='hidden'||t.readOnly)return;var sh=t.closest('.tnsh');if(sh){sheetShow(t,sh);return;}root.style.paddingBottom='60vh';var go=function(){var r=t.getBoundingClientRect(),vv=window.visualViewport,vh=vv?vv.height:window.innerHeight,off=vv?vv.offsetTop:0;if(r.top-off<76||r.bottom-off>vh*0.45){window.scrollTo({top:window.scrollY+r.top-off-96,behavior:'smooth'});}};setTimeout(go,120);setTimeout(go,400);setTimeout(go,800);}
 root.addEventListener('focusin',function(e){keepVisible(e.target);});
 root.addEventListener('focusout',function(){setTimeout(function(){var x=document.activeElement;if(!x||!root.contains(x)||!/^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName))root.style.paddingBottom='';},500);});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){var x=document.activeElement;if(x&&root.contains(x))keepVisible(x);});
@@ -291,7 +298,8 @@ function bldFix(){if(a.ind!=='건물'||(D.company||'').trim())return;var lb=a.do
 function bizDone(q,name,ad,id,via,x,y,textOnly,grp,cat){if(a.ind!=='건물')autoInd(name,grp,cat);a.co=name;D.company=name;a.coAddr=ad;a.coId=id||'';a.coVia=via;D.coAddr=ad;D.coId=id||'';D.coVia=via;
  var ok=textOnly?guessRegion(ad):bizFill(ad);
  var fired=false,fin0=function(ok2){if(fired)return;fired=true;fin(ok2);};var fin=function(ok2){if(ok2){a.bizPicked=1;bldFix();set(q,'ok');}else{delete a.pv;delete a.city;delete a.gu;delete a.dg;a.noList=1;draw();}};
- if(ok){dongFill(x,y).then(function(){fin0(true);});setTimeout(function(){fin0(true);},3000);return;}
+ if(ok){var needXY=textOnly&&KAKAO_JS_KEY&&a.pv==='경기'&&DONG[a.city];
+  (needXY?kkdKakao().then(function(){return new Promise(function(res){new kakao.maps.services.Geocoder().addressSearch(ad,function(rs,st){var r=st==='OK'&&rs&&rs[0];if(r){x=r.x;y=r.y;}res();});});}).catch(function(){}):Promise.resolve()).then(function(){return dongFill(x,y);}).then(function(){fin0(true);});setTimeout(function(){fin0(true);},3000);return;}
  if(textOnly&&KAKAO_JS_KEY){setTimeout(function(){fin0(false);},4000);kkdKakao().then(function(){new kakao.maps.services.Geocoder().addressSearch(ad,function(rs,st){var r=st==='OK'&&rs&&rs[0],ad2=r&&((r.road_address&&r.road_address.address_name)||r.address_name)||'';if(ad2&&bizFill(ad2)){dongFill(r.x,r.y).then(function(){fin0(true);});}else fin0(false);});}).catch(function(){fin0(false);});return;}
  fin0(false);}
 function bizUI(B,q){if(a.addrMode||a.ind==='건물'){addrUI(B,q);return;}
@@ -588,6 +596,7 @@ function renderSheet(){[].forEach.call(document.querySelectorAll('.tnov,.tnbar')
  var sh=el('div','tnsh');var h=el('h2','tnsht',F(q.t));sh.appendChild(h);var hh=F(q.h);if(hh)sh.appendChild(el('p','tns',hh));
  q.ui(sh,q);if(q.k!=='biz')[].forEach.call(sh.querySelectorAll('.btn'),function(b){b.textContent='바꾸기';});[].forEach.call(sh.querySelectorAll('.grid'),function(g){var n=g.children.length;if(n>5&&!g.classList.contains('g2')&&!g.classList.contains('g7'))g.classList.add(n<=14?'t2':'t3');});
  if(SH.fromInd&&q.k==='sub'){var ob=btnEl('lk','다른 업종으로 바꾸기');ob.style.cssText='display:block;width:100%;margin-top:14px;padding:12px 0;background:none;border:0;color:#6B7684;font-size:15px;font-weight:600;text-align:center;cursor:pointer';ob.onclick=function(){SH.q=Q.filter(function(x){return x.k==='ind';})[0];SH.fromInd=false;renderSheet();};sh.appendChild(ob);}
+ if(sh.querySelector('input,textarea'))sheetFull(sh);
  ov.appendChild(sh);root.appendChild(ov);}
 function sheetNext(){var qs=Q.filter(vis),ci=-1;qs.forEach(function(x,i){if(x.k===SH.curKey)ci=i;});var pend=qs.filter(function(x,i){return i<ci&&!has(x.k);});if(pend.length){SH.q=pend[0];renderSheet();}else closeSheet(true);}
 function closeSheet(applied){if(!SH)return;var S=SH;SH=null;[].forEach.call(document.querySelectorAll('.tnov,.tnbar'),function(x){x.parentNode.removeChild(x);});
@@ -598,6 +607,8 @@ function closeSheet(applied){if(!SH)return;var S=SH;SH=null;[].forEach.call(docu
 window.addEventListener('popstate',function(){if(window.__kkdIgn){window.__kkdIgn=false;return;}if(SH){SH.pop=false;closeSheet(false);}});
 function curQ(){var qs=Q.filter(vis);return editing?qs.filter(function(q){return q.k===editing;})[0]:qs.filter(function(q){return !has(q.k);})[0];}
 function goBack(){var qs=Q.filter(vis),cur=curQ();if(editing){editing=null;draw();return;}if(cur&&cur.k==='biz'&&a.addrMode){delete a.addrMode;draw();return;}var idx=cur?qs.indexOf(cur):qs.length,prev=null;for(var i=idx-1;i>=0;i--){if(has(qs[i].k)){prev=qs[i];break;}}if(!prev)return;
+ /* 가게를 골라서 자동으로 채운 지역·동네 질문으로는 돌아가지 않고 업체 이름으로 (12/23) */
+ if(a.bizPicked&&['pv','city','gu','dg'].indexOf(prev.k)>=0){var bq=qs.filter(function(x){return x.k==='biz';})[0];if(bq)prev=bq;}
  var bi=Q.map(function(q){return q.k;}).indexOf('biz'),pi=Q.map(function(q){return q.k;}).indexOf(prev.k);
  delete a[prev.k];if(prev.k==='ind')delete a.sub;
  if(pi<=bi||prev.k==='biz'||prev.k==='biz2'){['dong','addrMode','noList','bizPicked','bizText','co','coAddr','coId','coVia','coLoc','pv','city','gu','dg','biz','biz2','coWarnList'].forEach(function(k){delete a[k];});D.company='';D.coAddr='';D.coId='';}
