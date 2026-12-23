@@ -316,10 +316,10 @@ function bizDone(q,name,ad,id,via,x,y,textOnly,grp,cat){if(LATE){a.coAddr=ad;set
 function offA(){return NOVT&&a.ind==='사무실';}
 function bizUI(B,q){if(a.addrMode||a.ind==='건물'||offA()){addrUI(B,q);return;}
  var f=el('div','fld'),i=el('input');i.type='text';i.inputMode='text';i.setAttribute('enterkeyhint','search');i.setAttribute('autocapitalize','off');i.autocomplete='off';i.maxLength=60;i.placeholder='간판에 적힌 업체 이름';i.value=a.bizText||'';f.appendChild(i);B.appendChild(f);
- var hint=el('p','');hint.textContent='체인점은 지점 이름까지 적어 주세요';hint.style.cssText='margin:8px 2px 0;font-size:13px;color:#8B95A1';B.appendChild(hint);
+ var hint=el('p','');hint.textContent=NOVT?'':'체인점은 지점 이름까지 적어 주세요';/* 새 폼은 결과가 많을 때만 안내 (SKY 12/24) */hint.style.cssText='margin:8px 2px 0;font-size:13px;color:#8B95A1';B.appendChild(hint);
  var lst=el('div','');lst.style.cssText='margin-top:12px';B.appendChild(lst);
- var none=el('div','');none.style.display='none';var nmsg=el('p','',NOVT?'지도에 없어도 괜찮아요':'지도에서 못 찾았어요');nmsg.style.cssText='font-size:15px;color:#4E5968;margin:6px 2px 0';none.appendChild(nmsg);var nb=btnEl('btn',NOVT?'이 이름으로 계속하기':'주소로 찾기');none.appendChild(nb);B.appendChild(none);
- var nl=btnEl('lk',NOVT?'여기 없어요. 적은 이름으로 할게요 ›':'목록에 없어요 ›');nl.style.cssText='display:none;margin-top:10px;color:#8B95A1;font-size:14px;background:none;border:0;padding:4px 0;cursor:pointer';B.appendChild(nl);
+ var none=el('div','');none.style.display='none';var nmsg=el('p','',NOVT?'':'지도에서 못 찾았어요');nmsg.style.cssText='font-size:15px;color:#4E5968;margin:6px 2px 0';none.appendChild(nmsg);var nb=btnEl('btn',NOVT?'이 이름으로 계속하기':'주소로 찾기');none.appendChild(nb);B.appendChild(none);
+ var nl=btnEl('lk',NOVT?'여기 없어요 ›':'목록에 없어요 ›');nl.style.cssText='display:none;margin-top:10px;color:#8B95A1;font-size:14px;background:none;border:0;padding:4px 0;cursor:pointer';B.appendChild(nl);
  var nm=function(x){return (x||'').replace(/\(주\)|주\)|주식회사|[^0-9a-zA-Z가-힣]/g,'').toLowerCase();};
  var seq=0,tm=0,HINT=hint.textContent;
  function toAddr(){a.bizText=i.value.trim();if(NOVT){/* 지도에 없으면 주소를 적게 하지 않고, 적은 이름은 그대로 두고 지역만 골라요 */if(a.bizText.length<2)return;autoInd(a.bizText,'','');a.co=D.company=a.bizText;D.coVia='text';D.coId=D.coAddr=a.coAddr='';placeLog('name');a.noList=1;['pv','city','gu','dg','dong'].forEach(function(k){delete a[k];});draw();return;}a.addrMode=1;draw();}
