@@ -215,7 +215,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   }
   function fail(msg){app.innerHTML='<div class="cen in-up">'+icon(true)+'<h1>'+esc(msg)+'</h1><p>'+(q.get('k')?'문자의 주소를 다시 눌러 주세요':'알림톡의 버튼으로 다시 열어주세요')+'</p></div>';clr();bottom('<button type="button" class="btn" onclick="location.reload()">다시 열기</button>');}
   // 문자 속 짧은 주소(크크디.com/코드 → ?k=코드): 서버에 물어 어떤 화면인지 받아 열어요. 여는 것만으로는 아무것도 바뀌지 않아요
-  var K=q.get('k')||'', VT_URL='https://script.google.com/macros/s/AKfycbw8W4w-2QJTlvJIaIZRW3HD0rLdLtDtELQXOOXytldm2Yd02zJVHLlAz5GCcFcewuWrbQ/exec', REAL=/^real\w{7}$/.test(t);
+  var K=q.get('k')||'', VT_URL='https://script.google.com/macros/s/AKfycbxQ7xeRzypNo7gcA0xXA4ysa6FCntOoFsR8ITRdLDLzwHqPuexzOMLFRqQWwz6PY8zsDQ/exec', REAL=/^real\w{7}$/.test(t);
   function kSend(k,x){return fetch(VT_URL+'?vt=oreact&k='+encodeURIComponent(k)+x).then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw new Error(r&&r.error||'');return r;});}
   function clr(){[].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});}
   function doneUI(h,p,btns){clr();app.innerHTML='<div class="cen"><div class="pop"><svg viewBox="0 0 44 44"><path d="M10 23l8 8 16-17"/></svg></div><h1 class="in-up">'+h+'</h1><p class="in-up">'+p+'</p></div>';stagger();if(btns)bottom(btns);}
@@ -244,11 +244,11 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function viPage(d){
     if(d.off){offUI(d);return;}
     scr(d.name,esc(d.when).replace(') ',')<br>')+'<br>방문이에요',esc(d.addr),mapBtn(d.addr)+lk('tel:'+d.tel,'고객에게 전화하기',1));
-    app.insertAdjacentHTML('beforeend','<div class="in-up" style="margin:8px 16px 0;padding:18px;border-radius:16px;background:#fff;font-size:15px;line-height:1.55;color:#4E5968">'+['방문 날 아침 알림을 꼭 보고 출발하세요','앱에 ‘전화하기 필수’가 보여도 이 오더는 안 하셔도 돼요','늦거나 길을 못 찾으면 고객님께 전화해 주세요','못 가게 되면 크크디 LAB 채팅에 바로 알려 주세요'].map(function(x,i){return '<div style="display:flex'+(i?';margin-top:12px':'')+'"><span style="flex:none;width:16px;color:#8B95A1">·</span><span style="word-break:keep-all">'+x+'</span></div>';}).join('')+'</div>');
+    app.insertAdjacentHTML('beforeend','<div class="in-up" style="margin:8px 16px 0;padding:18px;border-radius:16px;background:#fff;font-size:15px;line-height:1.55;color:#4E5968">'+['고객님이 확인하면 알려 드려요<br>확인 알림을 받고 출발하세요','앱에 ‘전화하기 필수’가 보여도 이 오더는 안 하셔도 돼요','늦거나 길을 못 찾으면 고객님께 전화해 주세요','못 가게 되면 크크디 LAB 채팅에 바로 알려 주세요'].map(function(x,i){return '<div style="display:flex'+(i?';margin-top:12px':'')+'"><span style="flex:none;width:16px;color:#8B95A1">·</span><span style="word-break:keep-all">'+x+'</span></div>';}).join('')+'</div>');
   }
   // 업체: 고객이 날짜를 바꿈
   function mvPage(d,save){
-    if(d.a==='yes'){doneUI(esc(d.when).replace(') ',')<br>')+'<br>방문으로 바뀌었어요','방문 날 아침 알림을 꼭 보고 출발하세요',moreBtn());return;}
+    if(d.a==='yes'){doneUI(esc(d.when).replace(') ',')<br>')+'<br>방문으로 바뀌었어요','고객님이 확인하면 알려 드려요<br>확인 알림을 받고 출발하세요',moreBtn());return;}
     var wd=esc(d.when).replace(/\(.*$/,''),oth='고객님께는 다른 업체를 연결해요<br>따로 연락하지 말아 주세요';
     if(d.a==='no'){scr(d.name,d.na?'답이 없어 이번 방문은<br>취소됐어요':'이번 방문은<br>취소했어요',(d.fee?'연결비는 돌려드릴게요<br>':'')+oth,moreBtn());return;}
     var go=function(e,b){b.disabled=true;save(e).then(function(){d.a=e==='mvyes'?'yes':'no';mvPage(d,save);}).catch(function(er){if(er&&er.message==='late'){d.a='no';d.na=1;mvPage(d,save);return;}b.disabled=false;toast('저장이 안 됐어요. 다시 눌러 주세요');});};
@@ -256,9 +256,9 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     on('my',function(){go('mvyes',this);});
     on('mn',function(){scr(d.name,wd+'은<br>어려우시군요','이번 방문은 취소하고'+(d.fee?'<br>연결비를 돌려드릴게요':'')+'<br>'+oth,'<button type="button" class="btn" id="mc">방문 취소하기</button><button type="button" class="btn sub" id="mb"'+GRY+'>돌아가기</button>');on('mc',function(){go('mvno',this);});on('mb',function(){mvPage(d,save);});});
   }
-  // 업체: 방문 날 문자의 주소. 방문 전 = 고객 확인·전화, 방문 뒤 = 고객을 못 만났어요
+  // 업체: 방문 날 문자의 주소. 방문 전 = 고객 확인·전화, 방문 뒤 = 고객 사정으로 견적을 못 봤어요(바로 환불 + 다음 연결비 한 번 무료, SKY 12/23 18:15)
   function nmPage(d,save){
-    if(d.done){doneUI('알겠어요','고객님께 바로 여쭤볼게요<br>확인되면 연결비를 돌려드려요',moreBtn());return;}
+    if(d.done){if(d.ck)doneUI('고객님께<br>확인하고 있어요','확인되면 바로 알려 드릴게요',moreBtn());else doneUI('헛걸음하게 해 드려<br>정말 죄송해요',d.fee?'연결비'+(d.w?' '+esc(d.w):'')+(d.w?'은':'는')+' 바로 돌려드릴게요<br>다음 연결비 한 번 무료로 해 드릴게요':'고객님께도 바로 알려 드렸어요',moreBtn());return;}
     if(d.late){doneUI('누를 수 있는<br>시간이 지났어요','크크디 LAB 채팅으로 알려 주세요',moreBtn());return;}
     if(d.off||d.nx||d.nr){offUI(d);return;}
     if(d.early){
@@ -274,8 +274,8 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
       on('mk',function(){var b=this;b.disabled=true;save('metok').then(function(){d.ok=1;d.okv=1;d.nr=0;nmPage(d,save);}).catch(er2(b));});
       on('na',function(){var b=this;b.disabled=true;save('noans').then(function(){d.nr=1;nmPage(d,save);}).catch(er2(b));});
       return;}
-    scr(d.name,'고객님을<br>못 만나셨나요?','누르면 고객님께 바로 문자가 가요<br>잠깐만 기다려 봐 주세요','<button type="button" class="btn" id="nm">못 만났어요</button>');
-    on('nm',function(){var b=this;b.disabled=true;save('missed').then(function(){d.done=1;nmPage(d,save);}).catch(function(){b.disabled=false;toast('저장이 안 됐어요. 다시 눌러 주세요');});});
+    scr(d.name,'견적을<br>못 보셨나요?',d.fee?'누르면 연결비를 바로 돌려드려요':'누르면 고객님께 바로 알려 드려요','<button type="button" class="btn" id="nm">고객 사정으로 견적을 못 봤어요</button>');
+    on('nm',function(){var b=this;b.disabled=true;save('missed').then(function(r){d.done=1;if(r&&r.ck)d.ck=1;nmPage(d,save);}).catch(function(){b.disabled=false;toast('저장이 안 됐어요. 다시 눌러 주세요');});});
   }
   // 업체가 고객을 못 만났다고 했을 때, 고객에게 묻는 화면. 업체가 안 왔어도 헷갈리지 않게 '자리에 있었는지'만 물어요
   function metPage(d,save){
