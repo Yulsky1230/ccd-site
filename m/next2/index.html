@@ -167,7 +167,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
 .nh .pop.warn{background:#E5E8EB}.nh .pop.warn svg{stroke:#6B7684}
 .note2{text-align:center;color:#8B95A1;font-size:14px;margin:4px 0 12px;display:flex;align-items:center;justify-content:center;gap:8px}.note2 i{width:8px;height:8px;border-radius:50%;background:#FF5C00;animation:fl 1.4s infinite}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.bar i b{transform:scaleX(1)}.bar i.now b{transform:scaleX(.55)}.ic path{stroke-dashoffset:0}}
-</style>
+.nh .sb,.cen p{word-break:keep-all}</style>
 </head>
 <body>
 <div class="wrap">
@@ -236,9 +236,9 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function mapBtn(a){return lk('https://map.kakao.com/link/search/'+encodeURIComponent(String(a||'').split(',')[0]),'길 찾기');}
   function scr(eb,h,sub,btns){clr();app.innerHTML='<div class="nh">'+(eb?'<div class="eb in-up">'+esc(eb)+'</div>':'')+'<h1 class="in-up" style="margin-top:'+(eb?14:34)+'px">'+h+'</h1>'+(sub?'<div class="sb in-up">'+sub+'</div>':'')+'</div>';stagger();if(btns)bottom(btns);}
   function on(id,f){var x=document.getElementById(id);if(x)x.onclick=f;}
-  function offUI(d){if(d.nx||d.nr)doneUI('출발하지 마세요',(d.nr&&!d.nb?'고객님이 전화를 받지 않아':'고객님 확답이 없어')+'<br>오늘 방문은 취소됐어요'+(d.fee?'<br><b style="color:#191F28">연결비는 바로 돌려드릴게요</b>':''),moreBtn());else doneUI('이 방문은<br>취소됐어요','안 가셔도 돼요'+(d.fee?'<br>연결비는 돌려드려요':''),moreBtn());}
+  function offUI(d){if(d.nx||d.nr)scr(d.name,'출발하지 마세요',(d.nr&&!d.nb?'고객님이 전화를 받지 않아':'고객님 확답이 없어')+'<br>오늘 방문은 취소됐어요'+(d.fee?'<br><b style="color:#191F28">연결비는 바로 돌려드릴게요</b>':''),moreBtn());else scr(d.name,'이 방문은<br>취소됐어요','안 가셔도 돼요'+(d.fee?'<br>연결비는 돌려드려요':''),moreBtn());}
   // 고객: 답이 없어 취소된 뒤 늦게 누름
-  function goneUI(){doneUI('오늘 방문은<br>취소됐어요','연락이 닿지 않아 업체가 출발하지 않았어요',lk(TST?'/50v/?again=1':'/50f/?again=1&k='+encodeURIComponent(K||t.slice(4)),'다른 날 고르기'));}
+  function goneUI(){scr('','오늘 방문은<br>취소됐어요','연락이 닿지 않아 업체가 출발하지 않았어요',lk(TST?'/50v/?again=1':'/50f/?again=1&k='+encodeURIComponent(K||t.slice(4)),'다른 날 고르기'));}
   var TST=false;
   // 업체: 연결 문자의 [방문 안내 보기]
   function viPage(d){
@@ -250,11 +250,11 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function mvPage(d,save){
     if(d.a==='yes'){doneUI(esc(d.when).replace(') ',')<br>')+'<br>방문으로 바뀌었어요','방문 날 아침 알림을 꼭 보고 출발하세요',moreBtn());return;}
     var wd=esc(d.when).replace(/\(.*$/,''),oth='고객님께는 다른 업체를 연결해요<br>따로 연락하지 말아 주세요';
-    if(d.a==='no'){doneUI(d.na?'답이 없어 이번 방문은<br>취소됐어요':'이번 방문은<br>취소했어요',(d.fee?'연결비는 돌려드릴게요<br>':'')+oth,moreBtn());return;}
+    if(d.a==='no'){scr(d.name,d.na?'답이 없어 이번 방문은<br>취소됐어요':'이번 방문은<br>취소했어요',(d.fee?'연결비는 돌려드릴게요<br>':'')+oth,moreBtn());return;}
     var go=function(e,b){b.disabled=true;save(e).then(function(){d.a=e==='mvyes'?'yes':'no';mvPage(d,save);}).catch(function(er){if(er&&er.message==='late'){d.a='no';d.na=1;mvPage(d,save);return;}b.disabled=false;toast('저장이 안 됐어요. 다시 눌러 주세요');});};
     scr(d.name,'고객님이<br>날짜를 바꿨어요','<b style="color:#191F28">'+esc(d.when)+'</b>에도 갈 수 있나요?<br>전에는 '+esc(d.was)+'였어요','<button type="button" class="btn" id="my">갈 수 있어요</button><button type="button" class="btn sub" id="mn"'+GRY+'>어려워요</button>');
     on('my',function(){go('mvyes',this);});
-    on('mn',function(){scr(d.name,wd+'은<br>어려우시군요','이번 방문은 취소하고'+(d.fee?' 연결비를 돌려드릴게요':'')+'<br>'+oth,'<button type="button" class="btn" id="mc">방문 취소하기</button><button type="button" class="btn sub" id="mb"'+GRY+'>돌아가기</button>');on('mc',function(){go('mvno',this);});on('mb',function(){mvPage(d,save);});});
+    on('mn',function(){scr(d.name,wd+'은<br>어려우시군요','이번 방문은 취소하고'+(d.fee?'<br>연결비를 돌려드릴게요':'')+'<br>'+oth,'<button type="button" class="btn" id="mc">방문 취소하기</button><button type="button" class="btn sub" id="mb"'+GRY+'>돌아가기</button>');on('mc',function(){go('mvno',this);});on('mb',function(){mvPage(d,save);});});
   }
   // 업체: 방문 날 문자의 주소. 방문 전 = 고객 확인·전화, 방문 뒤 = 고객을 못 만났어요
   function nmPage(d,save){
