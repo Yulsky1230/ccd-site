@@ -229,7 +229,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(k==='called1'){d.companies[0].st='ok';}
     if(k==='qt1'){d.companies[0].st='ok';d.companies[0].qt=true;}
     if(k==='qt2'){d.companies.forEach(function(c){c.st='ok';c.qt=true;});}
-    if(/^vt/.test(k)){var past=/past/.test(k0);d.vt='12월 29일(화) 오후 3시';d.vtMs=Date.now()+(past?-3:120)*36e5;d.form=d.form.concat([['방문 견적',d.vt]]);d.created='12월 23일 오후 12:10';if(/^vtwait|^vtkeep|^vtstop/.test(k))d.companies=[];if(/^vtkeep/.test(k))d.vtKeep=true;else if(/^vt1/.test(k))d.companies=d.all.slice(0,1);d.companies.forEach(function(c,i){c.vt=i?'12월 29일(화) 오후 4시':d.vt;c.at='12월 29일 오후 3:00';});}
+    if(/^vt/.test(k)){var past=/past/.test(k0);var _a=Number(new URLSearchParams(location.search).get('at')),_l=function(m){var x=new Date(m+324e5),h=x.getUTCHours();return (x.getUTCMonth()+1)+'월 '+x.getUTCDate()+'일('+'일월화수목금토'.charAt(x.getUTCDay())+') '+(h<12?'오전 ':'오후 ')+(h%12||12)+'시';};if(!(_a>0))_a=Date.UTC(2026,11,29,6);d.vt=_l(_a);d.vtMs=Date.now()+(past?-3:120)*36e5;d.form=d.form.concat([['방문 견적',d.vt]]);d.created='12월 23일 오후 12:10';if(/^vtwait|^vtkeep|^vtstop/.test(k))d.companies=[];if(/^vtkeep/.test(k))d.vtKeep=true;else if(/^vt1/.test(k))d.companies=d.all.slice(0,1);d.companies.forEach(function(c,i){c.vt=_l(_a+i*36e5);c.at='12월 23일 오후 5:00';});}
     if(k==='mixed'){d.companies[0].st='ok';}
     if(k==='okboth'){d.companies[0].st='ok';d.companies[1].st='ok';}
     if(k==='oneok'){d.companies=d.all.slice(0,1);d.companies[0].st='ok';}
