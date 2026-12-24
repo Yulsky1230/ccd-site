@@ -136,6 +136,8 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
   var q = new URLSearchParams(location.search), t = q.get('t') || '', a = q.get('a') || '', ci = q.get('c'), s = q.get('s') || '';
   // 12/20 SKY 계약 묻기: 알림톡 [업체 고르기] → ?t=토큰&p=pick (어느 업체와 하기로 하셨나요?)
   var P = q.get('p') || '';
+  // 알림톡 답 버튼: ?t=토큰&p=pick&r=picked|deciding|neither (한 번 누르면 저장, 시안)
+  var R = ({picked:1,deciding:1,neither:1})[q.get('r')] ? q.get('r') : '';
   // 관리자 보기 전용(v=admin 또는 토큰 끝 -adm): 고객 화면 그대로 보되, 눌러도 고객에게 반영되지 않음
   var V = q.get('v') === 'admin' || /-adm$/.test(t); if (V) { a = ''; ci = null; }
   var app = document.getElementById('app');
@@ -241,18 +243,35 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
     app.innerHTML=h;stagger();
   }
   document.addEventListener('click',function(e){
-    var un=e.target.closest&&e.target.closest('[data-undo]');if(un&&D&&D.pick){var w=JSON.parse(JSON.stringify(D));delete w.pick;D=w;SIG=strip(w);renderPick(w);try{window.scrollTo(0,0);}catch(x){}return;}
+    var un=e.target.closest&&e.target.closest('[data-undo]');if(un&&D&&D.pick){if(D.pick.choice!=='deciding')savePick('deciding',null,true);var w=JSON.parse(JSON.stringify(D));delete w.pick;D=w;SIG=strip(w);renderPick(w);try{window.scrollTo(0,0);}catch(x){}return;}
     var el=e.target.closest&&e.target.closest('[data-pick]');if(!el||!D||(D.pick&&!pkOpen(D.pick)))return;
     var ch=el.getAttribute('data-pick'),c=ch==='picked'?+el.getAttribute('data-c'):null,cs=D.companies||[];
     var d=JSON.parse(JSON.stringify(D));d.pick={choice:ch,c:c,name:c!=null&&cs[c]?cs[c].name:'',at:new Date().toISOString()};D=d;SIG=strip(d);renderPick(d);
     if(V||DEM)return;
     try{localStorage.setItem(CK,SIG);}catch(x){}
-    fetch(SB+'/rest/v1/rpc/kkd_customer_pick_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_choice:ch,p_idx:c})})
-      .then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw 0;})
-      .catch(function(){var u=JSON.parse(JSON.stringify(D));delete u.pick;D=u;renderPick(u);toast('저장이 안 됐어요. 다시 눌러 주세요');});
+    savePick(ch,c);
   });
 
   // 12/21 '정하는 중' 답은 일주일 뒤 알림톡으로 한 번 더 여쭤봐요 → 그때는 다시 고를 수 있게
+  // 저장은 순서대로 하나씩. 화면에는 서버에 실제로 남은 답을 보여요. [잘못 눌렀어요]는 '정하는 중'으로 되돌려 둬요(quiet)
+  var PQ=Promise.resolve(),PN=0;
+  function savePick(ch,c,quiet){
+    if(V||DEM)return;var my=++PN;
+    PQ=PQ.then(function(){return fetch(SB+'/rest/v1/rpc/kkd_customer_pick_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_choice:ch,p_idx:c})});})
+      .then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw 0;if(quiet||my!==PN||r.choice===ch&&r.c==c)return;
+        var u=JSON.parse(JSON.stringify(D));u.pick={choice:r.choice,c:r.c,name:r.name||'',at:'2000-01-01T00:00:00Z'};D=u;SIG=strip(u);renderPick(u);toast('전에 알려 주신 답이 저장돼 있어요');})
+      .catch(function(){if(quiet||my!==PN)return;var u=JSON.parse(JSON.stringify(D));delete u.pick;D=u;renderPick(u);toast('저장이 안 됐어요. 다시 눌러 주세요');});
+  }
+  // 버튼으로 들어온 답: 사람이 화면을 실제로 보고 있을 때만 한 번 저장. 업체가 두 곳이면 [정했어요]는 업체를 고른 뒤 저장
+  function direct(){
+    if(document.visibilityState!=='visible'){document.addEventListener('visibilitychange',function f(){if(document.visibilityState==='visible'){document.removeEventListener('visibilitychange',f);if(R)direct();}});return;}
+    var ch=R,L=(D.companies||[]).slice(0,2),ix=[];L.forEach(function(x,i){if(x.st!=='no'&&x.st!=='swap')ix.push(i);});
+    R='';if(history.replaceState)history.replaceState(null,'',self());
+    if(D.pick&&D.pick.choice===ch&&!pkOpen(D.pick))return;
+    var w=JSON.parse(JSON.stringify(D)),c=null;delete w.pick;
+    if(ch==='picked'){if(L.length!==1||ix.length!==1){if(!(D.pick&&D.pick.choice==='picked')){D=w;SIG=strip(w);renderPick(w);}return;}c=0;}
+    w.pick={choice:ch,c:c,name:c!=null?L[c].name:'',at:new Date().toISOString()};D=w;SIG=strip(w);renderPick(w);savePick(ch,c);
+  }
   function pkOpen(pk){return !!(pk&&pk.choice==='deciding'&&Date.now()-Date.parse(pk.at||'')>6*864e5);}
   // ── 12/21 SKY 만족 0~10점: 계약 30일 뒤 알림톡 [답하기 (10초)] → ?t=토큰&p=nps ──
   // 숫자 하나만 눌러도 바로 저장. 9~10점 = 소개 부탁(혜택 없음), 7~8점 = 아쉬운 점 하나, 0~6점 = 아쉬운 점 + 연락 여부(관리자 문자)
@@ -309,7 +328,7 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
     if(a&&history.replaceState)history.replaceState(null,'',self());
     if(D===d)D=JSON.parse(JSON.stringify(d)),delete D.acted;
     if(P==='nps'){renderNps(d);return;}
-    if(P==='pick'&&n&&!closed&&d.state!=='done'){renderPick(d);return;}
+    if(P==='pick'&&n&&!closed&&d.state!=='done'){renderPick(d);if(R)direct();return;}
     if(a==='done'||d.state==='done'){
       app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">업체를 정하셨군요<br>축하드려요</h1><p class="in-up">이제 매칭 알림은 더 보내지 않을게요<br>청소하시다 궁금한 점은 업체에 바로 물어보세요</p></div>'+(n?'<div class="sc" style="padding-top:32px"><div class="card in-up"><div class="lab">연결된 업체</div>'+cs.map(function(c){return '<div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b><div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call" href="'+tel(c.phone)+'">전화</a></div>';}).join('<div class="sep"></div>')+'</div></div>':'');
       stagger();return;
