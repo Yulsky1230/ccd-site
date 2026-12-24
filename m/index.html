@@ -78,6 +78,7 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
 .pkc b{display:block;font-size:17px}.pkc span.s{display:block;font-size:14px;color:#6B7684;margin-top:2px}.pkc i{margin-left:auto;color:#8B95A1;font-style:normal;font-size:18px}
 .pkw{display:block;width:100%;background:#F2F4F6;border:0;border-radius:16px;padding:16px;margin-top:12px;font-size:16px;font-weight:600;color:#4E5968;font-family:inherit;cursor:pointer;transition:transform .1s}
 .pkn{display:block;width:100%;background:none;border:0;margin-top:14px;padding:10px;font-size:14px;color:#8B95A1;font-family:inherit;cursor:pointer}
+/* 계약 안 한 이유 */.pky{margin-top:30px}.pky button{display:block;width:100%;background:#F2F4F6;border:0;border-radius:16px;padding:19px 16px;margin-top:10px;font-size:17px;font-weight:700;color:#333D4B;font-family:inherit;cursor:pointer;transition:transform .1s}.pky button:active{transform:scale(.97)}
 .pkd{background:#fff;min-height:100vh;text-align:center;padding:96px 24px 0}.pkd img{width:72px;height:72px}
 .pkd h1{font-size:25px;line-height:1.4;margin:22px 0 0;letter-spacing:-.6px;font-weight:800}.pkd p{color:#4E5968;font-size:16px;line-height:1.6;margin:10px 0 0}
 /* 12/21 SKY 만족 0~10점 (/m/?p=nps, 시안 kkd-satisfaction 2026-12-21) */
@@ -274,6 +275,10 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function sizeOf(d){var f=d.form||[];for(var i=0;i<f.length;i++)if(f[i][0]==='평수')return f[i][1];return '';}
   // 12/23 SKY: 바른오더 후기 문자 대신 답한 화면에서 바로 물어요. [아직이요]를 누른 업체는 빼요
   function pkRv(d){var L=(d.companies||[]).slice(0,2),x='';L.forEach(function(c,i){if(c.st==='no'||c.st==='swap')return;x+='<div class="ask" style="margin-top:16px"><span>'+esc(c.name)+'</span>'+(c.rv?'<span class="ok">'+CHECK+'고마워요</span>':'<a class="y" href="'+self('good',i)+'">좋았어요</a><a href="'+self('bad',i)+'">아쉬웠어요</a>')+'</div>';});return x?'<div class="in-up" style="margin-top:36px;text-align:left;padding:22px 20px"><b style="font-size:19px">상담은 어떠셨어요?</b>'+x+'</div>':'';}
+  // 안 하기로 한 이유 하나: 누르면 바로 저장하고 감사 화면으로. 다시 열어도 또 묻지 않아요
+  var WY=[['price','금액이 부담됐어요'],['contact','연락이 늦거나 없었어요'],['etc','다른 이유예요']],WK='kkd_why_'+t,WV='';
+  function whyGet(){if(!WV&&!V&&!DEM)try{WV=localStorage.getItem(WK)||'';}catch(e){}return WV;}
+  function whySet(v){WV=v;if(V||DEM)return;try{if(v)localStorage.setItem(WK,v);else localStorage.removeItem(WK);}catch(e){}}
   function renderPick(d){
     [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
     var all=(d.companies||[]).slice(0,2), pk=pkOpen(d.pick)?null:d.pick, eb=[String(d.region||'').split(' ').slice(-1)[0],d.industry,sizeOf(d)].filter(Boolean).join(' ')+' 정기청소';
@@ -285,6 +290,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
       // 10분 안에는 '잘못 눌렀어요'로 다시 고를 수 있어요 (업체 알림은 10분 뒤에 가요, SKY 12/20)
       var at=Date.parse(pk.at||''), fresh=!V&&(isNaN(at)||Date.now()-at<9.5*60000);
       app.innerHTML='<div class="pkd">'+(pk.choice==='picked'?'<img class="in-up" src="'+(location.protocol==='file:'?'u1F389.svg':'/m/u1F389.svg')+'" alt="">':'')+'<h1 class="in-up">'+h+'</h1><p class="in-up">'+p+'</p>'+pkRv(d)+(fresh?'<button type="button" class="pkn in-up" data-undo="1" style="margin-top:28px">잘못 눌렀어요</button>':'')+'</div>';
+      if(pk.choice==='neither'&&fresh&&!whyGet())app.innerHTML='<div class="pkd"><h1 class="in-up">가장 큰 이유가<br>무엇이었나요?</h1><p class="in-up">하나만 골라 주세요.</p><div class="pky in-up">'+WY.map(function(w){return '<button type="button" data-why="'+w[0]+'">'+w[1]+'</button>';}).join('')+'</div><button type="button" class="pkn in-up" data-undo="1" style="margin-top:24px">잘못 눌렀어요</button></div>';
       stagger();try{window.scrollTo(0,0);}catch(x){}return;
     }
     // [아직 연락 없어요]를 누른 업체는 목록에서 빼요(모두 그렇다면 다 보여요) — 데이터 분석 3번
@@ -296,7 +302,11 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     app.innerHTML=h;stagger();
   }
   document.addEventListener('click',function(e){
-    var un=e.target.closest&&e.target.closest('[data-undo]');if(un&&D&&D.pick){if(D.pick.choice!=='deciding')savePick('deciding',null,true);var w=JSON.parse(JSON.stringify(D));delete w.pick;LP={v:null};D=w;SIG=strip(w);renderPick(w);try{window.scrollTo(0,0);}catch(x){}return;}
+    var wy=e.target.closest&&e.target.closest('[data-why]');
+    if(wy){if(!D||!D.pick||D.pick.choice!=='neither'||whyGet())return;var wr=wy.getAttribute('data-why');whySet(wr);renderPick(D);if(V||DEM)return;
+      fetch(API+'?t='+encodeURIComponent(t)+'&a=npsw&r='+wr,{redirect:'follow'}).then(function(r){return r.json();}).then(function(r){if(!r||!r.ok||!r.acted||r.acted.a!=='npsw')throw 0;})
+        .catch(function(){if(WV!==wr||!D.pick||D.pick.choice!=='neither')return;whySet('');renderPick(D);toast('저장이 안 됐어요. 다시 눌러 주세요');});return;}
+    var un=e.target.closest&&e.target.closest('[data-undo]');if(un&&D&&D.pick){whySet('');if(D.pick.choice!=='deciding')savePick('deciding',null,true);var w=JSON.parse(JSON.stringify(D));delete w.pick;LP={v:null};D=w;SIG=strip(w);renderPick(w);try{window.scrollTo(0,0);}catch(x){}return;}
     var el=e.target.closest&&e.target.closest('[data-pick]');if(!el||!D||(D.pick&&!pkOpen(D.pick)))return;
     var ch=el.getAttribute('data-pick'),c=ch==='picked'?+el.getAttribute('data-c'):null,cs=D.companies||[];
     var d=JSON.parse(JSON.stringify(D));d.pick={choice:ch,c:c,name:c!=null&&cs[c]?cs[c].name:'',at:new Date().toISOString()};LP={v:d.pick};D=d;SIG=strip(d);renderPick(d);
