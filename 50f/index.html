@@ -563,10 +563,10 @@ function contactUI(B,q){
  function verified(){return !!D.otpToken;}
  function skipOk(){D.otpToken='TESTSKIP';o.style.display='flex';oi.style.display='none';st.textContent='✓ 인증됐어요 (시험)';st.style.color='#03B26C';sendB.style.display='none';}
  function paintOtp(){setTimeout(function(){try{refresh();}catch(e){}},0);if(verified()){st.textContent='✓ 인증됐어요';st.style.color='#03B26C';oi.disabled=true;}else if(otpLeft>0){st.textContent=Math.floor(otpLeft/60)+':'+String(otpLeft%60).padStart(2,'0');st.style.color='#8B95A1';}else if(D.otpState){st.textContent='시간 초과';st.style.color='#F04452';}}
- pi.oninput=function(){pi.value=phoneFmt(pi.value);if(pi.value!==D.phone){D.phone=pi.value;D.otpToken='';D.otpState='';D.agree1=false;D.agree2=false;}er.textContent='';refresh();};
- sendB.onclick=function(){if(!phoneOk(pi.value)){er.textContent='휴대폰 번호를 확인해 주세요';return;}er.textContent='';sendB.textContent='보내는 중…';
+ pi.oninput=function(){pi.value=phoneFmt(pi.value);if(pi.value!==D.phone){D.phone=pi.value;D.otpToken='';D.otpState='';D.agree1=false;D.agree2=false;}er.textContent='';refresh();if(pi.value.replace(/\D/g,'').length===11&&phoneOk(pi.value)&&!sentStage.pfull){sentStage.pfull=1;boLog('view','phone_full');}/* 번호 11자리를 다 적음(번호는 안 남김) */};
+ sendB.onclick=function(){if(!phoneOk(pi.value)){er.textContent='휴대폰 번호를 확인해 주세요';return;}er.textContent='';sendB.textContent='보내는 중…';if(!sentStage.otap){sentStage.otap=1;boLog('view','otp_tap');}/* 인증번호 받기를 누름(/50은 번호를 다 적으면 저절로 눌림) */
   otpApi({action:'send',phone:pi.value.replace(/\D/g,''),session:SESSION,host:location.hostname,form:'50'}).then(function(r){
-   if(!r||!r.ok){er.textContent=(r&&r.message)||'인증번호를 보내지 못했어요. 잠시 후 다시 눌러주세요.';sendB.textContent='1초 인증';return;}
+   if(!r||!r.ok){boLog('view','otp_err_'+otpWhy(r));er.textContent=(r&&r.message)||'인증번호를 보내지 못했어요. 잠시 후 다시 눌러주세요.';sendB.textContent='1초 인증';return;}
    boLog('complete','otp_sent');D.otpState='sent';D.otp='';D.otpToken='';oi.value='';oi.disabled=false;o.style.display='flex';sendB.textContent='다시 받기';
    otpLeft=CFG.OTP_SECONDS;clearInterval(otpTimer);otpTimer=setInterval(function(){otpLeft--;paintOtp();if(otpLeft<=0)clearInterval(otpTimer);},1000);paintOtp();
    oi.focus();
@@ -589,6 +589,8 @@ function contactUI(B,q){
   (SKIP_OTP?Promise.resolve(true):submitLead()).then(function(ok){sending=false;if(ok===true){complete('contact');complete('consent');complete('submit');if(VTV){vtHold();return;}done=true;if(FRONT){frontDone();return;}try{location.href='/vt3/?src=50n&biz='+encodeURIComponent(D.company.trim())+'&ind='+encodeURIComponent(a.ind||'')+'&gu='+encodeURIComponent(a.gu||a.city||'')+'&pv='+encodeURIComponent(a.pv||'')+'&py='+encodeURIComponent(a.area||'')+'&addr='+encodeURIComponent(a.coAddr||'')+'&sid='+Date.now().toString(36)+Math.random().toString(36).slice(2,7)+(window.__rid?'&rid='+encodeURIComponent(window.__rid):'')+(typeof a.visit==='number'?'&at='+a.visit:(a.visit==='later'?'&later=1':''))+(D.consentAt?'&cat='+encodeURIComponent(D.consentAt):'')+'&fq='+encodeURIComponent(a.freq||'');}catch(e){draw();}return;}else{sub.disabled=false;sub.textContent='무료 견적 받기';D.subFail=true;refresh();er.textContent=(ok&&ok.msg==='timeout')?'접수 확인이 늦어지고 있어요. 이미 접수됐을 수 있으니 다시 누르지 말고 카카오톡으로 확인해 주세요.':((ok&&ok.msg)||'접수하지 못했어요. 잠시 후 다시 눌러주세요.');}});};
  if(window.__subMsg){er.textContent=window.__subMsg;if(!/늦어지고/.test(window.__subMsg))sub.textContent='다시 접수하기';}
  paintOtp();refresh();}
+/* 인증번호 발송 실패 이유만 기록(번호·이름은 안 남김): wait 30초 안 다시, day 하루 한도, sms 문자 회사 거절, num 번호 형식, prep 서버 설정, net 연결·응답 없음, etc 그 밖 */
+function otpWhy(r){var m=String((r&&r.message)||'');if(!m)return 'net';if(/너무 많아요/.test(m))return 'day';if(/다시 받아주세요/.test(m))return 'wait';if(/보내지 못했/.test(m))return 'sms';if(/번호를 확인/.test(m))return 'num';if(/준비 중/.test(m))return 'prep';return 'etc';}
 function otpApi(body){if(!CFG.OTP_URL){return Promise.resolve(IS_TEST?(body.action==='send'?{ok:true}:{ok:body.code==='000000',token:'TEST',message:'테스트 모드: 000000을 입력하세요'}):{ok:false,message:'인증 서버 준비 중이에요'});}
  return fetch(CFG.OTP_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json();}).catch(function(){return {ok:false};});}
 /* ===== 접수 전송 (기존 접수 스크립트 형식에 맞춰 연결 예정) ===== */
@@ -720,6 +722,10 @@ function draw(){if(SH){if(!vis(SH.q))sheetNext();else renderSheet();return;}root
  if(cur.k==='ind'||adOn){W.appendChild(el('p','tnn','무료 · 계약 의무 없음 · 1분이면 끝나요'));if(adOn&&dayH()){var dn=el('p','tnn','월 금액을 30일로 나눴어요 · 평수와 횟수에 따라 달라요');dn.style.cssText='margin-top:4px;font-size:12px';W.appendChild(dn);}}
  root.appendChild(W);userAct=true;reach(STAGE[cur.k]);if(STAGE[cur.k]==='contact')reach('consent');window.scrollTo(0,0);}
 vtBack();reach('form');if(AD&&AD.ind){reach('type');var _n=Q.filter(vis).filter(function(x){return !has(x.k);})[0];if(!_n||STAGE[_n.k]!=='type')complete('type');}draw();
+/* 첫 화면을 실제로 본 손님: 화면이 보이는 시간이 모두 3초가 되거나, 그 전에 버튼을 누르거나 글자를 적으면 한 번만 기록(seen). /50·/50f 같은 조건 */
+(function(){var ms=0,done=false,last=Date.now(),R=document.getElementById('kkdrf'),t;function hit(){if(done)return;done=true;clearInterval(t);boLog('view','seen');}
+t=setInterval(function(){var n=Date.now(),d=n-last;last=n;if(document.visibilityState==='visible')ms+=Math.min(d,400);if(ms>=3000)hit();},200);
+R.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('button'))hit();},true);R.addEventListener('input',hit,true);})();
 })();
 </script>
 </div><footer class="ccd-foot"><div class="in"><a href="../privacy/">개인정보처리방침</a><a href="../terms/">이용약관</a><a href="https://pf.kakao.com/_bxdDCn">카카오톡 문의</a><br>크크디 컴퍼니 · 대표 박혜율 · 사업자등록번호 102-59-00833 · 경기도 남양주시 경춘로 490, 9074호 · ccd240821@gmail.com</div></footer>
