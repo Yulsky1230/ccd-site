@@ -202,7 +202,7 @@ var Q=[
  {k:'city',t:function(){return a.pv==='경기'?'경기 어디인가요?':a.pv==='그 외 지역'?'어느 지역인가요?':a.pv+' 어느 구인가요?';},c:function(){return a.pv;},ui:cityUI},
  {k:'gu',t:function(){return a.pv==='그 외 지역'?a.city+(OUTM[a.city]?' 어느 구인가요?':' 어디인가요?'):a.city+' 어느 구인가요?';},c:function(){return a.pv==='그 외 지역'?!!(a.city&&OUT[a.city]):a.pv==='경기'&&a.city&&GG[a.city]&&GG[a.city].length;},ui:function(B,q){if(a.pv==='그 외 지역'){B.appendChild(pick1(OUT[a.city].split('|'),a.gu,function(o){set(q,o,['dg']);}));return;}B.appendChild(pick1(GG[a.city],a.gu,function(o){set(q,o);}));}},
  {k:'dg',t:function(){return a.pv==='그 외 지역'?a.gu+' 어느 구인가요?':'동네까지 알려주세요';},h:function(){return a.pv==='그 외 지역'?'':'구가 없는 지역은 동네까지 알아야 가까운 업체를 찾을 수 있어요.';},c:function(){return a.pv==='그 외 지역'?!!(a.gu&&OUTGU[a.gu]):a.pv==='경기'&&a.city&&DONG[a.city];},ui:function(B,q){B.appendChild(pick1((a.pv==='그 외 지역'?OUTGU[a.gu]:DONG[a.city]).split('|'),a.dg,function(o){set(q,o);}));}},
- {k:'area',t:'몇 평인가요?',h:'대략이면 돼요. 정확할수록 가견적이 정확해져요.',ui:areaUI},
+ {k:'area',t:'몇 평인가요?',h:'대략이면 돼요.',ui:areaUI},
   {k:'freq',t:'얼마나 자주 청소할까요?',ui:function(B,q){B.appendChild(pick1(FREQ,a.freq,function(o){if(o!==a.freq){D.days=[];D.nego=false;}set(q,o,['days']);}));}},
  {k:'days',t:'어느 요일에 청소할까요?',c:function(){return has('freq')&&dayMax()<7;},ui:daysStepUI},
  {k:'scope',t:'어디까지 청소할까요?',h:'기본 청소는 골라뒀어요. 더 필요한 곳만 추가해 주세요.',ui:scopeUI},
@@ -234,15 +234,20 @@ function cityUI(B,q){
   var tg=['하남시','구리시','남양주시'].concat(AD&&(AD.ind==='병원'||(AD.pri&&AD.pri[0]==='음식점'))?['수원시','성남시','용인시','부천시','고양시']:[]),ord=tg.concat(GG_RANK.filter(function(c){return tg.indexOf(c)<0;})),rest=Object.keys(GG).sort().filter(function(c){return ord.indexOf(c)<0;});res.appendChild(pick1(ggAll?ord.concat(rest):ord.slice(0,9),a.city,function(o){go(o);}));
   var l=btnEl('lk',(ggAll?'접기':'전체 지역 보기')+svg(ggAll?'up':'down'));l.querySelector('svg').style.cssText='width:16px;height:16px;stroke:currentColor';l.onclick=function(){ggAll=!ggAll;paint();};res.appendChild(l);}
  si.oninput=paint;paint();}
+/* 평수는 눌러서 고르고, 고르면 숫자 칸(고칠 수 있음)과 이름 칸이 나와요 */
+function areaPick(f,i,pick){var g=el('div','grid');g.style.marginTop='20px';[10,20,30,40,50,70,100,150].forEach(function(n){var c=btnEl('ch');c.textContent=n+'평';c.onclick=function(){c.className+=' s';setTimeout(function(){g.style.display='none';f.style.display='';i.value=String(n);D.areaChip=D.areaOk=String(n);pick(n);},150);};g.appendChild(c);});
+ var m=btnEl('ch');m.textContent='직접 적기';m.onclick=function(){g.style.display='none';f.style.display='';i.focus();};g.appendChild(m);f.style.display='none';f.parentNode.insertBefore(g,f);}
+function whoN(){return {'병원':'병원','학원':'학원','스터디카페':'스터디카페','음식점':'가게','카페':'카페','뷰티':'매장','스튜디오':'스튜디오','사무실':'회사'}[a.ind]||'사업장';}
 function areaUI(B,q){var f=el('div','fld'),i=el('input');i.inputMode='decimal';i.placeholder='70';i.value=a.area||'';f.appendChild(i);f.appendChild(el('b','','평'));B.appendChild(f);
- var cw=el('div','cowrap');var cl=el('p','lb');cl.innerHTML='<b style="color:#191F28;font-size:16px">사업장 이름</b>';cl.style.marginTop='18px';cw.appendChild(cl);var c=el('div','fld'),ci=el('input');ci.autocomplete='organization';ci.maxLength=60;ci.placeholder='예) 크크디카페 강남점';ci.value=a.co||D.company||'';c.appendChild(ci);cw.appendChild(c);B.appendChild(cw);function showCo(){if(parseFloat(i.value)>0)cw.classList.add('on');}showCo();var er=el('p','er');B.appendChild(er);
+ var cw=el('div','cowrap');var cl=el('p','lb');cl.innerHTML='<b style="color:#191F28;font-size:16px">'+whoN()+' 이름</b>';cl.style.marginTop='18px';cw.appendChild(cl);var c=el('div','fld'),ci=el('input');ci.autocomplete='organization';ci.maxLength=60;ci.placeholder='간판에 적힌 이름';ci.value=a.co||D.company||'';c.appendChild(ci);cw.appendChild(c);B.appendChild(cw);function showCo(){if(parseFloat(i.value)>0)cw.classList.add('on');}showCo();var er=el('p','er');B.appendChild(er);
  var b=btnEl('btn');b.textContent='확인';i.oninput=function(){i.value=i.value.replace(/[^\d.]/g,'');er.textContent='';showCo();};ci.oninput=function(){er.textContent='';};i.onkeydown=function(e){if(e.key==='Enter')ci.focus();};ci.onkeydown=function(e){if(e.key==='Enter')b.click();};
  var ck=el('div','');ck.style.display='none';B.appendChild(ck);
  function askBig(v){ck.innerHTML='';var t=el('p','');t.style.cssText='font-size:17px;font-weight:700;color:#191F28;margin:18px 0 4px';t.textContent=v+'평이 맞나요?';ck.appendChild(t);var s=el('p','sub');s.style.margin='0 0 10px';s.textContent='0을 하나 더 누르는 경우가 많아서 한 번 여쭤봐요.';ck.appendChild(s);
   var g=el('div','grid g2'),sm=Math.round(v)/10;sm=Math.round(sm*10)/10;var y=btnEl('ch');y.textContent=v+'평 맞아요';var n=btnEl('ch');n.textContent=sm+'평이에요';
   y.onclick=function(){D.areaOk=String(v);b.click();};n.onclick=function(){i.value=String(sm);D.areaOk=String(sm);b.click();};g.appendChild(y);g.appendChild(n);ck.appendChild(g);ck.style.display='block';b.style.display='none';if(document.activeElement)document.activeElement.blur();setTimeout(function(){ck.scrollIntoView({block:'center',behavior:'smooth'});},250);}
  var oi=i.oninput;i.oninput=function(){oi();ck.style.display='none';b.style.display='';};
- b.onclick=function(){var v=parseFloat(i.value);if(!(v>0)||v>5000){er.textContent='평수를 숫자로 입력해 주세요';i.focus();return;}var cv=ci.value.trim();if(!cv){er.textContent='사업장 이름을 입력해 주세요';ci.focus();return;}if(v>=150&&D.areaOk!==String(v)){askBig(v);return;}a.co=cv;D.company=cv;set(q,String(v));};B.appendChild(b);}
+ b.onclick=function(){var v=parseFloat(i.value);if(!(v>0)||v>5000){er.textContent='평수를 숫자로 입력해 주세요';i.focus();return;}var cv=ci.value.trim();if(!cv){er.textContent=whoN()+' 이름을 적어 주세요';ci.focus();return;}if(v>=150&&D.areaOk!==String(v)){askBig(v);return;}a.co=cv;D.company=cv;set(q,String(v));};B.appendChild(b);
+ if(!i.value){b.style.display='none';var oc=showCo;showCo=function(){oc();b.style.display='';};areaPick(f,i,function(){showCo();setTimeout(function(){ci.focus();},60);});i.addEventListener('focus',function(){b.style.display='';});}}
 function scopeUI(B,q){if(!D.scope)D.scope=(a.scope||BASE.map(function(x){return x[0];})).slice();var hint=el('p','hint');
  function upd(){var t=D.scope.length?scopeText(D.scope):'';hint.textContent=!D.scope.length?'하나 이상 골라주세요':(t==='기본 청소'?'':t+' 청소해요');hint.style.display=hint.textContent?'':'none';}
  function row(x){var n=x[0],on=D.scope.indexOf(n)>=0;var b=btnEl('chip'+(on?' s':''));b.textContent=n;
@@ -341,7 +346,7 @@ function legacy(){var c=CAT[a.ind]||['unknown',typeText()],cat=c[0],det='',t=c[1
  return {cat:cat,det:det,type:t,other:other};}
 function kkdRef(){try{var K='kkd_ref',v=sessionStorage.getItem(K);if(v===null){var r=document.referrer||'';if(r){var u=new URL(r);r=u.host+u.pathname+(u.host.indexOf('google')>-1||u.host.indexOf('naver')>-1||u.host.indexOf('daum')>-1||u.host.indexOf('bing')>-1?u.search:'');}v='ref:'+(r||'direct');v=v.slice(0,150);sessionStorage.setItem(K,v);}return v;}catch(e){return '';}}
 function payload(reqId,token){var lg=legacy();var sc=[],other=[];a.scope.forEach(function(x){if(SCOPE_MAP[x])sc.push(SCOPE_MAP[x]);else other.push(x);});if(other.length)sc.push('기타 요청사항');
- var req=[];if(limitText())req.push('출입·청소 시간 제한: '+limitText());if(D.budget)req.push('월 예산: '+D.budget+'만원');if(D.req.trim())req.push(D.req.trim());
+ var req=[];if(D.areaChip&&D.areaChip===a.area)req.push('평수: 약 '+a.area+'평 (대략, 방문 때 확인)');if(limitText())req.push('출입·청소 시간 제한: '+limitText());if(D.budget)req.push('월 예산: '+D.budget+'만원');if(D.req.trim())req.push(D.req.trim());
  return {formKey:'ccd-step-lead-v2',source:'크크디 홈페이지 단계형 신청',formVersion:CFG.FORM_VERSION,layoutVersion:'ccd-site',metadataVersion:'1',
   sessionId:SESSION,requestId:reqId,receiptToken:token,testMode:IS_TEST?'1':'0',
   utmSource:params.get('utm_source')||'',utmMedium:params.get('utm_medium')||'',utmCampaign:params.get('utm_campaign')||'',utmContent:params.get('utm_content')||'',utmTerm:params.get('utm_term')||(params.get('utm_source')?'':kkdRef()),
