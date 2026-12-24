@@ -362,12 +362,14 @@ function submitLead(){var reqId=uuid(),token=uuid(),body=payload(reqId,token);
  .then(function(r){var ok=r===true;if(ok&&!IS_TEST){try{if(window.fbq)fbq('track','Lead',{},{eventID:'WEB-'+reqId});}catch(e){}try{if(window.karrotPixel)karrotPixel.track('SubmitApplication');}catch(e){}try{if(window.gtag)gtag('event','generate_lead',{form_version:CFG.FORM_VERSION});}catch(e){}}return ok?true:r;});}
 /* ===== 그리기 ===== */
 function rotPair(i){var r=AD.rot;return r[i%r.length];}
+/* 완료 화면의 '늦어도 ○시까지': 05~17시 접수는 4시간 뒤 정각(올림), 그 밖은 다음 아침 9시. 찾는 중 알림톡이 접수 3시간 뒤(밤 접수는 8:35쯤) 가서 이보다 빨라요. 약속 지킴이(Apps Script kkdRcptDue_)와 같은 규칙이라 함께 고칠 것 (SKY 12/24) */
+function byWhen(ms){var k=new Date(ms+9*36e5),h=k.getUTCHours();if(h<5)return '오늘 아침 9시';if(h>=17)return '내일 아침 9시';h=Math.ceil((h*3600+k.getUTCMinutes()*60+k.getUTCSeconds())/3600)+4;return '오늘 '+(h<12?'오전 ':'오후 ')+(h%12||12)+'시';}
 function draw(){root.innerHTML='';var qs=Q.filter(vis),answered=qs.filter(function(q){return has(q.k);}).length;
  var top=el('div','cd');if(AD&&!done){var ar=el('div','adrow');ar.appendChild(el('span','adfree','무료 견적 비교'));top.appendChild(ar);top.appendChild(el('h3','h adh',AD.h));
   if(!userAct&&!editing){if(AD.img){var ba=el('div','adba'),im=el('img');im.src='../img/hero/'+AD.img+'.webp';im.alt='';im.width=720;im.height=392;ba.appendChild(im);ba.appendChild(el('span','adtg l',AD.t[0]));ba.appendChild(el('span','adtg r',AD.t[1]));top.appendChild(ba);}
    var ok=el('p','adok');ok.innerHTML=(AD.k?'<b class="adrot">'+(AD.rot?rotPair(ROTI):AD.k)+'</b>'+(/사무실$|0/.test(AD.k)?'':' 지점')+'도 크크디로 찾았어요':'누적 10만 건 · 정기청소 전문 매칭');top.appendChild(ok);if(AD.rot&&!ROTT){ROTT=setInterval(function(){var r=document.querySelector('#kkdrf .adrot');if(!r)return;r.classList.add('out');setTimeout(function(){ROTI++;r.textContent=rotPair(ROTI);r.classList.remove('out');},250);},2200);}}}
  else{top.appendChild(el('p','ey','정기청소 무료 견적 비교'));top.appendChild(el('h3','h',done?'접수됐어요':'우리 사업장에 맞는\n업체 2곳을 찾아드려요'));}
- if(done){var dn=el('div','dn');dn.appendChild(el('p','','업체가 전화하면 견적을 상담해 보세요'));dn.appendChild(el('p','dn2','업체 번호는 알림톡으로 미리 알려드려요'));top.appendChild(dn);}
+ if(done){var dn=el('div','dn');dn.appendChild(el('p','','업체가 전화하면 견적을 상담해 보세요'));dn.appendChild(el('p','dn2','업체 번호는 알림톡으로 미리 알려드려요'));var by=el('p','dn2','늦어도 '+byWhen(Date.now())+'까지 소식 드릴게요');by.style.cssText='margin-top:14px;font-size:17px;font-weight:700;color:#191F28';dn.appendChild(by);top.appendChild(dn);}
  var bar=el('div','bar'),bi=el('i');if(!userAct&&!editing&&!done&&AD)bar.style.display='none';bi.style.width=(done?100:Math.max(4,Math.round(answered/qs.length*100)))+'%';bar.appendChild(bi);top.appendChild(bar);
  var rows=ROWS.filter(function(r){return r.ready();});
  if(rows.length){var rw=el('div','rws');rows.forEach(function(r){var on=editing&&r.keys.indexOf(editing)>=0;var w=el('div','rw');w.appendChild(el('span','v',r.text()));
