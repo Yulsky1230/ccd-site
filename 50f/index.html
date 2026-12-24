@@ -107,7 +107,7 @@ html,body{background:#fff!important}.ccd-top,.ccd-foot{display:none!important}bo
 #kkdrf .vtr{display:flex;align-items:center;width:100%;box-sizing:border-box;border:0;background:#F2F4F6;border-radius:16px;padding:16px 18px;margin:0 0 8px;cursor:pointer;text-align:left;font-family:inherit}#kkdrf .vtr b{flex:1;font-size:17px;font-weight:600;color:#191F28}#kkdrf .vtr em{display:inline-block;margin-left:8px;padding:3px 7px;border-radius:6px;background:#FFEFE8;color:#FF5A1F;font-style:normal;font-size:12px;font-weight:700;line-height:1.2;vertical-align:2px}#kkdrf .vtr i{font-style:normal;color:#B0B8C1;font-size:20px}#kkdrf .vtr:active{background:#E5E8EB}#kkdrf .vlk{display:block;width:100%;background:none;border:0;padding:14px 0;color:#6B7684;font-size:15px;font-weight:600;text-align:center;cursor:pointer;font-family:inherit}#kkdrf .vlk.lt{color:#8B95A1;font-size:14px;font-weight:500;text-decoration:underline}#kkdrf .tnrows{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 8px;padding:6px 0;box-sizing:border-box;max-height:78px;overflow:hidden}#kkdrf .tn>.tnrows{position:sticky;top:var(--vt,0px);z-index:55;background:#fff;box-shadow:0 8px 8px -4px #fff}#kkdrf .tnrows .dch{height:30px;padding:0 12px;border-radius:15px;font-size:13px;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #kkdrf .tn .grid.g7 .ch{justify-content:center;padding:0;font-size:16px}
 #kkdrf .tnh+*:not(.tns),#kkdrf .tns+*{margin-top:28px!important}
-#kkdrf .tnn{font-size:13px;color:#8B95A1;margin:22px 0 0;text-align:center}
+#kkdrf .fst .adba{aspect-ratio:auto;height:100px}#kkdrf .fst .adba img{object-position:50% 45%}#kkdrf .tnn{font-size:13px;color:#8B95A1;margin:22px 0 0;text-align:center}
 #kkdrf .tnov{position:fixed;inset:0;z-index:100;font-family:Pretendard,-apple-system,sans-serif;color:#191F28}#kkdrf .tnbd{position:absolute;inset:0;background:rgba(0,0,0,.45)}
 #kkdrf .tnsh{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:#fff;border-radius:24px 24px 0 0;max-height:86vh;overflow-y:auto;padding:26px 24px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box;animation:kkdrfUp .25s cubic-bezier(.2,.8,.2,1)}
 #kkdrf .tnsh.kb{bottom:auto;max-height:none;animation:none}
@@ -674,7 +674,7 @@ function chipTxt(r){var e=r.edit;
  if(e==='visit')return a.visit==='later'?'방문 나중에':fmtT(a.visit);
  return '';}
 /* 칩 새 모양 시안: 시험 링크에서 chips=1일 때만 (SKY 12/24). 답한 순서대로 한 줄, 진한 글씨와 체크, 고른 자리에서 칩으로 날아가 붙어요. '동작 줄이기'면 움직임 없음 */
-var CHN=!!window.KKD_DEMO&&params.get('chips')==='1',chSeen={},chFrom=null,CHO=['ind','freq','area','biz','pv','scope','days','extra','visit'];
+var CHN=NVF,chSeen={},chFrom=null,CHO=['ind','freq','area','biz','pv','scope','days','extra','visit'];
 if(CHN){root.classList.add('chn');root.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b&&!b.closest('.tnrows')){var q=b.getBoundingClientRect();chFrom={x:q.left,y:q.top+q.height/2};}},true);
  var chS=document.createElement('style');chS.textContent='#kkdrf.chn .tn>.tnrows{flex-wrap:nowrap;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}#kkdrf.chn .tn>.tnrows::-webkit-scrollbar{display:none}#kkdrf.chn .tnrows .dch.nm{flex:0 1 auto;min-width:72px}#kkdrf.chn .dch.nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#kkdrf.chn .tnrows .dch{flex:none;max-width:none;height:32px;padding:0 9px 0 7px;border-radius:16px;font-size:13.5px;font-weight:700;letter-spacing:-.3px;color:#191F28;display:flex;align-items:center;gap:2px}#kkdrf.chn .dch svg{width:13px;height:13px;flex:none}@media (max-width:400px){#kkdrf.chn .tn>.tnrows{gap:3px}#kkdrf.chn .tnrows .dch{font-size:13px;padding:0 7px 0 5px;gap:1px}#kkdrf.chn .tnrows .dch.nm{min-width:50px}}';document.head.appendChild(chS);}
 function chScope(){var n=(a.scope||[]).length,b=BF().map(function(x){return x[0];}),h=(a.scope||[]).filter(function(x){return b.indexOf(x)>=0;}).length;return h===b.length?(n>h?'기본+'+(n-h)+'곳':'기본 청소'):n+'곳 청소';}
@@ -758,20 +758,21 @@ function frontDone(){try{sessionStorage.removeItem(VTP);}catch(e){}root.innerHTM
   var bt=er==='bad_time';h2.innerHTML=bt?'이 시간은<br>고를 수 없어요':'저장하지 못했어요';tx.innerHTML=bt?'다른 시간을 골라 주세요.':'한 번만 다시 눌러 주세요.';var b=btnEl('btn',bt?'다른 시간 고르기':'다시 누르기');b.onclick=function(){if(bt){delete a.visit;done=false;draw();}else frontDone();};b.style.marginTop='22px';d.appendChild(b);});});}
  else tx.style.visibility='';}
 /* 기존 폼(/50) 첫 화면의 광고 문구·전후 사진·업체 이름 줄을 같은 자리(질문 위)에. 첫 화면에서만 (SKY OK 12/23) */
+/* 첫 화면: 업종 칩 없이, 버튼 아래는 한 줄만 (SKY 12/24 13시 9분) */var FST=NVF;
 var FIRSTK=null;function adTop(W){var top=el('div','adtop'),ar=el('div','adrow');ar.appendChild(el('span','adfree','무료 견적 비교'));top.appendChild(ar);top.appendChild(el('h3','h adh',dayH()||AD.h));
- if(AD.img){var ba=el('div','adba'),im=el('img');im.src='../img/hero/'+AD.img+(NVF&&AD.img==='clinic'?'-nv':'')+'.webp';im.alt='';im.width=720;im.height=392;ba.appendChild(im);ba.appendChild(el('span','adtg l',AD.t[0]));ba.appendChild(el('span','adtg r',AD.t[1]));top.appendChild(ba);}
+ if(AD.img){var ba=el('div','adba'),im=el('img');im.src='../img/hero/'+AD.img+(NVF&&AD.img==='clinic'?'-nv':'')+'.webp';im.alt='';im.width=720;im.height=392;ba.appendChild(im);if(!FST){ba.appendChild(el('span','adtg l',AD.t[0]));ba.appendChild(el('span','adtg r',AD.t[1]));}top.appendChild(ba);}
  var ok=el('p','adok');ok.innerHTML=(AD.k?'<b class="adrot">'+(AD.rot?rotPair(ROTI):AD.k)+'</b>'+(/사무실$|0/.test(AD.k)?'':' 지점')+(NVF&&/사무실$/.test(AD.k)?'도 찾았어요':'도 크크디로 찾았어요'):'누적 10만 건 · 정기청소 전문 매칭');top.appendChild(ok);W.appendChild(top);
  if(AD.rot&&!ROTT)ROTT=setInterval(function(){var r=document.querySelector('#kkdrf .adrot');if(!r)return;r.classList.add('out');setTimeout(function(){ROTI++;r.textContent=rotPair(ROTI);r.classList.remove('out');},250);},2200);}
 function draw(){if(SH){if(!vis(SH.q))sheetNext();else renderSheet();return;}root.innerHTML='';[].forEach.call(document.querySelectorAll('.tnbar'),function(x){x.parentNode.removeChild(x);});if(done)return;var cur=curQ();if(!cur){if(VTV){done=true;frontDone();}return;}
  var W=el('div','tn');var qs=Q.filter(vis),has0=qs.some(function(q){return q!==cur&&has(q.k)&&qs.indexOf(q)<qs.indexOf(cur);});
  var bk=btnEl('tnbk','‹');bk.setAttribute('aria-label','뒤로');bk.style.visibility=((has0||editing)&&!a.contact)?'visible':'hidden';bk.onclick=goBack;W.appendChild(bk);if(FIRSTK===null)FIRSTK=cur.k;var adOn=!AGAIN&&!a.contact&&AD&&!editing&&cur.k===FIRSTK;if(adOn){W.className+=' adon';adTop(W);}
- if(!a.contact){var rw=el('div','tnrows');buildChips(rw,cur.k);
+ if(FST&&adOn)W.className+=' fst';if(!a.contact&&!(FST&&adOn)){var rw=el('div','tnrows');buildChips(rw,cur.k);
   if(cur.k==='contact'&&!window.__chipOpen&&!CHN){var ts=[];ROWS.forEach(function(r){if(['biz','area','freq'].indexOf(r.edit)>=0&&r.ready()){var t0=chipTxt(r);if(t0)ts.push(t0);}});rw.innerHTML='';var sb=btnEl('dch');sb.textContent=ts.join(' · ');sb.style.maxWidth='100%';sb.onclick=function(){window.__chipOpen=true;draw();};rw.appendChild(sb);rw.style.display='flex';}
   W.appendChild(rw);}
  W.appendChild(el('h1','tnh',F(cur.t)));var hh=F(cur.h);if(hh)W.appendChild(el('p','tns',hh));
  cur.ui(W,cur);
  W.querySelectorAll('.grid').forEach(function(g){var n=g.children.length;if(n>5&&!g.classList.contains('g2'))g.classList.add(n<=14?'t2':'t3');});
- if(cur.k==='ind'||adOn){W.appendChild(el('p','tnn','무료 · 계약 의무 없음 · 1분이면 끝나요'));if(adOn&&dayH()){var dn=el('p','tnn','월 금액을 30일로 나눴어요 · 평수와 횟수에 따라 달라요');dn.style.cssText='margin-top:4px;font-size:12px';W.appendChild(dn);}}
+ if(FST&&adOn&&dayH())W.appendChild(el('p','tnn','월 금액을 30일로 나눈 값 · 평수·횟수마다 달라요'));else if(cur.k==='ind'||adOn){W.appendChild(el('p','tnn','무료 · 계약 의무 없음 · 1분이면 끝나요'));if(adOn&&dayH()){var dn=el('p','tnn','월 금액을 30일로 나눴어요 · 평수와 횟수에 따라 달라요');dn.style.cssText='margin-top:4px;font-size:12px';W.appendChild(dn);}}
  root.appendChild(W);userAct=true;reach(STAGE[cur.k]);if(STAGE[cur.k]==='contact')reach('consent');window.scrollTo(0,0);}
 vtBack();reach('form');if(AD&&AD.ind){reach('type');var _n=Q.filter(vis).filter(function(x){return !has(x.k);})[0];if(!_n||STAGE[_n.k]!=='type')complete('type');}draw();
 /* 첫 화면을 실제로 본 손님: 화면이 보이는 시간이 모두 3초가 되거나, 그 전에 버튼을 누르거나 글자를 적으면 한 번만 기록(seen). /50·/50f 같은 조건 */
