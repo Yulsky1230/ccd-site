@@ -190,7 +190,7 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
   var DEM=/^(demo|test)/.test(t), CK='kkd_m_'+t, D=null, SIG='';
   function api(x,c){return fetch(API+'?t='+encodeURIComponent(t)+(x?'&a='+encodeURIComponent(x):'')+(c!=null?'&c='+encodeURIComponent(c):'')+(V?'&v=admin':''),{redirect:'follow'}).then(function(r){return r.json();});}
   function strip(d){var x=JSON.parse(JSON.stringify(d));delete x.acted;return JSON.stringify(x);}
-  function show(d,quiet){if(!d||!d.ok){fail('문의를 찾을 수 없어요');return;}if(D&&D.pick&&!d.pick){d=JSON.parse(JSON.stringify(d));d.pick=D.pick;}D=d;SIG=strip(d);if(quiet)app.classList.add('na');else app.classList.remove('na');render(d);if(!V&&!DEM)try{localStorage.setItem(CK,SIG);}catch(e){}}
+  function show(d,quiet){if(!d||!d.ok){fail('문의를 찾을 수 없어요');return;}if(LP){d=JSON.parse(JSON.stringify(d));if(LP.v)d.pick=LP.v;else delete d.pick;}else if(D&&D.pick&&!d.pick){d=JSON.parse(JSON.stringify(d));d.pick=D.pick;}D=d;SIG=strip(d);if(quiet)app.classList.add('na');else app.classList.remove('na');render(d);if(!V&&!DEM)try{localStorage.setItem(CK,SIG);}catch(e){}}
   // 12/14 SKY "반응이 너무 느려": 저장해 둔 화면을 먼저 바로 보여주고, 서버 응답이 오면 조용히 맞춤
   var cached=null;if(!a&&!V&&!DEM)try{cached=JSON.parse(localStorage.getItem(CK)||'null');}catch(e){}
   if(cached&&cached.ok)show(cached);
@@ -243,10 +243,10 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
     app.innerHTML=h;stagger();
   }
   document.addEventListener('click',function(e){
-    var un=e.target.closest&&e.target.closest('[data-undo]');if(un&&D&&D.pick){if(D.pick.choice!=='deciding')savePick('deciding',null,true);var w=JSON.parse(JSON.stringify(D));delete w.pick;D=w;SIG=strip(w);renderPick(w);try{window.scrollTo(0,0);}catch(x){}return;}
+    var un=e.target.closest&&e.target.closest('[data-undo]');if(un&&D&&D.pick){if(D.pick.choice!=='deciding')savePick('deciding',null,true);var w=JSON.parse(JSON.stringify(D));delete w.pick;LP={v:null};D=w;SIG=strip(w);renderPick(w);try{window.scrollTo(0,0);}catch(x){}return;}
     var el=e.target.closest&&e.target.closest('[data-pick]');if(!el||!D||(D.pick&&!pkOpen(D.pick)))return;
     var ch=el.getAttribute('data-pick'),c=ch==='picked'?+el.getAttribute('data-c'):null,cs=D.companies||[];
-    var d=JSON.parse(JSON.stringify(D));d.pick={choice:ch,c:c,name:c!=null&&cs[c]?cs[c].name:'',at:new Date().toISOString()};D=d;SIG=strip(d);renderPick(d);
+    var d=JSON.parse(JSON.stringify(D));d.pick={choice:ch,c:c,name:c!=null&&cs[c]?cs[c].name:'',at:new Date().toISOString()};LP={v:d.pick};D=d;SIG=strip(d);renderPick(d);
     if(V||DEM)return;
     try{localStorage.setItem(CK,SIG);}catch(x){}
     savePick(ch,c);
@@ -254,13 +254,14 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
 
   // 12/21 '정하는 중' 답은 일주일 뒤 알림톡으로 한 번 더 여쭤봐요 → 그때는 다시 고를 수 있게
   // 저장은 순서대로 하나씩. 화면에는 서버에 실제로 남은 답을 보여요. [잘못 눌렀어요]는 '정하는 중'으로 되돌려 둬요(quiet)
-  var PQ=Promise.resolve(),PN=0;
+  // LP = 이 화면에서 방금 누른 답. 늦게 온 서버 응답의 옛 답이 덮지 않게 (v가 없으면 아직 고르는 중)
+  var PQ=Promise.resolve(),PN=0,LP;
   function savePick(ch,c,quiet){
     if(V||DEM)return;var my=++PN;
     PQ=PQ.then(function(){return fetch(SB+'/rest/v1/rpc/kkd_customer_pick_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_choice:ch,p_idx:c})});})
       .then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw 0;if(quiet||my!==PN||r.choice===ch&&r.c==c)return;
-        var u=JSON.parse(JSON.stringify(D));u.pick={choice:r.choice,c:r.c,name:r.name||'',at:'2000-01-01T00:00:00Z'};D=u;SIG=strip(u);renderPick(u);toast('전에 알려 주신 답이 저장돼 있어요');})
-      .catch(function(){if(quiet||my!==PN)return;var u=JSON.parse(JSON.stringify(D));delete u.pick;D=u;renderPick(u);toast('저장이 안 됐어요. 다시 눌러 주세요');});
+        var u=JSON.parse(JSON.stringify(D));u.pick={choice:r.choice,c:r.c,name:r.name||'',at:'2000-01-01T00:00:00Z'};LP={v:u.pick};D=u;SIG=strip(u);renderPick(u);toast('전에 알려 주신 답이 저장돼 있어요');})
+      .catch(function(){if(quiet||my!==PN)return;var u=JSON.parse(JSON.stringify(D));delete u.pick;LP={v:null};D=u;renderPick(u);toast('저장이 안 됐어요. 다시 눌러 주세요');});
   }
   // 버튼으로 들어온 답: 사람이 화면을 실제로 보고 있을 때만 한 번 저장. 업체가 두 곳이면 [정했어요]는 업체를 고른 뒤 저장
   function direct(){
@@ -270,8 +271,8 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
     R='';if(history.replaceState)history.replaceState(null,'',self());
     if(D.pick&&D.pick.choice===ch&&!pkOpen(D.pick))return;
     var w=JSON.parse(JSON.stringify(D)),c=null;delete w.pick;
-    if(ch==='picked'){if(L.length!==1||ix.length!==1){if(!(D.pick&&D.pick.choice==='picked')){D=w;SIG=strip(w);renderPick(w);}return;}c=0;}
-    w.pick={choice:ch,c:c,name:c!=null?L[c].name:'',at:new Date().toISOString()};D=w;SIG=strip(w);renderPick(w);savePick(ch,c);
+    if(ch==='picked'){if(L.length!==1||ix.length!==1){if(!(D.pick&&D.pick.choice==='picked')){LP={v:null};D=w;SIG=strip(w);renderPick(w);}return;}c=0;}
+    w.pick={choice:ch,c:c,name:c!=null?L[c].name:'',at:new Date().toISOString()};LP={v:w.pick};D=w;SIG=strip(w);renderPick(w);savePick(ch,c);
   }
   function pkOpen(pk){return !!(pk&&pk.choice==='deciding'&&Date.now()-Date.parse(pk.at||'')>6*864e5);}
   // ── 12/21 SKY 만족 0~10점: 계약 30일 뒤 알림톡 [답하기 (10초)] → ?t=토큰&p=nps ──
