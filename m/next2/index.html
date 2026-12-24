@@ -262,20 +262,40 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(d.late){doneUI('누를 수 있는<br>시간이 지났어요','크크디 LAB 채팅으로 알려 주세요',moreBtn());return;}
     if(d.off||d.nx||d.nr){offUI(d);return;}
     if(d.early){
-      var tel='tel:'+d.tel,tx='안녕하세요. 크크디에서 연결된 '+d.co+'입니다.\n'+d.when+'에 견적 보러 방문할 예정이에요.\n그 시간에 괜찮으실까요?',ios=/iPhone|iPad|Mac/.test(navigator.userAgent);
+      var tel='tel:'+d.tel,G=function(id,x,sub){return '<button type="button" class="btn'+(sub?' sub':'')+'" id="'+id+'"'+(sub?GRY:'')+'>'+x+'</button>';},re=function(){nmPage(d,save);},n=d.nac||0;
       if(d.ok){scr(d.name,esc(d.when)+'에<br>만나요',(d.okv?'고객님이 만나기로 했어요 ✓':'고객님이 확인했어요 ✓')+(d.addr?'<br>'+esc(d.addr):''),mapBtn(d.addr)+lk(tel,'고객에게 전화하기',1));return;}
-      var met='<button type="button" class="btn%" id="mk"$>만나기로 했어요</button>',M=function(sub){return met.replace('%',sub?' sub':'').replace('$',sub?GRY:'');};
-      var called=function(){d.cl=(d.cl||0)+1;d.ask=1;save('call').catch(function(){d.cl--;});setTimeout(function(){nmPage(d,save);},400);};   // 전화 앱이 열린 뒤 돌아오면 결과를 묻는 화면
+      if(d.ask==null)d.ask=d.day&&!d.vn&&(d.cl||0)>n?1:0;   // 전화 버튼만 누르고 나갔다가 다시 연 업체에는 결과부터 물어요
       if(!d.day)scr(d.name,'고객님께<br>확인하고 있어요','확인되면 알려 드려요<br>그때까지 출발하지 마세요',lk(tel,'고객에게 전화하기',1));
-      else if(d.cl||d.ask)scr(d.name,'고객님과<br>통화하셨나요?',esc(d.cut)+'까지 꼭 눌러 주세요<br>안 누르면 방문이 취소돼요',M(0)+lk(tel,'다시 전화하기',1,'cl')+(d.cl>1&&d.skip?'<button type="button" id="na" style="display:block;width:100%;min-height:48px;border:0;background:none;font-family:inherit;font-size:15px;color:#6B7684;cursor:pointer">두 번 전화해도 안 받아요 ›</button>':''));
-      else scr(d.name,'고객님 확답이<br>아직 없어요','출발하지 말고<br>'+esc(d.cut)+'까지 꼭 전화해 보세요',lk(tel,'고객에게 전화하기',0,'cl')+lk('sms:'+d.tel+(ios?'&':'?')+'body='+encodeURIComponent(tx),'고객님께 문자 보내기',1));
-      on('cl',called);
-      var er2=function(b){return function(er){var m=er&&er.message;if(m==='met'){d.ok=1;d.nr=0;nmPage(d,save);return;}if(m==='gone'){d.nx=1;nmPage(d,save);return;}b.disabled=false;toast(m==='call'?'두 번 전화해 본 뒤에 눌러 주세요':'저장이 안 됐어요. 다시 눌러 주세요');};};
-      on('mk',function(){var b=this;b.disabled=true;save('metok').then(function(){d.ok=1;d.okv=1;d.nr=0;nmPage(d,save);}).catch(er2(b));});
-      on('na',function(){var b=this;b.disabled=true;save('noans').then(function(){d.nr=1;nmPage(d,save);}).catch(er2(b));});
+      else if(d.ask===2)scr(d.name,esc(d.when)+'에<br>만나기로 했나요?','',G('mk','네, 만나기로 했어요')+G('hn','아니요, 못 만나요',1));
+      else if(d.ask)scr(d.name,'고객님이<br>전화를 받으셨나요?',esc(d.cut)+'까지 알려 주세요',G('py','네, 통화했어요')+G('pn','안 받으셨어요',1));
+      else if(d.vn)scr(d.name,'오늘은 출발하지<br>마세요','고객님께 다른 날로 바꿀지, 취소할지<br>여쭤봤어요. 답이 오면 알려 드릴게요<br><br>'+esc(d.cut)+'까지 답이 없으면 취소되고'+(d.fee?'<br>연결비는 돌려드려요':'<br>안 가셔도 돼요'),moreBtn()+G('bk','잘못 눌렀어요',1));
+      else if(n>1)scr(d.name,'오늘은<br>안 가셔도 돼요','고객님이 전화를 두 번 안 받으셨어요'+(d.fee?'<br>취소하면 연결비는 돌려드려요':''),G('na','방문 취소하기')+lk(tel,'한 번 더 전화하기',1,'cl'));
+      else if(n)scr(d.name,(d.rt?esc(d.rt)+'에<br>한 번 더 전화해 주세요':'한 번 더<br>전화해 주세요'),'고객님께는 전화드렸다고<br>저희가 안내를 보냈어요',lk(tel,'다시 전화하기',0,'cl'));
+      else scr(d.name,'고객님 확답이<br>아직 없어요','출발하지 말고<br>'+esc(d.cut)+'까지 꼭 전화해 보세요',lk(tel,'고객에게 전화하기',0,'cl'));
+      on('cl',function(){d.cl=(d.cl||0)+1;d.ask=1;save('call').catch(function(){});setTimeout(re,400);});   // 전화 앱이 열린 뒤 돌아오면 결과를 묻는 화면
+      on('py',function(){d.ask=2;re();});on('bk',function(){d.ask=2;re();});
+      var ev=function(id,e,ok){on(id,function(){var b=this;b.disabled=true;save(e).then(function(r){ok(r||{});re();}).catch(function(er){var m=er&&er.message;if(m==='met'){d.ok=1;d.vn=d.nr=0;re();return;}if(m==='gone'){d.nx=1;re();return;}b.disabled=false;toast(m==='call'?'두 번 전화해 본 뒤에 눌러 주세요':'저장이 안 됐어요. 다시 눌러 주세요');});});};
+      ev('mk','metok',function(){d.ok=1;d.okv=1;d.vn=d.nr=0;});
+      ev('hn','heno',function(){d.ask=0;d.vn=1;});
+      ev('pn','na1',function(r){d.ask=0;d.nac=d.cl=Math.max(r.cl||0,n+1);d.rt=r.rt||'';});
+      ev('na','noans',function(){d.nr=1;});
       return;}
     scr(d.name,'견적을<br>못 보셨나요?',d.fee?'누르면 연결비를 바로 돌려드려요':'누르면 고객님께 바로 알려 드려요','<button type="button" class="btn" id="nm">고객 사정으로 견적을 못 봤어요</button>');
     on('nm',function(){var b=this;b.disabled=true;save('missed').then(function(r){d.done=1;if(r&&r.ck)d.ck=1;nmPage(d,save);}).catch(function(){b.disabled=false;toast('저장이 안 됐어요. 다시 눌러 주세요');});});
+  }
+  // 업체: 급한 취소를 봤는지(cx), 고객이 기다리는데 오고 있는지(ab). SKY 12/24 17:50
+  function ackPage(d,save){
+    if(d.sn){doneUI('알려 주셔서<br>고마워요','급하게 바뀌어 죄송해요',moreBtn());return;}
+    scr(d.name,'오늘 방문은<br>취소됐어요','가지 마세요<br>'+esc(d.when),'<button type="button" class="btn" id="ck">확인했어요</button>');
+    on('ck',function(){var b=this;b.disabled=true;save('seen').then(function(){d.sn=1;ackPage(d,save);}).catch(function(){b.disabled=false;toast('저장이 안 됐어요. 다시 눌러 주세요');});});
+  }
+  function abPage(d,save){
+    if(d.off){offUI(d);return;}
+    if(d.cm){doneUI('고객님을<br>만나셨군요','고객님이 도착했다고 알려 주셨어요',moreBtn());return;}
+    if(d.go){doneUI('고객님께<br>전해 드릴게요','조심히 가 주세요',mapBtn(d.addr));return;}
+    if(d.gno){doneUI('고객님께<br>전해 드릴게요','알려 주셔서 고마워요',moreBtn());return;}
+    scr(d.name,'고객님이<br>기다리고 계세요','가고 계신가요?','<button type="button" class="btn" id="gy">가고 있어요</button><button type="button" class="btn sub" id="gn"'+GRY+'>못 가요</button>');
+    var g=function(id,e,k){on(id,function(){var b=this;b.disabled=true;save(e).then(function(){d[k]=1;abPage(d,save);}).catch(function(){b.disabled=false;toast('저장이 안 됐어요. 다시 눌러 주세요');});});};g('gy','abgo','go');g('gn','abno','gno');
   }
   // 업체가 고객을 못 만났다고 했을 때, 고객에게 묻는 화면. 업체가 안 왔어도 헷갈리지 않게 '자리에 있었는지'만 물어요
   function metPage(d,save){
@@ -301,7 +321,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
         if(j.p==='mv'){mvPage(j.d,function(e){return kSend(K,'&e='+e);});return;}
         if(j.p==='q'){quotePage(j.d,function(m){return kSend(K,'&e=quote&m='+m);});return;}
         if(j.p==='vc'){vcPage(K,j.d);return;}
-        if(j.p==='nm'||j.p==='met'){(j.p==='nm'?nmPage:metPage)(j.d,function(e){return kSend(K,'&e='+e);});return;}
+        if(j.p==='nm'||j.p==='met'||j.p==='cx'||j.p==='ab'){({nm:nmPage,met:metPage,cx:ackPage,ab:abPage})[j.p](j.d,function(e){return kSend(K,'&e='+e);});return;}
         location.replace('/m/next2/?t=real'+encodeURIComponent(K)+(j.p?'&p='+encodeURIComponent(j.p):''));return;
       }
       TST=true;if(j.p==='gone'){goneUI();return;}
@@ -421,11 +441,13 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   }
   // 방문 2시간 안에 취소하면 업체가 이미 출발했을 수 있어요 → 가장 먼저 올 업체에 전화 한 번(SKY 12/24 17:27). vtHc = 취소를 누른 시각
   function vtNear(d){return P==='hard'&&d.vtHc?(d.companies||[]).filter(function(c){return c.phone&&c.vtMs>Date.now()&&c.vtMs-d.vtHc<=72e5;})[0]:null;}
+  function vtCl(on){try{if(on)localStorage.setItem('vtcl_'+t,String(Date.now()));return Number(localStorage.getItem('vtcl_'+t)||0)>=(D&&D.vtHc||Infinity)-6e4;}catch(e){return !!(D&&D.vtCld);}}   // 전화 버튼을 눌렀는지(다시 열어도 결과를 물어요)
   function renderVtHardDone(d){
     [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
-    var nr=vtNear(d),nm=nr?esc(short(nr.name))+' 업체':'',re=P==='hard'&&(d.vtRe||V||DEM);
-    app.innerHTML='<div class="cen"><div class="pop"><svg viewBox="0 0 44 44"><path d="M10 23l8 8 16-17"/></svg></div><h1 class="in-up">'+(P==='hard'?'취소했어요':'알겠어요')+'</h1><p class="in-up">'+(nr?nm+'가 출발했을 수 있어요<br>한 번만 전화해 주세요':'업체에는 저희가 말할게요')+'</p>'+('<button type="button" class="pkn in-up" data-act="vthardundo" style="margin-top:28px">잘못 눌렀어요</button>')+'</div>';
-    stagger();if(nr){bottom('<a class="btn" href="'+tel(nr.phone)+'">'+nm+'에 전화하기</a>'+(re?'<button type="button" class="btn sub" style="background:#E5E8EB" data-act="vtre">다른 날 고르기</button>':''));return;}
+    var nr=vtNear(d),nm=nr?esc(short(nr.name))+' 업체':'',ca=nr?(nr.sn?'s':nr.ca||(vtCl()?'?':'')):'',re=P==='hard'&&(d.vtRe||V||DEM);
+    if(ca==='?'){vtScr(nm+'와<br>통화하셨나요?','','통화했어요','vtcy','안 받았어요','vtcn');return;}
+    app.innerHTML='<div class="cen"><div class="pop"><svg viewBox="0 0 44 44"><path d="M10 23l8 8 16-17"/></svg></div><h1 class="in-up">'+(P==='hard'?'취소했어요':'알겠어요')+'</h1><p class="in-up">'+(ca==='s'?'업체도 확인했어요':ca==='n'?'업체에 한 번 더 알렸어요<br>이제 기다리지 않으셔도 돼요':ca==='y'?'업체와 통화해 주셔서 고마워요':nr?nm+'가 출발했을 수 있어요<br>한 번만 전화해 주세요':'업체에는 저희가 말할게요')+'</p>'+(ca?'':'<button type="button" class="pkn in-up" data-act="vthardundo" style="margin-top:28px">잘못 눌렀어요</button>')+'</div>';
+    stagger();if(nr&&!ca){bottom('<a class="btn" data-act="vtcall" href="'+tel(nr.phone)+'">'+nm+'에 전화하기</a>'+(re?'<button type="button" class="btn sub" style="background:#E5E8EB" data-act="vtre">다른 날 고르기</button>':''));return;}
     bottom(re?'<button type="button" class="btn" data-act="vtre">다른 날 고르기</button>':askBtn());
   }
   function act(x,list){
@@ -457,6 +479,8 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
       if(x==='vtstop'){var k3=JSON.parse(JSON.stringify(D));k3.vtStop={at:new Date().toISOString()};D=k3;SIG=strip(k3);if(!V&&!DEM)vtReact('stop',null,null).catch(function(){toast('저장이 안 됐어요. 잠시 후 다시 눌러 주세요');});render(k3);return;}
       if(x==='vtundo'){var k4=JSON.parse(JSON.stringify(D));delete k4.vtStop;k4.keptAck=1;D=k4;SIG=strip(k4);if(!V&&!DEM)vtReact('resume',null,null).catch(function(){});render(k4);toast('계속 찾을게요');return;}
       if(x==='vthard'){var h1=JSON.parse(JSON.stringify(D));h1.vtHard=1;h1.vtHc=Date.now();h1.vtRe=h1.vtMove?'mv':'';D=h1;SIG=strip(h1);if(!V&&!DEM)vtReact('hard',null,null).catch(function(){delete h1.vtHard;D=h1;SIG=strip(h1);render(h1);toast('저장이 안 됐어요. 잠시 후 다시 눌러 주세요');});render(h1);return;}
+      if(x==='vtcall'){D.vtCld=1;vtCl(1);setTimeout(function(){render(D);},400);return;}
+      if(x==='vtcy'||x==='vtcn'){var h7=JSON.parse(JSON.stringify(D)),o7=D,n7=vtNear(h7),i7=(h7.companies||[]).indexOf(n7);if(!n7){render(h7);return;}b.disabled=true;(V||DEM?Promise.resolve():vtReact(x==='vtcy'?'cyes':'cno',null,i7)).then(function(){n7.ca=x==='vtcy'?'y':'n';D=h7;SIG=strip(h7);render(h7);}).catch(function(){b.disabled=false;toast('저장이 안 됐어요. 다시 눌러 주세요');});return;}
       if(x==='vtstay'){var h4=JSON.parse(JSON.stringify(D)),o4=D;h4.vtOk=1;delete h4.vtNo;D=h4;SIG=strip(h4);if(!V&&!DEM)vtReact('meet',null,null).catch(function(er){if(er&&er.message==='gone'){goneUI();return;}D=o4;SIG=strip(o4);render(o4);toast('저장이 안 됐어요. 다시 눌러 주세요');});render(h4);return;}
       if(x==='vtno'){var h5=JSON.parse(JSON.stringify(D));h5.vtNo=1;D=h5;SIG=strip(h5);render(h5);return;}
       if(x==='vtmove'){location.href=REAL?'/50f/?again=1&k='+encodeURIComponent(t.slice(4))+'&mv=1':'/50v/?again=1&mv=1';return;}
@@ -646,7 +670,9 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
       else{   // 방문 시각이 지난 업체마다 따로 물어요
         vtAsk=cs.findIndex(function(c){return Date.now()>=(c.vtMs||d.vtMs)&&!c.came&&!c.na;});vnA=cs.findIndex(function(c){return c.na&&!c.came;});if(vtAsk<0&&vnA>=0&&(!cs.some(function(c){return c.came;})||cs.some(function(c){return Date.now()<(c.vtMs||0);})))vtAsk=vnA;
         vn=cs.findIndex(function(c){return Date.now()<(c.vtMs||0);});
-        if(vtAsk>=0&&cs[vtAsk].na){head=esc(cs[vtAsk].name)+' 업체를<br>확인하고 있어요';sub='이제 왔으면 눌러 주세요';}
+        if(vtAsk>=0&&cs[vtAsk].na&&cs[vtAsk].go){head=esc(cs[vtAsk].name)+' 업체가<br>가고 있어요';sub='도착하면 눌러 주세요';}
+        else if(vtAsk>=0&&cs[vtAsk].na&&cs[vtAsk].gno){head=esc(cs[vtAsk].name)+' 업체가<br>못 오게 됐어요';sub=vn>=0?esc(cs[vn].name)+' 업체는 그대로 방문해요':'정말 죄송해요. 곧 안내해 드릴게요';}
+        else if(vtAsk>=0&&cs[vtAsk].na){head=esc(cs[vtAsk].name)+' 업체를<br>확인하고 있어요';sub='이제 왔으면 눌러 주세요';}
         else if(vtAsk>=0){head=esc(cs[vtAsk].name)+' 업체가<br>왔나요?';sub='';}
         else if(vn>=0){head='다음은<br>'+esc(cs[vn].name)+' 업체예요';sub=esc(cs[vn].vt)+'에 방문해요';}
         else{head='견적은<br>어떠셨어요?';sub='';}
@@ -677,7 +703,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     h+='</div>';
     app.innerHTML=h;stagger();
     if(closed) bottom('<a class="btn" href="/50/">다시 신청하기</a>');
-    else if(vtBar){if(vtAsk>=0)bottom('<button type="button" class="btn" data-act="came" data-c="'+vtAsk+'">왔어요</button>'+(cs[vtAsk].na?'':'<button type="button" class="btn sub" data-act="late" data-c="'+vtAsk+'">아직 안 왔어요</button>'));else if(vn<0)bottom('<button type="button" class="btn" data-act="qt">업체 정하기</button>'+(vnA>=0?'<button type="button" class="btn sub" data-act="came" data-c="'+vnA+'">'+esc(short(cs[vnA].name))+' 업체도 왔어요</button>':''));}
+    else if(vtBar){if(vtAsk>=0&&cs[vtAsk].na&&cs[vtAsk].gno&&!cs[vtAsk].go)bottom(askBtn());else if(vtAsk>=0)bottom('<button type="button" class="btn" data-act="came" data-c="'+vtAsk+'">왔어요</button>'+(cs[vtAsk].na?'':'<button type="button" class="btn sub" data-act="late" data-c="'+vtAsk+'">아직 안 왔어요</button>'));else if(vn<0)bottom('<button type="button" class="btn" data-act="qt">업체 정하기</button>'+(vnA>=0?'<button type="button" class="btn sub" data-act="came" data-c="'+vnA+'">'+esc(short(cs[vnA].name))+' 업체도 왔어요</button>':''));}
     else if(bar){
       if(allCalled)bottom('<button type="button" class="btn" data-act="qt">견적 받았어요</button>');
       else if(okN>=1){var r1=short(cs[remC[0]].name);bottom('<button type="button" class="btn" data-act="call" data-c="'+remC[0]+'">'+esc(r1)+gwa(r1)+'도 통화했어요</button>'+(cs[remC[0]].st?'':'<button type="button" class="lnk" data-act="none" data-c="'+remC[0]+'">아직 연락이 없어요</button>'));}
