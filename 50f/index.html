@@ -562,6 +562,7 @@ function contactUI(B,q){
  var p=el('div','fld');p.style.marginTop='6px';var pi=el('input');pi.type='tel';pi.inputMode='tel';pi.autocomplete='tel';pi.placeholder='휴대폰 번호';pi.value=D.phone;p.appendChild(pi);
  var sendB=btnEl('otpbtn');sendB.textContent=D.otpState?'다시 받기':'1초 인증';sendB.style.display='none';p.appendChild(sendB);B.appendChild(p);
  var o=el('div','fld');o.style.marginTop='10px';o.style.display=D.otpState?'flex':'none';var oi=el('input');oi.inputMode='numeric';oi.autocomplete='one-time-code';oi.maxLength=6;oi.placeholder='인증번호 6자리';oi.value=D.otp;o.appendChild(oi);var st=el('span','ok');o.appendChild(st);B.appendChild(o);
+ if(window.KKD_DEMO){var dn=el('p','kkddn','시험이라 문자가 안 가요. 아무 숫자 6자리를 넣어 주세요.');dn.style.cssText='margin:10px 0 0;padding:9px 12px;border-radius:10px;background:#191F28;color:#fff;font-size:13px;line-height:1.4';B.appendChild(dn);}/* 시험 링크(demo=1)에서만 */
  var er=el('p','er');B.appendChild(er);
 
  var agAll=btnEl('ag agall'+(D.agree1&&D.agree2?' s':''),'<span class="ck">'+svg('check')+'</span><span><b>개인정보 수집·제3자 제공 동의 (필수)</b></span><u>보기</u>');B.appendChild(agAll);var agSub=el('div','agsub');agSub.style.display=D.tAll?'block':'none';B.appendChild(agSub);agAll.querySelector('u').onclick=function(e){e.stopPropagation();D.tAll=!D.tAll;agSub.style.display=D.tAll?'block':'none';};
