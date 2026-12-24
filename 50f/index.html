@@ -253,7 +253,7 @@ var Q=[
  {k:'extra',t:'더 알려줄 게 있나요?',h:'없으면 그냥 다음을 눌러주세요.',c:function(){return false;}/* 12/22: 접수 뒤 완료 화면의 선택 항목으로 옮김. 앞부분 버전(FRONT)은 청소 범위 화면의 작은 링크 '더 알려 줄 게 있어요'(moreSheetF)로 접수 때 함께 넘겨요 */,ui:extraUI},
  {k:'visit',c:function(){return !FRONT||(VTV&&(AGAIN||vtElig()));},t:VTV?(AGAIN?'방문 견적,\n언제가 편하세요?':'무료 방문 견적,\n언제가 편하세요?'):'정확한 가격은\n직접 봐야 알 수 있어요',h:VTV?'업체가 직접 보면 가격이 더 내려갈 수 있어요.':'업체가 잠깐 들러 무료로 봐 드려요. 언제가 편하세요?',ui:visitUI},
  {k:'price',t:'',h:'',ui:function(){},c:function(){return !!window.__PRICE_SCREEN&&a.visit==='later';}}, /* 자리만: '나중에 정할게요' 뒤 예상 금액 화면을 나중에 여기 끼워요(window.__PRICE_SCREEN=true 로 켬, 지금은 꺼짐) */
- {k:'contact',t:function(){return NOVT?'마지막이에요.\n번호를 적어 주세요':(VTV?'번호를 적어 주세요':'번호만 적으면 끝나요');},h:function(){if(!NOVT){return VTV?'인증하면 접수되고, 방문 시간만 고르면 끝나요.':FRONT?'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.':typeof a.visit==='number'?fmtT(a.visit)+'에 갈 업체를 찾아서 알림톡으로 알려 드릴게요.':'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.';}return VTV&&vtElig()?'':(VTV||NOVT)?'청소업체 2곳까지만 연락드려요.':FRONT?'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.':typeof a.visit==='number'?fmtT(a.visit)+'에 갈 업체를 찾아서 알림톡으로 알려 드릴게요.':'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.';},ui:contactUI /* 이전 문구(되돌리기용): '업체 2곳이 연락드려요. 광고 문자는 없어요.' */}
+ {k:'contact',t:function(){return NOVT?'마지막이에요.\n번호를 적어 주세요':(VTV?'번호를 적어 주세요':'번호만 적으면 끝나요');},h:function(){if(!NOVT){return VTV?'최대 2곳이 견적 상담을 도와드려요.':FRONT?'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.':typeof a.visit==='number'?fmtT(a.visit)+'에 갈 업체를 찾아서 알림톡으로 알려 드릴게요.':'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.';}return VTV&&vtElig()?'':(VTV||NOVT)?'최대 2곳이 견적 상담을 도와드려요.':FRONT?'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.':typeof a.visit==='number'?fmtT(a.visit)+'에 갈 업체를 찾아서 알림톡으로 알려 드릴게요.':'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.';},ui:contactUI /* 이전 문구(되돌리기용): '업체 2곳이 연락드려요. 광고 문자는 없어요.' */}
 ];
 Q.forEach(function(q){if(['pv','city','gu','dg'].indexOf(q.k)>=0){var o=q.c;q.c=function(){return !!(a.noList||a.bizPicked)&&(!o||o());};}});
 if(ORDER_B){var mv=['biz','pv','city','gu','dg','biz2'].map(function(k){return Q.filter(function(x){return x.k===k;})[0];}),rest=Q.filter(function(x){return mv.indexOf(x)<0;}),ia=rest.map(function(x){return x.k;}),fa=ia.indexOf('freq'),aa=ia.indexOf('area'),t=rest[fa];rest[fa]=rest[aa];rest[aa]=t;var ci2=rest.map(function(x){return x.k;}).indexOf('contact');rest.splice.apply(rest,[ci2,0].concat(mv));Q.length=0;rest.forEach(function(x){Q.push(x);});}
@@ -555,40 +555,53 @@ function contactUI(B,q){
  var sub=btnEl('btn');sub.textContent='무료 견적 받기';B.appendChild(sub);
  /* 동의 줄 대신 버튼 하나 (SKY 12/22): 누르면 동의가 기록되고 인증문자가 나가요. 누르기 전에는 문자도 저장도 없어요. */
  var cl=el('p','tns');cl.style.cssText='margin:18px 0 8px;font-size:13px;color:#8B95A1;text-align:center';cl.innerHTML='개인정보 수집·이용, 업체 2곳 제공 동의 (필수) · <u style="cursor:pointer">보기</u>';B.insertBefore(cl,agAll);cl.querySelector('u').onclick=function(){D.tAll=!D.tAll;agSub.style.display=D.tAll?'block':'none';};
- var dB=btnEl('btn');dB.textContent='동의하고 인증번호 받기';B.insertBefore(dB,agAll);agAll.style.display='none';
- dB.onclick=function(){if(!phoneOk(pi.value)){er.textContent='휴대폰 번호를 확인해 주세요';return;}D.agree1=true;D.agree2=true;D.consentAt=new Date().toISOString();if(SKIP_OTP){/* 시험: 문자 없이 가짜 인증번호 칸을 지나가요 */D.otpState='sent';o.style.display='flex';oi.style.display='block';oi.value='123456';st.textContent='확인 중…';st.style.color='#8B95A1';refresh();setTimeout(function(){skipOk();oi.style.display='block';oi.disabled=true;refresh();setTimeout(function(){sub.onclick();},500);},900);return;}sendB.onclick();};
- var hint=el('p','tns');hint.textContent=VTV?'':'인증번호를 맞게 적으면 바로 접수돼요.';hint.style.cssText='margin:10px 0 0;font-size:13px;color:#8B95A1';B.insertBefore(hint,er);
- function refresh(){var ph=phoneOk(pi.value);var pre=ph&&!D.agree1;cl.style.display=pre?'':'none';dB.style.display=pre?'':'none';agAll.style.display='none';agSub.style.display=(pre&&D.tAll)?'block':'none';hint.style.display=(D.otpState&&!verified()&&!SKIP_OTP)?'':'none';sendB.style.display=(D.otpState&&!verified())?'':'none';sub.style.display=(ph&&verified()&&D.subFail)?'':'none';}
+ var dB=btnEl('btn');dB.textContent=SKIP_OTP?'동의하고 인증번호 받기':'인증번호 받기';B.insertBefore(dB,agAll);agAll.style.display='none';
+ dB.onclick=function(){if(!phoneOk(pi.value)){er.textContent='휴대폰 번호를 확인해 주세요';return;}if(SKIP_OTP){D.agree1=true;D.agree2=true;D.consentAt=new Date().toISOString();/* 시험: 문자 없이 가짜 인증번호 칸을 지나가요 */D.otpState='sent';o.style.display='flex';oi.style.display='block';oi.value='123456';st.textContent='확인 중…';st.style.color='#8B95A1';refresh();setTimeout(function(){skipOk();oi.style.display='block';oi.disabled=true;refresh();setTimeout(function(){sub.onclick();},500);},900);return;}sendB.onclick();};
+ /* 번호를 다 적으면 인증번호가 바로 가고, 동의는 마지막 버튼에서 한 번(SKY 12/24 10시 19분). dB는 발송이 안 됐을 때만 보여요 */
+ function goT(){return VTR&&vtElig()?'동의하고 방문 시간 고르기':'동의하고 무료 견적 받기';}
+ if(!SKIP_OTP){B.insertBefore(sub,agAll);sub.style.marginTop='0';sub.textContent=goT();B.insertBefore(agSub,sub);}
+ function refresh(){var ph=phoneOk(pi.value);agAll.style.display='none';
+  if(SKIP_OTP){var pre=ph&&!D.agree1;cl.style.display=pre?'':'none';dB.style.display=pre?'':'none';agSub.style.display=(pre&&D.tAll)?'block':'none';sendB.style.display=(D.otpState&&!verified())?'':'none';sub.style.display=(ph&&verified()&&D.subFail)?'':'none';return;}
+  var on=ph&&(D.otpState==='sent'||verified());o.style.display=on?'flex':'none';cl.style.display=on?'':'none';agSub.style.display=(on&&D.tAll)?'block':'none';sub.style.display=on?'':'none';
+  if(!sending){sub.disabled=!verified();sub.style.cssText='margin-top:0;'+(on?'':'display:none;')+(verified()?'':'background:#E5E8EB;color:#8B95A1;opacity:1;');}
+  sendB.style.display=((D.sending||on)&&ph&&!verified())?'':'none';dB.style.display=(ph&&!on&&!D.sending)?'':'none';}
  var hp=el('input','hp');hp.name='website';hp.tabIndex=-1;hp.autocomplete='off';B.appendChild(hp);
  function verified(){return !!D.otpToken;}
  function skipOk(){D.otpToken='TESTSKIP';o.style.display='flex';oi.style.display='none';st.textContent='✓ 인증됐어요 (시험)';st.style.color='#03B26C';sendB.style.display='none';}
  function paintOtp(){setTimeout(function(){try{refresh();}catch(e){}},0);if(verified()){st.textContent='✓ 인증됐어요';st.style.color='#03B26C';oi.disabled=true;}else if(otpLeft>0){st.textContent=Math.floor(otpLeft/60)+':'+String(otpLeft%60).padStart(2,'0');st.style.color='#8B95A1';}else if(D.otpState){st.textContent='시간 초과';st.style.color='#F04452';}}
- pi.oninput=function(){pi.value=phoneFmt(pi.value);if(pi.value!==D.phone){D.phone=pi.value;D.otpToken='';D.otpState='';D.agree1=false;D.agree2=false;}er.textContent='';refresh();if(pi.value.replace(/\D/g,'').length===11&&phoneOk(pi.value)&&!sentStage.pfull){sentStage.pfull=1;boLog('view','phone_full');}/* 번호 11자리를 다 적음(번호는 안 남김) */};
- sendB.onclick=function(){if(!phoneOk(pi.value)){er.textContent='휴대폰 번호를 확인해 주세요';return;}er.textContent='';sendB.textContent='보내는 중…';if(!sentStage.otap){sentStage.otap=1;boLog('view','otp_tap');}/* 인증번호 받기를 누름(/50은 번호를 다 적으면 저절로 눌림) */
-  otpApi({action:'send',phone:pi.value.replace(/\D/g,''),session:SESSION,host:location.hostname,form:'50'}).then(function(r){
-   if(!r||!r.ok){boLog('view','otp_err_'+otpWhy(r));er.textContent=(r&&r.message)||'인증번호를 보내지 못했어요. 잠시 후 다시 눌러주세요.';sendB.textContent='1초 인증';return;}
-   boLog('complete','otp_sent');D.otpState='sent';D.otp='';D.otpToken='';oi.value='';oi.disabled=false;o.style.display='flex';sendB.textContent='다시 받기';
-   otpLeft=CFG.OTP_SECONDS;clearInterval(otpTimer);otpTimer=setInterval(function(){otpLeft--;paintOtp();if(otpLeft<=0)clearInterval(otpTimer);},1000);paintOtp();
+ function num(){return pi.value.replace(/\D/g,'');}
+ function tick(){clearInterval(otpTimer);otpLeft=Math.max(0,Math.round((D.otpEnd-Date.now())/1000));otpTimer=setInterval(function(){otpLeft=Math.max(0,Math.round((D.otpEnd-Date.now())/1000));paintOtp();if(otpLeft<=0)clearInterval(otpTimer);},1000);paintOtp();}
+ pi.oninput=function(){pi.value=phoneFmt(pi.value);er.textContent='';
+  if(pi.value!==D.phone){/* 번호를 고치면 앞 번호의 인증번호 칸은 닫아요 */D.phone=pi.value;D.otpToken='';D.otpState='';D.otp='';oi.value='';oi.disabled=false;D.agree1=false;D.agree2=false;clearInterval(otpTimer);otpLeft=0;
+   if(num().length===11&&phoneOk(pi.value)){if(!sentStage.pfull){sentStage.pfull=1;boLog('view','phone_full');}/* 번호 11자리를 다 적음(번호는 안 남김) */
+    if(!SKIP_OTP){if(D.sentTo===num()&&D.otpEnd-Date.now()>5000){D.otpState='sent';tick();oi.focus();}else sendB.onclick();}}}
+  refresh();};
+ sendB.onclick=function(){if(!phoneOk(pi.value)){er.textContent='휴대폰 번호를 확인해 주세요';return;}if(D.sending===num())return;var n=num();D.sending=n;er.textContent='';sendB.textContent='보내는 중…';refresh();if(!sentStage.otap){sentStage.otap=1;boLog('view','otp_tap');}/* 인증번호 발송을 부름(번호를 다 적으면 저절로) */
+  otpApi({action:'send',phone:n,session:SESSION,host:location.hostname,form:'50'}).then(function(r){if(D.sending===n)D.sending='';
+   if(!r||!r.ok){boLog('view','otp_err_'+otpWhy(r));if(num()!==n)return;er.textContent=(r&&r.message)||'인증번호를 보내지 못했어요. 잠시 후 다시 눌러주세요.';sendB.textContent='다시 받기';refresh();return;}
+   boLog('complete','otp_sent');D.sentTo=n;D.otpEnd=Date.now()+CFG.OTP_SECONDS*1000;if(num()!==n)return;/* 그사이 번호를 고쳤으면 화면은 새 번호 기준 */
+   D.otpState='sent';D.otp='';D.otpToken='';oi.value='';oi.disabled=false;sendB.textContent='다시 받기';refresh();tick();
    oi.focus();
    if(window.OTPCredential){try{otpAbort=new AbortController();navigator.credentials.get({otp:{transport:['sms']},signal:otpAbort.signal}).then(function(c){if(c&&c.code){oi.value=c.code;oi.oninput();}}).catch(function(){});}catch(e){}}
   });};
  oi.oninput=function(){oi.value=oi.value.replace(/\D/g,'').slice(0,6);D.otp=oi.value;er.textContent='';if(oi.value.length===6)verify();};
- function verify(){if(verified()||otpLeft<=0)return;st.textContent='확인 중…';
-  otpApi({action:'verify',phone:pi.value.replace(/\D/g,''),code:oi.value,session:SESSION}).then(function(r){
-   if(r&&r.ok&&r.token){boLog('complete','otp_ok');D.otpToken=r.token;try{if(otpAbort)otpAbort.abort();}catch(e){}clearInterval(otpTimer);paintOtp();setTimeout(function(){sub.onclick();},VTR?120:400);}
+ function verify(){if(verified()||otpLeft<=0)return;st.textContent='확인 중…';var n=num();
+  otpApi({action:'verify',phone:n,code:oi.value,session:SESSION}).then(function(r){if(num()!==n)return;
+   if(r&&r.ok&&r.token){boLog('complete','otp_ok');D.otpToken=r.token;try{if(otpAbort)otpAbort.abort();}catch(e){}clearInterval(otpTimer);paintOtp();refresh();try{oi.blur();}catch(e){}}
    else{boLog('view','otp_fail');st.textContent='';er.textContent=(r&&r.message)||'인증번호가 맞지 않아요';}});}
  sub.onclick=function(){
   if(hp.value)return;
   if(!D.company.trim()&&a.co)D.company=a.co;bldFix();if(!D.company.trim()){er.textContent='사업장 이름을 입력해 주세요';return;}
   if(!phoneOk(pi.value)){er.textContent='휴대폰 번호를 확인해 주세요';pi.focus();return;}
   if(!verified()){er.textContent=D.otpState?'인증번호를 입력해 주세요':'인증번호를 받아주세요';return;}
+  if(!SKIP_OTP&&(!D.agree1||!D.agree2)){D.agree1=true;D.agree2=true;D.consentAt=new Date().toISOString();}/* '동의하고 …' 버튼을 누름 = 동의 */
   if(!D.agree1||!D.agree2){er.textContent='필수 항목에 모두 동의해 주세요';return;}
   if(sending)return;sending=true;sub.disabled=true;sub.textContent='접수하는 중…';track('submit_attempt','submit');
   if(VTR&&!SKIP_OTP&&vtElig()){/* 접수가 끝나기를 기다리지 않고 방문 시간 화면부터(SKY 12/24 '좀 더 빠르게'). 완료 화면은 접수와 시간 저장이 둘 다 확인된 뒤에만 */
    D.subFail=false;window.__subMsg='';window.__sub=submitLead().then(function(ok){sending=false;window.__sub=null;if(ok===true){complete('contact');complete('consent');complete('submit');vtHold(true);return true;}return subBack(ok);});a.contact=1;draw();return;}
-  (SKIP_OTP?Promise.resolve(true):submitLead()).then(function(ok){sending=false;if(ok===true){complete('contact');complete('consent');complete('submit');if(VTV){vtHold();return;}done=true;if(FRONT){frontDone();return;}try{location.href='/vt3/?src=50n&biz='+encodeURIComponent(D.company.trim())+'&ind='+encodeURIComponent(a.ind||'')+'&gu='+encodeURIComponent(a.gu||a.city||'')+'&pv='+encodeURIComponent(a.pv||'')+'&py='+encodeURIComponent(a.area||'')+'&addr='+encodeURIComponent(a.coAddr||'')+'&sid='+Date.now().toString(36)+Math.random().toString(36).slice(2,7)+(window.__rid?'&rid='+encodeURIComponent(window.__rid):'')+(typeof a.visit==='number'?'&at='+a.visit:(a.visit==='later'?'&later=1':''))+(D.consentAt?'&cat='+encodeURIComponent(D.consentAt):'')+'&fq='+encodeURIComponent(a.freq||'');}catch(e){draw();}return;}else{sub.disabled=false;sub.textContent='무료 견적 받기';D.subFail=true;refresh();er.textContent=(ok&&ok.msg==='timeout')?'접수 확인이 늦어지고 있어요. 이미 접수됐을 수 있으니 다시 누르지 말고 카카오톡으로 확인해 주세요.':((ok&&ok.msg)||'접수하지 못했어요. 잠시 후 다시 눌러주세요.');}});};
+  (SKIP_OTP?Promise.resolve(true):submitLead()).then(function(ok){sending=false;if(ok===true){complete('contact');complete('consent');complete('submit');if(VTV){vtHold();return;}done=true;if(FRONT){frontDone();return;}try{location.href='/vt3/?src=50n&biz='+encodeURIComponent(D.company.trim())+'&ind='+encodeURIComponent(a.ind||'')+'&gu='+encodeURIComponent(a.gu||a.city||'')+'&pv='+encodeURIComponent(a.pv||'')+'&py='+encodeURIComponent(a.area||'')+'&addr='+encodeURIComponent(a.coAddr||'')+'&sid='+Date.now().toString(36)+Math.random().toString(36).slice(2,7)+(window.__rid?'&rid='+encodeURIComponent(window.__rid):'')+(typeof a.visit==='number'?'&at='+a.visit:(a.visit==='later'?'&later=1':''))+(D.consentAt?'&cat='+encodeURIComponent(D.consentAt):'')+'&fq='+encodeURIComponent(a.freq||'');}catch(e){draw();}return;}else{sub.disabled=false;sub.textContent='다시 접수하기';D.subFail=true;refresh();er.textContent=(ok&&ok.msg==='timeout')?'접수 확인이 늦어지고 있어요. 이미 접수됐을 수 있으니 다시 누르지 말고 카카오톡으로 확인해 주세요.':((ok&&ok.msg)||'접수하지 못했어요. 잠시 후 다시 눌러주세요.');}});};
  if(window.__subMsg){er.textContent=window.__subMsg;if(!/늦어지고/.test(window.__subMsg))sub.textContent='다시 접수하기';}
- paintOtp();refresh();}
+ if(!SKIP_OTP&&D.otpState==='sent'&&!verified()&&D.otpEnd)tick();else paintOtp();refresh();}
 /* 인증번호 발송 실패 이유만 기록(번호·이름은 안 남김): wait 30초 안 다시, day 하루 한도, sms 문자 회사 거절, num 번호 형식, prep 서버 설정, net 연결·응답 없음, etc 그 밖 */
 function otpWhy(r){var m=String((r&&r.message)||'');if(!m)return 'net';if(/너무 많아요/.test(m))return 'day';if(/다시 받아주세요/.test(m))return 'wait';if(/보내지 못했/.test(m))return 'sms';if(/번호를 확인/.test(m))return 'num';if(/준비 중/.test(m))return 'prep';return 'etc';}
 function otpApi(body){if(!CFG.OTP_URL){return Promise.resolve(IS_TEST?(body.action==='send'?{ok:true}:{ok:body.code==='000000',token:'TEST',message:'테스트 모드: 000000을 입력하세요'}):{ok:false,message:'인증 서버 준비 중이에요'});}
