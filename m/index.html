@@ -252,6 +252,10 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     return d;}
 
   var DEM=/^(demo|test)/.test(t), CK='kkd_m_'+t, D=null, SIG='';
+  // 연락 묻기(p=reach) 값. 저장해 둔 화면을 바로 그릴 때도 쓰여서 맨 위에 둬요
+  var RW={}, RWN=0, RA={}, RQ=Promise.resolve();
+  var RO=[['talked','네, 나눴어요'],['missed','연락은 왔는데 아직 못 나눴어요'],['none','연락을 못 받았어요']];
+  (q.get('w')||'').split('_').forEach(function(x){var m=/^([01])(?:\.([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}))?$/.exec(x);if(m){RW[m[1]]=m[2]||'';RWN++;}});
   function api(x,c){return fetch(API+'?t='+encodeURIComponent(t)+(x?'&a='+encodeURIComponent(x):'')+(c!=null?'&c='+encodeURIComponent(c):'')+(V?'&v=admin':''),{redirect:'follow'}).then(function(r){return r.json();});}
   function strip(d){var x=JSON.parse(JSON.stringify(d));delete x.acted;return JSON.stringify(x);}
   function show(d,quiet){if(!d||!d.ok){fail('문의를 찾을 수 없어요');return;}for(var z in LS){var lc=(d.companies||[])[z];if(lc&&lc.st!=='ok'&&lc.st!=='swap'){lc.st=LS[z].st;if(LS[z].noAt)lc.noAt=LS[z].noAt;}}if(LP){d=JSON.parse(JSON.stringify(d));if(LP.v)d.pick=LP.v;else delete d.pick;}else if(D&&D.pick&&!d.pick){d=JSON.parse(JSON.stringify(d));d.pick=D.pick;}D=d;SIG=strip(d);if(quiet)app.classList.add('na');else app.classList.remove('na');render(d);if(!V&&!DEM)try{localStorage.setItem(CK,SIG);}catch(e){}}
@@ -427,6 +431,25 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
       .catch(function(){BSAVE=false;renderBud(D);toast('저장이 안 됐어요. 다시 눌러 주세요');});}
   document.addEventListener('click',function(e){var el=P==='bud'&&D&&e.target.closest&&e.target.closest('[data-bud]');if(!el||el.disabled)return;var x=el.getAttribute('data-bud');
     if(x==='back'||x==='type'){BSTEP='type';BV='';renderBud(D);var i=document.getElementById('bud');if(i)i.focus();}else budGo(x==='min'?(budRec(D)||{lo:budLow(D)}).lo:BV);});
+  // ── 12/25 SKY 연락이 안 닿았는지 묻기: 알림톡 [답하기] → ?t=토큰&p=reach&w=0.오더id_1.오더id (물어볼 업체 자리와 그 오더) ──
+  // 업체마다 한 화면, 한 번 누르면 다음. 답은 바른오더 DB에 바로 저장(kkd_customer_reach_v1). 통화 시간은 묻지 않아요
+  function reachL(d){var cs=(d.companies||[]).slice(0,2),L=[];cs.forEach(function(c,i){if(c.st!=='swap'&&(!RWN||i in RW))L.push(i);});return L;}
+  function renderReach(d){
+    var cs=d.companies||[],L=reachL(d),left=L.filter(function(i){return !RA[i];}),eb=[String(d.region||'').split(' ').slice(-1)[0],d.industry].filter(Boolean).join(' ')+' 정기청소';
+    if(left.length){var i=left[0],c=cs[i];
+      app.innerHTML='<div class="pk"><div class="eyebrow in-up">'+esc(eb)+(L.length>1?' · '+(L.length-left.length+1)+'/'+L.length:'')+'</div><h1 class="in-up">'+esc(c.name)+' 업체와<br>통화나 문자를 나누셨나요?</h1><div class="pky in-up" style="margin-top:0">'+RO.map(function(o){return '<button type="button" data-reach="'+o[0]+'" data-c="'+i+'">'+o[1]+'</button>';}).join('')+'</div></div>';
+      stagger();return;}
+    var no=L.filter(function(i){return RA[i]!=='talked';});
+    app.innerHTML='<div class="pkd" style="padding-top:72px"><h1 class="in-up">알려 주셔서 고마워요</h1>'+(no.length?'<p class="in-up">편하실 때 먼저 전화하셔도 돼요.</p><div class="in-up" style="margin-top:28px;text-align:left">'+no.map(function(i){return '<div class="card" style="background:#F9FAFB">'+company({name:cs[i].name,phone:cs[i].phone},i).replace(' data-ci="'+i+'"','')+'</div>';}).join('')+'</div>':'<p class="in-up">상담 잘 받아 보세요.</p>')+(V?'':'<button type="button" class="pkn in-up" data-reach="undo" style="margin-top:20px">잘못 눌렀어요</button>')+'</div>';
+    stagger();
+  }
+  function reachSave(i,x){if(V||DEM)return;
+    RQ=RQ.then(function(){return fetch(SB+'/rest/v1/rpc/kkd_customer_reach_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(RW[i]?{p_token:t,p_idx:i,p_answer:x,p_order:RW[i]}:{p_token:t,p_idx:i,p_answer:x})});})
+      .then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw 0;})
+      .catch(function(){if(RA[i]!==x)return;delete RA[i];if(D)renderReach(D);toast('저장이 안 됐어요. 다시 눌러 주세요');});}
+  document.addEventListener('click',function(e){var el=P==='reach'&&D&&e.target.closest&&e.target.closest('[data-reach]');if(!el||V)return;var x=el.getAttribute('data-reach');
+    if(x==='undo')RA={};else{var i=+el.getAttribute('data-c');if(RA[i])return;RA[i]=x;reachSave(i,x);}
+    app.classList.remove('na');renderReach(D);try{window.scrollTo(0,0);}catch(z){}});
   function render(d){
     // 금액 적는 중에 늦게 온 서버 답이 화면을 지우지 않게, 이미 그렸으면 그대로 둬요. 업체가 연결된 고객은 진행 상황을 보여요
     // 금액이 낮아 멈춘 문의(_low)는 어느 링크로 와도 금액을 물어요. 이미 고친 고객이 문자 링크를 다시 열면 '다시 찾아볼게요'
@@ -440,6 +463,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(a&&history.replaceState)history.replaceState(null,'',self());
     if(D===d)D=JSON.parse(JSON.stringify(d)),delete D.acted;
     if(P==='nps'){renderNps(d);return;}
+    if(P==='reach'&&reachL(d).length&&d.state!=='done'){renderReach(d);return;}
     if(P==='pick'&&n&&!closed&&d.state!=='done'){renderPick(d);if(R)setTimeout(direct,0);return;}
     // 이미 정했다고 답한 고객은 진행 상황에서도 그 결과를 보여요
     if(d.pick&&(d.pick.choice==='picked'||d.pick.choice==='neither')&&n&&!closed){renderPick(d);return;}
