@@ -113,6 +113,16 @@
 #kkdrf .adbs{position:absolute;right:8px;bottom:8px;font-size:11px;line-height:1.3;color:#fff;background:rgba(25,31,40,.45);padding:2px 6px;border-radius:6px}
 #kkdrf .adba.mv{aspect-ratio:960/440}
 #kkdrf .adba.mvp{aspect-ratio:960/620}
+#kkdrf .wp{position:absolute;inset:0;opacity:0;transition:opacity .35s}
+#kkdrf .wp.on{opacity:1}
+#kkdrf .wp img,#kkdrf .wp i{position:absolute;inset:0}
+#kkdrf .wp i{background:#fff}
+#kkdrf .wp .wb,#kkdrf .wp i{clip-path:polygon(0 0,0 0,-30% 100%,-30% 100%)}
+#kkdrf .wp.on .wb{animation:kkdwb 6s linear infinite}
+#kkdrf .wp.on i{animation:kkdwl 6s linear infinite}
+@keyframes kkdwb{0%,12%{clip-path:polygon(0 0,0 0,-30% 100%,-30% 100%);opacity:1;animation-timing-function:cubic-bezier(.45,0,.55,1)}46%,92%{clip-path:polygon(0 0,130% 0,100% 100%,-30% 100%);opacity:1}99%,100%{clip-path:polygon(0 0,130% 0,100% 100%,-30% 100%);opacity:0}}
+@keyframes kkdwl{0%,12%{clip-path:polygon(-.8% 0,0 0,-30% 100%,-30.8% 100%);animation-timing-function:cubic-bezier(.45,0,.55,1)}46%,100%{clip-path:polygon(129.2% 0,130% 0,100% 100%,99.2% 100%)}}
+@media (prefers-reduced-motion:reduce){#kkdrf .wp.on .wb,#kkdrf .wp.on i{animation-iteration-count:.9;animation-fill-mode:forwards}}
 #kkdrf .hm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
 #kkdrf .hm .ch{flex-direction:column;gap:6px;height:84px;font-size:15px;font-weight:600}
 #kkdrf .hm .ch svg{width:26px;height:26px;stroke:var(--t2)}
@@ -176,6 +186,8 @@ function complete(stage){if(!stage||sentStage['c'+stage])return;sentStage['c'+st
 var a={},editing=null,ggAll=false,done=false,sending=false,userAct=false,otpLeft=0,otpTimer=null;
 var D={name:'',phone:'',otp:'',otpToken:'',otpState:'',agree1:false,agree2:false,tAll:false,t1:false,t2:false,month:null};
 /* ===== 유틸 ===== */
+/* 첫 화면 거실이 저절로 닦이는 움직임. 영상이 아니라 사진 두 장이라 자동 재생이 막히지 않고, 사진을 못 받으면 닦인 길 사진이 그대로 보임 */
+ function wipe(ba){var n=0,w=el('div','wp'),a=el('img'),b=el('img','wb');function ok(){if(++n===2)w.classList.add('on');}a.onload=b.onload=ok;a.alt=b.alt='';a.src='../img/hero/move_wipe_a_v1.webp';b.src='../img/hero/move_wipe_b_v1.webp';w.appendChild(a);w.appendChild(b);w.appendChild(el('i'));ba.appendChild(w);}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
 function btnEl(c,html){var b=el('button',c);b.type='button';if(html!=null)b.innerHTML=html;return b;}
 function has(k){var v=a[k];return v!=null&&v!=='';}
@@ -313,7 +325,7 @@ function submitLead(){if(IS_TEST)return new Promise(function(r){setTimeout(funct
 /* ===== 그리기 ===== */
 function draw(){if(a.pv)bdLoad();root.innerHTML='';var qs=Q.filter(vis),answered=qs.filter(function(q){return has(q.k);}).length;
  var top=el('div','cd');
- if(!done){var ar=el('div','adrow');ar.appendChild(el('span','adfree','무료 견적 비교'));top.appendChild(ar);top.appendChild(el('h3','h adh',AD.h));if(!userAct&&!editing){top.className='cd adf';var ba=el('div','adba '+(AD.img?'mv':'mvp')),im=el('img');im.src='../img/hero/'+(AD.img||'move_path_v1')+'.webp';im.width=960;im.height=AD.img?440:620;im.alt='이사청소 전과 후';ba.appendChild(im);if(AD.n)ba.appendChild(el('span','adbs',AD.n));top.appendChild(ba);}}
+ if(!done){var ar=el('div','adrow');ar.appendChild(el('span','adfree','무료 견적 비교'));top.appendChild(ar);top.appendChild(el('h3','h adh',AD.h));if(!userAct&&!editing){top.className='cd adf';var ba=el('div','adba '+(AD.img?'mv':'mvp')),im=el('img');im.src='../img/hero/'+(AD.img||'move_path_v1')+'.webp';im.width=960;im.height=AD.img?440:620;im.alt='이사청소 전과 후';ba.appendChild(im);if(!AD.img)wipe(ba);if(AD.n)ba.appendChild(el('span','adbs',AD.n));top.appendChild(ba);}}
  else{top.appendChild(el('p','ey','이사청소 무료 견적 비교'));top.appendChild(el('h3','h','접수됐어요'));var dn=el('div','dn');dn.style.wordBreak='keep-all';dn.appendChild(el('p','','업체 최대 2곳이 전화로 견적을 알려드려요. 주소와 시간은 통화로 정하면 돼요.'));top.appendChild(dn);}
  var bar=el('div','bar'),bi=el('i');if(!userAct&&!editing&&!done)bar.style.display='none';bi.style.width=(done?100:Math.max(4,Math.round(answered/qs.length*100)))+'%';bar.appendChild(bi);top.appendChild(bar);
  var rows=ROWS.filter(function(r){return r.ready();});
@@ -321,7 +333,7 @@ function draw(){if(a.pv)bdLoad();root.innerHTML='';var qs=Q.filter(vis),answered
   if(!done){var b=btnEl('sb'+(on?' on':''));b.textContent=on?'닫기':'변경';b.onclick=function(){editing=on?null:r.edit;ggAll=false;draw();};w.appendChild(b);}rw.appendChild(w);});top.appendChild(rw);}
  root.appendChild(top);if(done)return;
  var cur=editing?qs.filter(function(q){return q.k===editing;})[0]:qs.filter(function(q){return !has(q.k);})[0];
- if(cur){var C=el('div','cd');C.appendChild(el('h3','h',F(cur.t)));var hh=F(cur.h);if(hh)C.appendChild(el('p','sub',hh));cur.ui(C,cur);if(!userAct&&!editing)C.appendChild(el('p','trust','무료 · 계약 의무 없음 · 1분이면 끝나요'));root.appendChild(C);reach(stg(cur.k));
+ if(cur){var C=el('div','cd');C.appendChild(el('h3','h',F(cur.t)));var hh=F(cur.h);if(hh)C.appendChild(el('p','sub',hh));cur.ui(C,cur);if(!userAct&&!editing)C.appendChild(el('p','trust','무료 · 견적만 받아도 돼요 · 1분이면 끝나요'));root.appendChild(C);reach(stg(cur.k));
   if(userAct||editing){var _r=C.getBoundingClientRect();if(_r.top>window.innerHeight*0.4||_r.top<70){window.scrollTo({top:window.scrollY+_r.top-84,behavior:'smooth'});}}}}
 reach('form');track('form_view','form');draw();
 /* 첫 화면을 3초 보거나 누르면 한 번 기록(seen), /50과 같은 조건 */
