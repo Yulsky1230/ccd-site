@@ -251,6 +251,8 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function tmHtml(){var c=tmNow();return TMS.map(function(x){return '<button type="button" class="tpo'+(c===x?' on':'')+'" data-tm="'+x[0]+'" aria-pressed="'+(c===x)+'"><span>'+x[1]+'</span>'+x[2]+'</button>';}).join('');}
   function tmSave(v){if(DEM)return Promise.resolve(true);
     return fetch(SB+'/rest/v1/rpc/kkd_customer_time_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_time:v})}).then(function(x){return x.ok?x.json():null;}).then(function(j){return !!(j&&j.ok);}).catch(function(){return false;});}
+  // 일주일에 몇 번인지(주 2회 이상만 '나눠서 하기' 팁을 보여 줘요. 주 1회·월·이사·입주는 0~1)
+  function tpWeek(){var c=((D&&D.form)||[]).filter(function(r){return /주기$/.test(r[0]);}).map(function(r){return String(r[1]||'');})[0]||'',m=c.match(/주\s*(\d)\s*[회일]/);return m?+m[1]:/매일/.test(c)?7:0;}
   function tpImg(f){return (location.protocol==='file:'?'':'/m/')+f+'.svg';}
   function tpScope(){return ((D&&D.form)||[]).filter(function(r){return r[0]==='청소 범위';}).map(function(r){return String(r[1]||'');}).join(', ');}
   // 폼에서 이미 받은 것(평수·횟수·범위)은 다시 묻지 않아요. 첫 장은 업체 번호를 그대로 보여 줘서 모르는 번호로 여기지 않게(누르면 전화)
@@ -258,10 +260,10 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
       photo=[T1,'u1F4F7','바닥'+(x?'과 '+x[1]:'')+' 사진을<br>미리 찍어 두세요','업체에 보내면 견적이 더 정확해져요'+(x?'<div class="tpf"><i class="a"></i><i class="e"><img src="'+tpImg(x[2])+'" alt=""></i></div><div class="tpf t"><i>바닥</i><i>'+x[1]+'</i></div>':'<div class="tpf"><i class="a"></i><i class="b"></i><i class="c"></i></div><div class="tpf t"><i>타일</i><i>마루</i><i>카펫</i></div>')+'<small>바닥 종류가 여러 개면 종류마다 한 장씩요</small>'],
       walk=['방문 견적 받을 때','u1F3E2','꼭 청소할 곳을<br>같이 둘러보세요','같은 100평이라도 구조에 따라<br>더 저렴해질 수 있어요'],
       time=[T1,'u23F0','전화 받기 편한 시간을<br>골라 주세요','밤늦게까지 청소하는 업체가 많아<br>오전엔 통화가 어려울 수 있어요<div class="tpq">'+tmHtml()+'</div><small>'+(n?'업체에 바로 알려 드릴게요':'업체가 정해지면 바로 알려 드릴게요')+'</small>','time'],
-      when=D&&(D.vt||D.vtMs)?[]:[['방문 견적 받을 때','u1F4C5','방문은 오후 1시 이후로<br>잡아 보세요','오후에 업체와 시간이 잘 맞아요']],
+      wk=tpWeek(),less=wk<2?[]:[['방문 견적 받을 때','u1F4C5','매번 안 해도 되는 곳을<br>정해 보세요',(wk>2?'격일이나 주 1회로':'주 1회로')+' 나누면<br>더 저렴해질 수 있어요']],
       ask=tmOn()&&!(auto&&tmNow())?[time]:[];
-    if(!n)return ask.concat([photo],when,[walk]);
-    return [[T1,'u1F4DE',(n===1?esc(cs[L[0]].name)+' 업체가':'업체 2곳이')+'<br>이 번호로 전화드려요','남겨 주신 내용은 이미 알고 있어요'+L.map(function(i){return '<a class="call tpn" data-ci="'+i+'" href="'+tel(cs[i].phone)+'"><span>'+esc(cs[i].name)+'</span><b>'+esc(fmt(cs[i].phone))+'</b></a>';}).join(''),tmOn()?'':'send']].concat(ask,[photo],when,[walk]);}
+    if(!n)return ask.concat([photo],less,[walk]);
+    return [[T1,'u1F4DE',(n===1?esc(cs[L[0]].name)+' 업체가':'업체 2곳이')+'<br>이 번호로 전화드려요','남겨 주신 내용은 이미 알고 있어요'+L.map(function(i){return '<a class="call tpn" data-ci="'+i+'" href="'+tel(cs[i].phone)+'"><span>'+esc(cs[i].name)+'</span><b>'+esc(fmt(cs[i].phone))+'</b></a>';}).join(''),tmOn()?'':'send']].concat(ask,[photo],less,[walk]);}
   function tpGo(u,what){if(V||DEM){toast('시험 화면이라 '+what+' 열리지 않아요');return;}location.href=u;}
   function tpOpen(auto){if(document.querySelector('.sheet')||!D)return;var C=tpCards(auto===true),k=0,dm=document.createElement('div'),sh=document.createElement('div');dm.className='dim';sh.className='sheet tp';
     sh.innerHTML='<div class="tph"><span></span><button type="button" data-tp="x" aria-label="닫기">×</button></div><div class="tpr">'+C.map(function(c){return '<div class="tpc"><img src="'+tpImg(c[1])+'" alt=""><h2>'+c[2]+'</h2><div class="tpt">'+c[3]+'</div></div>';}).join('')+'</div><div class="tpd">'+C.map(function(){return '<i></i>';}).join('')+'</div><div class="tpb"></div>';
