@@ -113,6 +113,8 @@
 #kkdrf .adbs{position:absolute;right:8px;bottom:8px;font-size:11px;line-height:1.3;color:#fff;background:rgba(25,31,40,.45);padding:2px 6px;border-radius:6px}
 #kkdrf .adba.mv{aspect-ratio:960/440}
 #kkdrf .adba.mvp{aspect-ratio:960/620}
+#kkdrf .adnum{margin:12px 0 0;font-size:min(14px,3.5vw);line-height:1.5;color:#4e5968;text-align:center;white-space:nowrap}
+#kkdrf .adnum b{color:var(--t1,#191f28);font-weight:700}
 #kkdrf .wp{position:absolute;inset:0;opacity:0;transition:opacity .35s}
 #kkdrf .wp.on{opacity:1}
 #kkdrf .wp img,#kkdrf .wp i{position:absolute;inset:0}
@@ -325,7 +327,7 @@ function submitLead(){if(IS_TEST)return new Promise(function(r){setTimeout(funct
 /* ===== 그리기 ===== */
 function draw(){if(a.pv)bdLoad();root.innerHTML='';var qs=Q.filter(vis),answered=qs.filter(function(q){return has(q.k);}).length;
  var top=el('div','cd');
- if(!done){var ar=el('div','adrow');ar.appendChild(el('span','adfree','무료 견적 비교'));top.appendChild(ar);top.appendChild(el('h3','h adh',AD.h));if(!userAct&&!editing){top.className='cd adf';var ba=el('div','adba '+(AD.img?'mv':'mvp')),im=el('img');im.src='../img/hero/'+(AD.img||'move_path_v1')+'.webp';im.width=960;im.height=AD.img?440:620;im.alt='이사청소 전과 후';ba.appendChild(im);if(!AD.img)wipe(ba);if(AD.n)ba.appendChild(el('span','adbs',AD.n));top.appendChild(ba);}}
+ if(!done){var ar=el('div','adrow');ar.appendChild(el('span','adfree','무료 견적 비교'));top.appendChild(ar);top.appendChild(el('h3','h adh',AD.h));if(!userAct&&!editing){top.className='cd adf';var ba=el('div','adba '+(AD.img?'mv':'mvp')),im=el('img');im.src='../img/hero/'+(AD.img||'move_path_v1')+'.webp';im.width=960;im.height=AD.img?440:620;im.alt='이사청소 전과 후';ba.appendChild(im);if(!AD.img)wipe(ba);if(AD.n)ba.appendChild(el('span','adbs',AD.n));top.appendChild(ba);/* 400곳 = 바른오더에서 사업자 확인을 마치고 입주/이사청소를 고른 업체 419곳(2026-12-25) */var nm=el('p','adnum');nm.innerHTML='<b>누적 10만 건</b> 전문청소 매칭 · 이사청소 업체 <b>400곳</b>';top.appendChild(nm);}}
  else{top.appendChild(el('p','ey','이사청소 무료 견적 비교'));top.appendChild(el('h3','h','접수됐어요'));var dn=el('div','dn');dn.style.wordBreak='keep-all';dn.appendChild(el('p','','업체 최대 2곳이 전화로 견적을 알려드려요. 주소와 시간은 통화로 정하면 돼요.'));top.appendChild(dn);}
  var bar=el('div','bar'),bi=el('i');if(!userAct&&!editing&&!done)bar.style.display='none';bi.style.width=(done?100:Math.max(4,Math.round(answered/qs.length*100)))+'%';bar.appendChild(bi);top.appendChild(bar);
  var rows=ROWS.filter(function(r){return r.ready();});
