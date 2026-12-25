@@ -271,7 +271,8 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
       ask=tmOn()&&!(auto===true&&tmNow())?[time]:[];
     if(auto==='time')return ask;
     if(!n)return ask.concat([photo]);
-    return [['','u1F4DE',(n===1?esc(cs[L[0]].name)+' 업체가':'업체 2곳이')+'<br>이 번호로 전화드려요','남겨 주신 내용은 이미 알고 있어요'+L.map(function(i){return '<a class="call tpn" data-ci="'+i+'" href="'+tel(cs[i].phone)+'"><span>'+esc(cs[i].name)+'</span><b>'+esc(fmt(cs[i].phone))+'</b></a>';}).join(''),tmOn()?'':'send']].concat(ask,[photo,walk]);}
+    var sw=DEM||TPS.wait;try{sw=sw||localStorage.getItem('kkd_tip_'+t+'_wait');}catch(e){} // 찾는 중에 본 사진 장은 연결 뒤에 저절로 다시 보여 주지 않아요
+    return [['','u1F4DE',(n===1?esc(cs[L[0]].name)+' 업체가':'업체 2곳이')+'<br>이 번호로 전화드려요','남겨 주신 내용은 이미 알고 있어요'+L.map(function(i){return '<a class="call tpn" data-ci="'+i+'" href="'+tel(cs[i].phone)+'"><span>'+esc(cs[i].name)+'</span><b>'+esc(fmt(cs[i].phone))+'</b></a>';}).join(''),tmOn()?'':'send']].concat(ask,auto===true&&sw?[walk]:[photo,walk]);}
   function tpGo(u,what){if(V||DEM){toast('시험 화면이라 '+what+' 열리지 않아요');return;}location.href=u;}
   function tpOpen(auto){if(document.querySelector('.sheet')||!D)return;TQ=null;var C=tpCards(auto),k=0,dm=document.createElement('div'),sh=document.createElement('div');dm.className='dim';sh.className='sheet tp';
     sh.innerHTML='<div class="tph"><span></span><button type="button" data-tp="x" aria-label="닫기">×</button></div><div class="tpr">'+C.map(function(c){return '<div class="tpc'+(c[4]==='big'||c[4]==='pic'?' '+c[4]:'')+'">'+(c[1]?'<img src="'+tpImg(c[1])+'" alt="">':'')+'<h2>'+c[2]+'</h2><div class="tpt">'+c[3]+'</div></div>';}).join('')+'</div><div class="tpd">'+(C.length>1?C:[]).map(function(){return '<i></i>';}).join('')+'</div><div class="tpb"></div>';
