@@ -198,7 +198,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&am
 function has(k){var v=a[k];return v!=null&&v!==''&&!(Array.isArray(v)&&!v.length);}
 function F(v){return typeof v==='function'?v():v;}
 function vis(q){return !q.c||!!q.c();}
-function set(q,v,reset){a[q.k]=v;(reset||[]).forEach(function(k){delete a[k];});editing=null;userAct=true;var nx=Q.filter(vis).filter(function(x){return !has(x.k);})[0];if(!nx||STAGE[nx.k]!==STAGE[q.k])complete(STAGE[q.k]);draw();}
+function set(q,v,reset){a[q.k]=v;(reset||[]).forEach(function(k){delete a[k];});if(q.k==='freq'&&budNow()&&budNow()<budMin()&&a.extra){D.blow=budNow();delete a.extra;}editing=null;userAct=true;var nx=Q.filter(vis).filter(function(x){return !has(x.k);})[0];if(!nx||STAGE[nx.k]!==STAGE[q.k])complete(STAGE[q.k]);draw();}
 function grid(list,isOn,cb,cls){var w=el('div','grid'+(cls?' '+cls:''));list.forEach(function(o){var b=btnEl('ch'+(isOn(o)?' s':''));b.textContent=o;b.onclick=function(){b.className+=' s';setTimeout(function(){cb(o);},150);};w.appendChild(b);});return w;}
 function pick1(list,cur,cb,cls){return grid(list,function(o){return o===cur;},cb,cls);}
 function baseSet(){var o={};BF().forEach(function(x){o[x[0]]=1;});return o;}
@@ -218,7 +218,7 @@ var Q=[
   {k:'freq',t:'얼마나 자주 청소할까요?',ui:function(B,q){B.appendChild(pick1(FREQ,a.freq,function(o){if(o!==a.freq){D.days=[];D.nego=false;}set(q,o,['days']);}));}},
  {k:'days',t:'어느 요일에 청소할까요?',c:function(){return has('freq')&&dayMax()<7;},ui:daysStepUI},
  {k:'scope',t:'어디까지 청소할까요?',h:'기본 청소는 골라뒀어요. 더 필요한 곳만 추가해 주세요.',ui:scopeUI},
- {k:'extra',t:'더 알려줄 게 있나요?',h:'없으면 그냥 다음을 눌러주세요.',ui:extraUI},
+ {k:'extra',t:function(){return D.blow?'죄송해요, 월 '+D.blow+'만원으로는\n업체를 찾기 어려워요':'더 알려줄 게 있나요?';},h:function(){return D.blow?budTip():'없으면 그냥 다음을 눌러주세요.';},ui:extraUI},
  {k:'contact',t:'견적 받을 번호를\n알려주세요',h:'업체 2곳이 연락드려요. 광고 문자는 없어요.',ui:contactUI}
 ];
 var ROWS=[
@@ -304,14 +304,27 @@ function limitUI(B){var on=!!D.lim;var t=btnEl('ch'+(on?' s':''));t.textContent=
  t.onclick=function(){D.lim=!on;if(on){D.tf='';D.tt='';}draw();};B.appendChild(t);if(!on)return;
  var g=el('div','tm');[['몇 시부터','tf'],['몇 시까지','tt']].forEach(function(x){var s=el('div','sel big');var sp=el('span','',D[x[1]]||x[0]);if(!D[x[1]])sp.className='ph';s.appendChild(sp);var se=el('select');var o0=el('option','',x[0]+' (선택 안 함)');o0.value='';se.appendChild(o0);TIMES.forEach(function(v){var o=el('option','',v);o.value=v;if(v===D[x[1]])o.selected=true;se.appendChild(o);});se.onchange=function(){D[x[1]]=se.value;sp.textContent=se.value?(x[0]==='몇 시부터'?se.value+'부터':se.value+'까지'):x[0];sp.className=se.value?'':'ph';};if(D[x[1]])sp.textContent=x[0]==='몇 시부터'?D[x[1]]+'부터':D[x[1]]+'까지';s.appendChild(se);g.appendChild(s);});B.appendChild(g);}
 function limitText(){if(!D.tf&&!D.tt)return '';var a1=D.tf?D.tf+'부터 출입 가능':'',a2=D.tt?D.tt+'까지 완료':'';return [a1,a2].filter(Boolean).join(', ');}
-function extraUI(B,q){B.appendChild(el('p','lb first','월 예산'));var f=el('div','fld'),bi=el('input');bi.inputMode='numeric';bi.placeholder='모르면 비워두세요';bi.value=D.budget;bi.oninput=function(){bi.value=bi.value.replace(/\D/g,'');D.budget=bi.value;};f.appendChild(bi);f.appendChild(el('b','','만원'));B.appendChild(f);
+/* 너무 낮은 월 예산 (SKY 12/25): 1회 2만원이 안 되면 접수 전에 다시 물어요. 한 달 횟수는 바른오더·/m·서버와 같은 표. 추천 금액은 실제 견적 근거가 있는 조건만 */
+var BVN={'월 1회':1,'월 2회':2,'주 1회':5,'주 2회':9,'주 3회':13,'주 4회':18,'주 5회':22,'주 6회':26,'주 7일':31};
+var BTX=/((?:월|한\s*달|매달|예산)[^\d\n]{0,8})(\d+)(\s*만)/;
+function budMin(){return (BVN[a.freq]||0)*2;}
+function budNow(){if(D.budget)return +D.budget;var m=/1회|회당|한\s*번/.test(D.req)?null:BTX.exec(D.req);return m?+m[2]:0;}
+function budRec(){var y=parseFloat(a.area);return a.ind==='학원'&&y>=20&&y<=40&&a.freq==='주 1회'?{min:15,lo:20,hi:25}:null;}
+function budTip(){var r=budRec();return r?'월 '+r.min+'만~'+r.hi+'만원을 추천드려요':'월 '+budMin()+'만원부터 찾아드릴 수 있어요';}
+function budLowUI(B,q){var r=budRec(),w=el('div',r?'grid g2':'');w.style.marginTop='24px';
+ var e=btnEl('btn');e.textContent='금액 고치기';e.style.marginTop='0';if(r){e.style.background='var(--bg)';e.style.color='var(--t1,#191F28)';}
+ e.onclick=function(){D.blow=0;D.budget='';draw();var i=document.querySelector('#kkdrf .fld input');if(i)i.focus();};w.appendChild(e);
+ if(r){var g=btnEl('btn');g.textContent='월 '+r.lo+'만원으로 찾기';g.style.marginTop='0';g.onclick=function(){D.blow=0;D.budget=String(r.lo);extraDone(q);};w.appendChild(g);}
+ B.appendChild(w);}
+function extraDone(q){var n=budNow();if(n&&n<budMin()){D.blow=n;draw();return;}var x=BTX.exec(D.req);if(D.budget&&x&&+x[2]<budMin())D.req=D.req.replace(BTX,'$1'+D.budget+'$3');var p=[];if(D.budget)p.push('월 '+D.budget+'만원');if(limitText())p.push(limitText());if(D.park)p.push(D.park);if(D.req.trim())p.push('요청 있음');set(q,p.length?p.join(' · '):'추가 조건 없음');}
+function extraUI(B,q){if(D.blow)return budLowUI(B,q);B.appendChild(el('p','lb first','월 예산'));var f=el('div','fld'),bi=el('input');bi.inputMode='numeric';bi.placeholder='모르면 비워두세요';bi.value=D.budget;bi.oninput=function(){bi.value=bi.value.replace(/\D/g,'');D.budget=bi.value;};f.appendChild(bi);f.appendChild(el('b','','만원'));B.appendChild(f);
  var mb=btnEl('ch'+(D.more?' s':''),'<b style="display:block;font-size:16px">요청사항 추가</b><small style="display:block;font-size:13px;font-weight:500;opacity:.75;margin-top:2px">시간 제한 · 주차 · 기타 요청</small>');mb.style.cssText='width:100%;margin-top:20px;padding:16px';mb.onclick=function(){D.more=true;draw();};if(!D.more)B.appendChild(mb);
  if(D.more){
   B.appendChild(el('p','lb','시간 제한'));limitUI(B);
   B.appendChild(el('p','lb','주차'));B.appendChild(pick1(['무료주차 가능','주차 어려워요'],D.park,function(o){D.park=o;draw();},'g2'));
   B.appendChild(el('p','lb','요청사항'));var r=el('div','fld'),ri=el('input');ri.maxLength=300;ri.placeholder='예) 문자로 연락 주세요, 카펫 바닥이 있어요';ri.value=D.req;ri.oninput=function(){D.req=ri.value;};r.appendChild(ri);B.appendChild(r);
  }
- var b=btnEl('btn');b.textContent='다음';b.onclick=function(){var p=[];if(D.budget)p.push('월 '+D.budget+'만원');if(limitText())p.push(limitText());if(D.park)p.push(D.park);if(D.req.trim())p.push('요청 있음');set(q,p.length?p.join(' · '):'추가 조건 없음');};B.appendChild(b);}
+ var b=btnEl('btn');b.textContent='다음';b.onclick=function(){extraDone(q);};B.appendChild(b);}
 /* ===== 연락처 + 인증 ===== */
 var otpTimer=null,otpLeft=0,otpAbort=null;
 function contactUI(B,q){
