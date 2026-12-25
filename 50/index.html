@@ -95,6 +95,7 @@ else if(b==='front'&&(meta||u.get('ab')==='front')&&KKD_FRONT_RATIO>0||u.get('ab
 #kkdrf .adbs{position:absolute;right:8px;bottom:8px;font-size:11px;line-height:1.3;color:#fff;background:rgba(25,31,40,.45);padding:2px 6px;border-radius:6px}#kkdrf .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 @keyframes kkdrfUp{from{opacity:.001;transform:translateY(16px)}to{opacity:1;transform:none}}
 </style>
+<script>if(/[?&]demo=1(&|$)/.test(location.search)&&/[?&]add=1(&|$)/.test(location.search))document.write('<script src="../add/add.js"><\/script>');</script>
 <script>
 (function(){
 'use strict';
@@ -420,7 +421,7 @@ function draw(){if(dongOn())bdLoad();if(isB()){a.co=D.company=(a.dg||a.gu||a.cit
  if(rows.length){var rw=el('div','rws');rows.forEach(function(r){var on=editing&&r.keys.indexOf(editing)>=0;var w=el('div','rw');w.appendChild(el('span','v',r.text()));
   if(!done){var b=btnEl('sb'+(on?' on':''));b.textContent=on?'닫기':'변경';b.onclick=function(){editing=on?null:r.edit;if(r.edit==='scope')D.scope=a.scope.slice();draw();};w.appendChild(b);}rw.appendChild(w);});top.appendChild(rw);}
  var _ar=parseFloat(a.area),_sm=(a.ind==='음식점'||a.ind==='카페')&&has('area')&&has('freq')&&(_ar<=15||/^(월 1회|월 2회|주 1회)$/.test(a.freq));if(_sm&&!done)top.appendChild(el('p','smnote','작은 매장은 연결까지 하루 정도 걸릴 수 있어요'));
- root.appendChild(top);if(done)return;
+ root.appendChild(top);if(done){/* 시안: 에어컨·가전 견적도 받기. 눌러 보기(demo=1&add=1)에서만, 상가 건물은 빼고 */if(DEMO&&params.get('add')==='1'&&!isB()&&window.KKDAdd){KKDAdd(root,function(){return Promise.resolve(true);});window.scrollTo(0,0);if(rows.length){/* 남긴 내용은 카드 아래로 내려 첫 화면에서 보이게 */var rc=el('div','cd');rw.style.marginTop='-8px';rw.style.marginBottom='-8px';rc.appendChild(rw);root.appendChild(rc);}}return;}
  var cur=editing?qs.filter(function(q){return q.k===editing;})[0]:qs.filter(function(q){return !has(q.k);})[0];
  if(cur){var C=el('div','cd');C.appendChild(el('h3','h',F(cur.t)));var hh=F(cur.h);if(hh)C.appendChild(el('p','sub',hh));cur.ui(C,cur);if(!userAct&&!editing){C.appendChild(el('p','trust','무료 · 계약 의무 없음 · 1분이면 끝나요'));}root.appendChild(C);reach(STAGE[cur.k]);if(STAGE[cur.k]==='contact')reach('consent');
   if(userAct||editing){var _r=C.getBoundingClientRect();if(_r.top>window.innerHeight*0.4||_r.top<70){window.scrollTo({top:window.scrollY+_r.top-84,behavior:'smooth'});}}}}
