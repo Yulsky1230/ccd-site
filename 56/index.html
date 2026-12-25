@@ -154,8 +154,10 @@ var GG={};R['경기'].split('|').forEach(function(x){var p=x.split(' ');GG[p[0]]
 /* 광고 지역(tg) 다음, 실제 문의 많은 순 (12/11 기준) */var GG_RANK=["수원시","성남시","화성시","안산시","용인시","부천시","고양시","파주시","김포시","군포시","오산시"];
 /* ===== 광고별 첫 화면 (utm_content 앞부분이 같으면 사용) ===== */
 var ADS={
-  move_a:{h:'30평 이사 청소,\n27만 원이면 돼요',n:'30평 · 평당 9천 원 기준'},
-  move_b:{h:'이 바닥에\n짐부터 놓으실 건가요?'},
+  move_a:{h:'이사청소,\n평당 9천 원이면 돼요',n:'30평 27만 원 기준'},
+  move_b:{h:'앞사람이 쓰던 변기,\n그냥 쓰긴 찝찝하죠',img:'move_bath'},
+  move_c:{h:'소파 놓을 자리,\n지금 아니면 못 닦아요'},
+  move_d:{h:'이사 첫날,\n걸레 말고 치킨부터 드세요',img:'move_clean'},
   home_v2:{h:'우리 집 이사청소,\n검증된 업체 2곳에 맡기세요'}
 };
 var AD=(function(){var c=params.get('utm_content')||'';var hit=Object.keys(ADS).filter(function(k){return k!=='home_v2'&&c.indexOf(k)===0;})[0];return ADS[hit||'home_v2'];})();
@@ -310,7 +312,7 @@ function submitLead(){if(IS_TEST)return new Promise(function(r){setTimeout(funct
 /* ===== 그리기 ===== */
 function draw(){if(a.pv)bdLoad();root.innerHTML='';var qs=Q.filter(vis),answered=qs.filter(function(q){return has(q.k);}).length;
  var top=el('div','cd');
- if(!done){var ar=el('div','adrow');ar.appendChild(el('span','adfree','무료 견적 비교'));top.appendChild(ar);top.appendChild(el('h3','h adh',AD.h));if(!userAct&&!editing){top.className='cd adf';var ba=el('div','adba mv'),im=el('img');im.src='../img/hero/move_ba.webp';im.width=960;im.height=440;im.alt='이사청소 전과 후';ba.appendChild(im);if(AD.n)ba.appendChild(el('span','adbs',AD.n));top.appendChild(ba);}}
+ if(!done){var ar=el('div','adrow');ar.appendChild(el('span','adfree','무료 견적 비교'));top.appendChild(ar);top.appendChild(el('h3','h adh',AD.h));if(!userAct&&!editing){top.className='cd adf';var ba=el('div','adba mv'),im=el('img');im.src='../img/hero/'+(AD.img||'move_ba')+'.webp';im.width=960;im.height=440;im.alt='이사청소 전과 후';ba.appendChild(im);if(AD.n)ba.appendChild(el('span','adbs',AD.n));top.appendChild(ba);}}
  else{top.appendChild(el('p','ey','이사청소 무료 견적 비교'));top.appendChild(el('h3','h','접수됐어요'));var dn=el('div','dn');dn.style.wordBreak='keep-all';dn.appendChild(el('p','','업체 최대 2곳이 전화로 견적을 알려드려요. 주소와 시간은 통화로 정하면 돼요.'));top.appendChild(dn);}
  var bar=el('div','bar'),bi=el('i');if(!userAct&&!editing&&!done)bar.style.display='none';bi.style.width=(done?100:Math.max(4,Math.round(answered/qs.length*100)))+'%';bar.appendChild(bi);top.appendChild(bar);
  var rows=ROWS.filter(function(r){return r.ready();});
