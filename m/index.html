@@ -182,7 +182,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
 (function(){
   // Apps Script 웹앱 주소 ("크크디 통합DB 매칭 자동화" → 배포 → 웹 앱)
   var API = 'https://script.google.com/macros/s/AKfycbxQ7xeRzypNo7gcA0xXA4ysa6FCntOoFsR8ITRdLDLzwHqPuexzOMLFRqQWwz6PY8zsDQ/exec';
-  var q = new URLSearchParams(location.search), t = q.get('t') || '', a = q.get('a') || '', ci = q.get('c'), s = q.get('s') || '';
+  var q = new URLSearchParams(location.search), t = q.get('t') || '', a = q.get('a') || '', ci = /^[01]$/.test(q.get('c')||'')?q.get('c'):null, s = q.get('s') || '';
   // 12/20 SKY 계약 묻기: 알림톡 [업체 고르기] → ?t=토큰&p=pick (어느 업체와 하기로 하셨나요?)
   var P = q.get('p') || '';
   // 알림톡 답 버튼: ?t=토큰&p=pick&r=picked|deciding|neither (한 번 누르면 저장, 시안)
@@ -201,7 +201,6 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function bottom(html){var d=document.createElement('div');d.className='bt';d.innerHTML='<div class="in">'+html+'</div>';document.body.appendChild(d);}
   function toast(msg){[].forEach.call(document.querySelectorAll('.toast'),function(x){x.remove();});var d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=msg;var bt=document.querySelector('.bt');if(bt&&!document.querySelector('.sheet'))d.style.bottom=bt.offsetHeight+4+'px';document.body.appendChild(d);setTimeout(function(){d.classList.add('out');},msg.indexOf('\n')>0?4500:2600);}
   // 12/26 SKY 기준: 고객이 답하면 늘 '감사 한 줄 + 다음 할 일 한 줄'로 끝나요. 실제로 일어나는 일만 적고 '곧'은 쓰지 않아요
-  function nextDo(){var L=((D&&D.companies)||[]).slice(0,2).filter(function(c){return c.st!=='swap';});return L.some(function(c){return !c.st;})?'다른 업체와도 통화해 보세요':L.length>1?'견적을 비교해 보고 천천히 정하세요':'견적을 보고 천천히 정하세요';}
   function short(n){return String(n||'').replace(/^\(주\)|^주식회사\s*/,'');}
   // 업체 한 곳: 이름·번호·전화 + 연락 여부를 업체별로
   var ONE=false, MORE='';
@@ -209,7 +208,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function company(c,i){
     var st=c.st||'';
     if(st==='swap') return '<div class="co off"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b></div></div><div class="state sw">이 업체 대신 다른 업체를 찾고 있어요</div>';
-    var tx=st==='ok'?'통화했어요 ✓':st==='no'?(c.noAt?esc(c.noAt)+'에 ':'')+'전했어요':'', inf=[];
+    var tx=st==='ok'?'통화했어요 ✓':st==='no'?'연락을 기다리는 중':'', inf=[];
     if(c.career)inf.push('업력 '+c.career);if(c.exp)inf.push(c.exp==='정기관리 중'&&c.industry?c.industry+' 청소 중':(c.industry?c.industry+' 청소 ':'')+c.exp);if(c.tax===true)inf.push('세금계산서');
     return '<div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div style="flex:1"><b style="display:inline">'+esc(c.name)+'</b>'+(tx?'<span class="cn">'+tx+'</span>':'')+'<div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call ic" data-ci="'+i+'" aria-label="'+esc(c.name)+'에 전화하기" href="'+tel(c.phone)+'"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a></div>'+(inf.length?'<div class="mu3">'+esc(inf.join(' · '))+'</div>':'');
   }
@@ -220,7 +219,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function sheet(html,on){var dm=document.createElement('div'),sh=document.createElement('div');dm.className='dim';sh.className='sheet';sh.innerHTML=html;var close=function(){dm.remove();sh.remove();};dm.onclick=close;
     sh.addEventListener('click',function(e){var x=e.target.closest('[data-w]');if(!x)return;close();on(x.getAttribute('data-w'));});document.body.appendChild(dm);document.body.appendChild(sh);}
   function callBack(){var i=CALL,c=i!=null&&D&&(D.companies||[])[i];if(document.hidden||!c)return;CALL=null;if(c.st==='ok'||c.st==='swap'||document.querySelector('.sheet'))return;
-    sheet('<h2 style="margin-bottom:22px">'+esc(c.name)+' 업체와<br>통화하셨나요?</h2><div class="b2"><button type="button" class="btn sub" data-w="no">안 받아요</button><button type="button" class="btn" data-w="ok">통화했어요</button></div>',function(w){if(w==='no'&&c.st==='no'){toast('업체에 이미 전했어요\n통화하시면 [통화했어요]를 눌러 주세요');return;}act(w,[i]);});}
+    sheet('<h2 style="margin-bottom:22px">'+esc(c.name)+' 업체와<br>통화하셨나요?</h2><div class="b2"><button type="button" class="btn sub" data-w="no">안 받아요</button><button type="button" class="btn" data-w="ok">통화했어요</button></div>',function(w){if(w==='no'&&c.st==='no'){toast('업체에 이미 전했어요\n전화가 오면 이 화면에서 알려 주세요');return;}act(w,[i]);});}
   // 업체가 먼저 [연락됐어요]를 누른 곳(vok)은 화면을 열 때 확인만 받아요. 업체마다 한 번. 서버가 vok를 주기 전에는 안 떠요 (SKY 12/26)
   function vkNext(){var k=tpGot('vok').split('\n');return ((D&&D.companies)||[]).slice(0,2).map(function(c,i){return c.vok&&!c.st&&k.indexOf(c.name)<0?i:-1;}).filter(function(i){return i>=0;})[0];}
   function vkAuto(){if(V||TPS.w)return;TPS.w=1;setTimeout(function(){TPS.w=0;var i=vkNext(),c;if(P||i==null||document.querySelector('.sheet'))return;c=D.companies[i];
@@ -304,10 +303,16 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   // QT_ON: 바른오더 저장 함수(kkd_customer_quote_v1)가 생긴 뒤 켜요. 꺼져 있어도 화면은 같아요
   var QT_ON=false;
   function qtSave(i,v){if(DEM||V||!QT_ON)return;fetch(SB+'/rest/v1/rpc/kkd_customer_quote_v1',{method:'POST',headers:{'content-type':'application/json',apikey:SBK},body:JSON.stringify({p_token:t,p_idx:i,p_how:v})}).catch(function(){});}
+  // 답을 마치면 늘 마지막 말로 끝내요: 감사 한 줄 + 다음 할 일 한 줄 (SKY 12/26)
+  function endNext(){var L=((D&&D.companies)||[]).slice(0,2).filter(function(c){return c.st!=='swap';}),o=L.filter(function(c){return c.st!=='ok';})[0];
+    if(o)return esc(o.name)+' 업체와도 통화하고<br>두 곳을 비교해 보세요';
+    if(L.length===1&&!D.ended&&MORE!=='enough'&&!D.pick)return '두 번째 업체가 정해지면<br>알림톡으로 알려 드릴게요';
+    return '업체를 정하시면<br>이 화면에서 알려 주세요';}
+  function endSay(){if(document.querySelector('.sheet'))return;sheet('<div class="tpc big" style="padding:10px 0 26px"><img src="'+tpImg('u1F44C')+'" alt=""><h2>알려 주셔서 감사합니다</h2><div class="tpt">'+endNext()+'</div></div><button type="button" class="btn" data-w="x">확인</button>',function(){});}
   function qtAsk(c,i){var dm=document.createElement('div'),sh=document.createElement('div'),close=function(){dm.remove();sh.remove();};dm.className='dim';sh.className='sheet';dm.onclick=close;
     sh.innerHTML='<h2 style="margin-bottom:22px">'+((D.companies||[]).length>1?esc(c.name)+' 업체 견적은<br>어떻게 받기로 하셨어요?':'견적은 어떻게<br>받기로 하셨어요?')+'</h2><div class="b2"><button type="button" class="btn sub" data-q="phone">전화로 받았어요</button><button type="button" class="btn sub" data-q="visit">보러 온대요</button></div><button class="later" type="button">나중에 할게요</button>';
-    sh.addEventListener('click',function(e){if(e.target.closest('.later')){close();return;}var b=e.target.closest('[data-q]');if(!b)return;var v=b.getAttribute('data-q');qtSave(i,v);
-      if(v==='visit'){if(tpGot('walk')){close();toast('알려 주셔서 감사합니다\n'+nextDo());return;}tpPut('walk','1');sh.innerHTML='<div class="tpc big" style="padding:10px 0 26px"><img src="'+tpImg('u1F3E2')+'" alt=""><h2>오시면 같이<br>한 바퀴 둘러보세요</h2><div class="tpt">더 저렴해질 수 있어요</div></div><button type="button" class="btn later2">확인</button>';sh.querySelector('.later2').onclick=function(){close();toast('알려 주셔서 감사합니다\n'+nextDo());};return;}
+    sh.addEventListener('click',function(e){if(e.target.closest('.later')){close();endSay();return;}var b=e.target.closest('[data-q]');if(!b)return;var v=b.getAttribute('data-q');qtSave(i,v);
+      if(v==='visit'){if(tpGot('walk')){close();endSay();return;}tpPut('walk','1');sh.innerHTML='<div class="tpc big" style="padding:10px 0 26px"><img src="'+tpImg('u1F3E2')+'" alt=""><h2>알려 주셔서 감사합니다</h2><div class="tpt">오시면 같이 한 바퀴 둘러보세요<br>더 저렴해질 수 있어요</div></div><button type="button" class="btn later2">확인</button>';sh.querySelector('.later2').onclick=close;return;}
       sh.innerHTML='<h2>'+esc(c.name)+' 업체<br>상담은 어떠셨어요?</h2><p>아쉬운 점은 업체에 전해 드려요</p><div class="row"><a class="y" href="'+self('good',i)+'">좋았어요</a><a href="'+self('bad',i)+'">아쉬웠어요</a></div><button class="later" type="button">나중에 할게요</button>';});
     setTimeout(function(){document.body.appendChild(dm);document.body.appendChild(sh);},500);}
   // 오른쪽 아래에 떠 있는 버튼: 누르면 견적 팁·고객센터가 펼쳐져요. 전화 버튼 위에 겹치면 잠깐 숨겨요
@@ -583,7 +588,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     else if(swC){head='다른 업체를<br>찾고 있어요';sub='정해지면 알림톡으로 알려 드릴게요';}
     else if(allOk){head=n>1?'두 곳을 천천히<br>비교해 보세요':'견적을 보고<br>천천히 정하세요';sub='정하시면 아래에서 알려 주세요';}
     else if(okL.length&&!noC){head=esc(cs[rem[0]].name)+' 업체와도<br>통화해 보세요';sub='두 곳 견적을 비교해 보세요';}
-    else if(noC){head='연락 없는 업체에<br>바로 전했어요';sub='통화하시면 업체 아래에서 눌러 주세요';}
+    else if(noC){head='알려 주셔서 감사합니다<br>업체에 전해 드릴게요';sub='통화하시면 업체 아래에서 눌러 주세요';}
     else if(n>=2){head='업체 2곳이<br>모두 연결됐어요';sub='두 곳 견적을 비교해 보세요';}
     else{head=esc(cs[0].name)+' 업체와<br>연결됐어요';sub='전화로 견적을 상담해 보세요';}
     // 알림톡에서 연락 여부를 답하러 왔는데 두 곳이면 제목으로 묻고 카드에서 눌러요. 한 곳만 남았으면 바로 그 업체로
@@ -610,7 +615,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(ask){a='';if(askL.length===1)act(ask,askL);}
     // 12/14 후기 유도: [연락 왔어요]를 누른 순간 아래에서 시트로 바로 물어봄
     if(d.acted&&d.acted.a==='ok'&&cs[d.acted.c]&&!cs[d.acted.c].rv){qtAsk(cs[d.acted.c],d.acted.c);d.acted=null;}
-    if(d.acted){var nm=cs[d.acted.c]?cs[d.acted.c].name:'업체';toast(d.acted.a==='good'||d.acted.a==='bad'?(d.acted.a==='good'?'소중한 후기 감사합니다\n'+nextDo():'알려 주셔서 감사합니다\n'+nm+' 업체에 전해 드릴게요'):d.acted.a==='ok'?nm+' 연락 받음으로 표시했어요':d.acted.a==='wait2'?'알려 주셔서 감사합니다\n두 번째 업체도 계속 찾을게요':d.acted.a==='enough'?'알려 주셔서 감사합니다\n이 업체 한 곳으로 진행할게요':'알려 주셔서 감사합니다\n크크디가 업체에 바로 전했어요');}
+    if(d.acted&&d.acted.a!=='no'){var nm=cs[d.acted.c]?cs[d.acted.c].name:'업체';if(d.acted.a==='good'||d.acted.a==='bad')endSay();else toast(d.acted.a==='ok'?nm+' 연락 받음으로 표시했어요':d.acted.a==='wait2'?'알려 주셔서 감사합니다\n두 번째 업체도 계속 찾을게요':d.acted.a==='enough'?'알려 주셔서 감사합니다\n이 업체 한 곳으로 진행할게요':nm+'에 바로 연락하라고 전했어요');}
   }
 })();
 </script>
