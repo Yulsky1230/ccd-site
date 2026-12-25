@@ -84,18 +84,17 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
 /* 12/21 SKY 만족 0~10점 (/m/?p=nps, 시안 kkd-satisfaction 2026-12-21) */
 .nps{background:#fff;min-height:100vh;padding:28px 24px 40px}
 .nps h1{font-size:26px;line-height:1.38;margin:8px 0 24px;letter-spacing:-.6px;font-weight:800}
-.ng{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-.ng button{aspect-ratio:1;border:0;border-radius:14px;background:#F2F4F6;color:#333D4B;font-size:18px;font-weight:700;font-family:inherit;cursor:pointer;transition:transform .1s,background .15s}
-.ng button:active{transform:scale(.92)}.ng button.on{background:#FF5C00;color:#fff}
-.nl{display:flex;justify-content:space-between;font-size:13px;color:#8B95A1;margin-top:10px}
-.nq{font-size:18px;font-weight:700;margin:36px 0 12px;letter-spacing:-.3px}.nq.hl{color:#FF5C00}
+.ng{display:flex;justify-content:space-between;max-width:320px;margin:0 auto}
+.ng button{width:60px;height:60px;padding:6px;border:0;background:none;cursor:pointer;transition:transform .1s;-webkit-tap-highlight-color:transparent}.ng button:active{transform:scale(.88)}
+.ng svg{display:block;width:48px;height:48px;fill:#E5E8EB;stroke:#E5E8EB;stroke-width:1.6;stroke-linejoin:round;transition:fill .15s,stroke .15s}.ng .on svg{fill:#FFC31F;stroke:#FFC31F}
+.nq{font-size:18px;font-weight:700;margin:36px 0 12px;letter-spacing:-.3px}
 .nb{display:flex;gap:8px}.nb button{flex:1;border:0;border-radius:14px;background:#F2F4F6;color:#4E5968;font-size:16px;font-weight:700;padding:16px 8px;font-family:inherit;cursor:pointer;transition:transform .1s}
 .nb button:active,.chip:active{transform:scale(.96)}.nb button.on{background:#FFF1E8;color:#FF5C00}
 .nn{font-size:13px;color:#8B95A1;margin-top:18px}
 .nps.c{text-align:center;padding-top:72px}.nps.c h1{margin:0}.nps.c p{color:#4E5968;font-size:16px;line-height:1.6;margin:10px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:26px}
 .chip{border:0;border-radius:12px;background:#F2F4F6;color:#4E5968;font-size:15px;font-weight:600;padding:12px 16px;font-family:inherit;cursor:pointer;transition:transform .1s}.chip.on{background:#FFF1E8;color:#FF5C00}
-.nps.c .nq{font-size:17px;margin-top:40px}
+.nps.c .nq{font-size:17px;margin-top:40px}.nps.c .ng{margin-top:32px}
 .lnk{display:block;width:100%;background:none;border:0;margin-top:14px;padding:14px;font-size:16px;font-weight:600;color:#4E5968;font-family:inherit;cursor:pointer}
 .cen{text-align:center;padding:60px 18px 0}
 .ic{width:76px;height:76px;margin:0 auto 24px;animation:pop .5s cubic-bezier(.3,1.5,.5,1) both}
@@ -439,10 +438,10 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     w.pick={choice:ch,c:c,name:c!=null?L[c].name:'',at:new Date().toISOString()};LP={v:w.pick};D=w;SIG=strip(w);renderPick(w);savePick(ch,c);
   }
   function pkOpen(pk){return !!(pk&&pk.choice==='deciding'&&Date.now()-Date.parse(pk.at||'')>6*864e5);}
-  // ── 12/21 SKY 만족 0~10점: 계약 30일 뒤 알림톡 [답하기 (10초)] → ?t=토큰&p=nps ──
-  // 숫자 하나만 눌러도 바로 저장. 9~10점 = 소개 부탁(혜택 없음), 7~8점 = 아쉬운 점 하나, 0~6점 = 아쉬운 점 + 연락 여부(관리자 문자)
+  // ── 12/21 SKY 만족: 계약 30일 뒤 알림톡 [답하기 (10초)] → ?t=토큰&p=nps ──
+  // 별 하나만 눌러도 바로 저장. 별 5개 = 소개 부탁(혜택 없음), 4개 = 아쉬운 점 하나, 3개 이하 = 아쉬운 점 + 연락 여부(관리자 문자)
   var NS=null, NSTEP='', NADD=[];
-  // 12/26 SKY 시안: 9~10점을 준 고객에게만 에어컨·가전을 한 번 권해요(정기청소를 계속하고 있을 때만). 아직 시험 주소 &add=1에서만 보여요
+  // 12/26 SKY 시안: 별 5개를 준 고객에게만 에어컨·가전을 한 번 권해요(정기청소를 계속하고 있을 때만). 아직 시험 주소 &add=1에서만 보여요
   var ADD=DEM&&q.get('add')==='1';
   if(ADD){var as=document.createElement('script');as.src='/add/add.js';document.head.appendChild(as);}
   function addOk(){if(!ADD||!window.KKDAdd||NS.s<9||NS.k==='n')return false;try{return !localStorage.getItem(CK+'_add');}catch(x){return true;}}
@@ -455,7 +454,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
     if(!NS){var x=d.nps||{};NS={s:x.s==null?null:+x.s,k:x.k||'',r:x.r||'',call:x.call||''};
       if(NS.s!=null)NSTEP=NS.s>=9?'yay':(NS.r&&(NS.s>=7||NS.call))?'end':'why';}
-    var co=npsCo(d), eb=[String(d.region||'').split(' ').slice(-1)[0],d.industry,sizeOf(d)].filter(Boolean).join(' ')+' 정기청소', h;
+    var co=npsCo(d), h;
     if(NSTEP==='add'){
       h='<div class="nps c"><img class="in-up" style="width:72px;height:72px" src="/m/u1F389.svg" alt=""><h1 class="in-up" style="margin-top:22px">만족하셨다니 기뻐요<br>에어컨·가전도<br>맡겨 보실래요?</h1><p class="in-up">번호는 다시 안 적어도 돼요</p></div>';
       app.innerHTML=h;stagger();bottom('<div class="b2"><button type="button" class="btn sub" data-add="no">괜찮아요</button><button type="button" class="btn" data-add="go">견적 받아보기</button></div>');return;
@@ -472,11 +471,14 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     }else if(NSTEP==='end'){
       h='<div class="nps c">'+icon()+'<h1 class="in-up">알려 주셔서 고마워요</h1><p class="in-up">'+(NS.call==='y'?'크크디가 곧 전화드릴게요.':'더 좋은 업체를 찾는 데 쓸게요.')+'</p></div>';
     }else{
-      h='<div class="nps"><div class="eyebrow in-up">'+esc(eb)+'</div><h1 class="in-up">크크디를 아는 사장님께<br>추천하고 싶으세요?</h1><div class="ng in-up">';
-      for(var i=0;i<=10;i++)h+='<button type="button" data-ns="'+i+'"'+(NS.s===i?' class="on"':'')+'>'+i+'</button>';
-      h+='</div><div class="nl in-up"><span>전혀 아니에요</span><span>꼭 추천할래요</span></div>';
-      if(co)h+='<div class="nq in-up'+(NS.s!=null&&!NS.k?' hl':'')+'">지금도 '+esc(co)+gwa(co)+' 청소하고 계세요?</div><div class="nb in-up"><button type="button" data-nk="y"'+(NS.k==='y'?' class="on"':'')+'>네</button><button type="button" data-nk="n"'+(NS.k==='n'?' class="on"':'')+'>아니요</button></div>';
-      h+='<div class="nn in-up">숫자 하나만 눌러도 저장돼요</div></div>';
+      // 12/26 SKY '토스처럼': 숫자판 대신 별 5개. 서버에는 별 × 2(2~10점)로 저장해서 관리자 문자 기준(6점 이하 = 별 3개 이하)이 그대로 맞아요
+      var st=NS.s==null?0:Math.ceil(NS.s/2);
+      h='<div class="nps c"><h1 class="in-up">'+(co?esc(co)+' 업체 청소,':'정기청소,')+'<br>마음에 드세요?</h1><div class="ng in-up">';
+      for(var i=1;i<=5;i++)h+='<button type="button" data-ns="'+i*2+'" aria-label="별 '+i+'개" aria-pressed="'+(i===st)+'"'+(i<=st?' class="on"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4-5.8-3-5.8 3 1.1-6.4L2.6 9.4l6.5-.9z"/></svg></button>';
+      h+='</div>';
+      if(co&&st)h+='<div class="nq in-up">지금도 이 업체와 청소하고 계세요?</div><div class="nb in-up"><button type="button" data-nk="n"'+(NS.k==='n'?' class="on"':'')+'>아니요</button><button type="button" data-nk="y"'+(NS.k==='y'?' class="on"':'')+'>네</button></div>';
+      else h+='<div class="nn in-up">별점은 이름 없이 다른 고객에게 보일 수 있어요</div>';
+      h+='</div>';
     }
     app.innerHTML=h;stagger();
   }
