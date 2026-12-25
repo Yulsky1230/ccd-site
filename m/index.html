@@ -165,7 +165,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
 .sheet.tp{padding:16px 0 calc(20px + env(safe-area-inset-bottom))}
 .tph span{background:#F2F4F6;color:#4E5968;border-radius:9px;padding:6px 10px;font-size:13.5px}.tph{display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 22px;font-size:14px;font-weight:700;color:#6B7684}.tph button{width:44px;height:44px;border:0;background:none;color:#6B7684;font-size:26px;line-height:1;font-family:inherit;cursor:pointer}
 .tpr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tpr::-webkit-scrollbar{display:none}
-.tpc{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:14px 22px 0;text-align:center;word-break:keep-all}.tpc img{width:64px;height:64px;display:block;margin:0 auto 18px}.tpt{font-size:16px;line-height:1.55;margin:10px 0 0;color:#4E5968}.tpn{display:flex;justify-content:space-between;align-items:center;margin:8px 0 0;padding:13px 16px;font-size:15px;color:#4E5968}.tpn b{font-size:17px;color:#191F28}
+.tpc{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:14px 22px 0;text-align:center;word-break:keep-all}.tpc img{width:64px;height:64px;display:block;margin:0 auto 18px}.tpt{font-size:16px;line-height:1.55;margin:10px 0 0;color:#4E5968}.tpn{display:flex;justify-content:space-between;align-items:center;margin:8px 0 0;padding:13px 16px;font-size:15px;color:#4E5968}.tpn b{font-size:17px;color:#191F28}.tpx{background:#F2F4F6;border-radius:14px;padding:13px 16px;margin-top:8px;text-align:left}.tpx b{display:block;font-size:16px;color:#191F28}.tpx span{display:block;font-size:14px;color:#6B7684;margin-top:2px}
 .tpd{display:flex;justify-content:center;gap:6px;margin:24px 0 20px}.tpd i{width:7px;height:7px;border-radius:7px;background:#D1D6DB;transition:width .2s,background .2s}.tpd i.on{width:20px;background:#FF5C00}
 .tpb{padding:0 22px}
 .sheet .msg{background:#F2F4F6;border-radius:14px;padding:15px 16px;font-size:15px;line-height:1.55;color:#4E5968;margin:0 0 14px;white-space:pre-line;word-break:keep-all}
@@ -236,31 +236,31 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(x==='ok'||x==='no'){which(x);return;}
     if(x==='pick'){var w=JSON.parse(JSON.stringify(D));delete w.pick;LP={v:null};D=w;SIG=strip(w);P='pick';if(history.pushState)history.pushState({},'',self());app.classList.remove('na');renderPick(w);try{window.scrollTo(0,0);}catch(z){}}});
   window.addEventListener('popstate',function(){if(P==='pick'&&D&&!/[?&]p=pick/.test(location.search)){P='';render(D);}});
-  // ── 12/25 SKY 견적 팁 네 장: 고객도 업체도 편해지는 것만. 처음 한 번 저절로 뜨고, 뒤에는 '견적 잘 받는 팁'을 누르면 열려요 ──
+  // ── 12/25 SKY 견적 팁: 고객도 업체도 편해지는 것만. 처음 한 번 저절로 뜨고, 뒤에는 '견적 잘 받는 팁'을 누르면 열려요 ──
   // 문자는 고객 휴대폰의 문자 앱에 글을 채워 열기만 해요(보내기는 고객이). 취소·업체 바꾸기는 '크크디에 물어보기'(카카오톡)로 받아요
   var KT='https://pf.kakao.com/_bxdDCn/chat', TPS={};
   function tpLive(){var L=[];((D&&D.companies)||[]).slice(0,2).forEach(function(c,i){if(c.st!=='swap'&&c.phone)L.push(i);});return L;}
-  function tpForm(k){var f=(D&&D.form)||[];for(var i=0;i<f.length;i++)if(k.test(f[i][0]))return String(f[i][1]||'').split(' · ')[0];return '';}
-  function tpMsg(){var nm=String(D.name||'').trim(),c=[D.region,D.industry,tpForm(/^평수$/),tpForm(/주기$/)].filter(Boolean).join(', '),h='안녕하세요. 크크디로 문의한 '+(nm?nm+'입니다.':'고객입니다.')+(c?'\n'+c+'예요.':'');
-    return h+'\n청소할 곳 사진을 같이 보내 드려요. 견적은 문자로 주셔도 괜찮아요.\n청소할 수 있는 시간: ';}
-  function tpCards(){var cs=(D&&D.companies)||[],L=tpLive(),n=L.length, T1='전화 상담할 때',T2='현장에서 볼 때',
-      see=[T2,'u1F9F9','꼭 청소할 곳을<br>같이 돌아보세요','중요한 곳을 직접 보면<br>업체도 맞춰서 견적을 내요'], pay=[T2,'u1F9FE','금액에 포함되는 것을<br>그 자리에서 정하세요','화장실, 쓰레기, 세제까지 정하면<br>나중에 서로 오해가 없어요'];
-    if(!n)return [[T1,'u1F4DE','업체가 정해지면<br>모르는 번호로 전화가 와요','번호는 알림톡으로 알려 드릴게요<br>꼭 받아 주세요'],[T1,'u1F4F7','사진과 청소 시간을<br>미리 준비해 두세요','업체가 미리 알고 상담하면<br>이야기가 빨라져요'],see,pay];
-    // 첫 장: 업체 번호를 그대로 보여 줘서 모르는 번호로 여기지 않게. 번호를 누르면 전화
-    var tel1=L.map(function(i){return '<a class="call tpn" data-ci="'+i+'" href="'+tel(cs[i].phone)+'"><span>'+esc(cs[i].name)+'</span><b>'+esc(fmt(cs[i].phone))+'</b></a>';}).join('');
-    return [[T1,'u1F4DE','이 번호로 전화가 오면<br>꼭 받아 주세요',tel1],[T1,'u1F4F7','사진과 청소 시간을<br>먼저 알려 주세요','업체가 미리 알고 상담하면<br>이야기가 빨라져요','send'],see,pay];}
+  function tpMsg(){var nm=String(D.name||'').trim();return '안녕하세요. 크크디로 문의한 '+(nm?nm+'입니다.':'고객입니다.')+'\n지금은 통화가 어려워요. 견적은 문자로 주셔도 괜찮아요.\n통화하기 편한 시간: ';}
+  function tpBox(b,x){return '<div class="tpx"><b>'+b+'</b><span>'+x+'</span></div>';}
+  // 폼에서 이미 받은 것(평수·횟수·범위)은 다시 묻지 않아요. 첫 장은 업체 번호를 그대로 보여 줘서 모르는 번호로 여기지 않게(누르면 전화)
+  function tpCards(){var cs=(D&&D.companies)||[],L=tpLive(),n=L.length,T1='전화 상담할 때',T2='현장에서 볼 때',
+      how=[T1,'u1F9FE','견적은 두 가지 방법으로<br>받을 수 있어요',tpBox('전화로 바로 받아도 돼요','남겨 주신 내용은 업체에 이미 전해 드렸어요')+tpBox('직접 보면 더 저렴해질 수 있어요','꼭 필요한 곳만 골라 견적을 받을 수 있거든요')],
+      meet=[T2,'u1F91D','만나면 이 두 가지만<br>정하세요',tpBox('꼭 청소할 곳','같이 돌아보면서 짚어 주세요')+tpBox('금액에 포함되는 것','화장실, 쓰레기, 세제까지 정하면 좋아요')];
+    if(!n){how[3]=how[3].replace('업체에 이미 전해 드렸어요','업체에 그대로 전해 드려요');return [[T1,'u1F4DE','업체가 정해지면<br>모르는 번호로 전화가 와요','번호는 알림톡으로 알려 드릴게요<br>꼭 받아 주세요'],how,meet];}
+    return [[T1,'u1F4DE',(n===1?esc(cs[L[0]].name)+' 업체가':'업체 2곳이')+'<br>이 번호로 전화드려요',L.map(function(i){return '<a class="call tpn" data-ci="'+i+'" href="'+tel(cs[i].phone)+'"><span>'+esc(cs[i].name)+'</span><b>'+esc(fmt(cs[i].phone))+'</b></a>';}).join('')],
+      how,[T1,'u1F4AC','지금 통화가<br>어려우세요?','편한 시간을 문자로 알려 주세요<br>보낼 글은 적어 뒀어요','send'],meet];}
   function tpGo(u,what){if(V||DEM){toast('시험 화면이라 '+what+' 열리지 않아요');return;}location.href=u;}
   function tpOpen(){if(document.querySelector('.sheet')||!D)return;var C=tpCards(),k=0,dm=document.createElement('div'),sh=document.createElement('div');dm.className='dim';sh.className='sheet tp';
     sh.innerHTML='<div class="tph"><span></span><button type="button" data-tp="x" aria-label="닫기">×</button></div><div class="tpr">'+C.map(function(c){return '<div class="tpc"><img src="'+(location.protocol==='file:'?'':'/m/')+c[1]+'.svg" alt=""><h2>'+c[2]+'</h2><div class="tpt">'+c[3]+'</div></div>';}).join('')+'</div><div class="tpd">'+C.map(function(){return '<i></i>';}).join('')+'</div><div class="tpb"></div>';
     var rw=sh.querySelector('.tpr'),close=function(){dm.remove();sh.remove();};
     function draw(){var c=C[k],last=k===C.length-1;[].forEach.call(sh.querySelectorAll('.tpd i'),function(x,i){x.className=i===k?'on':'';});
-      sh.querySelector('.tph span').textContent=c[0];sh.querySelector('.tpb').innerHTML=c[4]?'<div class="b2"><button type="button" class="btn sub" data-tp="n">다음 팁</button><button type="button" class="btn" data-tp="send">문자 보내기</button></div>':'<button type="button" class="btn" data-tp="'+(last?'x':'n')+'">'+(last?'확인했어요':'다음 팁')+'</button>';}
+      sh.querySelector('.tph span').textContent=c[0];sh.querySelector('.tpb').innerHTML=c[4]?'<div class="b2"><button type="button" class="btn sub" data-tp="n">다음 팁</button><button type="button" class="btn" data-tp="send">문자로 알리기</button></div>':'<button type="button" class="btn" data-tp="'+(last?'x':'n')+'">'+(last?'확인했어요':'다음 팁')+'</button>';}
     rw.addEventListener('scroll',function(){var j=Math.round(rw.scrollLeft/(rw.clientWidth||1));if(j!==k&&C[j]){k=j;draw();}});
     dm.onclick=close;sh.addEventListener('click',function(e){if(e.target.closest('a.call')){setTimeout(close,0);return;}var b=e.target.closest('[data-tp]');if(!b)return;var x=b.getAttribute('data-tp');if(x==='n'){rw.scrollTo({left:rw.clientWidth*(k+1),behavior:'smooth'});return;}close();if(x==='send')tpText();});
     draw();document.body.appendChild(dm);document.body.appendChild(sh);}
   // 보낼 글을 보여 주고, 업체가 두 곳이면 업체 이름이 곧 버튼
   function tpText(){var cs=D.companies||[],L=tpLive();if(!L.length)return;
-    sheet('<h2>보낼 글은<br>적어 뒀어요</h2><p style="margin-bottom:14px">문자 창에서 사진과 시간만 더해 주세요</p><div class="msg">'+esc(tpMsg())+'</div>'+(L.length===1?'<button type="button" class="btn" data-w="'+L[0]+'">'+esc(cs[L[0]].name)+'에 문자 보내기</button>':'<div class="b2">'+L.map(function(i){return '<button type="button" class="btn" data-w="'+i+'">'+esc(cs[i].name)+'에<br>문자 보내기</button>';}).join('')+'</div>'),
+    sheet('<h2>보낼 글은<br>적어 뒀어요</h2><p style="margin-bottom:14px">편한 시간만 적어서 보내 주세요</p><div class="msg">'+esc(tpMsg())+'</div>'+(L.length===1?'<button type="button" class="btn" data-w="'+L[0]+'">'+esc(cs[L[0]].name)+'에 문자 보내기</button>':'<div class="b2">'+L.map(function(i){return '<button type="button" class="btn" data-w="'+i+'">'+esc(cs[i].name)+'에<br>문자 보내기</button>';}).join('')+'</div>'),
       function(w){tpGo('sms:'+String(cs[+w].phone).replace(/[^0-9]/g,'')+'?&body='+encodeURIComponent(tpMsg()),'문자는');});}
   // 저절로 뜨기: 찾는 중에 한 번, 업체가 연결된 뒤 한 번. 관리자 보기와 다른 창이 떠 있을 때는 안 떠요
   function tpAuto(stage){if(V||TPS[stage])return;var K='kkd_tip_'+t+'_'+stage;if(!DEM)try{if(localStorage.getItem(K)){TPS[stage]=1;return;}}catch(e){}
