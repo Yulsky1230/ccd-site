@@ -170,7 +170,8 @@ var CT=(function(){var B='영업 끝난 뒤 청소,\n전문 업체에 맡기세�
 /* 같은 utm_content인데 사진이 다른 광고는 utm_term(메타 광고세트 ID·당근 표시)으로 나눠 광고와 같은 사진·문구를 보여요 (SKY 12/25) */
 var ADV={
  '120248033461190662':{img:'academy_vacuum',staff:1,t:['','']},
- '120248033735830662':{h:'하루 커피 2잔 값이면\n출근할 맛 나는 사무실',img:'office_vacuum',staff:1,t:['','']}
+ '120248033735830662':{h:'하루 커피 2잔 값이면\n출근할 맛 나는 사무실',img:'office_vacuum',staff:1,t:['','']},
+ '120248045611510662':{h:'사무실 청소 당번,\n이제 없애도 돼요',img:'office_vacuum',staff:1,t:['','']}
 };ADV.daangn_academy_1=ADV['120248033461190662'];
 var AD=null,ADK='home',userAct=false,ROTI=0,ROTT=0;(function(){var uc=params.get('utm_content')||'';if((params.get('utm_source')||'')==='coltalk'&&CT.hasOwnProperty(uc)){AD=CT[uc];ADK='ct_'+uc;}if(!AD)Object.keys(ADS).some(function(k){if(uc.indexOf(k)===0){AD=ADS[k];ADK=k.replace(/_owner|_v\d+$/g,'');return true;}return false;});if(AD&&/^(academy_price|office_price)$/.test(ADK)&&ADV.hasOwnProperty(params.get('utm_term')||''))AD=Object.assign({},AD,ADV[params.get('utm_term')]);if(!AD)AD=ADS.home_v2;if(AD&&AD.ind)a.ind=AD.ind;if(AD&&AD.sub)a.sub=AD.sub;})();
 var SESSION=(function(){try{var k='kkdrf_sid',v=sessionStorage.getItem(k);if(!v){v='S'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);sessionStorage.setItem(k,v);}return v;}catch(e){return 'S'+Date.now().toString(36);}})();
