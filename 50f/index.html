@@ -186,6 +186,8 @@ var SHOW_DONG=false;/* 동까지 지역에 붙이기: 바른오더 확인 뒤 tr
 /* nv=1: 방문 시간을 묻지 않는 같은 폼 (SKY 12/24) */var NOVT=params.get('nv')==='1'&&!AGAIN;/* 앞 화면은 새 폼과 방문 견적 폼이 같아요. 다른 점은 방문 시간과 전체 주소뿐 (SKY 12/24) */var NVF=!AGAIN;var VT_ON=true,VTR=!VTF&&!NOVT&&(VT_ON||(IS_TEST&&params.get('vtreal')==='1')||(AGAIN&&/^\w{7}$/.test(params.get('k')||''))),VTV=VTF||VTR;var FRONT=true;var ORDER_B=true;var SKIP_OTP=VTF;
 /* ===== 광고 유입 전용 첫 화면 (utm_content로 판별, 그 외 유입은 기존 화면) ===== */
 var ADS={
+ restaurant_parttime_v1:{pri:['음식점','카페'],ey:'음식점·카페 사장님',h:'마감 알바,\n또 그만뒀나요?',s:'홀 바닥과 화장실 청소는 맡기세요. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'restaurant_parttime',staff:1,k:'메가커피·명륜진사갈비',t:['','']},
+ academy_duty_v1:{ey:'학원 정기청소',h:'강사님께 청소까지\n부탁하기 미안하셨죠?',s:'수업 끝난 뒤 청소, 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'academy_duty',staff:1,k:'청담어학원·작심',t:['',''],ind:'학원'},
  restaurant_night_v1:{pri:['음식점','카페'],ey:'음식점·카페 사장님',h:'밤 11시,\n아직도 청소 중이세요?',s:'마감 청소는 맡기고 먼저 퇴근하세요. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'restaurant_night',staff:1,k:'메가커피·명륜진사갈비',t:['','']},
  restaurant_cafe_owner_v1:{pri:['음식점','카페'],ey:'음식점·카페 사장님',h:'마감청소, 이제 그만\n전문 업체에 맡기세요',s:'마감 청소 대신 퇴근하세요. 우리 동네 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'restaurant',k:'메가커피·명륜진사갈비',t:['밤 11시','다음 날 아침']},
  office_owner_v1:{pri:['학원','스터디카페'],ey:'학원·스터디카페 원장님',h:'수업 끝난 뒤 청소,\n전문 업체에 맡기세요',s:'학생과 학부모가 먼저 보는 청결. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'studycafe',k:'청담어학원·작심',t:['수업 끝난 뒤','다음 날 오픈 전']},
