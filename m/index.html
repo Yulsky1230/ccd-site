@@ -141,7 +141,7 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
 .nh h1{font-size:27px;line-height:1.38;margin:0;letter-spacing:-.8px;font-weight:800}
 .nh .sb{margin-top:10px;color:#6B7684;font-size:16px;line-height:1.55}
 .sg .dot{width:26px;height:26px;border-radius:50%;background:#E5E8EB;display:flex;align-items:center;justify-content:center;position:relative}
-.nh.cmp{padding-top:14px}.nh.cmp .orb{zoom:.62}.nh.cmp .eb{margin-bottom:12px}.nh.cmp .pop{width:56px;height:56px;margin-bottom:14px}.nh.cmp .pop svg{width:28px}.nh.cmp h1{font-size:23px}.nh.cmp .sb{font-size:14px;margin-top:6px}
+.nh.cmp{padding-top:14px}.nh.cmp .orb{zoom:.62}.nh.cmp .eb{margin-bottom:12px}.nh.cmp .pop{width:56px;height:56px;margin-bottom:14px}.nh.cmp .pop svg{width:28px}.nh.cmp h1{font-size:min(23px,6.2vw)}.nh.cmp .sb{font-size:14px;margin-top:6px}
 details.card{padding:0}details.card summary{list-style:none;cursor:pointer;padding:18px 20px;font-size:14.5px;color:#6B7684;display:flex;gap:8px;align-items:center}details.card summary::-webkit-details-marker{display:none}details.card summary b{color:#191F28;font-weight:700;flex:none}details.card summary span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}details.card summary::after{content:'›';color:#B0B8C1;font-size:20px;transition:transform .2s}details[open].card summary::after{transform:rotate(90deg)}details.card .bd{padding:0 20px 14px}.call.ic{margin:0 0 0 auto!important;width:44px;height:44px;border-radius:50%;background:#F2F4F6;display:flex;align-items:center;justify-content:center;padding:0;flex:none}.call.ic svg{width:20px;height:20px}.call.ic svg path{stroke:#4E5968!important;fill:none!important;stroke-width:2!important;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none!important;stroke-dashoffset:0!important;animation:none!important}.co>div:nth-child(2){min-width:0}.cn{font-weight:600;font-size:12.5px;color:#8B95A1;margin-left:6px}.mu3{font-size:12.5px;letter-spacing:-.2px;color:#6B7684;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mu2{font-size:13.5px;color:#6B7684;margin-top:2px}.sc{padding-bottom:170px!important}
 .bt .lnk{display:block;width:100%;background:none;border:0;color:#8B95A1;font-size:14px;font-weight:600;padding:12px 0 2px;font-family:inherit;cursor:pointer}
@@ -292,8 +292,8 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
       // 사진과 방문은 시키지 않고 이득만 한 줄로. 방문 장은 통화 뒤 '보러 온대요'라고 한 고객에게만(SKY 12/25)
       photo=['','','사진 한 장 있으면<br>견적이 더 정확해져요',phoHtml(),'pic'],
       walk=['','u1F3E2','오시면 같이<br>한 바퀴 둘러보세요','','big'],
-      time=['','','언제 전화드릴까요?','<div class="tpq">'+tmHtml()+'</div>','time'],
-      ask=tmOn()&&!(auto===true&&(tmNow()||tpGot('time')))?[time]:[]; // 저절로 묻는 것은 한 번만. 뒤에는 진행 화면의 [고르기]
+      time=['','','언제 전화 상담이 편하실까요?','<div class="tpq">'+tmHtml()+'</div>','time'],
+      ask=tmOn()&&!cs.length&&!(auto===true&&(tmNow()||tpGot('time')))?[time]:[]; // 저절로 묻는 것은 한 번만. 뒤에는 진행 화면의 [고르기]
     if(auto==='time')return ask;if(auto==='one')ask=[];
     if(!n)return ask.concat([photo]);
     // 업체 번호는 첫 화면에 이미 있어서 견적 팁에는 다시 넣지 않아요 (SKY 12/26 "뺄 수 있는 팝업은 빼줘")
@@ -580,7 +580,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(closed&&!n){head='지금은 맞는 업체를<br>찾지 못했어요';sub='오래 기다리시게 해서 죄송해요';}
     else if(!n){head='잘 맞는 업체를<br>찾고 있어요';sub='정해지면 알림톡으로 알려 드릴게요';}
     else if(swC){head='다른 업체를<br>찾고 있어요';sub='정해지면 알림톡으로 알려 드릴게요';}
-    else if(allOk){head=n>1?'두 곳을 천천히<br>비교해 보세요':'견적을 보고<br>천천히 정하세요';sub='정하시면 아래에서 알려 주세요';}
+    else if(allOk){head=n>1?'두 곳을 천천히 비교해 보세요':'견적을 보고 천천히 정하세요';sub='정하시면 아래에서 알려 주세요';}
     else if(okL.length&&!noC){head=esc(cs[rem[0]].name)+' 업체와도<br>통화해 보세요';sub='두 곳 견적을 비교해 보세요';}
     else if(noC){head='업체 연락을<br>기다리고 있어요';sub='통화하시면 업체를 눌러 알려 주세요';}
     else if(n>=2){head='업체 2곳이<br>전화드려요';sub='남겨주신 문의 내용은 이미 알고 있어요';}
@@ -603,7 +603,8 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     var h='<div class="nh'+(n||mark.indexOf('orb')>0?' cmp':'')+'"><div class="eb in-up">'+esc(d.name)+' 고객님 · '+esc(d.industry)+' 정기청소</div>'+mark+'<h1 class="in-up">'+head+'</h1>'+(sub?'<div class="sb in-up">'+sub+'</div>':'')+'</div><div class="sc" style="padding-top:26px">';
     cs.forEach(function(c,i){h+='<div class="card in-up"'+(closed||deciding||c.st==='ok'||c.st==='swap'?'':' role="button" tabindex="0" data-do="ask" data-i="'+i+'"')+'>'+company(c,i)+'</div>';});
     if(n===1&&!closed&&!swC&&MORE!=='enough')h+=one?'<div class="note2 in-up">이번에는 한 곳만 연결됐어요</div>':'<div class="note2 in-up"><i></i>두 번째 업체를 찾고 있어요</div>';
-    if(tmOn()&&!closed&&!swC&&!one&&(!allOk||n===1&&!deciding&&MORE!=='enough'))h+='<div class="card in-up tmr">'+tmRow()+'</div>';
+    // 업체가 연결된 뒤에는 시간을 묻지도 보여 주지도 않아요 (SKY 12/26 1:28)
+    if(tmOn()&&!closed&&!cs.length)h+='<div class="card in-up tmr">'+tmRow()+'</div>';
     var f=(d.form||[]).filter(function(r){return r[0]!=='_low';}), sm=f.map(function(r){return r[1];}).join(' · ');if(d.created)f.unshift(['문의 접수',d.created]);
     if(f.length)h+='<details class="card in-up"><summary><b>내가 남긴 문의</b><span>'+esc(sm)+'</span></summary><div class="bd">'+f.map(function(r){return '<div class="kv"><span>'+esc(r[0])+'</span><em>'+esc(r[1])+'</em></div>';}).join('')+'</div></details>';
     h+='</div>';if(!(closed&&!n))h+=fabHtml();
