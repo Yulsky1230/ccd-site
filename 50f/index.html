@@ -259,7 +259,7 @@ var Q=[
  {k:'days',t:'어느 요일에 청소할까요?',c:function(){return false;}/* 12/22: 접수 뒤(/vt3 완료 화면)에서 선택으로 물어요. 기본은 '요일 협의 가능'. 앞부분 버전(FRONT)은 /50과 같게 접수 전에 물어요 */,ui:daysStepUI},
  {k:'scope',t:'어디까지 청소할까요?',h:'더 필요한 곳만 눌러 주세요.',ui:scopeUI},
  {k:'extra',t:'더 알려줄 게 있나요?',h:'없으면 그냥 다음을 눌러주세요.',c:function(){return false;}/* 12/22: 접수 뒤 완료 화면의 선택 항목으로 옮김. 앞부분 버전(FRONT)은 청소 범위 화면의 작은 링크 '더 알려 줄 게 있어요'(moreSheetF)로 접수 때 함께 넘겨요 */,ui:extraUI},
- {k:'visit',c:function(){return !FRONT||(VTV&&(AGAIN||vtElig()));},t:VTV?(AGAIN?'방문 견적,\n언제가 편하세요?':'무료 방문 견적,\n언제가 편하세요?'):'정확한 가격은\n직접 봐야 알 수 있어요',h:VTV?'업체가 직접 보면 가격이 더 내려갈 수 있어요.':'업체가 잠깐 들러 무료로 봐 드려요. 언제가 편하세요?',ui:visitUI},
+ {k:'visit',c:function(){return !FRONT||(VTV&&(AGAIN||vtElig()));},t:VTV?(AGAIN?'방문 견적,\n언제가 편하세요?':'무료 방문 견적,\n언제가 편하세요?'):'정확한 가격은\n직접 봐야 알 수 있어요',h:VTV?'업체가 직접 보면 가격이 더 내려갈 수 있어요.\n견적만 보고 안 하셔도 돼요.':'업체가 잠깐 들러 무료로 봐 드려요. 언제가 편하세요?',ui:visitUI},
  {k:'price',t:'',h:'',ui:function(){},c:function(){return !!window.__PRICE_SCREEN&&a.visit==='later';}}, /* 자리만: '나중에 정할게요' 뒤 예상 금액 화면을 나중에 여기 끼워요(window.__PRICE_SCREEN=true 로 켬, 지금은 꺼짐) */
  {k:'contact',t:function(){return NOVT?'마지막이에요.\n번호를 적어 주세요':(VTV?'번호를 적어 주세요':'번호만 적으면 끝나요');},h:function(){if(!NOVT){return VTV?'최대 2곳이 견적 상담을 도와드려요.\n광고 문자는 없어요.':FRONT?'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.':typeof a.visit==='number'?fmtT(a.visit)+'에 갈 업체를 찾아서 알림톡으로 알려 드릴게요.':'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.';}return VTV&&vtElig()?'':(VTV||NOVT)?'최대 2곳이 견적 상담을 도와드려요.\n광고 문자는 없어요.':FRONT?'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.':typeof a.visit==='number'?fmtT(a.visit)+'에 갈 업체를 찾아서 알림톡으로 알려 드릴게요.':'업체를 찾아서 알림톡으로 알려 드릴게요. 무료예요.';},ui:contactUI /* 이전 문구(되돌리기용): '업체 2곳이 연락드려요. 광고 문자는 없어요.' */}
 ];
@@ -275,7 +275,7 @@ var ROWS=[
  {keys:['days'],edit:'days',text:function(){return a.days==='협의'?'요일 협의':a.days+'요일';},ready:function(){return has('days');}},
  {keys:['scope'],edit:'scope',text:function(){return scopeText(a.scope);},ready:function(){return has('scope');}},
  {keys:['extra'],edit:'extra',text:function(){return a.extra;},ready:function(){return has('extra');}},
- {keys:['visit'],edit:'visit',text:function(){return a.visit==='later'?'방문 시간 나중에':fmtT(a.visit);},ready:function(){return has('visit');}}
+ {keys:['visit'],edit:'visit',text:function(){return a.visit==='later'?'전화 상담 먼저':fmtT(a.visit);},ready:function(){return has('visit');}}
 ];
 function needEtc(){return a.ind==='기타'||a.sub==='기타';}
 function typeText(){if(needEtc()&&a.etc)return a.sub==='기타'?a.ind+' · '+a.etc:a.etc;return a.sub&&a.sub!=='기타'?a.sub:indLabel(a.ind);}
@@ -547,13 +547,15 @@ function visitUI(B,q){var o=visitOpts(14);if(VTV){var lim=Date.now()+9*864e5;o=o
 /* 방문 시간: 누르면 바로 넘어가지 않고, 접수 전에 두 번째 업체 시각까지 보여 준 뒤 [다음] (SKY 12/23 17:31) */
 function visitPick(B,q,o){var sel=typeof a.visit==='number'?a.visit:0,box=el('div'),hm=function(m){var k=vk(m);return (k.h<12?'오전 ':'오후 ')+(k.h%12||12)+'시';};B.appendChild(box);
  function pick(m){sel=m;paint();}
+ /* 방문 시간을 고르지 않는 길: 기다리지 않고 바로 전화 상담 문의로 접수 (SKY 12/25) */
+ function call(mt){if(!VTR||AGAIN)return;var cb=btnEl('','전화로 먼저 상담할게요 ›');cb.style.cssText='display:block;margin:'+mt+'px auto 0;height:48px;padding:0 20px;border:0;background:none;font-family:inherit;font-size:15px;font-weight:500;color:#6B7684;cursor:pointer';cb.onclick=function(){cb.disabled=true;a.visit='later';boLog('complete','request_call');editing=null;userAct=true;draw();};box.appendChild(cb);}
  function paint(){box.innerHTML='';var top=o.slice(0,2),other=sel&&top.indexOf(sel)<0;
   function row(t,on,fn,tag){var b=btnEl('vtr','<b>'+esc(t)+(tag?'<em>추천</em>':'')+'</b><i>'+(on?'✓':'›')+'</i>');if(on){b.style.background='#FFF1E8';b.querySelector('i').style.color='#E8470F';b.setAttribute('aria-pressed','true');}b.onclick=fn;box.appendChild(b);}
   top.forEach(function(m){row(fmtT(m),m===sel,function(){pick(m);},true);});
   row(other?fmtT(sel):'다른 날·시간 고르기',other,function(){wheelSheet(q,o,pick);});
-  if(!sel){var nt=el('p','','견적만 보고 안 하셔도 돼요');nt.style.cssText='margin:14px 2px 0;font-size:13px;color:#8B95A1;text-align:center';box.appendChild(nt);return;}
+  if(!sel){call(12);return;}
   var t2=el('div','v2');t2.innerHTML='첫 번째 업체는 <b>'+hm(sel)+'</b>,<br>두 번째 업체는 <b>'+hm(sel+36e5)+'</b>에 가요';t2.style.cssText='margin:22px 2px 0;font-size:17px;line-height:1.55;color:#4E5968;text-align:center';[].forEach.call(t2.querySelectorAll('b'),function(x){x.style.color='#191F28';});box.appendChild(t2);
-  var go=btnEl('btn',AGAIN?(params.get('mv')==='1'?'이 시간으로 바꾸기':'이 시간으로 할게요'):'이 시간으로 접수하기');go.style.marginTop='20px';go.onclick=function(){go.disabled=true;set(q,sel);};box.appendChild(go);
+  var go=btnEl('btn',AGAIN?(params.get('mv')==='1'?'이 시간으로 바꾸기':'이 시간으로 할게요'):'이 시간으로 접수하기');go.style.marginTop='20px';go.onclick=function(){go.disabled=true;set(q,sel);};box.appendChild(go);call(8);
   setTimeout(function(){var r=go.getBoundingClientRect();if(r.bottom>window.innerHeight)go.scrollIntoView({block:'end'});},30);}
  paint();}
 function extraUI(B,q){B.appendChild(el('p','lb first','월 예산'));var f=el('div','fld'),bi=el('input');bi.inputMode='numeric';bi.placeholder='모르면 비워두세요';bi.value=D.budget;bi.oninput=function(){bi.value=bi.value.replace(/\D/g,'');D.budget=bi.value;};f.appendChild(bi);f.appendChild(el('b','','만원'));B.appendChild(f);
@@ -680,7 +682,7 @@ function chipTxt(r){var e=r.edit;
  if(e==='days')return a.days==='협의'?'요일 협의':a.days;
  if(e==='scope')return trn(scopeText(a.scope),10);
  if(e==='extra')return a.extra==='추가 조건 없음'?'':'추가 조건';
- if(e==='visit')return a.visit==='later'?'방문 나중에':fmtT(a.visit);
+ if(e==='visit')return a.visit==='later'?'전화 상담 먼저':fmtT(a.visit);
  return '';}
 /* 칩 새 모양 시안: 시험 링크에서 chips=1일 때만 (SKY 12/24). 답한 순서대로 한 줄, 진한 글씨와 체크, 고른 자리에서 칩으로 날아가 붙어요. '동작 줄이기'면 움직임 없음 */
 var CHN=NVF,chSeen={},chFrom=null,CHO=['ind','freq','area','biz','pv','scope','days','extra','visit'];
@@ -733,7 +735,7 @@ function vtDoneText(d,ms){var h2=d.querySelector('h2'),p=d.querySelector('p.fdu:
  if(VTF&&!LATE)vtPanel(d,ms);}
 /* 접수 직후 주소·동·방문 시간·동의 시각을 서버에 저장. 접수 줄이 아직 없거나 통신이 끊기면 3초 간격으로 다시. 시간까지 저장됐을 때만 ok, 아니면 no(지금 흐름 그대로) */
 function vtLb(ms){var k=vk(ms);return (k.mo+1)+'월 '+k.d+'일('+VWK[k.wd]+') '+(k.h<12?'오전 ':'오후 ')+(k.h%12||12)+'시';}/* 화면에 보인 글자도 같이 보내 서버가 저장할 시각과 견줘요 */
-function vtSave(ok,no){if(NOVT){no();return;}/* 새 폼은 접수 확인 뒤에만 여기로 와요. 방문 서버에는 아무것도 안 보내요 */var at=VTR&&typeof a.visit==='number'?a.visit:0,n=0,E=encodeURIComponent,q=AGAIN?'?vt=oagain&k='+E(params.get('k')||'')+'&at='+at+(LATE?'&addr='+E(a.coAddr||''):''):'?vt=osave&rid='+E(window.__rid||'')+'&addr='+E(NOVT?'':(a.coAddr||''))+'&dg='+E(NOVT?'':(a.dg||a.dong||''))+'&cat='+E(D.consentAt||'')+(at?'&at='+at:'');if(at)q+='&lb='+E(vtLb(at));if(IS_TEST)q+='&test=1';
+function vtSave(ok,no){if(NOVT){no();return;}/* 새 폼은 접수 확인 뒤에만 여기로 와요. 방문 서버에는 아무것도 안 보내요 */var at=VTR&&typeof a.visit==='number'?a.visit:0,n=0,E=encodeURIComponent,q=AGAIN?'?vt=oagain&k='+E(params.get('k')||'')+'&at='+at+(LATE?'&addr='+E(a.coAddr||''):''):'?vt=osave&rid='+E(window.__rid||'')+'&addr='+E(NOVT?'':(a.coAddr||''))+'&dg='+E(NOVT?'':(a.dg||a.dong||''))+'&cat='+E(D.consentAt||'')+(at?'&at='+at:a.visit==='later'?'&call=1':'');if(at)q+='&lb='+E(vtLb(at));if(IS_TEST)q+='&test=1';
  /* 접수 줄이 늦게 생기면(1~4분) 서버가 시간을 맡아 둠. 줄이 생기면 일정 주소를 받아 버튼을 붙여요 */
  function late(){var m=0;(function w(){if(++m>20)return;setTimeout(function(){fetch(VT_URL+q).then(function(r){return r.json();}).then(function(j){if(j&&j.k){window.__vk=j.k;if(window.__vkOn)window.__vkOn();window.__vkOn=null;}else w();}).catch(w);},15000);})();}
  function again(){if(++n<6)setTimeout(go,3000);else no('net');}
