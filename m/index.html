@@ -152,6 +152,15 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
 .co b{margin-right:6px}.cn{display:inline-block;white-space:nowrap;margin-left:0}
 /* 12/24 두 갈래 버튼은 같은 크기로 (SKY 12/23) */
 .b2{display:flex;gap:8px}.b2 .btn{flex:1;margin:0;padding:17px 6px}.b2 .btn.sub{background:#E5E8EB;color:#4E5968}
+/* 12/25 SKY 월 예산 다시 묻기 (/m/?p=bud) */
+.bud{background:#fff;min-height:100vh;padding:28px 24px 170px}
+.bud h1{font-size:26px;line-height:1.38;margin:8px 0 0;letter-spacing:-.6px;font-weight:800}
+.bud .now{margin:10px 0 0;color:#6B7684;font-size:16px;line-height:1.55}
+.bud label{display:flex;align-items:center;gap:10px;margin-top:34px;background:#F2F4F6;border-radius:16px;padding:0 20px}
+.bud label span{font-size:20px;font-weight:700;color:#4E5968;flex:none}
+.bud input{flex:1;min-width:0;border:0;background:none;outline:0;padding:20px 0;font-size:28px;font-weight:800;color:#191F28;font-family:inherit;text-align:right;border-radius:0}
+.bud input::placeholder{color:#B0B8C1;font-weight:600;font-size:20px}
+.btn[disabled]{background:#E5E8EB;color:#8B95A1;box-shadow:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.bar i b{transform:scaleX(1)}.bar i.now b{transform:scaleX(.55)}.ic path{stroke-dashoffset:0}}
 </style>
 </head>
@@ -233,6 +242,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(k==='swapping'){d.companies=d.all.slice(0,1);d.companies[0].st='swap';}
     if(k==='called1'){d.companies[0].st='ok';d.companies[0].rv='good';}if(k==='called2'){d.companies.forEach(function(c){c.st='ok';c.rv='good';});}
     if(k==='done'){d.state='done';}
+    if(k==='bud'){d.companies=[];d.region='경기 남양주시 별내동';d.industry='학원';d.form=[['사업장','학원'],['지역','경기 남양주시 별내동'],['평수','30평'],['주기','주 1회 · 요일 협의 가능'],['요청사항','월 예산: 6만원']];}
     if(k==='pickno'){d.companies[0].st='no';}
     var i=ci!=null?+ci:(d.companies.length===1?0:-1);
     if(i>=0&&d.companies[i]&&(a==='ok'||a==='no')){d.companies[i].st=a;if(a==='no')d.companies[i].noAt='오후 4:30';d.acted={a:a,c:i};}
@@ -385,7 +395,37 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(e.target.closest('[data-copy]')){copyUrl(url);return;}
   });
   function copyUrl(u){try{navigator.clipboard.writeText(u).then(function(){toast('링크를 복사했어요');},function(){prompt('링크',u);});}catch(x){prompt('링크',u);}}
+  // ── 12/25 SKY 월 예산 다시 묻기: 예산이 너무 낮은 고객에게 문자 링크로 → ?t=토큰&p=bud ──
+  // 1회 금액 = 월 예산 ÷ 한 달 횟수(5주차 감안: 주 1회 5번, 주 5회 22번, 월 n회는 n번). BMIN보다 낮으면 받을 수 있는 가장 낮은 금액을 알려요. 서버(kkdBud_)와 같은 식
+  var BMIN=20000, BV='', BSTEP='', BSAVE=false;
+  function budForm(d,k){var f=d.form||[];for(var i=0;i<f.length;i++)if(f[i][0]===k)return String(f[i][1]||'');return '';}
+  function budN(d){var x=/(주|월)\s*(\d+)/.exec(budForm(d,'주기')||budForm(d,'청소 주기'));if(!x||!+x[2])return 0;return x[1]==='월'?+x[2]:Math.ceil(+x[2]*365/84);}
+  function budLow(d){return Math.ceil(budN(d)*BMIN/10000);}
+  function budWon(v){return String(v).replace(/\B(?=(\d{3})+$)/g,',')+'만원';}
+  function renderBud(d){
+    [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
+    var eb=[String(d.region||'').split(' ').slice(-1)[0],d.industry,sizeOf(d)].filter(Boolean).join(' ')+' 정기청소', old=(/월 예산:\s*(\d+)\s*만원/.exec(budForm(d,'요청사항'))||[])[1], low=budLow(d);
+    if(BSTEP==='done'){app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">월 '+budWon(BV)+'으로<br>다시 찾아볼게요</h1><p class="in-up">업체가 정해지면<br>알림톡으로 알려 드릴게요</p></div>';stagger();return;}
+    if(BSTEP==='low'){app.innerHTML='<div class="cen">'+icon(true)+'<h1 class="in-up">죄송해요, 이 금액으로는<br>업체를 찾기 어려워요</h1><p class="in-up">월 '+budWon(low)+'부터 찾아드릴 수 있어요</p></div>';stagger();
+      bottom('<div class="b2"><button type="button" class="btn sub" data-bud="back">금액 다시 적기</button><button type="button" class="btn" data-bud="min">월 '+budWon(low)+'으로 찾기</button></div>');return;}
+    app.innerHTML='<div class="bud"><div class="eyebrow in-up">'+esc(eb)+'</div><h1 class="in-up">한 달에 얼마까지<br>괜찮으세요?</h1>'+(old?'<p class="now in-up">지금은 월 '+budWon(+old)+'으로 적혀 있어요</p>':'')+'<label class="in-up"><span>월</span><input id="bud" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="금액" aria-label="월 예산(만원)" value="'+esc(BV)+'"><span>만원</span></label></div>';
+    stagger();bottom('<button type="button" class="btn" data-bud="go"></button>');
+    var i=document.getElementById('bud'),b=document.querySelector('[data-bud=go]');
+    function sync(){i.value=i.value.replace(/\D/g,'').replace(/^0+/,'');BV=i.value;b.disabled=!BV;b.textContent=BV?'월 '+budWon(BV)+'으로 찾기':'금액을 적어 주세요';}
+    i.oninput=sync;i.onkeydown=function(e){if(e.key==='Enter'&&BV)budGo(BV);};sync();
+  }
+  // 낮은 금액도 서버에 남겨요(관리자가 보게). 저장이 확인된 뒤에만 다음 화면
+  function budGo(v){if(BSAVE||!D)return;v=+v;var low=v<budLow(D);
+    function next(){BSAVE=false;BV=String(v);BSTEP=low?'low':'done';app.classList.remove('na');renderBud(D);try{window.scrollTo(0,0);}catch(x){}}
+    if(V||DEM){next();return;}
+    BSAVE=true;[].forEach.call(document.querySelectorAll('[data-bud]'),function(x){x.disabled=true;});
+    fetch(API+'?t='+encodeURIComponent(t)+'&a=npsb&b='+v,{redirect:'follow'}).then(function(r){return r.json();}).then(function(r){if(!r||!r.ok||!r.acted||r.acted.a!=='npsb'||+r.acted.b!==v)throw 0;low=!!r.acted.low;next();})
+      .catch(function(){BSAVE=false;renderBud(D);toast('저장이 안 됐어요. 다시 눌러 주세요');});}
+  document.addEventListener('click',function(e){var el=P==='bud'&&D&&e.target.closest&&e.target.closest('[data-bud]');if(!el||el.disabled)return;var x=el.getAttribute('data-bud');
+    if(x==='back'){BSTEP='';BV='';renderBud(D);var i=document.getElementById('bud');if(i)i.focus();}else budGo(x==='min'?budLow(D):BV);});
   function render(d){
+    // 금액 적는 중에 늦게 온 서버 답이 화면을 지우지 않게, 이미 그렸으면 그대로 둬요. 업체가 연결된 고객은 진행 상황을 보여요
+    if(P==='bud'&&!(d.companies||[]).length){if(!document.querySelector('.bud,.cen'))renderBud(d);return;}
     [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
     var cs=(d.companies||[]).slice(0,2), n=cs.length, closed=d.state==='closed';
     ONE=n===1; MORE=d.second||'';
