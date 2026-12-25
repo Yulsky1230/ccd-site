@@ -1,12 +1,9 @@
-/* 정기청소를 접수한 고객에게 에어컨·가전 견적을 한 번만 묻는 카드 (시안, SKY 12/25). 번호·지역은 이미 받아서 무엇을 몇 대인지만 물어요.
-   KKDAdd(넣을 곳, send): send(['천장형 에어컨 2대', …]) → Promise(true)면 신청 완료 */
+/* 정기청소에 9~10점을 준 고객에게 에어컨·가전 견적을 묻는 창 (시안, SKY 12/26). 번호·지역은 이미 받아서 무엇을 몇 대인지만 물어요.
+   KKDAdd(send, done): send(['천장형 에어컨 2대', …]) → Promise(true)면 신청 완료 → 창이 닫히고 done(목록) */
 (function(){
 'use strict';
 var ITEMS=['천장형 에어컨','스탠드 에어컨','벽걸이 에어컨','냉장고','세탁기'],MAX=30;
-var CSS='#kkdrf .kad,.kas{color:#191F28;word-break:keep-all;text-align:left;box-sizing:border-box}#kkdrf .kad *,.kas *{box-sizing:border-box}'
-+'#kkdrf .kad{display:flex;align-items:center;gap:14px;width:100%;background:#fff;border:0;border-radius:24px;padding:20px 22px;margin:0 0 12px;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}'
-+'#kkdrf .kad svg{width:44px;height:44px;padding:10px;border-radius:14px;background:#F2F4F6;flex:none;fill:none;stroke:#4E5968;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}'
-+'#kkdrf .kad b{display:block;font-size:17px;font-weight:700;line-height:1.4}#kkdrf .kad small{display:block;font-size:14px;color:#6B7684;margin-top:2px;line-height:1.45}#kkdrf .kad i{margin-left:auto;font-style:normal;font-size:22px;color:#8B95A1}#kkdrf .kad.ok{cursor:default}'
+var CSS='.kas{color:#191F28;word-break:keep-all;text-align:left;box-sizing:border-box}.kas *{box-sizing:border-box}'
 +'.kadim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000}'
 +'.kas{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;z-index:1001;background:#fff;border-radius:24px 24px 0 0;padding:28px 22px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;animation:kasUp .28s cubic-bezier(.2,.8,.2,1)}'
 +'@keyframes kasUp{from{transform:translateY(100%)}to{transform:none}}@media (prefers-reduced-motion:reduce){.kas{animation:none}}'
@@ -17,16 +14,15 @@ var CSS='#kkdrf .kad,.kas{color:#191F28;word-break:keep-all;text-align:left;box-
 +'.kas .go{display:block;width:100%;height:56px;border-radius:16px;background:#FF5A1F;color:#fff;font-size:17px;font-weight:700;margin-top:20px}.kas .go[disabled]{background:#E5E8EB;color:#8B95A1;cursor:default}'
 +'.kas p{margin:12px 0 0;text-align:center;font-size:13px;color:#6B7684;line-height:1.5}.kas .m{background:none;padding:8px 4px;margin:-8px 0;font-size:13px;color:#6B7684;text-decoration:underline}'
 +'.kas .t{background:#F2F4F6;border-radius:12px;padding:14px 16px;margin-top:10px;font-size:12px;line-height:1.6;color:#4E5968}.kas .er{color:#F04452}';
-var ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="8.5" rx="2.2"/><path d="M6.5 9h11M7.5 16c0 2-2 2-2 4M12 16v4M16.5 16c0 2 2 2 2 4"/></svg>',
- DONE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function e(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;if(t==='button')n.type='button';return n;}
-window.KKDAdd=function(box,send){
+var v={};
+window.KKDAdd=function(send,done){
+ if(document.querySelector('.kas'))return;
  if(!document.getElementById('kadcss')){var st=e('style');st.id='kadcss';st.textContent=CSS;document.head.appendChild(st);}
- var v={},card=e('button','kad');card.innerHTML=ICON+'<span><b>에어컨·가전도 청소할까요?</b><small>번호는 다시 안 적어도 돼요</small></span><i>›</i>';box.appendChild(card);
+ var from=document.activeElement;
  function list(){return ITEMS.filter(function(n){return v[n];}).map(function(n){return n+' '+v[n]+'대';});}
- card.onclick=function(){
   var dim=e('div','kadim'),sh=e('div','kas'),busy=false;sh.setAttribute('role','dialog');sh.setAttribute('aria-label','에어컨·가전 견적');
-  function close(){if(busy)return;dim.remove();sh.remove();document.removeEventListener('keydown',key);card.focus();}
+  function close(){if(busy)return;dim.remove();sh.remove();document.removeEventListener('keydown',key);if(from&&from.isConnected)from.focus();}
   function key(x){if(x.key==='Escape')close();}
   dim.onclick=close;document.addEventListener('keydown',key);
   sh.appendChild(e('h2','','무엇을 청소할까요?'));
@@ -43,7 +39,7 @@ window.KKDAdd=function(box,send){
   mo.onclick=function(){tx.hidden=!tx.hidden;};
   go.onclick=function(){if(busy)return;busy=true;er.hidden=true;go.disabled=true;go.textContent='신청하는 중…';
    Promise.resolve(send(list())).catch(function(){return false;}).then(function(ok){busy=false;if(ok!==true){er.hidden=false;er.textContent='신청하지 못했어요. 한 번 더 눌러 주세요';sync();return;}
-    close();var d=e('div','kad ok');d.innerHTML=DONE+'<span><b>에어컨·가전도 신청했어요</b><small></small></span>';d.querySelector('small').textContent=list().join(', ');card.replaceWith(d);});};
-  document.body.appendChild(dim);document.body.appendChild(sh);};
+    close();done(list());});};
+  document.body.appendChild(dim);document.body.appendChild(sh);
 };
 })();

@@ -441,7 +441,12 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function pkOpen(pk){return !!(pk&&pk.choice==='deciding'&&Date.now()-Date.parse(pk.at||'')>6*864e5);}
   // ── 12/21 SKY 만족 0~10점: 계약 30일 뒤 알림톡 [답하기 (10초)] → ?t=토큰&p=nps ──
   // 숫자 하나만 눌러도 바로 저장. 9~10점 = 소개 부탁(혜택 없음), 7~8점 = 아쉬운 점 하나, 0~6점 = 아쉬운 점 + 연락 여부(관리자 문자)
-  var NS=null, NSTEP='';
+  var NS=null, NSTEP='', NADD=[];
+  // 12/26 SKY 시안: 9~10점을 준 고객에게만 에어컨·가전을 한 번 권해요(정기청소를 계속하고 있을 때만). 아직 시험 주소 &add=1에서만 보여요
+  var ADD=DEM&&q.get('add')==='1';
+  if(ADD){var as=document.createElement('script');as.src='/add/add.js';document.head.appendChild(as);}
+  function addOk(){if(!ADD||!window.KKDAdd||NS.s<9||NS.k==='n')return false;try{return !localStorage.getItem(CK+'_add');}catch(x){return true;}}
+  function addSeen(){try{localStorage.setItem(CK+'_add','1');}catch(x){}}
   var NR=[['price','가격'],['contact','업체 연락·응대'],['quality','청소 품질'],['slow','연결이 늦었어요'],['etc','기타']];
   function npsSave(x,v){if(V||DEM)return;var u=API+'?t='+encodeURIComponent(t)+'&a='+x;for(var k in v)u+='&'+k+'='+encodeURIComponent(v[k]);
     fetch(u,{redirect:'follow'}).then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw 0;}).catch(function(){toast('저장이 안 됐어요. 다시 눌러 주세요');});}
@@ -451,7 +456,12 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(!NS){var x=d.nps||{};NS={s:x.s==null?null:+x.s,k:x.k||'',r:x.r||'',call:x.call||''};
       if(NS.s!=null)NSTEP=NS.s>=9?'yay':(NS.r&&(NS.s>=7||NS.call))?'end':'why';}
     var co=npsCo(d), eb=[String(d.region||'').split(' ').slice(-1)[0],d.industry,sizeOf(d)].filter(Boolean).join(' ')+' 정기청소', h;
-    if(NSTEP==='yay'){
+    if(NSTEP==='add'){
+      h='<div class="nps c"><img class="in-up" style="width:72px;height:72px" src="/m/u1F389.svg" alt=""><h1 class="in-up" style="margin-top:22px">만족하셨다니 기뻐요<br>에어컨·가전도<br>맡겨 보실래요?</h1><p class="in-up">번호는 다시 안 적어도 돼요</p></div>';
+      app.innerHTML=h;stagger();bottom('<div class="b2"><button type="button" class="btn sub" data-add="no">괜찮아요</button><button type="button" class="btn" data-add="go">견적 받아보기</button></div>');return;
+    }else if(NSTEP==='added'){
+      h='<div class="nps c">'+icon()+'<h1 class="in-up">에어컨·가전도<br>신청했어요</h1><p class="in-up">'+NADD.map(esc).join('<br>')+'</p><p class="in-up">업체가 정해지면<br>알림톡으로 알려 드릴게요</p></div>';
+    }else if(NSTEP==='yay'){
       h='<div class="nps c"><img class="in-up" style="width:72px;height:72px" src="'+(location.protocol==='file:'?'u1F389.svg':'/m/u1F389.svg')+'" alt=""><h1 class="in-up" style="margin-top:22px">좋게 봐 주셔서<br>고마워요</h1><p class="in-up">청소 업체를 찾는 사장님이 계시면<br>크크디를 알려 주세요.</p>'
         +'<button type="button" class="btn in-up" data-share="1" style="margin-top:34px">카카오톡으로 알려 주기</button><button type="button" class="lnk in-up" data-copy="1">링크 복사</button></div>';
     }else if(NSTEP==='why'){
@@ -471,10 +481,13 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     app.innerHTML=h;stagger();
   }
   function npsNext(){var co=D&&npsCo(D);if(NS.s==null||(co&&!NS.k))return;
-    setTimeout(function(){NSTEP=NS.s>=9?'yay':'why';app.classList.remove('na');renderNps(D);try{window.scrollTo(0,0);}catch(x){}},450);}
+    setTimeout(function(){NSTEP=NS.s<9?'why':addOk()?'add':'yay';app.classList.remove('na');renderNps(D);try{window.scrollTo(0,0);}catch(x){}},450);}
   document.addEventListener('click',function(e){
     if(P!=='nps'||!D||!NS||!e.target.closest)return;
     var el;
+    if(el=e.target.closest('[data-add]')){
+      if(el.getAttribute('data-add')==='no'){addSeen();NSTEP='yay';renderNps(D);return;}
+      window.KKDAdd(function(){return new Promise(function(ok){setTimeout(function(){ok(true);},300);});},function(l){addSeen();NADD=l;NSTEP='added';renderNps(D);try{window.scrollTo(0,0);}catch(x){}});return;}
     if(el=e.target.closest('[data-ns]')){NS.s=+el.getAttribute('data-ns');app.classList.add('na');renderNps(D);npsSave('nps',{s:NS.s});npsNext();return;}
     if(el=e.target.closest('[data-nk]')){NS.k=el.getAttribute('data-nk');app.classList.add('na');renderNps(D);npsSave('npsk',{k:NS.k});npsNext();return;}
     if(el=e.target.closest('[data-nr]')){NS.r=el.getAttribute('data-nr');app.classList.add('na');renderNps(D);npsSave('npsr',{r:NS.r});
