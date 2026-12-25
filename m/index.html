@@ -209,7 +209,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function company(c,i,lite){
     var st=c.st||'';
     if(st==='swap') return '<div class="co off"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b></div></div><div class="state sw">이 업체 대신 다른 업체를 찾고 있어요</div>';
-    var tx=st==='ok'?'통화했어요 ✓':st==='no'&&!lite?'업체에 전했어요 ›':'', inf=[];
+    var tx=st==='ok'?'통화했어요 ✓':st==='no'&&!lite?'업체에 전했어요 ›':!st&&!lite&&!V&&seenOld(c,seenMap())?'통화하셨나요 ›':'', inf=[];
     if(expTxt(c))inf.push(expTxt(c));if(c.career)inf.push('업력 '+c.career);if(c.tax===true)inf.push('세금계산서');
     return '<div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div style="flex:1"><b style="display:inline">'+esc(c.name)+'</b>'+(tx?'<span class="cn">'+tx+'</span>':'')+'<div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call ic" data-ci="'+i+'" aria-label="'+esc(c.name)+'에 전화하기" href="'+tel(c.phone)+'"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a></div>'+(inf.length&&!lite&&st!=='no'?'<div class="mu3">'+esc(inf.join(' · '))+'</div>':'');
   }
@@ -219,12 +219,16 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(callBack,300);});
   // ── 통화 묻기: 카드 안 버튼도 팝업도 없이 화면 하나로 하나만 물어요 (SKY 12/26 "토스라면", "뺄 수 있는 팝업은 빼줘") ──
   // 처음 열 때는 묻지 않고 업체 번호만 보여요. 묻는 때 = 전화를 누르고 돌아옴(TAP), 알림톡에서 답하러 옴(TAP), 업체가 먼저 [연락됐어요]를 누름(vok),
-  // 업체 번호를 본 지 10분이 지나 다시 봄(seen). 답하지 않으면 다시 열 때마다 물어요. QF = 통화했다고 한 업체에 이어서 묻는 중, OFF = [나중에 할게요]
-  var TAP={}, QF=null, OFF=false, THX=false, AT=0, SEENMS=6e5;
+  // 번호를 본 적이 있고(seen) 연결 뒤 업체가 전화할 만한 시간(아침 9시~밤 9시만 세어 3시간)이 지나 다시 봄. 그 전에 다시 열면 업체 줄의 [통화하셨나요 ›]로 원할 때만 답해요. 답하지 않으면 다시 열 때마다 물어요. QF = 통화했다고 한 업체에 이어서 묻는 중, OFF = [나중에 할게요]
+  var TAP={}, QF=null, OFF=false, THX=false, AT=0, SEENMS=6e5, WAITMS=108e5;
   function seenMap(){try{return JSON.parse(tpGot('seen')||'{}')||{};}catch(e){return {};}}
   function seenPut(L){var m=seenMap(),n=0;L.forEach(function(c){if(!m[c.name]){m[c.name]=Date.now();n++;}});if(n)tpPut('seen',JSON.stringify(m));}
+  function conAt(c){var m=/(\d+)월\s*(\d+)일\s*(오전|오후)\s*(\d+):(\d+)/.exec(c.at||''),n=new Date(),x;if(!m)return 0;x=new Date(n.getFullYear(),m[1]-1,+m[2],m[4]%12+(m[3]==='오후'?12:0),+m[5]);if(x-n>864e5)x.setFullYear(x.getFullYear()-1);return +x;}
+  function dayMs(f,to){var d=new Date(f),sum=0,k=0;d.setHours(0,0,0,0);for(;k<9&&+d<to;k++){var o=new Date(d).setHours(9),e=new Date(d).setHours(21);sum+=Math.max(0,Math.min(to,e)-Math.max(f,o));d.setDate(d.getDate()+1);}return sum;}
+  function seenOld(c,m){return !!m[c.name]&&Date.now()-m[c.name]>SEENMS;}
+  function isDue(c,m){return !!c.due||seenOld(c,m)&&dayMs(conAt(c)||m[c.name],Date.now())>=WAITMS;}
   function askNext(){if(V||!D)return null;var m=seenMap();
-    var L=(D.companies||[]).slice(0,2).map(function(c,i){return c.st==='ok'||c.st==='swap'?-1:TAP[i]?i:c.st||OFF?-1:c.vok||c.due||m[c.name]&&Date.now()-m[c.name]>SEENMS?i:-1;}).filter(function(i){return i>=0;});
+    var L=(D.companies||[]).slice(0,2).map(function(c,i){return c.st==='ok'||c.st==='swap'?-1:TAP[i]?i:c.st||OFF?-1:c.vok||isDue(c,m)?i:-1;}).filter(function(i){return i>=0;});
     return L.length?L[0]:null;}
   function askHtml(i,step){var c=D.companies[i],two=(D.companies||[]).length>1,nm=esc(c.name),b=function(k,v,tx,sub){return '<button type="button" class="btn'+(sub?' sub':'')+'" data-'+k+'="'+v+'" data-i="'+i+'">'+tx+'</button>';},h,x='',bt;
     if(step==='qt'){h=(two?nm+' 업체 견적은<br>어떻게 받기로 하셨어요?':'견적은 어떻게<br>받기로 하셨어요?');bt=b('q','phone','전화로 받았어요',1)+b('q','visit','보러 온대요',1);}
