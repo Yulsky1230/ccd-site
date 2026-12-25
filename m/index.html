@@ -400,14 +400,18 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   var BMIN=20000, BV='', BSTEP='', BSAVE=false;
   function budForm(d,k){var f=d.form||[];for(var i=0;i<f.length;i++)if(f[i][0]===k)return String(f[i][1]||'');return '';}
   function budN(d){var x=/(주|월)\s*(\d+)/.exec(budForm(d,'주기')||budForm(d,'청소 주기'));if(!x||!+x[2])return 0;return x[1]==='월'?+x[2]:Math.ceil(+x[2]*365/84);}
-  function budLow(d){return Math.ceil(budN(d)*BMIN/10000);}
+  // 비슷한 곳의 실제 금액(만원): lo~hi = 지원 업체 견적 가운데 절반, min = 수도권에서 나온 가장 낮은 견적. 근거가 있는 조건만 넣어요(12/25 바른오더 오더 15건·견적 35개). 서버(kkdBudRec_)와 같은 표
+  function budRec(d){var py=parseInt(budForm(d,'평수')||sizeOf(d),10);return /학원/.test(d.industry||'')&&py>=20&&py<=40&&/주\s*1\s*회/.test(budForm(d,'주기')||budForm(d,'청소 주기'))?{lo:20,hi:30,min:15,who:'비슷한 학원'}:null;}
+  function budLow(d){var r=budRec(d);return r?r.min:Math.ceil(budN(d)*BMIN/10000);}
   function budWon(v){return String(v).replace(/\B(?=(\d{3})+$)/g,',')+'만원';}
   function renderBud(d){
     [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
-    var eb=[String(d.region||'').split(' ').slice(-1)[0],d.industry,sizeOf(d)].filter(Boolean).join(' ')+' 정기청소', old=(/월 예산:\s*(\d+)\s*만원/.exec(budForm(d,'요청사항'))||[])[1], low=budLow(d);
+    var eb=[String(d.region||'').split(' ').slice(-1)[0],d.industry,sizeOf(d)].filter(Boolean).join(' ')+' 정기청소', old=(/월 예산:\s*(\d+)\s*만원/.exec(budForm(d,'요청사항'))||[])[1], rec=budRec(d), low=rec?rec.lo:budLow(d), usual=rec?rec.who+'은 보통<br>월 '+rec.lo+'만~'+rec.hi+'만원이에요':'';
     if(BSTEP==='done'){app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">월 '+budWon(BV)+'으로<br>다시 찾아볼게요</h1><p class="in-up">업체가 정해지면<br>알림톡으로 알려 드릴게요</p></div>';stagger();return;}
-    if(BSTEP==='low'){app.innerHTML='<div class="cen">'+icon(true)+'<h1 class="in-up">죄송해요, 이 금액으로는<br>업체를 찾기 어려워요</h1><p class="in-up">월 '+budWon(low)+'부터 찾아드릴 수 있어요</p></div>';stagger();
+    if(BSTEP==='low'){app.innerHTML='<div class="cen">'+icon(true)+'<h1 class="in-up">죄송해요, 이 금액으로는<br>업체를 찾기 어려워요</h1><p class="in-up">'+(usual||'월 '+budWon(low)+'부터 찾아드릴 수 있어요')+'</p></div>';stagger();
       bottom('<div class="b2"><button type="button" class="btn sub" data-bud="back">금액 다시 적기</button><button type="button" class="btn" data-bud="min">월 '+budWon(low)+'으로 찾기</button></div>');return;}
+    if(rec&&BSTEP!=='type'){app.innerHTML='<div class="bud"><div class="eyebrow in-up">'+esc(eb)+'</div><h1 class="in-up">월 '+budWon(rec.lo)+'으로<br>다시 찾아볼까요?</h1><p class="now in-up">'+usual+'</p></div>';stagger();
+      bottom('<div class="b2"><button type="button" class="btn sub" data-bud="type">직접 적기</button><button type="button" class="btn" data-bud="min">월 '+budWon(rec.lo)+'으로 찾기</button></div>');return;}
     app.innerHTML='<div class="bud"><div class="eyebrow in-up">'+esc(eb)+'</div><h1 class="in-up">한 달에 얼마까지<br>괜찮으세요?</h1>'+(old?'<p class="now in-up">지금은 월 '+budWon(+old)+'으로 적혀 있어요</p>':'')+'<label class="in-up"><span>월</span><input id="bud" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="금액" aria-label="월 예산(만원)" value="'+esc(BV)+'"><span>만원</span></label></div>';
     stagger();bottom('<button type="button" class="btn" data-bud="go"></button>');
     var i=document.getElementById('bud'),b=document.querySelector('[data-bud=go]');
@@ -422,7 +426,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     fetch(API+'?t='+encodeURIComponent(t)+'&a=npsb&b='+v,{redirect:'follow'}).then(function(r){return r.json();}).then(function(r){if(!r||!r.ok||!r.acted||r.acted.a!=='npsb'||+r.acted.b!==v)throw 0;low=!!r.acted.low;next();})
       .catch(function(){BSAVE=false;renderBud(D);toast('저장이 안 됐어요. 다시 눌러 주세요');});}
   document.addEventListener('click',function(e){var el=P==='bud'&&D&&e.target.closest&&e.target.closest('[data-bud]');if(!el||el.disabled)return;var x=el.getAttribute('data-bud');
-    if(x==='back'){BSTEP='';BV='';renderBud(D);var i=document.getElementById('bud');if(i)i.focus();}else budGo(x==='min'?budLow(D):BV);});
+    if(x==='back'||x==='type'){BSTEP='type';BV='';renderBud(D);var i=document.getElementById('bud');if(i)i.focus();}else budGo(x==='min'?(budRec(D)||{lo:budLow(D)}).lo:BV);});
   function render(d){
     // 금액 적는 중에 늦게 온 서버 답이 화면을 지우지 않게, 이미 그렸으면 그대로 둬요. 업체가 연결된 고객은 진행 상황을 보여요
     if(P==='bud'&&!(d.companies||[]).length){if(!document.querySelector('.bud,.cen'))renderBud(d);return;}
