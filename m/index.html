@@ -150,7 +150,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
 .nh .pop.warn{background:#E5E8EB}.nh .pop.warn svg{stroke:#6B7684}.nh .sb{word-break:keep-all}
 .co b{margin-right:6px}.cn{display:inline-block;white-space:nowrap;margin-left:0}
 /* 12/24 두 갈래 버튼은 같은 크기로 (SKY 12/23) */
-.b2{display:flex;gap:8px}.b2 .btn{flex:1;margin:0;padding:17px 6px}.b2 .btn.sub{background:#E5E8EB;color:#4E5968}.cb{margin-top:16px}.cb .btn{font-size:16px;padding:15px 6px}
+.b2{display:flex;gap:8px}.b2 .btn{flex:1;margin:0;padding:17px 6px}.b2 .btn.sub{background:#E5E8EB;color:#4E5968}.cq{font-size:16px;font-weight:700;margin-top:18px;letter-spacing:-.3px}.cb{margin-top:16px}.cq+.cb{margin-top:12px}.cb .btn{font-size:16px;padding:15px 6px}
 /* 12/25 SKY 월 예산 다시 묻기 (/m/?p=bud) */
 .bud{background:#fff;min-height:100vh;padding:28px 24px 170px}
 .bud h1{font-size:26px;line-height:1.38;margin:8px 0 0;letter-spacing:-.6px;font-weight:800}
@@ -214,7 +214,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   }
   // 12/24 SKY: 전화를 누르게 했으면 결과까지 받아요. 통화하고 화면으로 돌아오면 한 번 물어요
   var CALL=null;
-  document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('a.call[data-ci]');if(!el||!D)return;var c=(D.companies||[])[+el.getAttribute('data-ci')];if(DEM){e.preventDefault();toast('시험 화면이라 전화는 걸리지 않아요');}if(!c||c.st==='ok')return;CALL=+el.getAttribute('data-ci');if(DEM)setTimeout(callBack,700);});
+  document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('a.call[data-ci]');if(!el||!D)return;var c=(D.companies||[])[+el.getAttribute('data-ci')];if(DEM){e.preventDefault();toast('시험 화면이라 전화는 걸리지 않아요');}if(!c||c.st==='ok')return;QI=CALL=+el.getAttribute('data-ci');if(DEM)setTimeout(callBack,700);});
   document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(callBack,300);});
   function sheet(html,on){var dm=document.createElement('div'),sh=document.createElement('div');dm.className='dim';sh.className='sheet';sh.innerHTML=html;var close=function(){dm.remove();sh.remove();};dm.onclick=close;
     sh.addEventListener('click',function(e){var x=e.target.closest('[data-w]');if(!x)return;close();on(x.getAttribute('data-w'));});document.body.appendChild(dm);document.body.appendChild(sh);}
@@ -225,8 +225,14 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function vkAuto(){if(V||TPS.w)return;TPS.w=1;setTimeout(function(){TPS.w=0;var i=vkNext(),c;if(P||i==null||document.querySelector('.sheet'))return;c=D.companies[i];
     tpPut('vok',tpGot('vok').split('\n').concat(c.name).filter(Boolean).join('\n'));if(tpKnown().indexOf(c.name)<0)tpPut('live',tpKnown().concat(c.name).join('\n'));
     sheet('<h2 style="margin-bottom:22px">'+esc(c.name)+' 업체와<br>통화하셨죠?</h2><div class="b2"><button type="button" class="btn sub" data-w="no">아직이에요</button><button type="button" class="btn" data-w="ok">네, 했어요</button></div>',function(w){act(w,[i]);});},900);}
-  // 답은 업체 카드 안에서 받아요. 연락이 없다고 이미 전한 업체는 [통화했어요]만 (SKY 12/26)
-  function coBtns(c,i){return c.st==='ok'||c.st==='swap'?'':'<div class="b2 cb">'+(c.st?'':'<button type="button" class="btn sub" data-do="no" data-i="'+i+'">연락이 없어요</button>')+'<button type="button" class="btn" data-do="ok" data-i="'+i+'">통화했어요</button></div>';}
+  // 답은 업체 카드 안에서 받아요. 한 번에 한 업체만 "통화하셨나요?"로 묻고(주황 버튼은 화면에 하나), 연락이 없다고 전한 업체는 회색 [통화했어요]만 (SKY 12/26 "뭘 눌러야 될지 모르겠어")
+  // how: 'q' 묻는 업체, 'ok'·'no' 알림톡에서 답하러 와 업체를 고르는 중, '' 아직 묻지 않는 업체. QI = 방금 전화를 누른 업체(먼저 물어요)
+  var QI=null;
+  function coBtns(c,i,how){var b=function(x,sub){return '<button type="button" class="btn'+(sub?' sub':'')+'" data-do="'+x+'" data-i="'+i+'">'+(x==='no'?'연락이 없어요':'통화했어요')+'</button>';};
+    if(c.st==='ok'||c.st==='swap')return '';
+    if(how==='ok'||how==='no'&&!c.st)return '<div class="b2 cb">'+b(how,1)+'</div>';
+    if(c.st==='no')return '<div class="b2 cb">'+b('ok',1)+'</div>';
+    return how==='q'?'<div class="cq">'+esc(c.name)+' 업체와 통화하셨나요?</div><div class="b2 cb">'+b('no',1)+b('ok')+'</div>':'';}
   // 누르는 즉시 화면을 바꾸고, 저장은 순서대로 하나씩
   // LS = 이 화면에서 방금 누른 답. 늦게 온 서버 응답의 옛 값이 덮지 않게
   var AQ=Promise.resolve(), LS={};
@@ -594,7 +600,8 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
       app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">알려 주셔서 감사합니다</h1><p class="in-up">크크디가 업체에 바로 전했어요</p></div>';
       stagger();a='';ci=null;bottom('<button type="button" class="btn sub" data-do="list">진행 상황 보기</button>');return;}
     var h='<div class="nh'+(n>=2?' cmp':'')+'"><div class="eb in-up">'+esc(d.name)+' 고객님 · '+esc(d.industry)+' 정기청소</div>'+mark+'<h1 class="in-up">'+head+'</h1>'+(sub?'<div class="sb in-up">'+sub+'</div>':'')+'</div><div class="sc" style="padding-top:26px">';
-    cs.forEach(function(c,i){h+='<div class="card in-up">'+company(c,i,noC)+(closed||deciding?'':coBtns(c,i))+'</div>';});
+    var qi=pend.indexOf(QI)>=0?QI:pend[0];
+    cs.forEach(function(c,i){h+='<div class="card in-up">'+company(c,i,noC)+(closed||deciding?'':coBtns(c,i,askL.length>1?ask:i===qi?'q':''))+'</div>';});
     if(n===1&&!closed&&!swC&&MORE!=='enough')h+=one?'<div class="note2 in-up">이번에는 한 곳만 연결됐어요</div>':'<div class="note2 in-up"><i></i>두 번째 업체를 찾고 있어요</div>';
     if(tmOn()&&!closed&&!swC&&!one&&(!allOk||n===1&&!deciding&&MORE!=='enough'))h+='<div class="card in-up tmr">'+tmRow()+'</div>';
     var f=(d.form||[]).filter(function(r){return r[0]!=='_low';}), sm=f.map(function(r){return r[1];}).join(' · ');if(d.created)f.unshift(['문의 접수',d.created]);
