@@ -188,6 +188,9 @@ function complete(stage){if(!stage||sentStage['c'+stage])return;sentStage['c'+st
 var a={},editing=null,ggAll=false,done=false,sending=false,userAct=false,otpLeft=0,otpTimer=null;
 var D={name:'',phone:'',otp:'',otpToken:'',otpState:'',agree1:false,agree2:false,tAll:false,t1:false,t2:false,month:null};
 /* ===== 유틸 ===== */
+/* 이사청소 업체 수: 바른오더에서 사업자 확인을 마치고 입주/이사청소를 고른 업체를 100곳 단위로 내린 수. 못 받으면 400(12/25 실제 419곳) */
+var VN=400;
+function loadVN(){try{fetch(BO_FUNNEL.replace('form_funnel_log','kkd_move_vendor_floor_v1'),{method:'POST',headers:{'Content-Type':'application/json',apikey:BO_PUB},body:'{}'}).then(function(r){return r.ok?r.json():null;}).then(function(n){if(typeof n!=='number'||n<100||n>99900||n%100)return;VN=n;var e=root.querySelector('.adnum .vn');if(e)e.textContent=n.toLocaleString('ko-KR')+'곳';}).catch(function(){});}catch(e){}}
 /* 첫 화면 거실이 저절로 닦이는 움직임. 영상이 아니라 사진 두 장이라 자동 재생이 막히지 않고, 사진을 못 받으면 닦인 길 사진이 그대로 보임 */
  function wipe(ba){var n=0,w=el('div','wp'),a=el('img'),b=el('img','wb');function ok(){if(++n===2)w.classList.add('on');}a.onload=b.onload=ok;a.alt=b.alt='';a.src='../img/hero/move_wipe_a_v1.webp';b.src='../img/hero/move_wipe_b_v1.webp';w.appendChild(a);w.appendChild(b);w.appendChild(el('i'));ba.appendChild(w);}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
@@ -327,7 +330,7 @@ function submitLead(){if(IS_TEST)return new Promise(function(r){setTimeout(funct
 /* ===== 그리기 ===== */
 function draw(){if(a.pv)bdLoad();root.innerHTML='';var qs=Q.filter(vis),answered=qs.filter(function(q){return has(q.k);}).length;
  var top=el('div','cd');
- if(!done){var ar=el('div','adrow');ar.appendChild(el('span','adfree','무료 견적 비교'));top.appendChild(ar);top.appendChild(el('h3','h adh',AD.h));if(!userAct&&!editing){top.className='cd adf';var ba=el('div','adba '+(AD.img?'mv':'mvp')),im=el('img');im.src='../img/hero/'+(AD.img||'move_path_v1')+'.webp';im.width=960;im.height=AD.img?440:620;im.alt='이사청소 전과 후';ba.appendChild(im);if(!AD.img)wipe(ba);if(AD.n)ba.appendChild(el('span','adbs',AD.n));top.appendChild(ba);/* 400곳 = 바른오더에서 사업자 확인을 마치고 입주/이사청소를 고른 업체 419곳(2026-12-25) */var nm=el('p','adnum');nm.innerHTML='<b>누적 10만 건</b> 전문청소 매칭 · 이사청소 업체 <b>400곳</b>';top.appendChild(nm);}}
+ if(!done){var ar=el('div','adrow');ar.appendChild(el('span','adfree','무료 견적 비교'));top.appendChild(ar);top.appendChild(el('h3','h adh',AD.h));if(!userAct&&!editing){top.className='cd adf';var ba=el('div','adba '+(AD.img?'mv':'mvp')),im=el('img');im.src='../img/hero/'+(AD.img||'move_path_v1')+'.webp';im.width=960;im.height=AD.img?440:620;im.alt='이사청소 전과 후';ba.appendChild(im);if(!AD.img)wipe(ba);if(AD.n)ba.appendChild(el('span','adbs',AD.n));top.appendChild(ba);var nm=el('p','adnum');nm.innerHTML='<b>누적 10만 건</b> 전문청소 매칭 · 이사청소 업체 <b class="vn">'+VN.toLocaleString('ko-KR')+'곳</b>';top.appendChild(nm);}}
  else{top.appendChild(el('p','ey','이사청소 무료 견적 비교'));top.appendChild(el('h3','h','접수됐어요'));var dn=el('div','dn');dn.style.wordBreak='keep-all';dn.appendChild(el('p','','업체 최대 2곳이 전화로 견적을 알려드려요. 주소와 시간은 통화로 정하면 돼요.'));top.appendChild(dn);}
  var bar=el('div','bar'),bi=el('i');if(!userAct&&!editing&&!done)bar.style.display='none';bi.style.width=(done?100:Math.max(4,Math.round(answered/qs.length*100)))+'%';bar.appendChild(bi);top.appendChild(bar);
  var rows=ROWS.filter(function(r){return r.ready();});
@@ -339,6 +342,7 @@ function draw(){if(a.pv)bdLoad();root.innerHTML='';var qs=Q.filter(vis),answered
   if(userAct||editing){var _r=C.getBoundingClientRect();if(_r.top>window.innerHeight*0.4||_r.top<70){window.scrollTo({top:window.scrollY+_r.top-84,behavior:'smooth'});}}}}
 reach('form');track('form_view','form');draw();
 /* 첫 화면을 3초 보거나 누르면 한 번 기록(seen), /50과 같은 조건 */
+loadVN();
 (function(){var ms=0,hitd=false,last=Date.now(),t;function hit(){if(hitd)return;hitd=true;clearInterval(t);boLog('view','seen');}
 t=setInterval(function(){var n=Date.now(),d=n-last;last=n;if(document.visibilityState==='visible')ms+=Math.min(d,400);if(ms>=3000)hit();},200);
 root.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('button'))hit();},true);root.addEventListener('input',hit,true);})();
