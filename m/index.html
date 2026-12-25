@@ -284,7 +284,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function tmHtml(){var c=tmSel();return TMS.map(function(x){var on=c.indexOf(x[0])>=0;return '<button type="button" class="tpo'+(on?' on':'')+'" data-tm="'+x[0]+'" aria-pressed="'+on+'"><img src="'+tpImg(x[4])+'" alt="">'+x[1]+' '+x[2]+TMC+'</button>';}).join('')+'<button type="button" class="tpo any'+(c[0]==='any'?' on':'')+'" data-tm="any" aria-pressed="'+(c[0]==='any')+'"><img src="'+tpImg('u1F44C')+'" alt="">언제든 괜찮아요'+TMC+'</button>';}
   function tmBtn(){var a=(TQ||'').split(',').filter(Boolean);return a.length===1?tmText(TQ)+'로 정하기':TMS.filter(function(x){return a.indexOf(x[0])>=0;}).map(function(x){return x[1];}).join('·')+(a.indexOf('ev')>=0?'으로':'로')+' 정하기';}
   // 진행 화면의 한 줄: 고른 시간과 [바꾸기]
-  function tmRow(){var v=tmNow(),n=tpLive().length;return '<div><small>'+(v&&!n?'업체가 정해지면':'전화 받기 편한 시간')+'</small><b>'+(v==='any'?'시간 상관없이 전화드려요':v?tmText(v)+'에 전화드려요':'아직 안 고르셨어요')+'</b></div><button type="button" data-tip="time">'+(v?'바꾸기':'고르기')+'</button>';}
+  function tmRow(){var v=tmNow(),n=tpLive().length;return '<div><small>'+(v&&!n?'업체가 정해지면':'전화 받기 편한 시간')+'</small><b>'+(v==='any'?'시간 상관없이 <span style="white-space:nowrap">전화 상담 드려요</span>':v?tmText(v)+'에 <span style="white-space:nowrap">전화 상담 드려요</span>':'아직 안 고르셨어요')+'</b></div><button type="button" data-tip="time">'+(v?'바꾸기':'고르기')+'</button>';}
   function tmSave(v){if(DEM||V)return Promise.resolve(true);
     return fetch(SB+'/rest/v1/rpc/kkd_customer_time_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_time:v})}).then(function(x){return x.ok?x.json():null;}).then(function(j){return !!(j&&j.ok);}).catch(function(){return false;});}
   // 시간 고르는 장을 실제로 본 고객도 남겨요(고른 고객·안 고른 고객 비교용). 못 남겨도 화면은 그대로
@@ -303,7 +303,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(!n)return ask.concat([photo]);
     // 업체 번호는 첫 화면에 이미 있어서 견적 팁에는 다시 넣지 않아요 (SKY 12/26 "뺄 수 있는 팝업은 빼줘")
     if(auto===false)return ask.concat(tpGot('walk')?[photo,walk]:[photo]);
-    return [['','u1F4DE',(n===1?esc(cs[L[0]].name)+' 업체가':'업체 2곳이')+'<br>이 번호로 전화드려요','남겨주신 문의 내용은 이미 알고 있어요'+L.map(function(i){return '<a class="call tpn" data-ci="'+i+'" href="'+tel(cs[i].phone)+'"><span>'+esc(cs[i].name)+'</span><b>'+esc(fmt(cs[i].phone))+'</b>'+tpInf(cs[i])+'</a>';}).join('')]].concat(auto===true?[]:ask,auto===true||auto==='one'?[]:tpGot('walk')?[photo,walk]:[photo]);}
+    return [['','u1F4DE',(n===1?esc(cs[L[0]].name)+' 업체가':'업체 2곳이')+'<br>이 번호로 전화 상담 드려요','남겨주신 문의 내용은 이미 알고 있어요'+L.map(function(i){return '<a class="call tpn" data-ci="'+i+'" href="'+tel(cs[i].phone)+'"><span>'+esc(cs[i].name)+'</span><b>'+esc(fmt(cs[i].phone))+'</b>'+tpInf(cs[i])+'</a>';}).join('')]].concat(auto===true?[]:ask,auto===true||auto==='one'?[]:tpGot('walk')?[photo,walk]:[photo]);}
   function tpGot(k){if(TPS[k])return TPS[k];if(DEM||V)return '';try{return localStorage.getItem('kkd_tip_'+t+'_'+k)||'';}catch(e){return '';}}
   function tpPut(k,v){TPS[k]=v;if(!DEM&&!V)try{localStorage.setItem('kkd_tip_'+t+'_'+k,v);}catch(e){}}
   // 이미 번호를 보여 드린 업체(이름). 두 번째 업체가 나중에 연결되면 그 업체 번호 한 장만 다시 떠요
@@ -588,8 +588,8 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     else if(allOk){head=n>1?'두 곳을 천천히 비교해 보세요':'견적을 보고 천천히 정하세요';sub='';}
     else if(okL.length&&!noC){head=esc(cs[rem[0]].name)+' 업체와도<br>통화해 보세요';sub='';}
     else if(noC){head='업체 연락을<br>기다리고 있어요';sub='';}
-    else if(n>=2){head='업체 2곳이<br>전화드려요';sub='남겨주신 문의 내용은 이미 알고 있어요';}
-    else{head=esc(cs[0].name)+' 업체가<br>전화드려요';sub='남겨주신 문의 내용은 이미 알고 있어요';}
+    else if(n>=2){head='업체 2곳이<br>전화 상담 드려요';sub='남겨주신 문의 내용은 이미 알고 있어요';}
+    else{head=esc(cs[0].name)+' 업체가<br>전화 상담 드려요';sub='남겨주신 문의 내용은 이미 알고 있어요';}
     // 알림톡에서 연락 여부를 답하러 왔는데 두 곳이면 한 곳씩 차례로 물어요. 한 곳만 남았으면 바로 그 업체로
     var askL=ask?live.filter(function(k){return ask==='ok'?cs[k].st!=='ok':!cs[k].st;}):[];
     if(d.acted&&(d.acted.a==='good'||d.acted.a==='bad')){QF=null;THX=true;}
