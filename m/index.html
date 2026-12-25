@@ -165,9 +165,10 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
 .sheet.tp{padding:16px 0 calc(20px + env(safe-area-inset-bottom))}
 .tph span{background:#F2F4F6;color:#4E5968;border-radius:9px;padding:6px 10px;font-size:13.5px}.tph{display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 22px;font-size:14px;font-weight:700;color:#6B7684}.tph button{width:44px;height:44px;border:0;background:none;color:#6B7684;font-size:26px;line-height:1;font-family:inherit;cursor:pointer}
 .tpr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tpr::-webkit-scrollbar{display:none}
-.tpc{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:14px 22px 0;text-align:center;word-break:keep-all}.tpc img{width:64px;height:64px;display:block;margin:0 auto 18px}.tpt{font-size:16px;line-height:1.55;margin:10px 0 0;color:#4E5968}.tpn{display:flex;justify-content:space-between;align-items:center;margin:8px 0 0;padding:13px 16px;font-size:15px;color:#4E5968}.tpn b{font-size:17px;color:#191F28}.tpx{background:#F2F4F6;border-radius:14px;padding:13px 16px;margin-top:8px;text-align:left}.tpx b{display:block;font-size:16px;color:#191F28}.tpx span{display:block;font-size:14px;color:#6B7684;margin-top:2px}
+.tpc{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:14px 22px 0;text-align:center;word-break:keep-all}.tpc img{width:64px;height:64px;display:block;margin:0 auto 18px}.tpt{font-size:16px;line-height:1.55;margin:10px 0 0;color:#4E5968}.tpn{display:flex;justify-content:space-between;align-items:center;margin:8px 0 0;padding:13px 16px;font-size:15px;color:#4E5968}.tpn b{font-size:17px;color:#191F28}.tpf{display:flex;gap:8px;margin-top:14px}.tpf i{flex:1;height:58px;border-radius:12px;font-style:normal}.tpf .a{background:linear-gradient(#fff 2px,transparent 2px) 0 9px/20px 20px,linear-gradient(90deg,#fff 2px,transparent 2px) 9px 0/20px 20px,#C9D6DF}.tpf .b{background:linear-gradient(rgba(120,72,30,.35) 2px,transparent 2px) 0 0/100% 15px,linear-gradient(90deg,transparent 60%,rgba(120,72,30,.35) 60%,rgba(120,72,30,.35) 62%,transparent 62%) 0 0/70px 30px,#D9A871}.tpf .c{background:radial-gradient(rgba(255,255,255,.38) 1.2px,transparent 1.4px) 0 0/6px 6px,radial-gradient(rgba(0,0,0,.18) 1.2px,transparent 1.4px) 3px 3px/6px 6px,#7C8794}.tpf.t{margin-top:6px}.tpf.t i{height:auto;font-size:13px;color:#6B7684}.tpf .e{background:#F2F4F6;display:flex;align-items:center;justify-content:center}.tpc .tpf img{width:34px;height:34px;margin:0}.tpt small{display:block;font-size:13.5px;color:#6B7684;margin-top:10px}
 .tpd{display:flex;justify-content:center;gap:6px;margin:24px 0 20px}.tpd i{width:7px;height:7px;border-radius:7px;background:#D1D6DB;transition:width .2s,background .2s}.tpd i.on{width:20px;background:#FF5C00}
-.tpb{padding:0 22px}
+.tpb{padding:0 22px}.tpb .b2 .btn{padding-left:6px;padding-right:6px;white-space:nowrap}
+@media (max-height:660px){.tpc img{width:44px;height:44px;margin-bottom:10px}.sheet .tpc h2{font-size:19px}.tpt{font-size:14.5px}.tpc{padding-top:0}.tpd{margin:14px 0 12px}.tpn{padding:10px 14px}.tpf i{height:44px}.tpc .tpf img{width:28px;height:28px}.tpb .b2 .btn{font-size:15px}.sheet.tp{max-height:100%;overflow-y:auto}}
 .sheet .msg{background:#F2F4F6;border-radius:14px;padding:15px 16px;font-size:15px;line-height:1.55;color:#4E5968;margin:0 0 14px;white-space:pre-line;word-break:keep-all}
 .rows{padding:4px 20px}.rows button{display:flex;align-items:center;width:100%;background:none;border:0;padding:17px 0;font-size:15.5px;font-weight:700;color:#333D4B;font-family:inherit;text-align:left;cursor:pointer}.rows button+button{border-top:1px solid #F2F4F6}.rows button::after{content:'›';margin-left:auto;color:#B0B8C1;font-size:20px;font-weight:400}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.bar i b{transform:scaleX(1)}.bar i.now b{transform:scaleX(.55)}.ic path{stroke-dashoffset:0}}
@@ -241,26 +242,28 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   var KT='https://pf.kakao.com/_bxdDCn/chat', TPS={};
   function tpLive(){var L=[];((D&&D.companies)||[]).slice(0,2).forEach(function(c,i){if(c.st!=='swap'&&c.phone)L.push(i);});return L;}
   function tpMsg(){var nm=String(D.name||'').trim();return '안녕하세요. 크크디로 문의한 '+(nm?nm+'입니다.':'고객입니다.')+'\n지금은 통화가 어려워요. 견적은 문자로 주셔도 괜찮아요.\n통화하기 편한 시간: ';}
-  function tpBox(b,x){return '<div class="tpx"><b>'+b+'</b><span>'+x+'</span></div>';}
+  // 바닥 사진은 늘, 고객이 따로 요청한 곳은 견적 차이가 큰 순서로 하나만 더해요
+  var TPX=[[/후드|덕트/,'주방 후드','u1F373'],[/주방|튀김기/,'주방','u1F373'],[/화장실/,'화장실','u1F6BD'],[/복도|계단/,'복도·계단','u1F6AA'],[/유리|창문/,'유리창','u1FA9F']];
+  function tpImg(f){return (location.protocol==='file:'?'':'/m/')+f+'.svg';}
+  function tpScope(){return ((D&&D.form)||[]).filter(function(r){return r[0]==='청소 범위';}).map(function(r){return String(r[1]||'');}).join(', ');}
   // 폼에서 이미 받은 것(평수·횟수·범위)은 다시 묻지 않아요. 첫 장은 업체 번호를 그대로 보여 줘서 모르는 번호로 여기지 않게(누르면 전화)
-  function tpCards(){var cs=(D&&D.companies)||[],L=tpLive(),n=L.length,T1='전화 상담할 때',T2='현장에서 볼 때',
-      how=[T1,'u1F9FE','견적은 두 가지 방법으로<br>받을 수 있어요',tpBox('전화로 바로 받아도 돼요','남겨 주신 내용은 업체에 이미 전해 드렸어요')+tpBox('직접 보면 더 저렴해질 수 있어요','꼭 필요한 곳만 골라 견적을 받을 수 있거든요')],
-      meet=[T2,'u1F91D','만나면 이 두 가지만<br>정하세요',tpBox('꼭 청소할 곳','같이 돌아보면서 짚어 주세요')+tpBox('금액에 포함되는 것','화장실, 쓰레기, 세제까지 정하면 좋아요')];
-    if(!n){how[3]=how[3].replace('업체에 이미 전해 드렸어요','업체에 그대로 전해 드려요');return [[T1,'u1F4DE','업체가 정해지면<br>모르는 번호로 전화가 와요','번호는 알림톡으로 알려 드릴게요<br>꼭 받아 주세요'],how,meet];}
-    return [[T1,'u1F4DE',(n===1?esc(cs[L[0]].name)+' 업체가':'업체 2곳이')+'<br>이 번호로 전화드려요',L.map(function(i){return '<a class="call tpn" data-ci="'+i+'" href="'+tel(cs[i].phone)+'"><span>'+esc(cs[i].name)+'</span><b>'+esc(fmt(cs[i].phone))+'</b></a>';}).join('')],
-      how,[T1,'u1F4AC','지금 통화가<br>어려우세요?','편한 시간을 문자로 알려 주세요<br>보낼 글은 적어 뒀어요','send'],meet];}
+  function tpCards(){var cs=(D&&D.companies)||[],L=tpLive(),n=L.length,T1='전화로 견적 받을 때',sc=tpScope(),x=TPX.filter(function(o){return o[0].test(sc);})[0],
+      photo=[T1,'u1F4F7','바닥'+(x?'과 '+x[1]:'')+' 사진을<br>미리 찍어 두세요','업체에 보내면 견적이 더 정확해져요'+(x?'<div class="tpf"><i class="a"></i><i class="e"><img src="'+tpImg(x[2])+'" alt=""></i></div><div class="tpf t"><i>바닥</i><i>'+x[1]+'</i></div>':'<div class="tpf"><i class="a"></i><i class="b"></i><i class="c"></i></div><div class="tpf t"><i>타일</i><i>마루</i><i>카펫</i></div>')+'<small>바닥 종류가 여러 개면 종류마다 한 장씩요</small>'],
+      walk=['방문 견적 받을 때','u1F3E2',(sc&&!/쓰레기/.test(sc)?'청소할 곳을':'쓰레기 버리는 곳까지')+'<br>같이 걸어 보세요','같은 100평이라도 동선이 짧으면<br>더 저렴해질 수 있어요'];
+    if(!n)return [photo,walk];
+    return [[T1,'u1F4DE',(n===1?esc(cs[L[0]].name)+' 업체가':'업체 2곳이')+'<br>이 번호로 전화드려요','남겨 주신 내용은 이미 알고 있어요'+L.map(function(i){return '<a class="call tpn" data-ci="'+i+'" href="'+tel(cs[i].phone)+'"><span>'+esc(cs[i].name)+'</span><b>'+esc(fmt(cs[i].phone))+'</b></a>';}).join(''),'send'],photo,walk];}
   function tpGo(u,what){if(V||DEM){toast('시험 화면이라 '+what+' 열리지 않아요');return;}location.href=u;}
   function tpOpen(){if(document.querySelector('.sheet')||!D)return;var C=tpCards(),k=0,dm=document.createElement('div'),sh=document.createElement('div');dm.className='dim';sh.className='sheet tp';
-    sh.innerHTML='<div class="tph"><span></span><button type="button" data-tp="x" aria-label="닫기">×</button></div><div class="tpr">'+C.map(function(c){return '<div class="tpc"><img src="'+(location.protocol==='file:'?'':'/m/')+c[1]+'.svg" alt=""><h2>'+c[2]+'</h2><div class="tpt">'+c[3]+'</div></div>';}).join('')+'</div><div class="tpd">'+C.map(function(){return '<i></i>';}).join('')+'</div><div class="tpb"></div>';
+    sh.innerHTML='<div class="tph"><span></span><button type="button" data-tp="x" aria-label="닫기">×</button></div><div class="tpr">'+C.map(function(c){return '<div class="tpc"><img src="'+tpImg(c[1])+'" alt=""><h2>'+c[2]+'</h2><div class="tpt">'+c[3]+'</div></div>';}).join('')+'</div><div class="tpd">'+C.map(function(){return '<i></i>';}).join('')+'</div><div class="tpb"></div>';
     var rw=sh.querySelector('.tpr'),close=function(){dm.remove();sh.remove();};
     function draw(){var c=C[k],last=k===C.length-1;[].forEach.call(sh.querySelectorAll('.tpd i'),function(x,i){x.className=i===k?'on':'';});
-      sh.querySelector('.tph span').textContent=c[0];sh.querySelector('.tpb').innerHTML=c[4]?'<div class="b2"><button type="button" class="btn sub" data-tp="n">다음 팁</button><button type="button" class="btn" data-tp="send">문자로 알리기</button></div>':'<button type="button" class="btn" data-tp="'+(last?'x':'n')+'">'+(last?'확인했어요':'다음 팁')+'</button>';}
+      sh.querySelector('.tph span').textContent=c[0];sh.querySelector('.tpb').innerHTML=c[4]?'<div class="b2"><button type="button" class="btn sub" data-tp="send">문자로 시간 알리기</button><button type="button" class="btn" data-tp="n">다음 팁</button></div>':'<button type="button" class="btn" data-tp="'+(last?'x':'n')+'">'+(last?'확인했어요':'다음 팁')+'</button>';}
     rw.addEventListener('scroll',function(){var j=Math.round(rw.scrollLeft/(rw.clientWidth||1));if(j!==k&&C[j]){k=j;draw();}});
     dm.onclick=close;sh.addEventListener('click',function(e){if(e.target.closest('a.call')){setTimeout(close,0);return;}var b=e.target.closest('[data-tp]');if(!b)return;var x=b.getAttribute('data-tp');if(x==='n'){rw.scrollTo({left:rw.clientWidth*(k+1),behavior:'smooth'});return;}close();if(x==='send')tpText();});
     draw();document.body.appendChild(dm);document.body.appendChild(sh);}
   // 보낼 글을 보여 주고, 업체가 두 곳이면 업체 이름이 곧 버튼
   function tpText(){var cs=D.companies||[],L=tpLive();if(!L.length)return;
-    sheet('<h2>보낼 글은<br>적어 뒀어요</h2><p style="margin-bottom:14px">편한 시간만 적어서 보내 주세요</p><div class="msg">'+esc(tpMsg())+'</div>'+(L.length===1?'<button type="button" class="btn" data-w="'+L[0]+'">'+esc(cs[L[0]].name)+'에 문자 보내기</button>':'<div class="b2">'+L.map(function(i){return '<button type="button" class="btn" data-w="'+i+'">'+esc(cs[i].name)+'에<br>문자 보내기</button>';}).join('')+'</div>'),
+    sheet('<h2>편한 시간을<br>문자로 알려 주세요</h2><p style="margin-bottom:14px">보낼 글은 적어 뒀어요. 시간만 더해 주세요</p><div class="msg">'+esc(tpMsg())+'</div>'+(L.length===1?'<button type="button" class="btn" data-w="'+L[0]+'">'+esc(cs[L[0]].name)+'에 문자 보내기</button>':'<div class="b2">'+L.map(function(i){return '<button type="button" class="btn" data-w="'+i+'">'+esc(cs[i].name)+'에<br>문자 보내기</button>';}).join('')+'</div>'),
       function(w){tpGo('sms:'+String(cs[+w].phone).replace(/[^0-9]/g,'')+'?&body='+encodeURIComponent(tpMsg()),'문자는');});}
   // 저절로 뜨기: 찾는 중에 한 번, 업체가 연결된 뒤 한 번. 관리자 보기와 다른 창이 떠 있을 때는 안 떠요
   function tpAuto(stage){if(V||TPS[stage])return;var K='kkd_tip_'+t+'_'+stage;if(!DEM)try{if(localStorage.getItem(K)){TPS[stage]=1;return;}}catch(e){}
@@ -275,7 +278,8 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     all:[{name:'샘플클린',phone:'01012345678',career:'5~10년',exp:'정기관리 중',tax:true,industry:'카페',at:'12월 14일 오후 4:20'},
          {name:'크린코리아',phone:'01023456789',career:'3~5년',exp:'다수 경험',tax:true,industry:'카페',at:'12월 14일 오후 5:05'}]};
   function demoData(){var k=s||'match2',d=JSON.parse(JSON.stringify(DEMO));d.ok=true;
-    d.companies=k==='wait'||k==='closed'?[]:k==='match1'||k==='late'?d.all.slice(0,1):d.all;if(k==='late')d.slow=true;if(k==='one'){d.companies=d.all.slice(0,1);d.ended=true;}if(k==='closed')d.state='closed';
+    d.companies=k==='wait'||k==='closed'?[]:k==='match1'||k==='late'?d.all.slice(0,1):d.all;if(k==='late')d.slow=true;
+    if(k==='academy'||k==='food'){d.companies=[];d.name=k==='food'?'테스트식당':'테스트학원';d.industry=k==='food'?'음식점':'학원';d.form=[['사업장',d.industry],['지역','서울 마포구'],['평수','40평'],['주기','주 3회'],['청소 범위','바닥 청소, 일반쓰레기·재활용 배출, 기본 표면 청소, '+(k==='food'?'주방, 후드·덕트':'화장실 청소')]];}if(k==='one'){d.companies=d.all.slice(0,1);d.ended=true;}if(k==='closed')d.state='closed';
     if(k==='mixed'){d.companies[0].st='ok';}
     if(k==='noold'){d.companies=d.all.slice(0,1);d.companies[0].st='no';d.companies[0].noAt='오후 4:30';d.companies[0].canSwap=true;}
     if(k==='swapping'){d.companies=d.all.slice(0,1);d.companies[0].st='swap';}
