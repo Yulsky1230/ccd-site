@@ -144,6 +144,9 @@ var params=new URLSearchParams(location.search);
 /* 광고 표시(utm) 7일 보관: 사이트 안에서 다른 페이지를 다녀와도 광고 출처가 빠지지 않게 (2026-12-10) */
 (function(){try{var K='kkd_utm',ks=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];if(ks.some(function(k){return params.get(k);})){var o={t:Date.now()};ks.forEach(function(k){o[k]=params.get(k)||'';});localStorage.setItem(K,JSON.stringify(o));}else{var o2=JSON.parse(localStorage.getItem(K)||'null');if(o2&&Date.now()-o2.t<7*864e5){ks.forEach(function(k){if(o2[k])params.set(k,o2[k]);});}}}catch(e){}})();
 /* demo=1: 눌러 보기용. 접수·문자·통계를 하나도 안 보내고 인증번호는 000000 (12/25) */var DEMO=params.get('demo')==='1';var IS_TEST=DEMO||params.get('kkd_test')==='1';
+/* 시험(SKY 12/25): 손님 절반은 지역에서 동까지 물어요. 이름과 나머지 화면은 똑같아요. 같은 브라우저는 늘 같은 갈래. 끄기 = 0, 모두 = 1. 확인용 ?dong=1 / ?dong=0 (저장 안 함) */
+var KKD_DONG_RATIO=0.5;
+var DG=(function(){var q=params.get('dong');if(q==='1'||q==='0')return q==='1';if(KKD_DONG_RATIO<=0||KKD_DONG_RATIO>=1)return KKD_DONG_RATIO>=1;try{var K='kkd_ab_dong',v=localStorage.getItem(K);if(v!=='1'&&v!=='0'){v=Math.random()<KKD_DONG_RATIO?'1':'0';localStorage.setItem(K,v);}return v==='1';}catch(e){return false;}})();
 /* ===== 광고 유입 전용 첫 화면 (utm_content로 판별, 그 외 유입은 기존 화면) ===== */
 var ADS={
  restaurant_night_v1:{pri:['음식점','카페'],ey:'음식점·카페 사장님',h:'밤 11시,\n아직도 청소 중이세요?',s:'마감 청소는 맡기고 먼저 퇴근하세요. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'restaurant_night',staff:1,k:'메가커피·명륜진사갈비',t:['','']},
@@ -204,7 +207,7 @@ function phoneFmt(v){v=v.replace(/\D/g,'').slice(0,11);if(v.length<4)return v;if
 function phoneOk(v){return /^01[016789]\d{7,8}$/.test(v.replace(/\D/g,''));}
 /* ===== 질문 ===== */
 var Q=[
- {k:'ind',t:'어떤 곳을 청소할까요?',ui:function(B,q){var w=el('div','grid g2'),pri=AD&&AD.pri&&!D.allInd?AD.pri:null;IND.forEach(function(x){if(pri&&pri.indexOf(x[0])<0)return;var b=btnEl('ch lf'+(pri?' big':'')+(a.ind===x[0]?' s':''),svg(x[1])+'<span>'+x[0]+'</span>');b.onclick=function(){b.className+=' s';setTimeout(function(){if(isB()!==(x[0]==='건물')){['area','co'].concat(bdKey()?['dg']:[]).forEach(function(k){delete a[k];});D.company='';D.scope=null;}set(q,x[0],['sub','etc','scope']);},150);};w.appendChild(b);});B.appendChild(w);if(pri){var m=btnEl('morei','다른 업종이에요');m.onclick=function(){D.allInd=true;draw();};B.appendChild(m);}}},
+ {k:'ind',t:'어떤 곳을 청소할까요?',ui:function(B,q){var w=el('div','grid g2'),pri=AD&&AD.pri&&!D.allInd?AD.pri:null;IND.forEach(function(x){if(pri&&pri.indexOf(x[0])<0)return;var b=btnEl('ch lf'+(pri?' big':'')+(a.ind===x[0]?' s':''),svg(x[1])+'<span>'+x[0]+'</span>');b.onclick=function(){b.className+=' s';setTimeout(function(){if(isB()!==(x[0]==='건물')){['area','co'].concat(bdKey()&&!DG?['dg']:[]).forEach(function(k){delete a[k];});D.company='';D.scope=null;}set(q,x[0],['sub','etc','scope']);},150);};w.appendChild(b);});B.appendChild(w);if(pri){var m=btnEl('morei','다른 업종이에요');m.onclick=function(){D.allInd=true;draw();};B.appendChild(m);}}},
  {k:'sub',t:function(){return {'병원':'어떤 병원인가요?','뷰티':'어떤 매장인가요?','운동·레슨':'어떤 시설인가요?'}[a.ind]||'조금 더 자세히 알려주세요';},c:askSub,ui:function(B,q){B.appendChild(pick1(SUBI[a.ind],a.sub,function(o){set(q,o,['etc','scope']);}));}},
  {k:'etc',t:'어떤 곳인지 적어주세요',h:'예) 교회, 공방, 매장 창고',c:needEtc,ui:etcUI},
  {k:'pv',t:'어느 지역인가요?',ui:function(B,q){B.appendChild(pick1(['서울','경기','인천','그 외 지역'],a.pv,function(o){set(q,o,['city','gu','dg']);},'g2'));}},
@@ -259,7 +262,7 @@ function areaUI(B,q){var f=el('div','fld'),i=el('input');i.inputMode='decimal';i
 /* 상가 건물: 동까지만 묻고 주소는 안 물어요 (SKY 12/25). 접수 이름은 "역삼동 상가·건물"로 만들어요 */
 var BD=null,bdP=null;function bdKey(){return a.pv==='서울'||a.pv==='인천'?a.pv+' '+a.city:a.pv==='경기'&&a.gu?a.pv+' '+a.city+' '+a.gu:'';}
 function bdLoad(){if(!bdP)bdP=fetch('/50/dong.json').then(function(r){return r.json();}).then(function(j){BD=j;}).catch(function(){BD={};});return bdP;}
-/* 동까지 묻는 업종. 다른 업종에도 쓰려면 이 줄만 넓히면 돼요 */function dongOn(){return isB();}
+/* 동까지 묻는 손님: 상가 건물은 모두, 다른 업종은 시험 갈래(DG)만 */function dongOn(){return isB()||DG;}
 function askBd(){return dongOn()&&!!a.city&&!!bdKey()&&(a.pv!=='경기'||has('gu'));}
 function dongUI(B,q){var box=el('div');B.appendChild(box);function go(){var L=((BD||{})[bdKey()]||'').split('|').filter(Boolean),all=false;
   if(!L.length){var f=el('div','fld'),i=el('input');i.maxLength=12;i.placeholder='예) 역삼동';f.appendChild(i);box.appendChild(f);var er=el('p','er');box.appendChild(er);var b=btnEl('btn');b.textContent='확인';i.oninput=function(){er.textContent='';};i.onkeydown=function(e){if(e.key==='Enter')b.click();};b.onclick=function(){var v=i.value.replace(/\s/g,'');if(!/^[가-힣]{1,7}\d?(동|읍|면|가)$/.test(v)){er.textContent='동 이름을 적어 주세요. 예) 역삼동';i.focus();return;}set(q,v);};box.appendChild(b);return;}
@@ -408,7 +411,7 @@ function draw(){if(dongOn())bdLoad();if(isB()){a.co=D.company=(a.dg||a.gu||a.cit
  var cur=editing?qs.filter(function(q){return q.k===editing;})[0]:qs.filter(function(q){return !has(q.k);})[0];
  if(cur){var C=el('div','cd');C.appendChild(el('h3','h',F(cur.t)));var hh=F(cur.h);if(hh)C.appendChild(el('p','sub',hh));cur.ui(C,cur);if(!userAct&&!editing){C.appendChild(el('p','trust','무료 · 계약 의무 없음 · 1분이면 끝나요'));}root.appendChild(C);reach(STAGE[cur.k]);if(STAGE[cur.k]==='contact')reach('consent');
   if(userAct||editing){var _r=C.getBoundingClientRect();if(_r.top>window.innerHeight*0.4||_r.top<70){window.scrollTo({top:window.scrollY+_r.top-84,behavior:'smooth'});}}}}
-reach('form');if(AD&&AD.ind){reach('type');var _n=Q.filter(vis).filter(function(x){return !has(x.k);})[0];if(!_n||STAGE[_n.k]!=='type')complete('type');}draw();
+reach('form');/* 갈래 기록: 관리자센터 통계(version)는 그대로 두고 단계 이름으로 한 번만 남겨요. 상가 광고 손님은 시험이 아니라 뺌 */if(!(AD&&AD.ind==='건물'))boLog('view',DG?'arm_dong':'arm_base');if(AD&&AD.ind){reach('type');var _n=Q.filter(vis).filter(function(x){return !has(x.k);})[0];if(!_n||STAGE[_n.k]!=='type')complete('type');}draw();
 /* 첫 화면을 실제로 본 손님: 화면이 보이는 시간이 모두 3초가 되거나, 그 전에 버튼을 누르거나 글자를 적으면 한 번만 기록(seen). /50·/50f 같은 조건 */
 (function(){var ms=0,done=false,last=Date.now(),R=document.getElementById('kkdrf'),t;function hit(){if(done)return;done=true;clearInterval(t);boLog('view','seen');}
 t=setInterval(function(){var n=Date.now(),d=n-last;last=n;if(document.visibilityState==='visible')ms+=Math.min(d,400);if(ms>=3000)hit();},200);
