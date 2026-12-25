@@ -241,7 +241,6 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   // 문자는 고객 휴대폰의 문자 앱에 글을 채워 열기만 해요(보내기는 고객이). 취소·업체 바꾸기는 [고객센터](카카오톡 채널)로 받아요
   var KT='https://pf.kakao.com/_bxdDCn/chat', TPS={};
   function tpLive(){var L=[];((D&&D.companies)||[]).slice(0,2).forEach(function(c,i){if(c.st!=='swap'&&c.phone)L.push(i);});return L;}
-  function tpMsg(){var nm=String(D.name||'').trim();return '안녕하세요. 크크디로 문의한 '+(nm?nm+'입니다.':'고객입니다.')+'\n지금은 통화가 어려워요. 견적은 문자로 주셔도 괜찮아요.\n통화하기 편한 시간: ';}
   // 바닥 사진은 늘, 고객이 따로 요청한 곳은 견적 차이가 큰 순서로 하나만 더해요
   var TPX=[[/후드|덕트/,'주방 후드','u1F373'],[/주방|튀김기/,'주방','u1F373'],[/화장실/,'화장실','u1F6BD'],[/복도|계단/,'복도·계단','u1F6AA'],[/유리|창문/,'유리창','u1FA9F']];
   // 전화 받기 편한 시간: 바른오더의 저장 함수(kkd_customer_time_v1)가 생기고 업체 채팅에 실제로 전해지는 것을 확인한 뒤에만 켜요
@@ -263,38 +262,49 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function tpImg(f){return (location.protocol==='file:'?'':'/m/')+f+'.svg';}
   function tpScope(){return ((D&&D.form)||[]).filter(function(r){return r[0]==='청소 범위';}).map(function(r){return String(r[1]||'');}).join(', ');}
   // 폼에서 이미 받은 것(평수·횟수·범위)은 다시 묻지 않아요. 첫 장은 업체 번호를 그대로 보여 줘서 모르는 번호로 여기지 않게(누르면 전화)
-  function tpCards(auto){var cs=(D&&D.companies)||[],L=tpLive(),n=L.length,sc=tpScope(),x=TPX.filter(function(o){return o[0].test(sc);})[0],
-      // 사진과 방문은 시키지 않고 이득만 한 줄로. 방문 이야기는 업체가 연결된 뒤에만(SKY 12/25)
+  function tpCards(auto,only){var cs=(D&&D.companies)||[],L=only||tpLive(),n=L.length,sc=tpScope(),x=TPX.filter(function(o){return o[0].test(sc);})[0],
+      // 사진과 방문은 시키지 않고 이득만 한 줄로. 방문 장은 통화 뒤 '보러 온대요'라고 한 고객에게만(SKY 12/25)
       photo=['','','사진 한 장 있으면<br>견적이 더 정확해져요',x?'<div class="tpf"><i class="a"></i><i class="e"><img src="'+tpImg(x[2])+'" alt=""></i></div><div class="tpf t"><i>바닥</i><i>'+x[1]+'</i></div>':'<div class="tpf"><i class="a"></i><i class="b"></i><i class="c"></i></div><div class="tpf t"><i>타일</i><i>마루</i><i>카펫</i></div>','pic'],
-      walk=['','u1F3E2','업체가 보러 온다고 하면<br>같이 한 바퀴 둘러보세요','더 저렴해질 수 있어요','big'],
+      walk=['','u1F3E2','오시면 같이<br>한 바퀴 둘러보세요','더 저렴해질 수 있어요','big'],
       time=['','','언제 전화드릴까요?','<div class="tpq">'+tmHtml()+'</div>','time'],
-      ask=tmOn()&&!(auto===true&&tmNow())?[time]:[];
-    if(auto==='time')return ask;
+      ask=tmOn()&&!(auto===true&&(tmNow()||tpGot('time')))?[time]:[]; // 저절로 묻는 것은 한 번만. 뒤에는 진행 화면의 [고르기]
+    if(auto==='time')return ask;if(auto==='one')ask=[];
     if(!n)return ask.concat([photo]);
-    var sw=DEM||TPS.wait;try{sw=sw||localStorage.getItem('kkd_tip_'+t+'_wait');}catch(e){} // 찾는 중에 본 사진 장은 연결 뒤에 저절로 다시 보여 주지 않아요
-    return [['','u1F4DE',(n===1?esc(cs[L[0]].name)+' 업체가':'업체 2곳이')+'<br>이 번호로 전화드려요','남겨 주신 내용은 이미 알고 있어요'+L.map(function(i){return '<a class="call tpn" data-ci="'+i+'" href="'+tel(cs[i].phone)+'"><span>'+esc(cs[i].name)+'</span><b>'+esc(fmt(cs[i].phone))+'</b></a>';}).join(''),tmOn()?'':'send']].concat(ask,auto===true&&sw?[walk]:[photo,walk]);}
+    return [['','u1F4DE',(n===1?esc(cs[L[0]].name)+' 업체가':'업체 2곳이')+'<br>이 번호로 전화드려요','남겨주신 문의 내용은 이미 알고 있어요'+L.map(function(i){return '<a class="call tpn" data-ci="'+i+'" href="'+tel(cs[i].phone)+'"><span>'+esc(cs[i].name)+'</span><b>'+esc(fmt(cs[i].phone))+'</b></a>';}).join('')]].concat(ask,auto===true||auto==='one'?[]:tpGot('walk')?[photo,walk]:[photo]);}
+  function tpGot(k){if(TPS[k])return TPS[k];if(DEM)return '';try{return localStorage.getItem('kkd_tip_'+t+'_'+k)||'';}catch(e){return '';}}
+  function tpPut(k,v){TPS[k]=v;if(!DEM)try{localStorage.setItem('kkd_tip_'+t+'_'+k,v);}catch(e){}}
+  // 이미 번호를 보여 드린 업체(이름). 두 번째 업체가 나중에 연결되면 그 업체 번호 한 장만 다시 떠요
+  function tpKnown(){return DEM&&s==='second'&&!TPS.live?[D.companies[0].name]:tpGot('live').split('\n').filter(Boolean);}
+  function tpNew(){var k=tpKnown(),cs=(D&&D.companies)||[];return tpLive().filter(function(i){return k.indexOf(cs[i].name)<0;});}
   function tpGo(u,what){if(V||DEM){toast('시험 화면이라 '+what+' 열리지 않아요');return;}location.href=u;}
-  function tpOpen(auto){if(document.querySelector('.sheet')||!D)return;TQ=null;var C=tpCards(auto),k=0,dm=document.createElement('div'),sh=document.createElement('div');dm.className='dim';sh.className='sheet tp';
+  function tpOpen(auto,only){if(document.querySelector('.sheet')||!D)return;TQ=null;var C=tpCards(auto,only),k=0,dm=document.createElement('div'),sh=document.createElement('div');dm.className='dim';sh.className='sheet tp';
     sh.innerHTML='<div class="tph"><span></span><button type="button" data-tp="x" aria-label="닫기">×</button></div><div class="tpr">'+C.map(function(c){return '<div class="tpc'+(c[4]==='big'||c[4]==='pic'?' '+c[4]:'')+'">'+(c[1]?'<img src="'+tpImg(c[1])+'" alt="">':'')+'<h2>'+c[2]+'</h2><div class="tpt">'+c[3]+'</div></div>';}).join('')+'</div><div class="tpd">'+(C.length>1?C:[]).map(function(){return '<i></i>';}).join('')+'</div><div class="tpb"></div>';
     var rw=sh.querySelector('.tpr'),close=function(){TQ=null;dm.remove();sh.remove();};
-    function draw(){var c=C[k],last=k===C.length-1;if(c[4]==='time')tmSeen();[].forEach.call(sh.querySelectorAll('.tpd i'),function(x,i){x.className=i===k?'on':'';});
-      sh.querySelector('.tph span').textContent=c[0];sh.querySelector('.tph span').style.visibility=c[0]?'':'hidden';sh.querySelector('.tpb').innerHTML=c[4]==='time'&&TQ?'<button type="button" class="btn" data-tp="set">'+tmBtn()+'</button>':c[4]==='time'&&!tmNow()?'<button type="button" class="btn sub" data-tp="'+(last?'x':'n')+'">나중에 고를게요</button>':c[4]==='send'?'<div class="b2"><button type="button" class="btn sub" data-tp="send">문자로 시간 알리기</button><button type="button" class="btn" data-tp="n">다음</button></div>':'<button type="button" class="btn" data-tp="'+(last?'x':'n')+'">'+(last?'확인':'다음')+'</button>';}
+    function draw(){var c=C[k],last=k===C.length-1;if(c[4]==='time'){tmSeen();tpPut('time','1');}[].forEach.call(sh.querySelectorAll('.tpd i'),function(x,i){x.className=i===k?'on':'';});
+      sh.querySelector('.tph span').textContent=c[0];sh.querySelector('.tph span').style.visibility=c[0]?'':'hidden';sh.querySelector('.tpb').innerHTML=c[4]==='time'&&TQ?'<button type="button" class="btn" data-tp="set">'+tmBtn()+'</button>':c[4]==='time'&&!tmNow()?'<button type="button" class="btn sub" data-tp="'+(last?'x':'n')+'">나중에 고를게요</button>':'<button type="button" class="btn" data-tp="'+(last?'x':'n')+'">'+(last?'확인':'다음')+'</button>';}
     // 고른 시간 저장: 되면 다음 장으로(하나뿐이면 닫기), 안 되면 고르기 전으로. stay=손으로 넘겨서 저장할 때는 그 자리에 있어요
     var busy=false;function save(v,stay){if(busy||!v)return;if(v.split(',').length===TMS.length)v='any';busy=true;var was=D.call_time,q=sh.querySelector('.tpq');D.call_time=v;TQ=null;q.innerHTML=tmHtml();draw();
       tmSave(v).then(function(ok){busy=false;if(!ok){D.call_time=was;q.innerHTML=tmHtml();draw();toast('저장하지 못했어요. 한 번 더 눌러 주세요');return;}var el=document.querySelector('.tmr');if(el)el.innerHTML=tmRow();if(stay)return;
-        setTimeout(function(){if(!sh.isConnected||!C[k]||C[k][4]!=='time')return;if(C.length===1){close();toast('전화 받기 편한 시간을 바꿨어요');}else rw.scrollTo({left:rw.clientWidth*(k+1),behavior:'smooth'});},500);});}
+        setTimeout(function(){if(!sh.isConnected||!C[k]||C[k][4]!=='time')return;if(C.length===1){close();toast('전화 받기 편한 시간을 바꿨어요');}else if(k===C.length-1)close();else rw.scrollTo({left:rw.clientWidth*(k+1),behavior:'smooth'});},500);});}
     rw.addEventListener('scroll',function(){var j=Math.round(rw.scrollLeft/(rw.clientWidth||1));if(j!==k&&C[j]){var w=C[k][4]==='time'&&TQ;k=j;draw();if(w)save(TQ,true);}});
     dm.onclick=close;sh.addEventListener('click',function(e){if(e.target.closest('a.call')){setTimeout(close,0);return;}var m=e.target.closest('[data-tm]');if(m){if(busy)return;var v=m.getAttribute('data-tm');if(v==='any'){save('any');return;}
         var a=tmSel().filter(function(x){return x&&x!=='any';}),z=a.indexOf(v);if(z>=0)a.splice(z,1);else a.push(v);TQ=TMS.map(function(x){return x[0];}).filter(function(x){return a.indexOf(x)>=0;}).join(',');sh.querySelector('.tpq').innerHTML=tmHtml();draw();return;}
-      var b=e.target.closest('[data-tp]');if(!b)return;var x=b.getAttribute('data-tp');if(x==='set'){save(TQ);return;}if(x==='n'){rw.scrollTo({left:rw.clientWidth*(k+1),behavior:'smooth'});return;}close();if(x==='send')tpText();});
+      var b=e.target.closest('[data-tp]');if(!b)return;var x=b.getAttribute('data-tp');if(x==='set'){save(TQ);return;}if(x==='n'){rw.scrollTo({left:rw.clientWidth*(k+1),behavior:'smooth'});return;}close();});
     draw();document.body.appendChild(dm);document.body.appendChild(sh);}
-  // 보낼 글을 보여 주고, 업체가 두 곳이면 업체 이름이 곧 버튼
-  function tpText(){var cs=D.companies||[],L=tpLive();if(!L.length)return;
-    sheet('<h2>편한 시간을<br>문자로 알려 주세요</h2><p style="margin-bottom:14px">보낼 글은 적어 뒀어요. 시간만 더해 주세요</p><div class="msg">'+esc(tpMsg())+'</div>'+(L.length===1?'<button type="button" class="btn" data-w="'+L[0]+'">'+esc(cs[L[0]].name)+'에 문자 보내기</button>':'<div class="b2">'+L.map(function(i){return '<button type="button" class="btn" data-w="'+i+'">'+esc(cs[i].name)+'에<br>문자 보내기</button>';}).join('')+'</div>'),
-      function(w){tpGo('sms:'+String(cs[+w].phone).replace(/[^0-9]/g,'')+'?&body='+encodeURIComponent(tpMsg()),'문자는');});}
-  // 저절로 뜨기: 찾는 중에 한 번, 업체가 연결된 뒤 한 번. 관리자 보기와 다른 창이 떠 있을 때는 안 떠요
-  function tpAuto(stage){if(V||TPS[stage])return;var K='kkd_tip_'+t+'_'+stage;if(!DEM)try{if(localStorage.getItem(K)){TPS[stage]=1;return;}}catch(e){}
-    TPS[stage]=1;setTimeout(function(){if(P||document.querySelector('.sheet')||!document.querySelector('.fab')){TPS[stage]=0;return;}if(!DEM)try{localStorage.setItem(K,'1');}catch(e){}tpOpen(true);},900);}
+  // 저절로 뜨기: 찾는 중에 한 번, 업체가 연결될 때마다 그 업체 번호로 한 번. 관리자 보기와 다른 창이 떠 있을 때는 안 떠요
+  function tpAuto(stage){if(V||TPS.w||(stage==='wait'?tpGot('wait'):!tpNew().length))return;
+    TPS.w=1;setTimeout(function(){TPS.w=0;if(P||document.querySelector('.sheet')||!document.querySelector('.fab'))return;if(stage==='wait'){tpPut('wait','1');tpOpen(true);return;}
+      var L=tpNew(),k=tpKnown();if(!L.length)return;tpPut('live',k.concat(L.map(function(i){return D.companies[i].name;})).join('\n'));tpOpen(k.length?'one':true,L);},900);}
+  // 통화했어요 뒤 묻는 창 하나: 견적을 어떻게 받는지 → 전화면 상담이 어땠는지, 보러 오면 둘러보기 팁(SKY 12/25). 닫아도 다음 단계는 그대로예요
+  // QT_ON: 바른오더 저장 함수(kkd_customer_quote_v1)가 생긴 뒤 켜요. 꺼져 있어도 화면은 같아요
+  var QT_ON=false;
+  function qtSave(i,v){if(DEM||V||!QT_ON)return;fetch(SB+'/rest/v1/rpc/kkd_customer_quote_v1',{method:'POST',headers:{'content-type':'application/json',apikey:SBK},body:JSON.stringify({p_token:t,p_idx:i,p_how:v})}).catch(function(){});}
+  function qtAsk(c,i){var dm=document.createElement('div'),sh=document.createElement('div'),close=function(){dm.remove();sh.remove();};dm.className='dim';sh.className='sheet';dm.onclick=close;
+    sh.innerHTML='<h2 style="margin-bottom:22px">견적은 어떻게<br>받기로 하셨어요?</h2><div class="b2"><button type="button" class="btn sub" data-q="phone">전화로 받았어요</button><button type="button" class="btn sub" data-q="visit">보러 온대요</button></div><button class="later" type="button">나중에 할게요</button>';
+    sh.addEventListener('click',function(e){if(e.target.closest('.later')){close();return;}var b=e.target.closest('[data-q]');if(!b)return;var v=b.getAttribute('data-q');qtSave(i,v);
+      if(v==='visit'){if(tpGot('walk')){close();return;}tpPut('walk','1');sh.innerHTML='<div class="tpc big" style="padding:10px 0 26px"><img src="'+tpImg('u1F3E2')+'" alt=""><h2>오시면 같이<br>한 바퀴 둘러보세요</h2><div class="tpt">더 저렴해질 수 있어요</div></div><button type="button" class="btn later2">확인</button>';sh.querySelector('.later2').onclick=close;return;}
+      sh.innerHTML='<h2>'+esc(c.name)+' 업체<br>상담은 어떠셨어요?</h2><p>아쉬운 점은 업체에 전해 드려요</p><div class="row"><a class="y" href="'+self('good',i)+'">좋았어요</a><a href="'+self('bad',i)+'">아쉬웠어요</a></div><button class="later" type="button">나중에 할게요</button>';});
+    setTimeout(function(){document.body.appendChild(dm);document.body.appendChild(sh);},500);}
   // 오른쪽 아래에 떠 있는 버튼: 누르면 견적 팁·고객센터가 펼쳐져요. 전화 버튼 위에 겹치면 잠깐 숨겨요
   function fabHtml(){return '<div class="fdm"></div><div class="fab"><button type="button" class="fm" data-tip="open"><img src="'+tpImg('u1F4A1')+'" alt="">견적 팁</button><button type="button" class="fm" data-tip="talk"><img src="'+tpImg('u1F4AC')+'" alt="">고객센터</button><button type="button" class="fb" aria-label="견적 팁과 고객센터" aria-expanded="false"><svg class="c" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z"/><path d="M8.5 11.5h.01M12.5 11.5h.01M16.5 11.5h.01"/></svg><svg class="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';}
   function fabSet(on){var f=document.querySelector('.fab'),m=document.querySelector('.fdm');if(!f)return;f.classList.toggle('open',on);m.classList.toggle('open',on);f.querySelector('.fb').setAttribute('aria-expanded',on);}
@@ -316,7 +326,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(k==='mixed'){d.companies[0].st='ok';}
     if(k==='noold'){d.companies=d.all.slice(0,1);d.companies[0].st='no';d.companies[0].noAt='오후 4:30';d.companies[0].canSwap=true;}
     if(k==='swapping'){d.companies=d.all.slice(0,1);d.companies[0].st='swap';}
-    if(k==='called1'){d.companies[0].st='ok';d.companies[0].rv='good';}if(k==='called2'){d.companies.forEach(function(c){c.st='ok';c.rv='good';});}
+    if(k==='second'){d.companies[0].st='ok';d.companies[0].rv='good';}if(k==='called1'){d.companies[0].st='ok';d.companies[0].rv='good';}if(k==='called2'){d.companies.forEach(function(c){c.st='ok';c.rv='good';});}
     if(k==='done'){d.state='done';}
     if(k==='bud'){d.companies=[];d.region='경기 남양주시 별내동';d.industry='학원';d.form=[['사업장','학원'],['지역','경기 남양주시 별내동'],['평수','30평'],['주기','주 1회 · 요일 협의 가능'],['요청사항','월 예산: 6만원']];}
     if(k==='pickno'){d.companies[0].st='no';}
@@ -561,23 +571,19 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     var h='<div class="nh'+(n>=2?' cmp':'')+'"><div class="eb in-up">'+esc(d.name)+' 고객님 · '+esc(d.industry)+' 정기청소</div>'+mark+'<h1 class="in-up">'+head+'</h1>'+(sub?'<div class="sb in-up">'+sub+'</div>':'')+'</div><div class="sc" style="padding-top:26px">';
     cs.forEach(function(c,i){h+='<div class="card in-up">'+company(c,i)+'</div>';});
     if(n===1&&!closed&&!swC&&MORE!=='enough')h+=one?'<div class="note2 in-up">이번에는 한 곳만 연결됐어요</div>':'<div class="note2 in-up"><i></i>두 번째 업체를 찾고 있어요</div>';
-    if(tmOn()&&!closed&&!swC&&!allOk&&!one)h+='<div class="card in-up tmr">'+tmRow()+'</div>';
+    if(tmOn()&&!closed&&!swC&&!one&&(!allOk||n===1&&!deciding&&MORE!=='enough'))h+='<div class="card in-up tmr">'+tmRow()+'</div>';
     var f=(d.form||[]).filter(function(r){return r[0]!=='_low';}), sm=f.map(function(r){return r[1];}).join(' · ');if(d.created)f.unshift(['문의 접수',d.created]);
     if(f.length)h+='<details class="card in-up"><summary><b>내가 남긴 문의</b><span>'+esc(sm)+'</span></summary><div class="bd">'+f.map(function(r){return '<div class="kv"><span>'+esc(r[0])+'</span><em>'+esc(r[1])+'</em></div>';}).join('')+'</div></details>';
     h+='</div>';if(!(closed&&!n))h+=fabHtml();
     app.innerHTML=h;stagger();
     // 업체 연락 여부를 답하러 온 고객(a=ok|no)과 이미 통화한 고객에게는 저절로 띄우지 않아요
-    if(!closed&&!swC&&!a&&!d.acted&&!deciding&&!cs.some(function(c){return c.st;}))tpAuto(n?'live':'wait');
+    if(!closed&&!swC&&!a&&!d.acted&&!deciding&&(!n||(tpKnown().length?tpNew().some(function(i){return !cs[i].st;}):!cs.some(function(c){return c.st;}))))tpAuto(n?'live':'wait');
     if(closed) bottom('<a class="btn" href="/50/">다시 신청하기</a>');
     else if(btn) bottom(btn);
     fabPlace();setTimeout(fabPlace,1200);
     if(ask){a='';which(ask);}
     // 12/14 후기 유도: [연락 왔어요]를 누른 순간 아래에서 시트로 바로 물어봄
-    if(d.acted&&d.acted.a==='ok'&&cs[d.acted.c]&&!cs[d.acted.c].rv){var rc=cs[d.acted.c],ri=d.acted.c;
-      var dm=document.createElement('div');dm.className='dim';var sh=document.createElement('div');sh.className='sheet';
-      sh.innerHTML='<h2>'+esc(rc.name)+' 업체<br>상담은 어떠셨어요?</h2><p>아쉬운 점은 업체에 전해 드려요</p><div class="row"><a class="y" href="'+self('good',ri)+'">좋았어요</a><a href="'+self('bad',ri)+'">아쉬웠어요</a></div><button class="later" type="button">나중에 할게요</button>';
-      var close=function(){dm.remove();sh.remove();};dm.onclick=close;sh.querySelector('.later').onclick=close;
-      setTimeout(function(){document.body.appendChild(dm);document.body.appendChild(sh);},500);d.acted=null;}
+    if(d.acted&&d.acted.a==='ok'&&cs[d.acted.c]&&!cs[d.acted.c].rv){qtAsk(cs[d.acted.c],d.acted.c);d.acted=null;}
     if(d.acted&&d.acted.a!=='no'){var nm=cs[d.acted.c]?cs[d.acted.c].name:'업체';toast(d.acted.a==='good'||d.acted.a==='bad'?(d.acted.a==='good'?'소중한 후기 감사합니다':'말씀 감사합니다. '+nm+'에 전달드릴게요'):d.acted.a==='ok'?nm+' 연락 받음으로 표시했어요':d.acted.a==='wait2'?'두 번째 업체도 계속 찾을게요':d.acted.a==='enough'?'한 곳으로 진행할게요':nm+'에 바로 연락하라고 전했어요');}
   }
 })();
