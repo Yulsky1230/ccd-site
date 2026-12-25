@@ -253,8 +253,9 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
 
   var DEM=/^(demo|test)/.test(t), CK='kkd_m_'+t, D=null, SIG='';
   // 연락 묻기(p=reach) 값. 저장해 둔 화면을 바로 그릴 때도 쓰여서 맨 위에 둬요
-  var RW=(q.get('w')||'').replace(/[^01]/g,''), RA={}, RQ=Promise.resolve();
+  var RW={}, RWN=0, RA={}, RQ=Promise.resolve();
   var RO=[['talked','네, 나눴어요'],['missed','연락은 왔는데 아직 못 나눴어요'],['none','연락을 못 받았어요']];
+  (q.get('w')||'').split('_').forEach(function(x){var m=/^([01])(?:\.([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}))?$/.exec(x);if(m){RW[m[1]]=m[2]||'';RWN++;}});
   function api(x,c){return fetch(API+'?t='+encodeURIComponent(t)+(x?'&a='+encodeURIComponent(x):'')+(c!=null?'&c='+encodeURIComponent(c):'')+(V?'&v=admin':''),{redirect:'follow'}).then(function(r){return r.json();});}
   function strip(d){var x=JSON.parse(JSON.stringify(d));delete x.acted;return JSON.stringify(x);}
   function show(d,quiet){if(!d||!d.ok){fail('문의를 찾을 수 없어요');return;}for(var z in LS){var lc=(d.companies||[])[z];if(lc&&lc.st!=='ok'&&lc.st!=='swap'){lc.st=LS[z].st;if(LS[z].noAt)lc.noAt=LS[z].noAt;}}if(LP){d=JSON.parse(JSON.stringify(d));if(LP.v)d.pick=LP.v;else delete d.pick;}else if(D&&D.pick&&!d.pick){d=JSON.parse(JSON.stringify(d));d.pick=D.pick;}D=d;SIG=strip(d);if(quiet)app.classList.add('na');else app.classList.remove('na');render(d);if(!V&&!DEM)try{localStorage.setItem(CK,SIG);}catch(e){}}
@@ -430,9 +431,9 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
       .catch(function(){BSAVE=false;renderBud(D);toast('저장이 안 됐어요. 다시 눌러 주세요');});}
   document.addEventListener('click',function(e){var el=P==='bud'&&D&&e.target.closest&&e.target.closest('[data-bud]');if(!el||el.disabled)return;var x=el.getAttribute('data-bud');
     if(x==='back'||x==='type'){BSTEP='type';BV='';renderBud(D);var i=document.getElementById('bud');if(i)i.focus();}else budGo(x==='min'?(budRec(D)||{lo:budLow(D)}).lo:BV);});
-  // ── 12/25 SKY 연락이 안 닿았는지 묻기: 알림톡 [답하기] → ?t=토큰&p=reach&w=0|1|01 (w = 물어볼 업체 자리) ──
+  // ── 12/25 SKY 연락이 안 닿았는지 묻기: 알림톡 [답하기] → ?t=토큰&p=reach&w=0.오더id_1.오더id (물어볼 업체 자리와 그 오더) ──
   // 업체마다 한 화면, 한 번 누르면 다음. 답은 바른오더 DB에 바로 저장(kkd_customer_reach_v1). 통화 시간은 묻지 않아요
-  function reachL(d){var cs=(d.companies||[]).slice(0,2),L=[];cs.forEach(function(c,i){if(c.st!=='swap'&&(!RW||RW.indexOf(i)>=0))L.push(i);});return L;}
+  function reachL(d){var cs=(d.companies||[]).slice(0,2),L=[];cs.forEach(function(c,i){if(c.st!=='swap'&&(!RWN||i in RW))L.push(i);});return L;}
   function renderReach(d){
     var cs=d.companies||[],L=reachL(d),left=L.filter(function(i){return !RA[i];}),eb=[String(d.region||'').split(' ').slice(-1)[0],d.industry].filter(Boolean).join(' ')+' 정기청소';
     if(left.length){var i=left[0],c=cs[i];
@@ -443,7 +444,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     stagger();
   }
   function reachSave(i,x){if(V||DEM)return;
-    RQ=RQ.then(function(){return fetch(SB+'/rest/v1/rpc/kkd_customer_reach_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_idx:i,p_answer:x})});})
+    RQ=RQ.then(function(){return fetch(SB+'/rest/v1/rpc/kkd_customer_reach_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(RW[i]?{p_token:t,p_idx:i,p_answer:x,p_order:RW[i]}:{p_token:t,p_idx:i,p_answer:x})});})
       .then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw 0;})
       .catch(function(){if(RA[i]!==x)return;delete RA[i];if(D)renderReach(D);toast('저장이 안 됐어요. 다시 눌러 주세요');});}
   document.addEventListener('click',function(e){var el=P==='reach'&&D&&e.target.closest&&e.target.closest('[data-reach]');if(!el||V)return;var x=el.getAttribute('data-reach');
