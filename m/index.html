@@ -399,10 +399,10 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   // 1회 금액 = 월 예산 ÷ 한 달 횟수(5주차 감안: 주 1회 5번, 주 5회 22번, 월 n회는 n번). BMIN보다 낮으면 받을 수 있는 가장 낮은 금액을 알려요. 서버(kkdBud_)와 같은 식
   var BMIN=20000, BV='', BSTEP='', BSAVE=false;
   function budForm(d,k){var f=d.form||[];for(var i=0;i<f.length;i++)if(f[i][0]===k)return String(f[i][1]||'');return '';}
-  function budN(d){var x=/(주|월)\s*(\d+)/.exec(budForm(d,'주기')||budForm(d,'청소 주기'));if(!x||!+x[2])return 0;return x[1]==='월'?+x[2]:Math.ceil(+x[2]*365/84);}
+  function budN(d){var x=/(주|월)\s*(\d+)/.exec(budForm(d,'주기')||budForm(d,'청소 주기'));if(!x||!+x[2])return 0;return x[1]==='월'?+x[2]:[0,5,9,13,18,22,26,31][+x[2]]||0;}
   // 비슷한 곳의 실제 금액(만원): lo = 추천 금액(저렴한 편), min = 수도권에서 나온 가장 낮은 견적. 근거가 있는 조건만 넣어요(12/25 바른오더 오더 15건·견적 35개). 서버(kkdBudRec_)와 같은 표
   function budRec(d){var py=parseInt(budForm(d,'평수')||sizeOf(d),10);return /학원/.test(d.industry||'')&&py>=20&&py<=40&&/주\s*1\s*회/.test(budForm(d,'주기')||budForm(d,'청소 주기'))?{min:15,lo:20,hi:25}:null;}
-  function budLow(d){var r=budRec(d);return r?r.min:Math.ceil(budN(d)*BMIN/10000);}
+  function budLow(d){return Math.ceil(budN(d)*BMIN/10000);}
   function budWon(v){return String(v).replace(/\B(?=(\d{3})+$)/g,',')+'만원';}
   function renderBud(d){
     [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
@@ -429,7 +429,10 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(x==='back'||x==='type'){BSTEP='type';BV='';renderBud(D);var i=document.getElementById('bud');if(i)i.focus();}else budGo(x==='min'?(budRec(D)||{lo:budLow(D)}).lo:BV);});
   function render(d){
     // 금액 적는 중에 늦게 온 서버 답이 화면을 지우지 않게, 이미 그렸으면 그대로 둬요. 업체가 연결된 고객은 진행 상황을 보여요
-    if(P==='bud'&&!(d.companies||[]).length){if(!document.querySelector('.bud,.cen'))renderBud(d);return;}
+    // 금액이 낮아 멈춘 문의(_low)는 어느 링크로 와도 금액을 물어요. 이미 고친 고객이 문자 링크를 다시 열면 '다시 찾아볼게요'
+    if(!P&&budForm(d,'_low'))P='bud';
+    if(P==='bud'&&!(d.companies||[]).length){var bn=+(/월 예산:\s*(\d+)\s*만/.exec(budForm(d,'요청사항'))||[])[1];if(!BSTEP&&bn&&budN(d)&&bn>=budLow(d)&&!budForm(d,'_low')){BV=String(bn);BSTEP='done';}
+      if(!document.querySelector('.bud,.cen'))renderBud(d);return;}
     [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
     var cs=(d.companies||[]).slice(0,2), n=cs.length, closed=d.state==='closed';
     ONE=n===1; MORE=d.second||'';
@@ -482,7 +485,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     var h='<div class="nh'+(n>=2?' cmp':'')+'"><div class="eb in-up">'+esc(d.name)+' 고객님 · '+esc(d.industry)+' 정기청소</div>'+mark+'<h1 class="in-up">'+head+'</h1>'+(sub?'<div class="sb in-up">'+sub+'</div>':'')+'</div><div class="sc" style="padding-top:26px">';
     cs.forEach(function(c,i){h+='<div class="card in-up">'+company(c,i)+'</div>';});
     if(n===1&&!closed&&!swC&&MORE!=='enough')h+=one?'<div class="note2 in-up">이번에는 한 곳만 연결됐어요</div>':'<div class="note2 in-up"><i></i>두 번째 업체를 찾고 있어요</div>';
-    var f=(d.form||[]).slice(), sm=f.map(function(r){return r[1];}).join(' · ');if(d.created)f.unshift(['문의 접수',d.created]);
+    var f=(d.form||[]).filter(function(r){return r[0]!=='_low';}), sm=f.map(function(r){return r[1];}).join(' · ');if(d.created)f.unshift(['문의 접수',d.created]);
     if(f.length)h+='<details class="card in-up"><summary><b>내가 남긴 문의</b><span>'+esc(sm)+'</span></summary><div class="bd">'+f.map(function(r){return '<div class="kv"><span>'+esc(r[0])+'</span><em>'+esc(r[1])+'</em></div>';}).join('')+'</div></details>';
     h+='</div>';
     app.innerHTML=h;stagger();
