@@ -161,10 +161,15 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
 .bud input{flex:1;min-width:0;border:0;background:none;outline:0;padding:20px 0;font-size:28px;font-weight:800;color:#191F28;font-family:inherit;text-align:right;border-radius:0}
 .bud input::placeholder{color:#B0B8C1;font-weight:600;font-size:20px}
 .btn[disabled]{background:#E5E8EB;color:#8B95A1;box-shadow:none}
-/* 12/25 SKY 자주 묻는 질문 */
-.fq{padding:20px 20px 8px}.fq .lab{margin-bottom:4px}
-.fq button{display:flex;align-items:center;width:100%;background:none;border:0;border-radius:0;padding:15px 0;font-size:16px;font-weight:600;color:#333D4B;font-family:inherit;text-align:left;cursor:pointer}.fq button+button{border-top:1px solid #F2F4F6}.fq button::after{content:'›';margin-left:auto;color:#B0B8C1;font-size:20px;font-weight:400}
-.sheet .msg{background:#F2F4F6;border-radius:14px;padding:15px 16px;font-size:15px;line-height:1.55;color:#4E5968;margin:0 0 14px;white-space:pre-line;word-break:keep-all}.sheet p{word-break:keep-all}
+/* 12/25 SKY 견적 팁: 링크를 열면 아래에서 올라와 옆으로 넘겨요 */
+.sheet.tp{padding:16px 0 calc(20px + env(safe-area-inset-bottom))}
+.tph span{background:#F2F4F6;color:#4E5968;border-radius:9px;padding:6px 10px;font-size:13.5px}.tph{display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 22px;font-size:14px;font-weight:700;color:#6B7684}.tph button{width:44px;height:44px;border:0;background:none;color:#6B7684;font-size:26px;line-height:1;font-family:inherit;cursor:pointer}
+.tpr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tpr::-webkit-scrollbar{display:none}
+.tpc{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:14px 22px 0;text-align:center;word-break:keep-all}.tpc img{width:64px;height:64px;display:block;margin:0 auto 18px}.tpt{font-size:16px;line-height:1.55;margin:10px 0 0;color:#4E5968}.tpn{display:flex;justify-content:space-between;align-items:center;margin:8px 0 0;padding:13px 16px;font-size:15px;color:#4E5968}.tpn b{font-size:17px;color:#191F28}
+.tpd{display:flex;justify-content:center;gap:6px;margin:24px 0 20px}.tpd i{width:7px;height:7px;border-radius:7px;background:#D1D6DB;transition:width .2s,background .2s}.tpd i.on{width:20px;background:#FF5C00}
+.tpb{padding:0 22px}
+.sheet .msg{background:#F2F4F6;border-radius:14px;padding:15px 16px;font-size:15px;line-height:1.55;color:#4E5968;margin:0 0 14px;white-space:pre-line;word-break:keep-all}
+.rows{padding:4px 20px}.rows button{display:flex;align-items:center;width:100%;background:none;border:0;padding:17px 0;font-size:15.5px;font-weight:700;color:#333D4B;font-family:inherit;text-align:left;cursor:pointer}.rows button+button{border-top:1px solid #F2F4F6}.rows button::after{content:'›';margin-left:auto;color:#B0B8C1;font-size:20px;font-weight:400}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.bar i b{transform:scaleX(1)}.bar i.now b{transform:scaleX(.55)}.ic path{stroke-dashoffset:0}}
 </style>
 </head>
@@ -231,35 +236,36 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(x==='ok'||x==='no'){which(x);return;}
     if(x==='pick'){var w=JSON.parse(JSON.stringify(D));delete w.pick;LP={v:null};D=w;SIG=strip(w);P='pick';if(history.pushState)history.pushState({},'',self());app.classList.remove('na');renderPick(w);try{window.scrollTo(0,0);}catch(z){}}});
   window.addEventListener('popstate',function(){if(P==='pick'&&D&&!/[?&]p=pick/.test(location.search)){P='';render(D);}});
-  // ── 12/25 SKY 자주 묻는 질문: 읽고 끝나지 않고 그 자리에서 해결. 지금 실제로 되는 것만 넣어요 ──
-  // 문자는 고객 휴대폰의 문자 앱에 글을 채워 열기만 해요(보내기는 고객이). 업체 바꾸기·찾는 중 취소는 사람이 해야 해서 크크디 카톡으로 이어요
-  var KT='https://pf.kakao.com/_bxdDCn/chat', FQ=null;
-  function fqForm(k){var f=(D&&D.form)||[];for(var i=0;i<f.length;i++)if(k.test(f[i][0]))return String(f[i][1]||'').split(' · ')[0];return '';}
-  function fqMsg(x){var nm=String(D.name||'').trim(), hi='안녕하세요. 크크디로 문의한 '+(nm?nm+'입니다.':'고객입니다.');
-    if(x==='cancel')return hi+'\n이번에는 청소를 진행하지 않기로 했어요. 감사합니다.';
-    var c=[D.region,D.industry,fqForm(/^평수$/),fqForm(/주기$/)].filter(Boolean).join(', ');
-    return hi+'\n통화가 어려워서 견적을 문자로 받고 싶어요.'+(c?'\n'+c+'예요.':'');}
-  function fqCard(n){return '<div class="card fq in-up"><div class="lab">자주 묻는 질문</div><button type="button" data-fq="text">견적을 문자로 받고 싶어요</button>'+(n?'<button type="button" data-fq="swap">업체를 바꾸고 싶어요</button>':'')+'<button type="button" data-fq="cancel">상담을 취소하고 싶어요</button><button type="button" data-fq="etc">다른 질문이 있어요</button></div>';}
-  function fqLive(){var L=[];((D&&D.companies)||[]).slice(0,2).forEach(function(c,i){if(c.st!=='swap'&&c.phone)L.push(i);});return L;}
-  function fqGo(u,what){if(V||DEM){toast('시험 화면이라 '+what+' 열리지 않아요');return false;}location.href=u;return true;}
-  function fqSheet(h,p,btns,on){sheet('<h2>'+h+'</h2>'+(p||'<div style="height:22px"></div>')+btns,on);}
-  function fqTalk(h,p){fqSheet(h,'<p>'+p+'</p>','<button type="button" class="btn" data-w="k">카카오톡으로 말하기</button>',function(){fqGo(KT,'카카오톡은');});}
-  function fqOk(h,p){fqSheet(h,'<p>'+p+'</p>','<button type="button" class="btn" data-w="x">확인</button>',function(){});}
-  // 문자: 업체가 두 곳이면 업체 이름이 곧 버튼. 취소는 남은 업체까지 이어서 물어요
-  function fqText(x,L){var cs=D.companies, one=L.length===1, h=x==='cancel'?(L.length<fqLive().length?esc(cs[L[0]].name)+' 업체에도<br>알려 주세요':'업체에 문자로<br>알려 주시면 돼요'):'문자로 부탁해 보세요';
-    fqSheet(h,'<p style="margin-bottom:14px">'+(x==='cancel'?'보낼 글은 적어 뒀어요':'정확한 금액은 방문 뒤에 나올 수 있어요')+'</p><div class="msg">'+esc(fqMsg(x))+'</div>',
-      one?'<button type="button" class="btn" data-w="'+L[0]+'">'+esc(cs[L[0]].name)+'에 문자 보내기</button>':'<div class="b2">'+L.map(function(i){return '<button type="button" class="btn" data-w="'+i+'">'+esc(cs[i].name)+'에<br>문자 보내기</button>';}).join('')+'</div>',
-      function(w){w=+w;FQ=x==='cancel'?{rest:L.filter(function(i){return i!==w;})}:null;fqGo('sms:'+String(cs[w].phone).replace(/[^0-9]/g,'')+'?&body='+encodeURIComponent(fqMsg(x)),'문자는');if(V||DEM)setTimeout(fqBack,900);});}
-  // 취소 문자를 보내고 돌아오면: 남은 업체 → 없으면 '안 하기로 했어요'로 저장하고 이유 하나 묻기(기존 화면)
-  function fqBack(){if(!FQ||document.hidden||!D||document.querySelector('.sheet'))return;var L=FQ.rest;FQ=null;if(L.length){fqText('cancel',L);return;}
-    sheet('<h2 style="margin-bottom:22px">문자를 보내셨나요?</h2><div class="b2"><button type="button" class="btn sub" data-w="n">아직이요</button><button type="button" class="btn" data-w="y">취소 문자 보냈어요</button></div>',function(w){if(w!=='y')return;
-      var d=JSON.parse(JSON.stringify(D));d.pick={choice:'neither',c:null,name:'',at:new Date().toISOString()};LP={v:d.pick};D=d;SIG=strip(d);renderPick(d);if(V||DEM)return;try{localStorage.setItem(CK,SIG);}catch(z){}savePick('neither',null);});}
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(fqBack,300);});
-  document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('[data-fq]');if(!el||!D)return;var x=el.getAttribute('data-fq'),L=fqLive(),more=L.length<2&&!D.ended&&D.second!=='enough';
-    if(x==='etc'){fqGo(KT,'카카오톡은');return;}
-    if(x==='text'){if(L.length)fqText('text',L);else fqOk('업체가 정해지면<br>문자로 받을 수 있어요','그때 이 화면을 다시 열어 주세요. 업체에 보낼 글을 적어 둘게요');return;}
-    if(x==='swap'){if(more)fqOk('한 곳을 더<br>찾고 있어요','정해지면 알림톡으로 알려 드릴게요. 두 곳을 비교해 보고 고르세요');else fqTalk('어떤 점이 안 맞았는지<br>알려 주세요','크크디가 보고 도와드릴게요');return;}
-    if(more)fqTalk('크크디에 말씀해 주시면<br>취소해 드릴게요',L.length?'아직 한 곳을 더 찾고 있어서 저희가 멈춰야 해요':'아직 업체를 찾고 있어서 저희가 멈춰야 해요');else fqText('cancel',L);});
+  // ── 12/25 SKY 견적 팁 네 장: 고객도 업체도 편해지는 것만. 처음 한 번 저절로 뜨고, 뒤에는 '견적 잘 받는 팁'을 누르면 열려요 ──
+  // 문자는 고객 휴대폰의 문자 앱에 글을 채워 열기만 해요(보내기는 고객이). 취소·업체 바꾸기는 '크크디에 물어보기'(카카오톡)로 받아요
+  var KT='https://pf.kakao.com/_bxdDCn/chat', TPS={};
+  function tpLive(){var L=[];((D&&D.companies)||[]).slice(0,2).forEach(function(c,i){if(c.st!=='swap'&&c.phone)L.push(i);});return L;}
+  function tpForm(k){var f=(D&&D.form)||[];for(var i=0;i<f.length;i++)if(k.test(f[i][0]))return String(f[i][1]||'').split(' · ')[0];return '';}
+  function tpMsg(){var nm=String(D.name||'').trim(),c=[D.region,D.industry,tpForm(/^평수$/),tpForm(/주기$/)].filter(Boolean).join(', '),h='안녕하세요. 크크디로 문의한 '+(nm?nm+'입니다.':'고객입니다.')+(c?'\n'+c+'예요.':'');
+    return h+'\n청소할 곳 사진을 같이 보내 드려요. 견적은 문자로 주셔도 괜찮아요.\n청소할 수 있는 시간: ';}
+  function tpCards(){var cs=(D&&D.companies)||[],L=tpLive(),n=L.length, T1='전화 상담할 때',T2='현장에서 볼 때',
+      see=[T2,'u1F9F9','꼭 청소할 곳을<br>같이 돌아보세요','중요한 곳을 직접 보면<br>업체도 맞춰서 견적을 내요'], pay=[T2,'u1F9FE','금액에 포함되는 것을<br>그 자리에서 정하세요','화장실, 쓰레기, 세제까지 정하면<br>나중에 서로 오해가 없어요'];
+    if(!n)return [[T1,'u1F4DE','업체가 정해지면<br>모르는 번호로 전화가 와요','번호는 알림톡으로 알려 드릴게요<br>꼭 받아 주세요'],[T1,'u1F4F7','사진과 청소 시간을<br>미리 준비해 두세요','업체가 미리 알고 상담하면<br>이야기가 빨라져요'],see,pay];
+    // 첫 장: 업체 번호를 그대로 보여 줘서 모르는 번호로 여기지 않게. 번호를 누르면 전화
+    var tel1=L.map(function(i){return '<a class="call tpn" data-ci="'+i+'" href="'+tel(cs[i].phone)+'"><span>'+esc(cs[i].name)+'</span><b>'+esc(fmt(cs[i].phone))+'</b></a>';}).join('');
+    return [[T1,'u1F4DE','이 번호로 전화가 오면<br>꼭 받아 주세요',tel1],[T1,'u1F4F7','사진과 청소 시간을<br>먼저 알려 주세요','업체가 미리 알고 상담하면<br>이야기가 빨라져요','send'],see,pay];}
+  function tpGo(u,what){if(V||DEM){toast('시험 화면이라 '+what+' 열리지 않아요');return;}location.href=u;}
+  function tpOpen(){if(document.querySelector('.sheet')||!D)return;var C=tpCards(),k=0,dm=document.createElement('div'),sh=document.createElement('div');dm.className='dim';sh.className='sheet tp';
+    sh.innerHTML='<div class="tph"><span></span><button type="button" data-tp="x" aria-label="닫기">×</button></div><div class="tpr">'+C.map(function(c){return '<div class="tpc"><img src="'+(location.protocol==='file:'?'':'/m/')+c[1]+'.svg" alt=""><h2>'+c[2]+'</h2><div class="tpt">'+c[3]+'</div></div>';}).join('')+'</div><div class="tpd">'+C.map(function(){return '<i></i>';}).join('')+'</div><div class="tpb"></div>';
+    var rw=sh.querySelector('.tpr'),close=function(){dm.remove();sh.remove();};
+    function draw(){var c=C[k],last=k===C.length-1;[].forEach.call(sh.querySelectorAll('.tpd i'),function(x,i){x.className=i===k?'on':'';});
+      sh.querySelector('.tph span').textContent=c[0];sh.querySelector('.tpb').innerHTML=c[4]?'<div class="b2"><button type="button" class="btn sub" data-tp="n">다음 팁</button><button type="button" class="btn" data-tp="send">문자 보내기</button></div>':'<button type="button" class="btn" data-tp="'+(last?'x':'n')+'">'+(last?'확인했어요':'다음 팁')+'</button>';}
+    rw.addEventListener('scroll',function(){var j=Math.round(rw.scrollLeft/(rw.clientWidth||1));if(j!==k&&C[j]){k=j;draw();}});
+    dm.onclick=close;sh.addEventListener('click',function(e){if(e.target.closest('a.call')){setTimeout(close,0);return;}var b=e.target.closest('[data-tp]');if(!b)return;var x=b.getAttribute('data-tp');if(x==='n'){rw.scrollTo({left:rw.clientWidth*(k+1),behavior:'smooth'});return;}close();if(x==='send')tpText();});
+    draw();document.body.appendChild(dm);document.body.appendChild(sh);}
+  // 보낼 글을 보여 주고, 업체가 두 곳이면 업체 이름이 곧 버튼
+  function tpText(){var cs=D.companies||[],L=tpLive();if(!L.length)return;
+    sheet('<h2>보낼 글은<br>적어 뒀어요</h2><p style="margin-bottom:14px">문자 창에서 사진과 시간만 더해 주세요</p><div class="msg">'+esc(tpMsg())+'</div>'+(L.length===1?'<button type="button" class="btn" data-w="'+L[0]+'">'+esc(cs[L[0]].name)+'에 문자 보내기</button>':'<div class="b2">'+L.map(function(i){return '<button type="button" class="btn" data-w="'+i+'">'+esc(cs[i].name)+'에<br>문자 보내기</button>';}).join('')+'</div>'),
+      function(w){tpGo('sms:'+String(cs[+w].phone).replace(/[^0-9]/g,'')+'?&body='+encodeURIComponent(tpMsg()),'문자는');});}
+  // 저절로 뜨기: 찾는 중에 한 번, 업체가 연결된 뒤 한 번. 관리자 보기와 다른 창이 떠 있을 때는 안 떠요
+  function tpAuto(stage){if(V||TPS[stage])return;var K='kkd_tip_'+t+'_'+stage;if(!DEM)try{if(localStorage.getItem(K)){TPS[stage]=1;return;}}catch(e){}
+    TPS[stage]=1;setTimeout(function(){if(P||document.querySelector('.sheet')||!document.querySelector('.rows')){TPS[stage]=0;return;}if(!DEM)try{localStorage.setItem(K,'1');}catch(e){}tpOpen();},900);}
+  document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('[data-tip]');if(!el||!D)return;if(el.getAttribute('data-tip')==='talk')tpGo(KT,'카카오톡은');else tpOpen();});
   function fail(msg){app.innerHTML='<div class="cen in-up">'+icon(true)+'<h1>'+esc(msg)+'</h1><p>알림톡의 버튼으로 다시 열어주세요</p></div>';}
   if(!t){fail('링크가 올바르지 않아요');return;}
 
@@ -520,9 +526,11 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(n===1&&!closed&&!swC&&MORE!=='enough')h+=one?'<div class="note2 in-up">이번에는 한 곳만 연결됐어요</div>':'<div class="note2 in-up"><i></i>두 번째 업체를 찾고 있어요</div>';
     var f=(d.form||[]).filter(function(r){return r[0]!=='_low';}), sm=f.map(function(r){return r[1];}).join(' · ');if(d.created)f.unshift(['문의 접수',d.created]);
     if(f.length)h+='<details class="card in-up"><summary><b>내가 남긴 문의</b><span>'+esc(sm)+'</span></summary><div class="bd">'+f.map(function(r){return '<div class="kv"><span>'+esc(r[0])+'</span><em>'+esc(r[1])+'</em></div>';}).join('')+'</div></details>';
-    if(!(closed&&!n))h+=fqCard(live.length);
+    if(!(closed&&!n))h+='<div class="card rows in-up"><button type="button" data-tip="open">견적 잘 받는 팁</button><button type="button" data-tip="talk">크크디에 물어보기</button></div>';
     h+='</div>';
     app.innerHTML=h;stagger();
+    // 업체 연락 여부를 답하러 온 고객(a=ok|no)과 이미 통화한 고객에게는 저절로 띄우지 않아요
+    if(!closed&&!swC&&!a&&!d.acted&&!deciding&&!cs.some(function(c){return c.st;}))tpAuto(n?'live':'wait');
     if(closed) bottom('<a class="btn" href="/50/">다시 신청하기</a>');
     else if(btn) bottom(btn);
     if(ask){a='';which(ask);}
