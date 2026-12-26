@@ -503,7 +503,8 @@ function moreSheetF(){var ov=el('div','tnov');var bd=el('div','tnbd');ov.appendC
  lab('월 예산');var f=el('div','fld'),bi=el('input');bi.inputMode='numeric';bi.placeholder='모르면 비워두세요';bi.value=D.budget;bi.oninput=function(){bi.value=bi.value.replace(/\D/g,'');D.budget=bi.value;};f.appendChild(bi);f.appendChild(el('b','','만원'));sh.appendChild(f);
  lab('주차');chips([['무료주차 가능','무료주차 가능'],['주차 어려워요','주차 어려워요']],function(v){return D.park===v;},function(v){D.park=D.park===v?'':v;},false);
  lab('요청사항');var r=el('div','fld'),ri=el('input');ri.maxLength=300;ri.placeholder=reqEx();ri.value=D.req;ri.oninput=function(){D.req=ri.value;};r.appendChild(ri);sh.appendChild(r);
- var gw=el('div','');gw.style.cssText='position:sticky;bottom:-24px;background:#fff;margin:16px -24px 0;padding:12px 24px calc(24px + env(safe-area-inset-bottom));';dayBtn();go.onclick=function(){if(D.days.length&&!daysOk())return;var p=[];if(D.days.length)p.push(daysSorted().join('·')+'요일');if(D.budget)p.push('월 '+D.budget+'만원');if(limitText())p.push(limitText());if(D.park)p.push(D.park);if(D.req.trim())p.push('요청 있음');if(p.length)a.extra=p.join(' · ');else delete a.extra;close();draw();};gw.appendChild(go);sh.appendChild(gw);
+ var h=el('p','lb');h.innerHTML='지금 청소 업체 이름이나 번호를 적으면<br>그 업체는 빼고 연결해 드려요';h.style.lineHeight='1.5';h.style.cssText='font-size:14px;font-weight:700;color:#191F28;margin:20px 0 8px;line-height:1.5';sh.appendChild(h);var w=el('div','fld'),wi=el('input');wi.maxLength=50;wi.placeholder='둘 중 하나만 적어도 돼요';wi.value=D.cur||'';wi.oninput=function(){D.cur=wi.value;};w.appendChild(wi);sh.appendChild(w);
+ var gw=el('div','');gw.style.cssText='position:sticky;bottom:-24px;background:#fff;margin:16px -24px 0;padding:12px 24px calc(24px + env(safe-area-inset-bottom));';dayBtn();go.onclick=function(){if(D.days.length&&!daysOk())return;var p=[];if(D.days.length)p.push(daysSorted().join('·')+'요일');if(D.budget)p.push('월 '+D.budget+'만원');if(limitText())p.push(limitText());if(D.park)p.push(D.park);if(D.req.trim())p.push('요청 있음');if(curV())p.push('지금 업체 빼기');if(p.length)a.extra=p.join(' · ');else delete a.extra;close();draw();};gw.appendChild(go);sh.appendChild(gw);
  ov.appendChild(sh);root.appendChild(ov);}
 
 function timeUI(B,q){var l=el('div','lst');l.style.marginTop='12px';
@@ -530,6 +531,8 @@ function limitUI(B){var on=!!D.lim;var t=btnEl('ch'+(on?' s':''));t.textContent=
  t.onclick=function(){D.lim=!on;if(on){D.tf='';D.tt='';}draw();};B.appendChild(t);if(!on)return;
  var g=el('div','tm');[['몇 시부터','tf'],['몇 시까지','tt']].forEach(function(x){var s=el('div','sel big');var sp=el('span','',D[x[1]]||x[0]);if(!D[x[1]])sp.className='ph';s.appendChild(sp);var se=el('select');var o0=el('option','',x[0]+' (선택 안 함)');o0.value='';se.appendChild(o0);TIMES.forEach(function(v){var o=el('option','',v);o.value=v;if(v===D[x[1]])o.selected=true;se.appendChild(o);});se.onchange=function(){D[x[1]]=se.value;sp.textContent=se.value?(x[0]==='몇 시부터'?se.value+'부터':se.value+'까지'):x[0];sp.className=se.value?'':'ph';};if(D[x[1]])sp.textContent=x[0]==='몇 시부터'?D[x[1]]+'부터':D[x[1]]+'까지';s.appendChild(se);g.appendChild(s);});B.appendChild(g);}
 function hk(t){var h=parseInt(t,10),p=h<5?'새벽 ':h<12?'오전 ':h<13?'낮 ':h<18?'오후 ':h<21?'저녁 ':'밤 ';return p+(h%12===0?12:h%12)+'시';}
+/* 지금 청소 업체. 요청사항 글과 섞지 않아요(업체에게 보이면 안 돼요) */
+function curV(){return String(D.cur||'').replace(/[|\n]/g,' ').trim();}
 function limitText(){if(D.csAny&&!D.cs)return '청소 가능 시간: '+D.csAny;if(D.cs&&D.ce)return '청소 가능 시간 '+hk(D.cs)+'~'+hk(D.ce);if(!D.tf&&!D.tt)return '';var a1=D.tf?D.tf+'부터 출입 가능':'',a2=D.tt?D.tt+'까지 완료':'';return [a1,a2].filter(Boolean).join(', ');}
 /* ===== 방문 시간 고르기 (번호 앞, SKY 12/22) — 규칙은 /vt3와 같아요: 평일만, 공휴일 건너뜀, 모레부터(저녁 6시 이후 접수는 하루 더) ===== */
 var VWK=['일','월','화','수','목','금','토'],VHOL='2026-12-25,2027-01-01,2027-02-06,2027-02-07,2027-02-08,2027-02-09,2027-03-01,2027-05-01,2027-05-03,2027-05-05,2027-05-13,2027-06-06,2027-07-17,2027-07-19,2027-08-15,2027-08-16,2027-09-14,2027-09-15,2027-09-16,2027-10-03,2027-10-04,2027-10-09,2027-10-11,2027-12-25,2027-12-27';
@@ -574,13 +577,14 @@ function visitPick(B,q,o){var sel=typeof a.visit==='number'?a.visit:0,box=el('di
   setTimeout(function(){var r=go.getBoundingClientRect();if(r.bottom>window.innerHeight)go.scrollIntoView({block:'end'});},30);}
  paint();}
 function extraUI(B,q){B.appendChild(el('p','lb first','월 예산'));var f=el('div','fld'),bi=el('input');bi.inputMode='numeric';bi.placeholder='모르면 비워두세요';bi.value=D.budget;bi.oninput=function(){bi.value=bi.value.replace(/\D/g,'');D.budget=bi.value;};f.appendChild(bi);f.appendChild(el('b','','만원'));B.appendChild(f);
- var mb=btnEl('ch'+(D.more?' s':''),'<b style="display:block;font-size:16px">요청사항 추가</b><small style="display:block;font-size:13px;font-weight:500;opacity:.75;margin-top:2px">시간 제한 · 주차 · 기타 요청</small>');mb.style.cssText='width:100%;margin-top:20px;padding:16px';mb.onclick=function(){D.more=true;draw();};if(!D.more)B.appendChild(mb);
+ var mb=btnEl('ch'+(D.more?' s':''),'<b style="display:block;font-size:16px">요청사항 추가</b><small style="display:block;font-size:13px;font-weight:500;opacity:.75;margin-top:2px">시간 · 주차 · 지금 업체 빼기</small>');mb.style.cssText='width:100%;margin-top:20px;padding:16px';mb.onclick=function(){D.more=true;draw();};if(!D.more)B.appendChild(mb);
  if(D.more){
   B.appendChild(el('p','lb','시간 제한'));limitUI(B);
   B.appendChild(el('p','lb','주차'));B.appendChild(pick1(['무료주차 가능','주차 어려워요'],D.park,function(o){D.park=o;draw();},'g2'));
   B.appendChild(el('p','lb','요청사항'));var r=el('div','fld'),ri=el('input');ri.maxLength=300;ri.placeholder=reqEx();ri.value=D.req;ri.oninput=function(){D.req=ri.value;};r.appendChild(ri);B.appendChild(r);
+  var h=el('p','lb');h.innerHTML='지금 청소 업체 이름이나 번호를 적으면<br>그 업체는 빼고 연결해 드려요';h.style.lineHeight='1.5';B.appendChild(h);var w=el('div','fld'),wi=el('input');wi.maxLength=50;wi.placeholder='둘 중 하나만 적어도 돼요';wi.value=D.cur||'';wi.oninput=function(){D.cur=wi.value;};w.appendChild(wi);B.appendChild(w);
  }
- var b=btnEl('btn');b.textContent='다음';b.onclick=function(){var p=[];if(D.budget)p.push('월 '+D.budget+'만원');if(limitText())p.push(limitText());if(D.park)p.push(D.park);if(D.req.trim())p.push('요청 있음');set(q,p.length?p.join(' · '):'추가 조건 없음');};B.appendChild(b);}
+ var b=btnEl('btn');b.textContent='다음';b.onclick=function(){var p=[];if(D.budget)p.push('월 '+D.budget+'만원');if(limitText())p.push(limitText());if(D.park)p.push(D.park);if(D.req.trim())p.push('요청 있음');if(curV())p.push('지금 업체 빼기');set(q,p.length?p.join(' · '):'추가 조건 없음');};B.appendChild(b);}
 /* ===== 연락처 + 인증 ===== */
 var otpTimer=null,otpLeft=0,otpAbort=null;
 function contactUI(B,q){
@@ -595,7 +599,7 @@ function contactUI(B,q){
   var t=el('div','terms');t.style.display=D[tkey]?'block':'none';t.innerHTML=txt+'<br><a href="../privacy/" target="_blank" rel="noopener">개인정보처리방침 전문 보기</a>';agSub.appendChild(t);
   a.querySelector('u').onclick=function(e){e.stopPropagation();D[tkey]=!D[tkey];t.style.display=D[tkey]?'block':'none';};
   a.onclick=function(){D[key]=!D[key];a.classList.toggle('s',D[key]);syncAll();};return a;}
- var a1=agItem('agree1','t1','[필수] 개인정보 수집·이용 동의','<b>수집 항목</b> 사업장명(또는 입력한 명칭), 휴대폰 번호, 청소 장소·지역, 청소 유형·면적·희망 주기와 일정, 요청사항<br><b>이용 목적</b> 문의 접수와 상담, 청소업체 선별·매칭, 견적 상담·일정 조율 지원, 진행 확인과 만족도 조사<br><b>보유 기간</b> 업체 연결 시 연결일로부터 1년, 연결되지 않으면 상담 종료 후 6개월 (법령상 보존이 필요하면 그 기간)<br><b>동의 거부</b> 동의를 거부할 수 있지만, 거부하면 문의를 접수할 수 없어요.');
+ var a1=agItem('agree1','t1','[필수] 개인정보 수집·이용 동의','<b>수집 항목</b> 사업장명(또는 입력한 명칭), 휴대폰 번호, 청소 장소·지역, 청소 유형·면적·희망 주기와 일정, 요청사항, 지금 이용하는 청소업체 이름이나 번호(적은 경우)<br><b>이용 목적</b> 문의 접수와 상담, 청소업체 선별·매칭, 견적 상담·일정 조율 지원, 진행 확인과 만족도 조사<br><b>보유 기간</b> 업체 연결 시 연결일로부터 1년, 연결되지 않으면 상담 종료 후 6개월 (법령상 보존이 필요하면 그 기간)<br><b>동의 거부</b> 동의를 거부할 수 있지만, 거부하면 문의를 접수할 수 없어요.');
  var a2=agItem('agree2','t2','[필수] 개인정보 제3자 제공 동의','<b>제공받는 자</b> 크크디가 선정해 안내하는 청소업체 최대 2곳<br><b>제공 항목</b> 사업장명, 휴대폰 번호, 사업장 유형, 면적, 지역'+(VTV?', 방문 주소와 방문 시간':NOVT?', 사업장 주소':'')+'<br><b>제공 목적</b> 견적 상담, 방문견적 일정 조율, 요청사항 확인<br><b>보유 기간</b> 견적 상담 목적을 달성할 때까지 (법령상 보존이 필요하면 그 기간)<br><b>동의 거부</b> 동의를 거부할 수 있지만, 거부하면 업체 연결(무료 견적 비교)을 받을 수 없어요.');
  function syncAll(){agAll.classList.toggle('s',D.agree1&&D.agree2);}
  agAll.onclick=function(){var v=!(D.agree1&&D.agree2);D.agree1=v;D.agree2=v;a1.classList.toggle('s',v);a2.classList.toggle('s',v);syncAll();};
@@ -674,7 +678,7 @@ function payload(reqId,token){var kc=D.company;if(NOVT&&!offA()&&D.coVia==='sear
   frequency:a.freq,area:a.areaFloor?'':a.area,location:[a.pv==='그 외 지역'?'':a.pv,a.city,a.gu,NOVT&&!a.noList?'':(a.dg||(SHOW_DONG?a.dong:''))].filter(Boolean).join(' '),
   scope:sc.join(', '),scopeOther:other.join(', '),preferredDays:a.freq==='주 7일'?'주 7일':(daysOk()?daysSorted().map(function(d){return d+'요일';}).join(', '):'요일 협의 가능'),
   parkingSupport:D.park==='무료주차 가능'?'무료주차 가능':(D.park?'주차 지원 불가':''),additionalRequest:req.join('\n'),
-  currentProviderStatus:'',currentProviderName:'',company:coName.trim(),bizAddr:NOVT?'':(D.coAddr||''),bizPlaceId:D.coId||'',bizVia:D.coVia||(KAKAO_JS_KEY?'text':''),phone:D.phone,otpToken:D.otpToken,website:''};}
+  currentProviderStatus:curV()?'업체명 알고 있음':'',currentProviderName:curV(),company:coName.trim(),bizAddr:NOVT?'':(D.coAddr||''),bizPlaceId:D.coId||'',bizVia:D.coVia||(KAKAO_JS_KEY?'text':''),phone:D.phone,otpToken:D.otpToken,website:''};}
 function originOk(o){return o==='https://script.google.com'||o==='https://script.googleusercontent.com'||/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(o);}
 function submitLead(){var reqId=uuid(),token=uuid(),body=payload(reqId,token);window.__rid=reqId;if(window.KKD_DEMO)return new Promise(function(res){setTimeout(function(){res(true);},800);});
  return new Promise(function(res){var fr=document.createElement('iframe');fr.name='ccdf'+Date.now();fr.style.display='none';document.body.appendChild(fr);
