@@ -294,23 +294,21 @@ function freqName(f){var m=/^월 (\d)회$/.exec(f||'');return m?'한 달에 '+m[
 function freqUI(B,q){var ck=el('div','');ck.style.display='none';
  function go(o){if(o!==a.freq){D.days=[];D.nego=false;}set(q,o,['days']);}
  function box(name,list,cls){B.appendChild(el('p','lb'+(name==='매주'?' first':''),name));var w=el('div','grid'+(cls||''));list.forEach(function(o){var b=btnEl('ch'+(o===a.freq?' s':''));b.textContent=freqName(o);b.onclick=function(){[].forEach.call(B.querySelectorAll('.ch'),function(x){x.classList.remove('s');});b.classList.add('s');if(/^월/.test(o))ask(o);else setTimeout(function(){go(o);},150);};w.appendChild(b);});B.appendChild(w);}
- function ask(o){var n=o.match(/\d/)[0];ck.innerHTML='';var t=el('p','','한 달에 '+n+'번이 맞나요?');t.style.cssText='font-size:17px;font-weight:700;color:#191F28;margin:28px 0 12px';ck.appendChild(t);
-  var g=el('div','grid g2');g.style.marginTop='0';[['한 달에 '+n+'번 맞아요',o],['매주 '+n+'번이에요','주 '+n+'회']].forEach(function(x){var b=btnEl('ch');b.textContent=x[0];b.onclick=function(){go(x[1]);};g.appendChild(b);});ck.appendChild(g);ck.style.display='block';setTimeout(function(){ck.scrollIntoView({block:'center',behavior:'smooth'});},60);}
+ function ask(o){boLog('view','month_ask');var n=o.match(/\d/)[0];ck.innerHTML='';var t=el('p','','한 달에 '+n+'번이 맞나요?');t.style.cssText='font-size:17px;font-weight:700;color:#191F28;margin:28px 0 12px';ck.appendChild(t);
+  var g=el('div','grid g2');g.style.marginTop='0';[['한 달에 '+n+'번 맞아요',o],['매주 '+n+'번이에요','주 '+n+'회']].forEach(function(x){var b=btnEl('ch');b.textContent=x[0];b.onclick=function(){boLog('view',x[1]===o?'month_keep':'month_to_week');go(x[1]);};g.appendChild(b);});ck.appendChild(g);ck.style.display='block';setTimeout(function(){ck.scrollIntoView({block:'center',behavior:'smooth'});},60);}
  box('매주',FREQ.filter(function(f){return /^주/.test(f);}));box('한 달에 한두 번만',FREQ.filter(function(f){return /^월/.test(f);}),' g2');B.appendChild(ck);}
-/* 요일은 횟수만큼 골라야 넘어가요. 덜 골랐으면 '주 N회로 바꾸기', 못 정했으면 '요일 협의 가능' */
-function daysStepUI(B,q){var mx=dayMax(),wk=/^주/.test(a.freq);D.days=D.days.filter(function(d){return WEEK.indexOf(d)>=0;}).slice(-mx);
+/* 요일은 횟수만큼 골라야 넘어가요. 버튼은 하나이고 덜 고르면 회색, 다 고르면 주황이에요. 못 정했으면 '요일 협의 가능', 횟수가 다르면 위의 [변경] (SKY 12/26) */
+function daysStepUI(B,q){var mx=dayMax();D.days=D.days.filter(function(d){return WEEK.indexOf(d)>=0;}).slice(-mx);
  var n=btnEl('ch');n.textContent='요일 협의 가능';n.style.cssText='width:100%;margin:16px 0 10px';n.onclick=function(){D.nego=true;D.days=[];paint();setTimeout(function(){set(q,'협의');},150);};B.appendChild(n);
  var hh=el('p','','정해둔 요일이 있으면 '+mx+'개를 골라주세요');hh.style.cssText='font-size:14px;color:#8B95A1;margin:6px 0 8px';B.appendChild(hh);
  var w=el('div','grid g7');w.style.gridTemplateColumns='repeat(7,minmax(0,1fr))';B.appendChild(w);var er=el('p','er');B.appendChild(er);
- var b=btnEl('btn'),c=btnEl('ch');c.style.cssText='width:100%;height:56px;margin-top:10px;font-size:17px;font-weight:600';
+ var b=btnEl('btn');
  function paint(msg){var k=D.days.length;[].forEach.call(w.children,function(x){x.classList.toggle('s',D.days.indexOf(x.textContent)>=0);});n.classList.toggle('s',!!D.nego);er.textContent=msg||'';er.style.display=msg?'':'none';
   var ok=k===mx;b.setAttribute('aria-disabled',ok?'false':'true');b.style.background=ok?'':'#E5E8EB';b.style.color=ok?'':'#6B7684';
-  b.textContent=ok?daysSorted().join('·')+'요일로 정하기':k?'요일을 '+(mx-k)+'개 더 골라주세요':'요일 '+mx+'개를 골라주세요';
-  c.style.display=wk&&k&&!ok?'':'none';c.textContent='주 '+k+'회로 바꾸기';}
+  b.textContent=ok?daysSorted().join('·')+'요일로 정하기':k?'요일을 '+(mx-k)+'개 더 골라주세요':'요일 '+mx+'개를 골라주세요';}
  WEEK.forEach(function(d){var x=btnEl('ch');x.textContent=d;x.onclick=function(){var i=D.days.indexOf(d),m='';D.nego=false;if(i>=0)D.days.splice(i,1);else if(D.days.length<mx)D.days.push(d);else if(mx===1)D.days=[d];else m=a.freq+'라서 '+mx+'개까지예요. 바꾸려면 고른 요일을 눌러 빼주세요';paint(m);};w.appendChild(x);});
- b.onclick=function(){if(D.days.length!==mx){paint('요일 '+mx+'개를 고르거나 요일 협의 가능을 눌러주세요');return;}set(q,daysSorted().join('·'));};
- c.onclick=function(){var v=daysSorted().join('·');set({k:'freq'},'주 '+D.days.length+'회',['days']);set(q,v);};
- B.appendChild(b);B.appendChild(c);paint();}
+ b.onclick=function(){if(D.days.length!==mx){paint(D.days.length?freqName(a.freq)+'가 아니면 위에서 횟수를 변경해 주세요':'요일 '+mx+'개를 고르거나 요일 협의 가능을 눌러주세요');return;}set(q,daysSorted().join('·'));};
+ B.appendChild(b);paint();}
 function limitUI(B){var on=!!D.lim;var t=btnEl('ch'+(on?' s':''));t.textContent='건물 출입·청소 시간이 정해져 있어요';t.style.width='100%';
  t.onclick=function(){D.lim=!on;if(on){D.tf='';D.tt='';}draw();};B.appendChild(t);if(!on)return;
  var g=el('div','tm');[['몇 시부터','tf'],['몇 시까지','tt']].forEach(function(x){var s=el('div','sel big');var sp=el('span','',D[x[1]]||x[0]);if(!D[x[1]])sp.className='ph';s.appendChild(sp);var se=el('select');var o0=el('option','',x[0]+' (선택 안 함)');o0.value='';se.appendChild(o0);TIMES.forEach(function(v){var o=el('option','',v);o.value=v;if(v===D[x[1]])o.selected=true;se.appendChild(o);});se.onchange=function(){D[x[1]]=se.value;sp.textContent=se.value?(x[0]==='몇 시부터'?se.value+'부터':se.value+'까지'):x[0];sp.className=se.value?'':'ph';};if(D[x[1]])sp.textContent=x[0]==='몇 시부터'?D[x[1]]+'부터':D[x[1]]+'까지';s.appendChild(se);g.appendChild(s);});B.appendChild(g);}
