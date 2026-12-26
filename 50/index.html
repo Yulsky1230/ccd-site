@@ -295,7 +295,8 @@ var WEEK=['월','화','수','목','금','토','일'];
 function daysSorted(){return D.days.slice().sort(function(x,y){return WEEK.indexOf(x)-WEEK.indexOf(y);});}
 function dayMax(){var f=a.freq||'',m=f.match(/(\d)/);if(/^월/.test(f))return 1;if(f==='매일'||f==='주 7일')return 7;return m?+m[1]:7;}
 /* 횟수와 요일이 어긋나지 않게 (SKY 12/26): 매주와 한 달을 나눠 보여 줘요. 저장하는 값('월 1회', '주 1회')은 그대로예요 */
-function freqName(f){var m=/^월 (\d)회$/.exec(f||'');return m?'한 달에 '+m[1]+'번':f;}
+/* 화면에는 '주 7회', 보내는 값은 접수 서버가 아는 '주 7일' 그대로예요 (SKY 12/26) */
+function freqName(f){var m=/^월 (\d)회$/.exec(f||'');return m?'한 달에 '+m[1]+'번':f==='주 7일'?'주 7회':f;}
 function freqUI(B,q){
  function go(o){if(o!==a.freq){D.days=[];D.nego=false;}set(q,o,['days']);}
  function box(name,list,cls){B.appendChild(el('p','lb'+(name==='매주'?' first':''),name));var w=el('div','grid'+(cls||''));list.forEach(function(o){var b=btnEl('ch'+(o===a.freq?' s':''));b.textContent=freqName(o);b.onclick=function(){[].forEach.call(B.querySelectorAll('.ch'),function(x){x.classList.remove('s');});b.classList.add('s');setTimeout(function(){go(o);},150);};w.appendChild(b);});B.appendChild(w);}
