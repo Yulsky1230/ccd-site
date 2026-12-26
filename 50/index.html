@@ -298,7 +298,7 @@ function freqUI(B,q){var ck=el('div','');ck.style.display='none';
   var g=el('div','grid g2');g.style.marginTop='0';[['한 달에 '+n+'번 맞아요',o],['매주 '+n+'번이에요','주 '+n+'회']].forEach(function(x){var b=btnEl('ch');b.textContent=x[0];b.onclick=function(){boLog('view',x[1]===o?'month_keep':'month_to_week');go(x[1]);};g.appendChild(b);});ck.appendChild(g);ck.style.display='block';setTimeout(function(){ck.scrollIntoView({block:'center',behavior:'smooth'});},60);}
  box('매주',FREQ.filter(function(f){return /^주/.test(f);}));box('한 달에 한두 번만',FREQ.filter(function(f){return /^월/.test(f);}),' g2');B.appendChild(ck);}
 /* 요일은 횟수만큼 골라야 넘어가요. 버튼은 하나이고 덜 고르면 회색, 다 고르면 주황이에요. 못 정했으면 '요일 협의 가능', 횟수가 다르면 위의 [변경] (SKY 12/26) */
-function daysStepUI(B,q){var mx=dayMax();D.days=D.days.filter(function(d){return WEEK.indexOf(d)>=0;}).slice(-mx);
+function daysStepUI(B,q){var mx=dayMax();if(has('days'))D.days=a.days==='협의'?[]:a.days.split('·');D.days=D.days.filter(function(d){return WEEK.indexOf(d)>=0;}).slice(-mx);
  var n=btnEl('ch');n.textContent='요일 협의 가능';n.style.cssText='width:100%;margin:16px 0 10px';n.onclick=function(){D.nego=true;D.days=[];paint();setTimeout(function(){set(q,'협의');},150);};B.appendChild(n);
  var hh=el('p','','정해둔 요일이 있으면 '+mx+'개를 골라주세요');hh.style.cssText='font-size:14px;color:#8B95A1;margin:6px 0 8px';B.appendChild(hh);
  var w=el('div','grid g7');w.style.gridTemplateColumns='repeat(7,minmax(0,1fr))';B.appendChild(w);var er=el('p','er');B.appendChild(er);
@@ -401,7 +401,7 @@ function payload(reqId,token){var lg=legacy();var sc=[],other=[];a.scope.forEach
   utmSource:params.get('utm_source')||'',utmMedium:params.get('utm_medium')||'',utmCampaign:params.get('utm_campaign')||'',utmContent:params.get('utm_content')||'',utmTerm:params.get('utm_term')||(params.get('utm_source')?'':kkdRef()),
   type:lg.type,typeOther:lg.other,industryCategory:lg.cat,industryCategoryLabel:a.ind,industryDetail:lg.det,industryDetailLabel:noSub()?lg.other:(a.sub||''),
   frequency:a.freq,area:isB()?'':a.area,location:[a.pv==='그 외 지역'?'':a.pv,a.city,a.gu,a.dg].filter(Boolean).join(' '),
-  scope:sc.join(', '),scopeOther:other.join(', '),preferredDays:a.freq==='주 7일'?'주 7일':(D.days.length?daysSorted().map(function(d){return d+'요일';}).join(', '):'요일 협의 가능'),
+  scope:sc.join(', '),scopeOther:other.join(', '),preferredDays:a.freq==='주 7일'?'주 7일':(has('days')&&a.days!=='협의'?a.days.split('·').map(function(d){return d+'요일';}).join(', '):'요일 협의 가능'),
   parkingSupport:D.park==='무료주차 가능'?'무료주차 가능':(D.park?'주차 지원 불가':''),additionalRequest:req.join('\n'),
   currentProviderStatus:'',currentProviderName:'',company:D.company.trim(),phone:D.phone,otpToken:D.otpToken,website:''};}
 function originOk(o){return o==='https://script.google.com'||o==='https://script.googleusercontent.com'||/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(o);}
