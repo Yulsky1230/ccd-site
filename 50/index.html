@@ -289,14 +289,12 @@ function timeUI(B,q){var l=el('div','lst');l.style.marginTop='12px';
 var WEEK=['월','화','수','목','금','토','일'];
 function daysSorted(){return D.days.slice().sort(function(x,y){return WEEK.indexOf(x)-WEEK.indexOf(y);});}
 function dayMax(){var f=a.freq||'',m=f.match(/(\d)/);if(/^월/.test(f))return 1;if(f==='매일'||f==='주 7일')return 7;return m?+m[1]:7;}
-/* 횟수와 요일이 어긋나지 않게 (SKY 12/26): 매주와 한 달을 나눠 보여 주고, 한 달을 고르면 한 번만 확인해요. 저장하는 값('월 1회', '주 1회')은 그대로예요 */
+/* 횟수와 요일이 어긋나지 않게 (SKY 12/26): 매주와 한 달을 나눠 보여 줘요. 저장하는 값('월 1회', '주 1회')은 그대로예요 */
 function freqName(f){var m=/^월 (\d)회$/.exec(f||'');return m?'한 달에 '+m[1]+'번':f;}
-function freqUI(B,q){var ck=el('div','');ck.style.display='none';
+function freqUI(B,q){
  function go(o){if(o!==a.freq){D.days=[];D.nego=false;}set(q,o,['days']);}
- function box(name,list,cls){B.appendChild(el('p','lb'+(name==='매주'?' first':''),name));var w=el('div','grid'+(cls||''));list.forEach(function(o){var b=btnEl('ch'+(o===a.freq?' s':''));b.textContent=freqName(o);b.onclick=function(){[].forEach.call(B.querySelectorAll('.ch'),function(x){x.classList.remove('s');});b.classList.add('s');if(/^월/.test(o))ask(o);else setTimeout(function(){go(o);},150);};w.appendChild(b);});B.appendChild(w);}
- function ask(o){boLog('view','month_ask');var n=o.match(/\d/)[0];ck.innerHTML='';var t=el('p','','한 달에 '+n+'번이 맞나요?');t.style.cssText='font-size:17px;font-weight:700;color:#191F28;margin:28px 0 12px';ck.appendChild(t);
-  var g=el('div','grid g2');g.style.marginTop='0';[['한 달에 '+n+'번 맞아요',o],['매주 '+n+'번이에요','주 '+n+'회']].forEach(function(x){var b=btnEl('ch');b.textContent=x[0];b.onclick=function(){boLog('view',x[1]===o?'month_keep':'month_to_week');go(x[1]);};g.appendChild(b);});ck.appendChild(g);ck.style.display='block';setTimeout(function(){ck.scrollIntoView({block:'center',behavior:'smooth'});},60);}
- box('매주',FREQ.filter(function(f){return /^주/.test(f);}));box('한 달에 한두 번만',FREQ.filter(function(f){return /^월/.test(f);}),' g2');B.appendChild(ck);}
+ function box(name,list,cls){B.appendChild(el('p','lb'+(name==='매주'?' first':''),name));var w=el('div','grid'+(cls||''));list.forEach(function(o){var b=btnEl('ch'+(o===a.freq?' s':''));b.textContent=freqName(o);b.onclick=function(){[].forEach.call(B.querySelectorAll('.ch'),function(x){x.classList.remove('s');});b.classList.add('s');setTimeout(function(){go(o);},150);};w.appendChild(b);});B.appendChild(w);}
+ box('매주',FREQ.filter(function(f){return /^주/.test(f);}));box('한 달에 한두 번만',FREQ.filter(function(f){return /^월/.test(f);}),' g2');}
 /* 요일은 횟수만큼 골라야 넘어가요. 버튼은 하나이고 덜 고르면 회색, 다 고르면 주황이에요. 못 정했으면 '요일 협의 가능', 횟수가 다르면 위의 [변경] (SKY 12/26) */
 function daysStepUI(B,q){var mx=dayMax();if(has('days'))D.days=a.days==='협의'?[]:a.days.split('·');D.days=D.days.filter(function(d){return WEEK.indexOf(d)>=0;}).slice(-mx);
  var n=btnEl('ch');n.textContent='요일 협의 가능';n.style.cssText='width:100%;margin:16px 0 10px';n.onclick=function(){D.nego=true;D.days=[];paint();setTimeout(function(){set(q,'협의');},150);};B.appendChild(n);
