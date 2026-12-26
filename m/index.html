@@ -94,6 +94,7 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
 .nps.c{text-align:center;padding-top:72px}.nps.c h1{margin:0}.nps.c p{color:#4E5968;font-size:16px;line-height:1.6;margin:10px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:26px}
 .chip{border:0;border-radius:12px;background:#F2F4F6;color:#4E5968;font-size:15px;font-weight:600;padding:12px 16px;font-family:inherit;cursor:pointer;transition:transform .1s}.chip.on{background:#FFF1E8;color:#FF5C00}
+/* 배수·수수료 금액 확인 */.amt{position:relative}.amt .x{position:absolute;right:10px;top:6px;border:0;background:none;font-size:30px;line-height:1;color:#8B95A1;padding:10px;cursor:pointer}.amt .btn+.btn{margin-top:10px;background:#F2F4F6;color:#333D4B}.amt .btn:disabled{background:#E5E8EB;color:#8B95A1}.amtin{display:flex;align-items:baseline;gap:6px;border-bottom:2px solid #FF5C00;padding:8px 2px;margin-top:34px}.amtin input{border:0;outline:0;background:none;font-family:inherit;font-size:32px;font-weight:800;width:100%;min-width:0;color:#191F28;padding:0}.amtin span{font-size:20px;font-weight:700;flex:none}
 .nps.c .nq{font-size:17px;margin-top:40px}.nps.c .ng{margin-top:32px}
 .lnk{display:block;width:100%;background:none;border:0;margin-top:14px;padding:14px;font-size:16px;font-weight:600;color:#4E5968;font-family:inherit;cursor:pointer}
 .cen{text-align:center;padding:60px 18px 0}
@@ -411,6 +412,8 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function whyGet(){if(!WV&&!V&&!DEM)try{WV=localStorage.getItem(WK)||'';}catch(e){}return WV;}
   function whySet(v){WV=v;if(V||DEM)return;try{if(v)localStorage.setItem(WK,v);else localStorage.removeItem(WK);}catch(e){}}
   function renderPick(d){
+    if(AMT&&!(d.pick&&d.pick.choice==='picked'&&d.pick.c==AMT.c))AMT=null;
+    if(AMT){renderAmt(d);return;}
     [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
     var all=(d.companies||[]).slice(0,2), pk=pkOpen(d.pick)?null:d.pick, eb=[String(d.region||'').split(' ').slice(-1)[0],d.industry,sizeOf(d)].filter(Boolean).join(' ')+' 정기청소';
     if(pk&&pk.choice){
@@ -440,10 +443,47 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     var un=e.target.closest&&e.target.closest('[data-undo]');if(un&&D&&D.pick){whySet('');if(D.pick.choice!=='deciding')savePick('deciding',null,true);var w=JSON.parse(JSON.stringify(D));delete w.pick;LP={v:null};D=w;SIG=strip(w);renderPick(w);try{window.scrollTo(0,0);}catch(x){}return;}
     var el=e.target.closest&&e.target.closest('[data-pick]');if(!el||!D||(D.pick&&!pkOpen(D.pick)))return;
     var ch=el.getAttribute('data-pick'),c=ch==='picked'?+el.getAttribute('data-c'):null,cs=D.companies||[];
-    var d=JSON.parse(JSON.stringify(D));d.pick={choice:ch,c:c,name:c!=null&&cs[c]?cs[c].name:'',at:new Date().toISOString()};LP={v:d.pick};D=d;SIG=strip(d);renderPick(d);
+    var d=JSON.parse(JSON.stringify(D));d.pick={choice:ch,c:c,name:c!=null&&cs[c]?cs[c].name:'',at:new Date().toISOString()};LP={v:d.pick};D=d;SIG=strip(d);amtStart(ch,c);renderPick(d);
     if(V||DEM)return;
     try{localStorage.setItem(CK,SIG);}catch(x){}
     savePick(ch,c);
+  });
+
+  // ── 12/26 SKY 배수·수수료: [정했어요] 뒤 계약 금액 확인 (시안 kkd-satisfaction/2026-12-26-contract-ask). 꺼짐이면 지금과 똑같아요 ──
+  // 물을지는 바른오더 DB가 정해요(배수·수수료만 ask=true). 2.5초 안에 답이 없거나 오류면 묻지 않고 끝 화면으로
+  var AMT_ON=false,AMT=null;
+  function rpc(f,b){return fetch(SB+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json();});}
+  function amtTx(n){var m=Math.floor(n/10000),k=n%10000,c=function(x){return String(x).replace(/\B(?=(\d{3})+$)/g,',');};return (m?c(m)+'만':'')+(k?(m?' ':'')+(k%1000?c(k):k/1000+'천'):'')+'원';}
+  function amtStart(ch,c){
+    AMT=null;if(ch!=='picked'||V||!(AMT_ON||DEM&&q.get('amt')))return;
+    var a=AMT={c:c,step:'wait',v:''},go=function(r){if(AMT!==a||a.step!=='wait')return;if(r&&r.ok&&r.ask){a.won=+r.won||0;a.step=a.won?'same':'num';}else AMT=null;renderPick(D);};
+    if(DEM){setTimeout(function(){go({ok:true,ask:true,won:q.get('amt')==='0'?null:360000});},0);return;}
+    setTimeout(go,2500);rpc('kkd_customer_amount_get_v1',{p_token:t,p_idx:c}).then(go,go);
+  }
+  function renderAmt(d){
+    [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
+    var nm=esc((d.pick&&d.pick.name)||''), x='<button type="button" class="x" data-amt="x" aria-label="닫기">×</button>';
+    if(AMT.step==='wait'){app.innerHTML='<div class="nps"></div>';return;}
+    if(AMT.step==='same')app.innerHTML='<div class="nps c amt">'+x+'<h1 class="in-up">'+nm+' 업체와<br>월 '+amtTx(AMT.won)+'에<br>계약하셨나요?</h1><p class="in-up">업체가 알려 준 금액이 맞는지 확인하고 있어요</p><div class="in-up" style="margin-top:44px"><button type="button" class="btn" data-amt="same">네, 맞아요</button><button type="button" class="btn" data-amt="num">금액이 달라요</button></div></div>';
+    else{if(document.getElementById('amtv'))return;
+      app.innerHTML='<div class="nps amt">'+x+'<h1 class="in-up" style="margin-top:36px">한 달 청소비를<br>얼마로 정하셨나요?</h1><label class="amtin in-up"><input id="amtv" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="0" aria-label="한 달 청소비"><span>만원</span></label><div class="in-up" style="margin-top:44px"><button type="button" class="btn" data-amt="send"></button></div></div>';
+      document.getElementById('amtv').value=AMT.v;amtBtn();}
+    stagger();try{window.scrollTo(0,0);}catch(z){}
+  }
+  function amtWon(){var n=Math.round(parseFloat(AMT.v||'0')*10000);return n>=10000&&n<=100000000?n:0;}
+  function amtBtn(){var b=document.querySelector('[data-amt="send"]'),n=amtWon();if(!b)return;b.disabled=!n;b.textContent=n?'월 '+amtTx(n)+'으로 알려 주기':'금액을 적어 주세요';}
+  function amtSave(same,won){
+    var a=AMT;AMT=null;renderPick(D);if(V||DEM)return;
+    PQ=PQ.then(function(){return rpc('kkd_customer_amount_v1',{p_token:t,p_same:same,p_amount:same?null:won});}).then(function(r){if(!r||!r.ok)throw 0;})
+      .catch(function(){if(!D.pick||D.pick.choice!=='picked'||D.pick.c!=a.c)return;AMT=a;renderPick(D);toast('저장이 안 됐어요. 다시 눌러 주세요');});
+  }
+  document.addEventListener('input',function(e){if(e.target.id!=='amtv'||!AMT)return;var v=e.target.value.replace(/[^0-9.]/g,'').replace(/^(\d*\.?\d?).*$/,'$1');if(v!==e.target.value)e.target.value=v;AMT.v=v;amtBtn();});
+  document.addEventListener('click',function(e){
+    var el=e.target.closest&&e.target.closest('[data-amt]');if(!el||!AMT)return;var k=el.getAttribute('data-amt');
+    if(k==='x'){AMT=null;renderPick(D);}
+    else if(k==='num'){AMT.step='num';renderPick(D);var i=document.getElementById('amtv');if(i)i.focus();}
+    else if(k==='same')amtSave(true);
+    else if(k==='send'&&amtWon())amtSave(false,amtWon());
   });
 
   // 12/21 '정하는 중' 답은 일주일 뒤 알림톡으로 한 번 더 여쭤봐요 → 그때는 다시 고를 수 있게
@@ -466,7 +506,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(D.pick&&D.pick.choice===ch&&!pkOpen(D.pick))return;
     var w=JSON.parse(JSON.stringify(D)),c=null;delete w.pick;
     if(ch==='picked'){if(L.length!==1||ix.length!==1){if(!(D.pick&&D.pick.choice==='picked')){LP={v:null};D=w;SIG=strip(w);renderPick(w);}return;}c=0;}
-    w.pick={choice:ch,c:c,name:c!=null?L[c].name:'',at:new Date().toISOString()};LP={v:w.pick};D=w;SIG=strip(w);renderPick(w);savePick(ch,c);
+    w.pick={choice:ch,c:c,name:c!=null?L[c].name:'',at:new Date().toISOString()};LP={v:w.pick};D=w;SIG=strip(w);amtStart(ch,c);renderPick(w);savePick(ch,c);
   }
   function pkOpen(pk){return !!(pk&&pk.choice==='deciding'&&Date.now()-Date.parse(pk.at||'')>6*864e5);}
   // ── 12/21 SKY 만족: 계약 30일 뒤 알림톡 [답하기 (10초)] → ?t=토큰&p=nps ──
