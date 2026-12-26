@@ -477,7 +477,9 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
       app.innerHTML='<div class="nps c"><img class="in-up" style="width:72px;height:72px" src="/m/u1F389.svg" alt=""><h1 class="in-up" style="margin-top:22px">소중한 별점 감사합니다<br>에어컨·가전도<br>맡겨 보실래요?</h1><p class="in-up">번호는 다시 안 적어도 돼요</p></div>';
       stagger();bottom('<div class="b2"><button type="button" class="btn sub" data-add="no">괜찮아요</button><button type="button" class="btn" data-add="go">견적 받아보기</button></div>');return;}
     if(NSTEP==='added'){
-      app.innerHTML='<div class="nps c">'+icon()+'<h1 class="in-up">에어컨·가전도<br>신청했어요</h1><p class="in-up">'+NADD.map(esc).join('<br>')+'</p><p class="in-up">업체가 정해지면<br>알림톡으로 알려 드릴게요</p><div class="nn in-up">이 화면은 닫으셔도 돼요</div></div>';stagger();return;}
+      // 정기청소 문의폼(/50) 접수 완료 화면과 같은 모양. 알림톡 시각은 아직 약속할 수 없어서 적지 않아요
+      app.innerHTML='<style>.adn{background:#F2F4F6;min-height:100vh;padding:16px 12px 40px}.adn .cd{background:#fff;border-radius:24px;padding:26px 22px 12px}.adn .ey{font-size:14px;color:#8B95A1;margin:0 0 8px}.adn h1{font-size:22px;font-weight:700;letter-spacing:-.5px;line-height:1.4;margin:0}.adn .d1{font-size:16px;font-weight:600;line-height:1.55;margin:12px 0 0}.adn .d2{font-size:14px;line-height:1.55;color:#6B7684;margin:6px 0 0}.adn .pb{height:4px;border-radius:4px;background:#FF5A1F;margin:18px 0 16px}.adn .rw{display:flex;align-items:center;min-height:60px;border-top:1px solid #F2F4F6;font-size:16px;font-weight:600}.adn .rw:first-of-type{border-top:0}.adn .nn{text-align:center}</style>'
+        +'<div class="adn"><div class="cd in-up"><p class="ey">에어컨·가전 무료 견적 비교</p><h1>접수됐어요</h1><p class="d1">신청해 주셔서 감사합니다</p><p class="d2">업체가 정해지면 알림톡으로 알려 드릴게요</p><div class="pb"></div><section>'+NADD.map(function(x){return '<div class="rw">'+esc(x)+'</div>';}).join('')+'</section></div><div class="nn in-up">이 화면은 닫으셔도 돼요</div></div>';stagger();return;}
     /*ADD-END*/
     if(NSTEP==='end'){
       var top=NS.s>=9;
