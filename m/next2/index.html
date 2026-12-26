@@ -197,7 +197,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function short(n){return String(n||'').replace(/^\(주\)|^주식회사\s*/,'');}
   function tags(c){var x=[];if(c.career)x.push('업력 '+c.career);if(c.exp)x.push((c.industry?c.industry+' 청소 ':'')+c.exp);if(c.tax===true)x.push('세금계산서 발행');return x.length?'<div class="chl">'+x.map(function(t){return '<span style="white-space:nowrap">'+esc(t)+'</span>';}).join(' · ')+'</div>':'';}
   var CTL={am:'오전(9~12시)',pm:'오후(12~18시)',ev:'저녁(18~21시)',any:'오전 9시~오후 9시 사이'};
-  function whenLine(d,c){if(c.st==='swap')return '';if(d&&d.vt&&c.vt)return '<div class="when"><em>'+esc(c.vt)+'</em>에 방문해요</div>';var t=d&&d.callTime&&CTL[d.callTime];return '<div class="when">'+(t?'<em>'+t+'</em>에 전화드려요':'곧 전화드려요')+'</div>';}
+  function whenLine(d,c){if(c.st==='swap')return '';if(d&&d.vt&&c.vt)return '<div class="when"><em>'+esc(c.vt)+'</em>에 방문해요</div>';var t=d&&d.callTime&&CTL[d.callTime];return '<div class="when">'+(t?'<em>'+t+'</em>에 전화 상담 드려요':'곧 전화 상담 드려요')+'</div>';}
   // 업체 한 곳: 이름·번호·전화 + 연락 여부를 업체별로
   var ONE=false, MORE='';
   function gwa(w){var c=String(w||'').charCodeAt(String(w||'').length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'과':'와';}
@@ -655,9 +655,9 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
       var pc=cs.filter(function(c){return !c.st;});
       if(n===0){head='잘 맞는 업체를<br>찾고 있어요';sub=dueSub(d);}
       else if(okC>=1&&pc.length===0){head='통화하셨네요';sub='견적을 받아 보고 편한 곳과 진행하세요';}
-      else if(okC>=1){head=esc(pc[0].name)+'에서<br>'+ctx+' 전화드려요';sub='이미 통화한 업체와 견적을 비교해 보세요';}
-      else if(n===1){head=esc(cs[0].name)+'에서<br>'+ctx+' 전화드려요';sub='';}
-      else {head='업체 2곳에서<br>'+ctx+' 전화드려요';sub='두 곳 견적을 비교해 보세요';}
+      else if(okC>=1){head=esc(pc[0].name)+'에서<br>'+ctx+' 전화 상담 드려요';sub='이미 통화한 업체와 견적을 비교해 보세요';}
+      else if(n===1){head=esc(cs[0].name)+'에서<br>'+ctx+' 전화 상담 드려요';sub='';}
+      else {head='업체 2곳에서<br>'+ctx+' 전화 상담 드려요';sub='두 곳 견적을 비교해 보세요';}
     }
     if(!ask&&!noC&&!swC&&!closed&&okC>=1){var rq=cs.filter(function(c){return !c.qt;}),anyq=cs.some(function(c){return c.qt;});
       if(anyq&&rq.length){head=esc(rq[0].name)+' 견적도<br>받아 보세요';}else head='이제 방문 견적을<br>받아 보세요';sub='방문 날짜는 업체와 통화로 정하시면 돼요';}
