@@ -284,7 +284,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function tmHtml(){var c=tmSel();return TMS.map(function(x){var on=c.indexOf(x[0])>=0;return '<button type="button" class="tpo'+(on?' on':'')+'" data-tm="'+x[0]+'" aria-pressed="'+on+'"><img src="'+tpImg(x[4])+'" alt="">'+x[1]+' '+x[2]+TMC+'</button>';}).join('')+'<button type="button" class="tpo any'+(c[0]==='any'?' on':'')+'" data-tm="any" aria-pressed="'+(c[0]==='any')+'"><img src="'+tpImg('u1F44C')+'" alt="">언제든 괜찮아요'+TMC+'</button>';}
   function tmBtn(){var a=(TQ||'').split(',').filter(Boolean);return a.length===1?tmText(TQ)+'로 정하기':TMS.filter(function(x){return a.indexOf(x[0])>=0;}).map(function(x){return x[1];}).join('·')+(a.indexOf('ev')>=0?'으로':'로')+' 정하기';}
   // 진행 화면의 한 줄: 고른 시간과 [바꾸기]
-  function tmRow(){var v=tmNow(),n=tpLive().length;return '<div><small>'+(v&&!n?'업체가 정해지면':'전화 받기 편한 시간')+'</small><b>'+(v==='any'?'시간 상관없이 <span style="white-space:nowrap">전화 상담 드려요</span>':v?tmText(v)+'에 <span style="white-space:nowrap">전화 상담 드려요</span>':'아직 안 고르셨어요')+'</b></div><button type="button" data-tip="time">'+(v?'바꾸기':'고르기')+'</button>';}
+  function tmRow(){var v=tmNow();return '<div><small>통화 가능 시간</small><b>'+(v==='any'?'언제든 괜찮아요':v?tmText(v):'아직 안 고르셨어요')+'</b></div><button type="button" data-tip="time">'+(v?'바꾸기':'고르기')+'</button>';}
   function tmSave(v){if(DEM||V)return Promise.resolve(true);
     return fetch(SB+'/rest/v1/rpc/kkd_customer_time_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_time:v})}).then(function(x){return x.ok?x.json():null;}).then(function(j){return !!(j&&j.ok);}).catch(function(){return false;});}
   // 시간 고르는 장을 실제로 본 고객도 남겨요(고른 고객·안 고른 고객 비교용). 못 남겨도 화면은 그대로
