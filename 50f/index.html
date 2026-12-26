@@ -590,6 +590,10 @@ function extraUI(B,q){B.appendChild(el('p','lb first','월 예산'));var f=el('d
   var h=el('p','lb');h.innerHTML='지금 청소 업체 이름이나 번호를 적으면<br>그 업체는 빼고 연결해 드려요';h.style.lineHeight='1.5';B.appendChild(h);var w=el('div','fld'),wi=el('input');wi.maxLength=50;wi.placeholder='둘 중 하나만 적어도 돼요';wi.value=D.cur||'';wi.oninput=function(){D.cur=wi.value;};w.appendChild(wi);B.appendChild(w);
  }
  var b=btnEl('btn');b.textContent='다음';b.onclick=function(){var p=[];if(D.budget)p.push('월 '+D.budget+'만원');if(limitText())p.push(limitText());if(D.park)p.push(D.park);if(D.req.trim())p.push('요청 있음');if(curV())p.push('지금 업체 빼기');set(q,p.length?p.join(' · '):'추가 조건 없음');};B.appendChild(b);}
+/* 접수 버튼 기록 (12/26): 누른 순간(tap)과 막힌 이유만 한 번씩 남겨요. 이름·번호는 안 남기고, 기록이 실패해도 접수는 그대로예요.
+ no_* = 화면에서 막힘(이름·번호·인증·동의, trap = 봇 막는 숨은 칸이 채워짐), send = 서버로 보냄, err_* = 서버 답(slow 45초 안에 답 없음, otp 인증, value 빠진 값·형식, none 이유 없음, etc 그 밖) */
+function subLog(x){try{if(sentStage['z'+x])return;sentStage['z'+x]=1;boLog('view','submit_'+x);}catch(e){}}
+function subWhy(m){m=String(m||'');return 'err_'+(!m?'none':/timeout|늦어지고/.test(m)?'slow':/인증/.test(m)?'otp':/누락|형식/.test(m)?'value':'etc');}
 /* ===== 연락처 + 인증 ===== */
 var otpTimer=null,otpLeft=0,otpAbort=null;
 function contactUI(B,q){
@@ -646,16 +650,16 @@ function contactUI(B,q){
    if(r&&r.ok&&r.token){boLog('complete','otp_ok');D.otpToken=r.token;try{if(otpAbort)otpAbort.abort();}catch(e){}clearInterval(otpTimer);paintOtp();refresh();try{oi.blur();}catch(e){}}
    else{boLog('view','otp_fail');st.textContent='';er.textContent=(r&&r.message)||'인증번호가 맞지 않아요';}});}
  sub.onclick=function(){
-  if(hp.value)return;
-  if(!D.company.trim()&&a.co)D.company=a.co;bldFix();if(!D.company.trim()){er.textContent='사업장 이름을 입력해 주세요';return;}
-  if(!phoneOk(pi.value)){er.textContent='휴대폰 번호를 확인해 주세요';pi.focus();return;}
-  if(!verified()){er.textContent=D.otpState?'인증번호를 입력해 주세요':'인증번호를 받아주세요';return;}
+  subLog('tap');if(hp.value){subLog('no_trap');return;}
+  if(!D.company.trim()&&a.co)D.company=a.co;bldFix();if(!D.company.trim()){subLog('no_name');er.textContent='사업장 이름을 입력해 주세요';return;}
+  if(!phoneOk(pi.value)){subLog('no_phone');er.textContent='휴대폰 번호를 확인해 주세요';pi.focus();return;}
+  if(!verified()){subLog('no_otp');er.textContent=D.otpState?'인증번호를 입력해 주세요':'인증번호를 받아주세요';return;}
   if(!SKIP_OTP&&(!D.agree1||!D.agree2)){D.agree1=true;D.agree2=true;D.consentAt=new Date().toISOString();}/* '동의하고 …' 버튼을 누름 = 동의 */
-  if(!D.agree1||!D.agree2){er.textContent='필수 항목에 모두 동의해 주세요';return;}
-  if(sending)return;sending=true;sub.disabled=true;sub.textContent='접수하는 중…';track('submit_attempt','submit');
+  if(!D.agree1||!D.agree2){subLog('no_agree');er.textContent='필수 항목에 모두 동의해 주세요';return;}
+  if(sending)return;sending=true;sub.disabled=true;sub.textContent='접수하는 중…';track('submit_attempt','submit');subLog('send');
   if(VTR&&!SKIP_OTP&&vtElig()){/* 접수가 끝나기를 기다리지 않고 방문 시간 화면부터(SKY 12/24 '좀 더 빠르게'). 완료 화면은 접수와 시간 저장이 둘 다 확인된 뒤에만 */
    D.subFail=false;window.__subMsg='';window.__sub=submitLead().then(function(ok){sending=false;window.__sub=null;if(ok===true){complete('contact');complete('consent');complete('submit');vtHold(true);return true;}return subBack(ok);});a.contact=1;draw();return;}
-  (SKIP_OTP?Promise.resolve(true):submitLead()).then(function(ok){sending=false;if(ok===true){complete('contact');complete('consent');complete('submit');gvSend();if(VTV){vtHold();return;}done=true;if(FRONT){frontDone();return;}try{location.href='/vt3/?src=50n&biz='+encodeURIComponent(D.company.trim())+'&ind='+encodeURIComponent(a.ind||'')+'&gu='+encodeURIComponent(a.gu||a.city||'')+'&pv='+encodeURIComponent(a.pv||'')+'&py='+encodeURIComponent(a.area||'')+'&addr='+encodeURIComponent(a.coAddr||'')+'&sid='+Date.now().toString(36)+Math.random().toString(36).slice(2,7)+(window.__rid?'&rid='+encodeURIComponent(window.__rid):'')+(typeof a.visit==='number'?'&at='+a.visit:(a.visit==='later'?'&later=1':''))+(D.consentAt?'&cat='+encodeURIComponent(D.consentAt):'')+'&fq='+encodeURIComponent(a.freq||'');}catch(e){draw();}return;}else{sub.disabled=false;sub.textContent='다시 접수하기';D.subFail=true;refresh();er.textContent=(ok&&ok.msg==='timeout')?'접수 확인이 늦어지고 있어요. 이미 접수됐을 수 있으니 다시 누르지 말고 카카오톡으로 확인해 주세요.':((ok&&ok.msg)||'접수하지 못했어요. 잠시 후 다시 눌러주세요.');}});};
+  (SKIP_OTP?Promise.resolve(true):submitLead()).then(function(ok){sending=false;if(ok===true){complete('contact');complete('consent');complete('submit');gvSend();if(VTV){vtHold();return;}done=true;if(FRONT){frontDone();return;}try{location.href='/vt3/?src=50n&biz='+encodeURIComponent(D.company.trim())+'&ind='+encodeURIComponent(a.ind||'')+'&gu='+encodeURIComponent(a.gu||a.city||'')+'&pv='+encodeURIComponent(a.pv||'')+'&py='+encodeURIComponent(a.area||'')+'&addr='+encodeURIComponent(a.coAddr||'')+'&sid='+Date.now().toString(36)+Math.random().toString(36).slice(2,7)+(window.__rid?'&rid='+encodeURIComponent(window.__rid):'')+(typeof a.visit==='number'?'&at='+a.visit:(a.visit==='later'?'&later=1':''))+(D.consentAt?'&cat='+encodeURIComponent(D.consentAt):'')+'&fq='+encodeURIComponent(a.freq||'');}catch(e){draw();}return;}else{subLog(subWhy(ok&&ok.msg));sub.disabled=false;sub.textContent='다시 접수하기';D.subFail=true;refresh();er.textContent=(ok&&ok.msg==='timeout')?'접수 확인이 늦어지고 있어요. 이미 접수됐을 수 있으니 다시 누르지 말고 카카오톡으로 확인해 주세요.':((ok&&ok.msg)||'접수하지 못했어요. 잠시 후 다시 눌러주세요.');}});};
  if(window.__subMsg){er.textContent=window.__subMsg;if(!/늦어지고/.test(window.__subMsg))sub.textContent='다시 접수하기';}
  if(!SKIP_OTP&&D.otpState==='sent'&&!verified()&&D.otpEnd)tick();else paintOtp();refresh();}
 /* 인증번호 발송 실패 이유만 기록(번호·이름은 안 남김): wait 30초 안 다시, day 하루 한도, sms 문자 회사 거절, num 번호 형식, prep 서버 설정, net 연결·응답 없음, etc 그 밖 */
@@ -769,7 +773,7 @@ function vtSave(ok,no){if(NOVT){no();return;}/* 새 폼은 접수 확인 뒤에�
 /* 번호 인증이 끝나면 문의는 이미 접수됨(업체를 못 만나고 사라지지 않게). 서버는 10분 동안 방문 시간을 기다리고, 안 고르면 지금 방식대로 진행해요. 같은 접수 번호에 시간만 더하니 두 번 접수되지 않아요 */
 var VTP='kkd_vt_pend'+(window.KKD_DEMO?'_demo':'');
 /* 뒤에서 하던 접수가 안 되면 번호 화면으로 돌아가 다시 누르게. 고른 시간은 남겨 두고, 응답이 늦은 것뿐이면 시간도 서버에 맡겨 둬요 */
-function subBack(ok){var tm=ok&&ok.msg==='timeout';if(tm&&typeof a.visit==='number')try{vtSave(function(){},function(){});}catch(e){}
+function subBack(ok){subLog(subWhy(ok&&ok.msg));var tm=ok&&ok.msg==='timeout';if(tm&&typeof a.visit==='number')try{vtSave(function(){},function(){});}catch(e){}
  window.__subMsg=tm?'접수 확인이 늦어지고 있어요. 이미 접수됐을 수 있으니 다시 누르지 말고 카카오톡으로 확인해 주세요.':((ok&&ok.msg)||'접수하지 못했어요. 한 번만 다시 눌러 주세요.');done=false;delete a.contact;D.subFail=true;[].forEach.call(document.querySelectorAll('.tnov'),function(x){x.parentNode.removeChild(x);});draw();return false;}
 function vtHold(quiet){a.contact=1;if(quiet&&done)return;/* 이미 시간을 골랐으면 바로 이어서 시간이 저장돼요 */try{sessionStorage.setItem(VTP,JSON.stringify({t:Date.now(),rid:window.__rid||'',c:D.consentAt||'',a:a}));}catch(e){}
  if(VTR&&window.__rid&&vtElig()){var n=0,E=encodeURIComponent,u='?vt=osave&hold=1&rid='+E(window.__rid)+'&addr='+E(a.coAddr||'')+'&dg='+E(a.dg||a.dong||'')+'&cat='+E(D.consentAt||'')+(IS_TEST?'&test=1':'');(function go(){fetch(VT_URL+u,{keepalive:true}).then(function(r){return r.json();}).then(function(j){if(j&&(j.error==='not_found'||j.error==='busy')&&++n<6)setTimeout(go,3000);}).catch(function(){if(++n<6)setTimeout(go,3000);});})();}
