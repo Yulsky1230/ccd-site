@@ -87,7 +87,7 @@
 #kkdrf .done svg{width:52px;height:52px;stroke:var(--o)}
 #kkdrf .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 @keyframes kkdrfUp{from{opacity:.001;transform:translateY(16px)}to{opacity:1;transform:none}}
-#kkdrf .chips{margin-top:12px}#kkdrf .chips .chip{height:36px;font-size:14px;padding:0 12px}
+#kkdrf .chips{margin-top:12px}#kkdrf .chips .chip{height:44px;border-radius:22px;font-size:15px;padding:0 14px}
 #kkdrf .cal{margin-top:18px}
 #kkdrf .calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 #kkdrf .calh b{font-size:16px;font-weight:700}
@@ -125,6 +125,7 @@
 @keyframes kkdwb{0%,12%{clip-path:polygon(0 0,0 0,-30% 100%,-30% 100%);opacity:1;animation-timing-function:cubic-bezier(.45,0,.55,1)}46%,92%{clip-path:polygon(0 0,130% 0,100% 100%,-30% 100%);opacity:1}99%,100%{clip-path:polygon(0 0,130% 0,100% 100%,-30% 100%);opacity:0}}
 @keyframes kkdwl{0%,12%{clip-path:polygon(-.8% 0,0 0,-30% 100%,-30.8% 100%);animation-timing-function:cubic-bezier(.45,0,.55,1)}46%,100%{clip-path:polygon(129.2% 0,130% 0,100% 100%,99.2% 100%)}}
 @media (prefers-reduced-motion:reduce){#kkdrf .wp.on .wb,#kkdrf .wp.on i{animation-iteration-count:.9;animation-fill-mode:forwards}}
+#kkdrf .sub,#kkdrf .ag b{word-break:keep-all}#kkdrf .ag u{flex:none}
 #kkdrf .tms{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}#kkdrf .tms .ch{height:60px;font-size:17px;font-weight:600}#kkdrf .tms .ch:last-child{grid-column:1/-1;height:52px;font-size:16px;font-weight:500;color:var(--t2)}#kkdrf .tms .ch.s:last-child{color:var(--od)}
 #kkdrf .hm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
 #kkdrf .hm .ch{flex-direction:column;gap:6px;height:84px;font-size:15px;font-weight:600}
@@ -152,7 +153,7 @@ SVG.any='<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>';
 function svg(n){return '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(SVG[n]||'')+'</svg>';}
 var root=document.getElementById('kkdrf');
 /* 키보드가 입력칸을 가리지 않게 (12/20 개선): 입력칸을 화면 위쪽(헤더 아래)으로 올리고, 아래에 여백을 둬서 다음 칸·버튼까지 보이게 */
-function keepVisible(t){if(!t||!/^(INPUT|TEXTAREA)$/.test(t.tagName)||t.type==='hidden'||t.readOnly)return;root.style.paddingBottom='60vh';var go=function(){var r=t.getBoundingClientRect(),vv=window.visualViewport,vh=vv?vv.height:window.innerHeight,off=vv?vv.offsetTop:0;if(r.top-off<76||r.bottom-off>vh*0.45){window.scrollTo({top:window.scrollY+r.top-off-96,behavior:'smooth'});}};setTimeout(go,120);setTimeout(go,400);setTimeout(go,800);}
+function keepVisible(t){if(!t||!/^(INPUT|TEXTAREA)$/.test(t.tagName)||t.type==='hidden'||t.readOnly)return;root.style.paddingBottom='60vh';var go=function(){var r=t.getBoundingClientRect(),vv=window.visualViewport,vh=vv?vv.height:window.innerHeight,off=vv?vv.offsetTop:0;var c=t.closest('.cd'),ct=c?c.getBoundingClientRect().top:r.top,fit=r.bottom-ct+80<vh*0.8;/* 질문 제목까지 보이면 카드 위쪽에, 아니면 입력칸에 맞춰요 */if((fit?ct:r.top)-off<(fit?66:76)||r.bottom-off>vh*(fit?0.8:0.45)){window.scrollTo({top:window.scrollY+(fit?ct-72:r.top-96)-off,behavior:'smooth'});}};setTimeout(go,120);setTimeout(go,400);setTimeout(go,800);}
 root.addEventListener('focusin',function(e){keepVisible(e.target);});
 root.addEventListener('focusout',function(){setTimeout(function(){var x=document.activeElement;if(!x||!root.contains(x)||!/^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName))root.style.paddingBottom='';},500);});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',function(){var x=document.activeElement;if(x&&root.contains(x))keepVisible(x);});
@@ -213,27 +214,40 @@ function dateText(s){var p=s.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);return (
 /* 서버가 받는 시간 값은 오전·오후·상관없어요 셋(기존 입주청소 접수와 같음) */var TIMES=[['오전',''],['오후',''],['상관없어요','']];
 var Q=[
  {k:'home',t:'어떤 집을 청소할까요?',ui:function(B,q){var w=el('div','hm');HOMES.forEach(function(x){var b=btnEl('ch'+(a.home===x[0]?' s':''),svg(x[1])+'<span>'+x[0]+'</span>');b.onclick=function(){b.className+=' s';setTimeout(function(){set(q,x[0]);},150);};w.appendChild(b);});B.appendChild(w);}},
- {k:'area',t:'평수를 적어 주세요',h:'정확하지 않아도 돼요.',ui:areaUI},
+ {k:'area',t:'몇 평인가요?',h:'대략이면 돼요. 정확할수록 견적이 정확해져요.',ui:areaUI},
  {k:'date',t:'언제 청소할까요?',h:'아직 안 정했으면 비슷한 날로 골라 주세요.',ui:dateUI},
  {k:'time',t:'언제 시작하면 좋을까요?',ui:function(B,q){var w=el('div','tms');TIMES.forEach(function(x){var b=btnEl('ch'+(a.time===x[0]?' s':''),x[0]+(x[1]?'<small>'+x[1]+'</small>':''));b.onclick=function(){b.className+=' s';setTimeout(function(){set(q,x[0]);},150);};w.appendChild(b);});B.appendChild(w);}},
  {k:'pv',t:'집이 어느 지역인가요?',ui:function(B,q){B.appendChild(pick1(['서울','경기','인천','그 외 지역'],a.pv,function(o){set(q,o,['city','gu','dg']);},'g2'));}},
  {k:'city',t:function(){return a.pv==='경기'?'경기 어디인가요?':a.pv==='그 외 지역'?'어느 지역인가요?':a.pv+' 어느 구인가요?';},c:function(){return a.pv;},ui:cityUI},
  {k:'gu',t:function(){return a.pv==='그 외 지역'?a.city+(OUTM[a.city]?' 어느 구인가요?':' 어디인가요?'):a.city+' 어느 구인가요?';},c:function(){return a.pv==='그 외 지역'?!!(a.city&&OUT[a.city]):a.pv==='경기'&&a.city&&GG[a.city]&&GG[a.city].length;},ui:function(B,q){if(a.pv==='그 외 지역'){B.appendChild(pick1(OUT[a.city].split('|'),a.gu,function(o){set(q,o,['dg']);}));return;}B.appendChild(pick1(GG[a.city],a.gu,function(o){set(q,o,['dg']);}));}},
  {k:'dg',t:function(){return askBd()?'어느 동인가요?':a.pv==='그 외 지역'?a.gu+' 어느 구인가요?':'동네까지 알려주세요';},h:function(){return a.pv==='그 외 지역'||askBd()?'':'';},c:function(){return askBd()||(a.pv==='그 외 지역'?!!(a.gu&&OUTGU[a.gu]):a.pv==='경기'&&a.city&&DONG[a.city]);},ui:function(B,q){if(askBd()){dongUI(B,q);return;}B.appendChild(pick1((a.pv==='그 외 지역'?OUTGU[a.gu]:DONG[a.city]).split('|'),a.dg,function(o){set(q,o);}));}},
- {k:'contact',t:'견적 받을 번호를 알려주세요',h:'업체 2곳에만 전달돼요. 광고 문자는 없어요.',ui:contactUI}
+ {k:'more',t:'함께 청소할 게 있나요?',h:'없으면 그냥 다음을 눌러주세요.',ui:moreUI},
+ {k:'contact',t:'견적 받을 번호를\n알려주세요',h:'업체 2곳이 연락드려요. 광고 문자는 없어요.',ui:contactUI}
 ];
 var ROWS=[
  {keys:['home'],edit:'home',text:function(){return a.home;},ready:function(){return has('home');}},
  {keys:['area'],edit:'area',text:function(){return areaText();},ready:function(){return has('area');}},
  {keys:['date','time'],edit:'date',text:function(){return dateText(a.date)+(a.time?' '+(a.time==='상관없어요'?'시간 상관없음':a.time):'');},ready:function(){return has('date');}},
- {keys:['pv','city','gu','dg'],edit:'pv',text:regionText,ready:function(){return has('city');}}
+ {keys:['pv','city','gu','dg'],edit:'pv',text:regionText,ready:function(){return has('city');}},
+ {keys:['more'],edit:'more',text:moreText,ready:function(){return has('more');}}
 ];
 function regionText(){return [a.pv==='그 외 지역'?'':a.pv,a.city,a.gu,a.dg].filter(Boolean).join(' ');}
+/* 함께 청소할 것: [화면 이름, 접수 서버가 받는 칸 또는 추가서비스 이름]. 고르지 않아도 넘어가요 (SKY 12/27) */
+var MORE=[['에어컨','ac'],['냉장고','fridge'],['세탁기','washer'],['확장 안 한 베란다','거실 비확장형 베란다 청소'],['곰팡이 제거','mold'],['스티커 제거','sticker'],['벽·천장 먼지 제거(컬비)','컬비(Kirby) 분진 청소']];
+function moreList(){return (D.add||[]).concat(D.memo?[D.memo]:[]);}
+function moreText(){var l=moreList();return !l.length?'함께 청소할 것 없음':l.length>2?l[0]+' 외 '+(l.length-1)+'개':l.join(', ');}
+function moreUI(B,q){if(!D.add)D.add=[];var w=el('div','chips');MORE.forEach(function(x){var n=x[0],b=btnEl('chip'+(D.add.indexOf(n)>=0?' s':''));b.textContent=n;b.onclick=function(){var i=D.add.indexOf(n);if(i<0)D.add.push(n);else D.add.splice(i,1);b.className='chip'+(i<0?' s':'');b.setAttribute('aria-pressed',i<0?'true':'false');};b.setAttribute('aria-pressed',D.add.indexOf(n)>=0?'true':'false');w.appendChild(b);});B.appendChild(w);
+ B.appendChild(el('p','lb','더 알려줄 것'));var f=el('div','fld'),i=el('input');i.maxLength=80;i.placeholder='예) 붙박이장 안쪽도 부탁드려요';i.value=D.memo||'';i.oninput=function(){D.memo=i.value.trim();};i.onkeydown=function(e){if(e.key==='Enter')b.click();};f.appendChild(i);B.appendChild(f);
+ var b=btnEl('btn');b.textContent='다음';b.onclick=function(){set(q,'1');};B.appendChild(b);}
 function areaText(){return a.area+'평';}
 function areaUI(B,q){var f=el('div','fld'),i=el('input');f.style.marginTop='4px';i.inputMode='decimal';i.placeholder='예) 25';i.value=a.area||'';f.appendChild(i);f.appendChild(el('b','','평'));B.appendChild(f);
- var er=el('p','er');B.appendChild(er);var b=btnEl('btn');b.textContent='평수 확인';B.appendChild(b);
- i.oninput=function(){var v=i.value.replace(/[^\d.]/g,'');var m=v.match(/^\d{0,3}(\.\d?)?/);i.value=m?m[0]:'';er.textContent='';};i.onkeydown=function(e){if(e.key==='Enter')b.click();};
- b.onclick=function(){var v=Math.round(parseFloat(i.value)*10)/10;if(!(v>=3&&v<=300)){er.textContent='평수를 숫자로 입력해 주세요';i.focus();return;}set(q,String(v));};}
+ var er=el('p','er');B.appendChild(er);var b=btnEl('btn');b.textContent='확인';B.appendChild(b);
+ i.oninput=function(){var v=i.value.replace(/[^\d.]/g,'');var m=v.match(/^\d{0,3}(\.\d?)?/);i.value=m?m[0]:'';er.textContent='';ck.style.display='none';b.style.display='';};i.onkeydown=function(e){if(e.key==='Enter')b.click();};
+ b.onclick=function(){var v=Math.round(parseFloat(i.value)*10)/10;if(!(v>=3&&v<=300)){er.textContent='평수를 숫자로 입력해 주세요';i.focus();return;}if(v>=100&&D.areaOk!==String(v)){askBig(v);return;}set(q,String(v));};
+ /* 0을 하나 더 누른 평수는 /50처럼 한 번 여쭤봐요 */
+ var ck=el('div','');ck.style.display='none';B.appendChild(ck);
+ function askBig(v){ck.innerHTML='';var t=el('p','',v+'평이 맞나요?');t.style.cssText='font-size:17px;font-weight:700;color:#191F28;margin:18px 0 4px';ck.appendChild(t);var s=el('p','sub','0을 하나 더 누르는 경우가 많아서 한 번 여쭤봐요.');s.style.margin='0 0 10px';ck.appendChild(s);
+  var g=el('div','grid g2'),sm=Math.round(v)/10,y=btnEl('ch'),n=btnEl('ch');y.textContent=v+'평 맞아요';n.textContent=sm+'평이에요';y.onclick=function(){D.areaOk=String(v);b.click();};n.onclick=function(){i.value=String(sm);b.click();};g.appendChild(y);g.appendChild(n);ck.appendChild(g);ck.style.display='block';b.style.display='none';if(document.activeElement)document.activeElement.blur();}}
 function dateUI(B,q){var min=new Date();min.setHours(0,0,0,0);min.setDate(min.getDate()+1);var max=new Date(min);max.setDate(max.getDate()+120);
  if(!D.month){var base=a.date?new Date(a.date+'T00:00:00'):min;D.month=new Date(base.getFullYear(),base.getMonth(),1);}
  var cal=el('div','cal');var hd=el('div','calh');var pv=btnEl('calnav','‹'),nx=btnEl('calnav','›');var tt=el('b','',D.month.getFullYear()+'년 '+(D.month.getMonth()+1)+'월');hd.appendChild(pv);hd.appendChild(tt);hd.appendChild(nx);cal.appendChild(hd);
@@ -322,6 +336,7 @@ function payload(){var ks=['utm_source','utm_medium','utm_campaign','utm_content
  var p={customer:'고객',phone:D.phone.replace(/\D/g,''),address:regionText(),addressDetail:'',postcode:'',home:a.home==='빌라·주택'?'주택/빌라':a.home,pets:'',rooms:'',unit:'평',
   cleaningTime:a.time||'',moveOutTime:'',moveInTime:'',area:+a.area,cleaningDate:a.date,
   privacy:true,thirdParty:true,consentVersion:CFG.CONSENT_VERSION,extras:[],livingWindows:0,roomWindows:0,fridge:0,washer:0,ac:0,dishwasher:0,oven:0,ceilingAc:0,wallAc:0,standingAc:0,mold:0,sticker:0,insulation:0,nicotine:0,attribution:att,phoneConfirmed:true,service:'입주·이사청소',idempotencyKey:idemKey};
+ (D.add||[]).forEach(function(n){MORE.forEach(function(x){if(x[0]===n){if(/^[a-z]/.test(x[1]))p[x[1]]=1;else p.extras.push(x[1]);}});});if(D.memo)p.memo=D.memo;
  return p;}
 function submitLead(){if(IS_TEST)return new Promise(function(r){setTimeout(function(){r({ok:true,requestId:'MOVE-TEST'});},600);});
  return moveRpc('submit',payload()).then(function(r){if(r&&r.ok===true&&r.requestId){var rid=r.requestId;
