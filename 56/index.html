@@ -221,7 +221,7 @@ var Q=[
  {k:'date',t:'언제 청소할까요?',h:'아직 안 정했으면 비슷한 날로 골라 주세요.',ui:dateUI},
  {k:'time',t:'언제 시작하면 좋을까요?',ui:function(B,q){var w=el('div','tms');TIMES.forEach(function(x){var b=btnEl('ch'+(a.time===x[0]?' s':''),x[0]+(x[1]?'<small>'+x[1]+'</small>':''));b.onclick=function(){b.className+=' s';setTimeout(function(){set(q,x[0]);},150);};w.appendChild(b);});B.appendChild(w);}},
  {k:'more',t:'함께 청소할 게 있나요?',h:'없으면 그냥 다음을 눌러주세요.',ui:moreUI},
- {k:'addr',t:'어디로 가면 될까요?',h:'자세히 알려주시면 견적이 빨라져요. 연결된 업체만 볼 수 있어요.',c:function(){return !D.tap;},ui:addrUI},
+ {k:'addr',t:'어디로 가면 될까요?',h:'연결된 업체에게만 알려드려요.',c:function(){return !D.tap;},ui:addrUI},
  {k:'pv',t:'집이 어느 지역인가요?',c:function(){return D.tap;},ui:function(B,q){B.appendChild(pick1(['서울','경기','인천','그 외 지역'],a.pv,function(o){set(q,o,['city','gu','dg']);},'g2'));}},
  {k:'city',t:function(){return a.pv==='경기'?'경기 어디인가요?':a.pv==='그 외 지역'?'어느 지역인가요?':a.pv+' 어느 구인가요?';},c:function(){return D.tap&&a.pv;},ui:cityUI},
  {k:'gu',t:function(){return a.pv==='그 외 지역'?a.city+(OUTM[a.city]?' 어느 구인가요?':' 어디인가요?'):a.city+' 어느 구인가요?';},c:function(){return !D.tap?false:a.pv==='그 외 지역'?!!(a.city&&OUT[a.city]):a.pv==='경기'&&a.city&&GG[a.city]&&GG[a.city].length;},ui:function(B,q){if(a.pv==='그 외 지역'){B.appendChild(pick1(OUT[a.city].split('|'),a.gu,function(o){set(q,o,['dg']);}));return;}B.appendChild(pick1(GG[a.city],a.gu,function(o){set(q,o,['dg']);}));}},
