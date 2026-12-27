@@ -92,7 +92,7 @@
 #kkdrf .bal{position:absolute;top:10px;left:10px;font-weight:800;font-size:14px;line-height:1;padding:7px 11px;border-radius:99px;background:rgba(25,31,40,.78);color:#fff}#kkdrf .bal.af{left:calc(50% + 10px);background:#fff;color:#191f28}#kkdrf .adsn{margin:8px 0 0;font-size:13px;line-height:1.4;color:#6b7684;text-align:center}#kkdrf .adsn+.adnum{margin-top:4px}
 #kkdrf .adq.fld{height:auto;min-height:56px;padding-top:12px;padding-bottom:12px;box-sizing:border-box}#kkdrf .lk{min-height:44px}
 #kkdrf .sld{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1),opacity .35s,visibility .35s}#kkdrf .sld.on{grid-template-rows:1fr;opacity:1;visibility:visible}#kkdrf .sld>div{overflow:hidden;min-height:0}#kkdrf .tls{display:grid;gap:8px;margin-top:16px}#kkdrf .tls .ch{display:block;width:100%;height:auto;min-height:56px;padding:12px 18px;text-align:left;font-size:17px;font-weight:600;line-height:1.35}#kkdrf .tls .ch small{display:block;font-size:14px;font-weight:500;color:var(--t2);margin-top:3px}#kkdrf .dln{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);border-radius:14px;padding:8px 8px 8px 18px;margin-bottom:22px}#kkdrf .dln b{font-size:17px;font-weight:700}#kkdrf .dln .sb{height:44px;background:#fff;color:var(--t2)}#kkdrf .calh span{display:flex;gap:6px}#kkdrf .calg+.calh{margin-top:14px;margin-bottom:4px}#kkdrf .stp{animation:kkdrfUp .32s cubic-bezier(.2,.8,.2,1) both}#kkdrf .bar.tp{margin:2px 4px 14px;background:#E5E8EB}@media (prefers-reduced-motion:reduce){#kkdrf .sld{transition:none}}
-#kkdrf .rw .sb{min-height:44px}#kkdrf .cal{margin-top:18px}
+#kkdrf .rw .sb{min-height:44px}#kkdrf .pr{margin:12px 4px 0;font-size:17px;font-weight:700;line-height:1.4;color:#191f28}#kkdrf .cal{margin-top:18px}
 #kkdrf .calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 #kkdrf .calh b{font-size:16px;font-weight:700}
 #kkdrf .calnav{width:40px;height:40px;border-radius:12px;background:var(--bg);font-size:22px;text-align:center;color:var(--t2)}
@@ -173,7 +173,7 @@ var GG={};R['경기'].split('|').forEach(function(x){var p=x.split(' ');GG[p[0]]
 /* 광고 지역(tg) 다음, 실제 문의 많은 순 (12/11 기준) */var GG_RANK=["수원시","성남시","화성시","안산시","용인시","부천시","고양시","파주시","김포시","군포시","오산시"];
 /* ===== 광고별 첫 화면 (utm_content 앞부분이 같으면 사용) ===== */
 var ADS={
-  move_a:{h:'이사청소,\n평당 9천 원부터',img:'move_toilet_v1',ih:620,ba:1,n:'30평 27만 원 기준 · 집 상태에 따라 달라져요'},
+  move_a:{h:'이사청소,\n평당 9천 원부터',img:'move_toilet_v1',ih:620,ba:1},
   move_b:{h:'앞사람이 쓰던 변기,\n그냥 쓰긴 찝찝하죠',img:'move_bath'},
   move_c:{h:'소파 놓을 자리,\n지금 아니면 못 닦아요'},
   move_d:{h:'이사 첫날,\n걸레 말고 치킨부터 드세요',img:'move_clean'},
@@ -230,12 +230,15 @@ var Q=[
 ];
 var ROWS=[
  {keys:['home'],edit:'home',text:function(){return a.home;},ready:function(){return has('home');}},
- {keys:['area'],edit:'area',text:function(){return areaText();},ready:function(){return has('area');}},
+ {keys:['area'],edit:'area',text:function(){return areaText()+priceText();},ready:function(){return has('area');}},
  {keys:['date','time'],edit:'date',text:function(){return dateText(a.date)+timeText();},ready:function(){return has('date');}},
  {keys:['more'],edit:'more',text:moreText,ready:function(){return has('more');}},
  {keys:['addr'],edit:'addr',text:function(){return D.addr.replace(/ \([^()]*\)$/,'')+(D.detail?' '+D.detail:'');},ready:function(){return !D.tap&&has('addr');}},
  {keys:['pv','city','gu','dg'],edit:'pv',text:regionText,ready:function(){return D.tap&&has('city');}}
 ];
+/* 평수 × 9천 원, 20평 미만은 금액 없이 (SKY 12/27) */
+function priceText(v){var n=+(v||a.area);if(!(n>=20&&n<=300))return '';var c=Math.floor(n*9),m=Math.floor(c/10),r=c%10;return ' · '+m+'만 '+(r?r+'천 ':'')+'원부터';}
+function priceLine(p,v){var t=v?priceText(v):'';p.textContent=t?v+'평'+t:'';p.style.display=t?'':'none';}
 function regionText(){return [a.pv==='그 외 지역'?'':a.pv,a.city,a.gu,a.dg].filter(Boolean).join(' ');}
 /* 주소: 검색 한 번 + 동·호수 (SKY 12/27, 전체 주소가 기본). 검색을 못 불러오면 예전처럼 지역을 눌러 고르게 해요 */
 var pcLoading=null;
@@ -264,8 +267,8 @@ function moreUI(B,q){if(!D.add)D.add=[];var w=el('div','chips');MORE.forEach(fun
  var b=btnEl('btn');b.textContent='다음';b.onclick=function(){set(q,'1');};B.appendChild(b);}
 function areaText(){return a.area+'평';}
 function areaUI(B,q){var f=el('div','fld'),i=el('input');f.style.marginTop='4px';i.inputMode='decimal';i.placeholder='예) 25';i.value=a.area||'';f.appendChild(i);f.appendChild(el('b','','평'));B.appendChild(f);
- var er=el('p','er');B.appendChild(er);var b=btnEl('btn');b.textContent='확인';B.appendChild(b);
- i.oninput=function(){var v=i.value.replace(/[^\d.]/g,'');var m=v.match(/^\d{0,3}(\.\d?)?/);i.value=m?m[0]:'';er.textContent='';ck.style.display='none';b.style.display='';};i.onkeydown=function(e){if(e.key==='Enter')b.click();};
+ var pr=el('p','pr');B.appendChild(pr);priceLine(pr,i.value);var er=el('p','er');B.appendChild(er);var b=btnEl('btn');b.textContent='확인';B.appendChild(b);
+ i.oninput=function(){var v=i.value.replace(/[^\d.]/g,'');var m=v.match(/^\d{0,3}(\.\d?)?/);i.value=m?m[0]:'';priceLine(pr,i.value);er.textContent='';ck.style.display='none';b.style.display='';};i.onkeydown=function(e){if(e.key==='Enter')b.click();};
  b.onclick=function(){var v=Math.round(parseFloat(i.value)*10)/10;if(!(v>=3&&v<=300)){er.textContent='평수를 숫자로 입력해 주세요';i.focus();return;}if(v>=100&&D.areaOk!==String(v)){askBig(v);return;}set(q,String(v));};
  /* 0을 하나 더 누른 평수는 /50처럼 한 번 여쭤봐요 */
  var ck=el('div','');ck.style.display='none';B.appendChild(ck);
