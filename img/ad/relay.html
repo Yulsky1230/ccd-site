@@ -1,3 +1,0 @@
-<!doctype html><meta charset=utf-8><meta name=robots content=noindex><title>relay</title><script>
-(async()=>{const k=new URLSearchParams(location.search).get('k');const b=await (await fetch('tmp_'+k+'.png')).arrayBuffer();opener.postMessage({relay:k,b},'https://adsmanager.facebook.com',[b]);document.title='sent '+k;setTimeout(()=>close(),800);})();
-</script>
