@@ -1,2 +1,0 @@
-<!doctype html><meta charset=utf-8><meta name=robots content=noindex><p id=s>wait</p><script>
-Promise.all(['move_a_v6.jpg','move_b_v3.jpg'].map(n=>fetch(n).then(r=>r.blob()).then(b=>{if(opener){opener.postMessage({kkdimg:b,name:n},'https://adsmanager.facebook.com')}return n+' '+b.size}))).then(x=>s.textContent=(opener?'sent ':'no opener ')+x.join(', '))</script>
