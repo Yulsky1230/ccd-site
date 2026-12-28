@@ -399,10 +399,11 @@ function contactUI(B,q){
  function verified(){return !!D.otpToken;}
  function paintOtp(){if(verified()){st.textContent='✓ 인증됐어요';st.style.color='#03B26C';oi.disabled=true;}else if(otpLeft>0){st.textContent=Math.floor(otpLeft/60)+':'+String(otpLeft%60).padStart(2,'0');st.style.color='#8B95A1';}else if(D.otpState){st.textContent='시간 초과';st.style.color='#F04452';}}
  pi.oninput=function(){pi.value=phoneFmt(pi.value);if(pi.value!==D.phone){D.phone=pi.value;D.otpToken='';}er.textContent='';if(pi.value.replace(/\D/g,'').length===11&&phoneOk(pi.value)&&!sentStage.pfull){sentStage.pfull=1;boLog('view','phone_full');}/* 번호 11자리를 다 적음(번호는 안 남김) */if(!D.otpState&&pi.value.replace(/\D/g,'').length===11&&phoneOk(pi.value))sendB.onclick();};
+ function sentHint(){er.innerHTML=verified()?'':'<span style="color:#4E5968">문자로 보낸 번호 6자리를 적어 주세요</span>';}/* 문자가 이미 갔는데 또 받기를 누르면 빨간 글 대신 이 글 (SKY 12/28) */
  sendB.onclick=function(){if(!phoneOk(pi.value)){er.textContent='휴대폰 번호를 확인해 주세요';return;}er.textContent='';sendB.textContent='보내는 중…';if(!sentStage.otap){sentStage.otap=1;boLog('view','otp_tap');}/* 인증번호 받기를 누름(/50은 번호를 다 적으면 저절로 눌림) */
-  otpApi({action:'send',phone:pi.value.replace(/\D/g,''),session:SESSION,host:location.hostname}).then(function(r){
-   if(!r||!r.ok){boLog('view','otp_err_'+otpWhy(r));er.textContent=(r&&r.message)||'인증번호를 보내지 못했어요. 잠시 후 다시 눌러주세요.';sendB.textContent='1초 인증';return;}
-   boLog('complete','otp_sent');D.otpState='sent';D.otp='';D.otpToken='';oi.value='';oi.disabled=false;o.style.display='flex';sendB.textContent='다시 받기';
+  var n=pi.value.replace(/\D/g,'');otpApi({action:'send',phone:n,session:SESSION,host:location.hostname}).then(function(r){
+   if(!r||!r.ok){boLog('view','otp_err_'+otpWhy(r));if(D.sentTo===n&&/다시 받아주세요/.test((r&&r.message)||''))sentHint();else er.textContent=(r&&r.message)||'인증번호를 보내지 못했어요. 잠시 후 다시 눌러주세요.';sendB.textContent='1초 인증';return;}
+   boLog('complete','otp_sent');D.sentTo=n;if(/다시 받아주세요/.test(er.textContent))sentHint();D.otpState='sent';D.otp='';D.otpToken='';oi.value='';oi.disabled=false;o.style.display='flex';sendB.textContent='다시 받기';
    otpLeft=CFG.OTP_SECONDS;clearInterval(otpTimer);otpTimer=setInterval(function(){otpLeft--;paintOtp();if(otpLeft<=0)clearInterval(otpTimer);},1000);paintOtp();
    oi.focus();
   });};
