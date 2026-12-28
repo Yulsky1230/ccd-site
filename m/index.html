@@ -210,7 +210,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   // 업체 한 곳: 이름·번호·전화 + 연락 여부를 업체별로
   var ONE=false, MORE='';
   function gwa(w){var c=String(w||'').charCodeAt(String(w||'').length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'과':'와';}
-  function expTxt(c){var e=String(c.exp||''),k=c.industry&&c.industry!=='기타'?c.industry+' ':'';return !e||/없|처음/.test(e)?'':/정기관리/.test(e)?k+(k?'청소 중':'정기관리 중'):k+(/^청소/.test(e)?'':'청소 ')+e;}
+  function expTxt(c){var e=String(c.exp||'');if(D&&D.industry==='이사청소'){e=e.replace(/^정기관리 중( · )?/,'');return !e||/없|처음/.test(e)?'':'이사청소 '+e;}var k=c.industry&&c.industry!=='기타'?c.industry+' ':'';return !e||/없|처음/.test(e)?'':/정기관리/.test(e)?k+(k?'청소 중':'정기관리 중'):k+(/^청소/.test(e)?'':'청소 ')+e;}
   function company(c,i,lite){
     var st=c.st||'';
     if(st==='swap') return '<div class="co off"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b></div></div><div class="state sw">이 업체 대신 다른 업체를 찾고 있어요</div>';
@@ -276,7 +276,8 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   // 전화 받기 편한 시간: 바른오더의 저장 함수(kkd_customer_time_v1)가 생기고 업체 채팅에 실제로 전해지는 것을 확인한 뒤에만 켜요
   // 값은 'noon' · 'pm,ev' · 'any'(언제든, 셋 다 고른 것과 같음). 여러 칸은 [정하기]를 눌러야 한 번에 저장해요
   var TM_ON=true, TMS=[['noon','낮','12~3시',12,'u2600'],['pm','오후','3~6시',3,'u1F324'],['ev','저녁','6~9시',6,'u1F319']], TQ=null, TMC='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  function tmOn(){return TM_ON||DEM&&q.get('tm')==='1';}
+  // 이사 고객: 고른 시간이 업체에 전해지는 길이 아직 없어서 묻지 않아요(이어지면 이 조건만 빼기)
+  function tmOn(){return TM_ON&&!(D&&D.industry==='이사청소')||DEM&&q.get('tm')==='1';}
   function tmNow(){var v=String((D&&D.call_time)||'');if(v==='any')return 'any';return TMS.filter(function(x){return v.split(',').indexOf(x[0])>=0;}).map(function(x){return x[0];}).join(',');}
   function tmSel(){return (TQ===null?tmNow():TQ).split(',');}
   // '오후 3~6시' · 이어진 칸은 '낮 12시~저녁 6시' · 떨어진 칸은 '낮 12~3시, 저녁 6~9시'
@@ -328,7 +329,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   // 저절로 뜨기: 찾는 중에 한 번, 업체가 연결될 때마다 그 업체 번호로 한 번. 관리자 보기와 다른 창이 떠 있을 때는 안 떠요
   // numOn: 업체 번호 팝업. 첫 화면과 같은 내용이라 껐어요. 시험 링크 &pop=1에서만 떠요
   function numOn(){return DEM&&q.get('pop')==='1';}
-  function tpAuto(stage){if(TPS.w||(stage==='wait'?tpGot('wait')&&!(tmOn()&&!tmNow()&&!tpGot('time')):V||!numOn()||!tpNew().length))return;
+  function tpAuto(stage){if(D&&D.industry==='이사청소'||TPS.w||(stage==='wait'?tpGot('wait')&&!(tmOn()&&!tmNow()&&!tpGot('time')):V||!numOn()||!tpNew().length))return;
     TPS.w=1;setTimeout(function(){TPS.w=0;if(P||document.querySelector('.sheet')||!document.querySelector('.fab'))return;if(stage==='wait'){var w=tpGot('wait');tpPut('wait','1');tpOpen(w?'time':true);return;}
       var L=tpNew(),k=tpKnown();if(!L.length)return;tpPut('live',k.concat(L.map(function(i){return D.companies[i].name;})).join('\n'));tpOpen(k.length?'one':true,L);},900);}
   // 통화했어요 뒤 이어서 묻기: 견적을 어떻게 받는지 → 전화면 상담이 어땠는지(SKY 12/25). 화면은 askHtml
@@ -403,6 +404,8 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
 
   // ── 계약 묻기: 업체 이름이 곧 버튼, 한 번 누르면 끝 (SKY 12/20 시안 deals-customer-pick-v2, 문의 버튼 없음) ──
   function day(at){var m=/(\d+월 \d+일)/.exec(String(at||''));return m?m[1]:'';}
+  function reg(d){return d.industry==='이사청소'?'':' 정기청소'} // 이사 고객은 업종 이름이 이미 '이사청소'
+  function form(d){return d.industry==='이사청소'?'/56/':'/50/'}
   function sizeOf(d){var f=d.form||[];for(var i=0;i<f.length;i++)if(f[i][0]==='평수')return f[i][1];return '';}
   // 12/23 SKY: 바른오더 후기 문자 대신 답한 화면에서 바로 물어요. [아직이요]를 누른 업체는 빼요
   function pkRv(d){var L=(d.companies||[]).slice(0,2),x='';L.forEach(function(c,i){if(c.st==='no'||c.st==='swap')return;x+='<div class="ask" style="margin-top:16px"><span>'+esc(c.name)+'</span>'+(c.rv?'<span class="ok">'+CHECK+'고마워요</span>':'<a class="y" href="'+self('good',i)+'">좋았어요</a><a href="'+self('bad',i)+'">아쉬웠어요</a>')+'</div>';});return x?'<div class="in-up" style="margin-top:36px;text-align:left;padding:22px 20px"><b style="font-size:19px">상담은 어떠셨어요?</b>'+x+'</div>':'';}
@@ -412,7 +415,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function whySet(v){WV=v;if(V||DEM)return;try{if(v)localStorage.setItem(WK,v);else localStorage.removeItem(WK);}catch(e){}}
   function renderPick(d){
     [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
-    var all=(d.companies||[]).slice(0,2), pk=pkOpen(d.pick)?null:d.pick, eb=[String(d.region||'').split(' ').slice(-1)[0],d.industry,sizeOf(d)].filter(Boolean).join(' ')+' 정기청소';
+    var all=(d.companies||[]).slice(0,2), pk=pkOpen(d.pick)?null:d.pick, eb=[String(d.region||'').split(' ').slice(-1)[0],d.industry,sizeOf(d)].filter(Boolean).join(' ')+reg(d);
     if(pk&&pk.choice){
       var nm=pk.name||(all[pk.c]&&all[pk.c].name)||'업체', h, p;
       if(pk.choice==='picked'){h=esc(nm)+' 업체로 정하셨군요<br>축하드려요';p='청소 날짜는 업체와 정하시면 돼요'+(Date.now()-Date.parse(pk.at||'')>30*864e5?'':'<br>한 달 뒤에 청소가 괜찮은지 여쭤볼게요');}
@@ -521,7 +524,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function budWon(v){return String(v).replace(/\B(?=(\d{3})+$)/g,',')+'만원';}
   function renderBud(d){
     [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
-    var eb=[String(d.region||'').split(' ').slice(-1)[0],d.industry,sizeOf(d)].filter(Boolean).join(' ')+' 정기청소', old=(/월 예산:\s*(\d+)\s*만원/.exec(budForm(d,'요청사항'))||[])[1], rec=budRec(d), low=rec?rec.lo:budLow(d), usual=rec?'월 '+rec.min+'만~'+rec.hi+'만원을 추천드려요':'';
+    var eb=[String(d.region||'').split(' ').slice(-1)[0],d.industry,sizeOf(d)].filter(Boolean).join(' ')+reg(d), old=(/월 예산:\s*(\d+)\s*만원/.exec(budForm(d,'요청사항'))||[])[1], rec=budRec(d), low=rec?rec.lo:budLow(d), usual=rec?'월 '+rec.min+'만~'+rec.hi+'만원을 추천드려요':'';
     if(BSTEP==='done'){app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">월 '+budWon(BV)+'으로<br>다시 찾아볼게요</h1><p class="in-up">알려 주셔서 감사합니다<br>업체가 정해지면 알림톡으로 알려 드릴게요</p></div>';stagger();return;}
     if(BSTEP==='low'){app.innerHTML='<div class="cen">'+icon(true)+'<h1 class="in-up">죄송해요, 이 금액으로는<br>업체를 찾기 어려워요</h1><p class="in-up">'+(usual||'월 '+budWon(low)+'부터 찾아드릴 수 있어요')+'</p></div>';stagger();
       bottom('<div class="b2"><button type="button" class="btn sub" data-bud="back">금액 다시 적기</button><button type="button" class="btn" data-bud="min">월 '+budWon(low)+'으로 찾기</button></div>');return;}
@@ -566,12 +569,12 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(a==='more0'||a==='stop0'){
       var st0=a==='stop0';
       app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">'+(st0?'알겠습니다':'계속 찾아볼게요')+'</h1><p class="in-up">'+(st0?'더는 연락드리지 않을게요<br>오래 기다리시게 해서 죄송합니다':'기다려 주셔서 감사합니다<br>업체가 정해지면 알림톡으로 알려 드릴게요')+'</p></div>';
-      stagger();bottom(st0?'<a class="btn sub" href="/50/">다시 신청하기</a>':'<a class="btn" href="'+self()+'">진행 상황 보기</a>');return;
+      stagger();bottom(st0?'<a class="btn sub" href="'+form(d)+'">다시 신청하기</a>':'<a class="btn" href="'+self()+'">진행 상황 보기</a>');return;
     }
     // 12/20 SKY: 마감 뒤 [연락받기]/[알림 받지 않기]는 실제로 아무 일도 안 해서 없앰 → 옛 알림톡 버튼으로 와도 같은 안내(다시 신청하기)
     if(a==='again'||a==='stop'){
-      app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">알겠습니다</h1><p class="in-up">'+esc(d.region)+' · '+esc(d.industry)+' 정기청소<br>이번에는 연결해 드리지 못했어요<br>필요하실 때 다시 신청해 주세요</p></div>';
-      stagger();bottom('<a class="btn" href="/50/">다시 신청하기</a><a class="btn sub" href="'+self()+'">진행 상황 보기</a>');return;
+      app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">알겠습니다</h1><p class="in-up">'+esc(d.region)+' · '+esc(d.industry)+reg(d)+'<br>이번에는 연결해 드리지 못했어요<br>필요하실 때 다시 신청해 주세요</p></div>';
+      stagger();bottom('<a class="btn" href="'+form(d)+'">다시 신청하기</a><a class="btn sub" href="'+self()+'">진행 상황 보기</a>');return;
     }
     // 업체 바꾸기 확인 화면
     if(a==='swapask'&&ci!=null&&cs[+ci]){var sc=cs[+ci];
@@ -605,7 +608,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(noC&&d.acted&&d.acted.a==='no'&&!closed){THX=false;
       app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">업체에 바로 전했어요</h1></div>';
       stagger();a='';ci=null;bottom('<button type="button" class="btn sub" data-do="list">진행 상황 보기</button>');return;}
-    var h='<div class="nh'+(n||mark.indexOf('orb')>0?' cmp':'')+'"><div class="eb in-up">'+esc(d.name)+' 고객님 · '+esc(d.industry)+' 정기청소</div>'+mark+'<h1 class="in-up">'+head+'</h1>'+(sub?'<div class="sb in-up">'+sub+'</div>':'')+'</div><div class="sc" style="padding-top:26px">';
+    var h='<div class="nh'+(n||mark.indexOf('orb')>0?' cmp':'')+'"><div class="eb in-up">'+(d.name==='고객'?'':esc(d.name)+' ')+'고객님 · '+esc(d.industry)+reg(d)+'</div>'+mark+'<h1 class="in-up">'+head+'</h1>'+(sub?'<div class="sb in-up">'+sub+'</div>':'')+'</div><div class="sc" style="padding-top:26px">';
     cs.forEach(function(c,i){h+='<div class="card in-up"'+(closed||deciding||c.st==='ok'||c.st==='swap'?'':' role="button" tabindex="0" data-do="ask" data-i="'+i+'"')+'>'+company(c,i)+'</div>';});
     if(n===1&&!closed&&!swC&&MORE!=='enough')h+=one?'<div class="note2 in-up">이번에는 한 곳만 연결됐어요</div>':'<div class="note2 in-up"><i></i>두 번째 업체를 찾고 있어요</div>';
     // 업체가 연결된 뒤에는 시간을 묻지도 보여 주지도 않아요 (SKY 12/26 1:28)
@@ -617,7 +620,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     // 업체 연락 여부를 답하러 온 고객(a=ok|no)과 이미 통화한 고객에게는 저절로 띄우지 않아요
     if(!closed&&!V)seenPut(cs);
     if(!closed&&!swC&&!a&&!d.acted&&!deciding&&(!n||(tpKnown().length?tpNew().some(function(i){return !cs[i].st;}):!cs.some(function(c){return c.st;}))))tpAuto(n?'live':'wait');
-    if(closed) bottom('<a class="btn" href="/50/">다시 신청하기</a>');
+    if(closed) bottom('<a class="btn" href="'+form(d)+'">다시 신청하기</a>');
     else if(btn) bottom(btn);
     fabPlace();setTimeout(fabPlace,1200);
     if(ask)a='';
