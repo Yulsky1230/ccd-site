@@ -91,7 +91,7 @@
 #kkdrf .adq{width:100%;text-align:left;cursor:pointer}#kkdrf .adq span:first-child{flex:1;min-width:0;font-size:17px;font-weight:600;line-height:1.4;word-break:keep-all}#kkdrf .adq span.ph{color:#B0B8C1;font-weight:400}#kkdrf .adq svg{display:block;width:22px;height:22px;stroke:var(--t3)}
 #kkdrf .bal{position:absolute;top:10px;left:10px;font-weight:800;font-size:14px;line-height:1;padding:7px 11px;border-radius:99px;background:rgba(25,31,40,.78);color:#fff}#kkdrf .bal.af{left:calc(50% + 10px);background:#fff;color:#191f28}#kkdrf .adsn{margin:8px 0 0;font-size:13px;line-height:1.4;color:#6b7684;text-align:center}#kkdrf .adsn+.adnum{margin-top:4px}
 #kkdrf .adq.fld{height:auto;min-height:56px;padding-top:12px;padding-bottom:12px;box-sizing:border-box}#kkdrf .lk{min-height:44px}
-#kkdrf .sld{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1),opacity .35s,visibility .35s}#kkdrf .sld.on{grid-template-rows:1fr;opacity:1;visibility:visible}#kkdrf .sld>div{overflow:hidden;min-height:0}#kkdrf .tls{display:grid;gap:8px;margin-top:16px}#kkdrf .tls .ch{display:block;width:100%;height:auto;min-height:56px;padding:12px 18px;text-align:left;font-size:17px;font-weight:600;line-height:1.35}#kkdrf .tls .ch small{display:block;font-size:14px;font-weight:500;color:var(--t2);margin-top:3px}#kkdrf .calh span{display:flex;gap:6px}#kkdrf .calg+.calh{margin-top:14px;margin-bottom:4px}#kkdrf .stp{animation:kkdrfUp .32s cubic-bezier(.2,.8,.2,1) both}#kkdrf .bar.tp{margin:2px 4px 14px;background:#E5E8EB}@media (prefers-reduced-motion:reduce){#kkdrf .sld{transition:none}}
+#kkdrf .sld{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1),opacity .35s,visibility .35s}#kkdrf .sld.on{grid-template-rows:1fr;opacity:1;visibility:visible}#kkdrf .sld>div{overflow:hidden;min-height:0}#kkdrf .tls{display:grid;gap:8px;margin-top:16px}#kkdrf .tls .ch{display:block;width:100%;height:auto;min-height:56px;padding:12px 18px;text-align:left;font-size:17px;font-weight:600;line-height:1.35}#kkdrf .tls .ch small{display:block;font-size:14px;font-weight:500;color:var(--t2);margin-top:3px}#kkdrf .calh span{display:flex;gap:6px}#kkdrf .stp{animation:kkdrfUp .32s cubic-bezier(.2,.8,.2,1) both}#kkdrf .bar.tp{margin:2px 4px 14px;background:#E5E8EB}@media (prefers-reduced-motion:reduce){#kkdrf .sld{transition:none}}
 #kkdrf .rw .sb{min-height:44px}#kkdrf .pr{margin:12px 4px 0;font-size:17px;font-weight:700;line-height:1.4;color:#191f28}#kkdrf .cal{margin-top:18px}
 #kkdrf .calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 #kkdrf .calh b{font-size:16px;font-weight:700}
@@ -100,7 +100,7 @@
 #kkdrf .calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 #kkdrf .calw{font-size:12px;color:var(--t3);text-align:center;padding:6px 0}
 #kkdrf .cald{height:44px;border-radius:12px;font-size:16px;font-weight:600;text-align:center;color:var(--t1)}
-#kkdrf .cald.sun{color:#F04452}
+#kkdrf .cald{font-weight:500;position:relative}#kkdrf .near .cald{height:56px}#kkdrf .cald small{position:absolute;left:0;right:0;top:3px;font-size:11px;font-weight:600;color:var(--t3)}#kkdrf .cald.s{font-weight:700}#kkdrf .cald.s small{color:#fff}#kkdrf .calm{width:100%;height:52px;margin-top:14px}
 #kkdrf .cald[disabled]{color:#D1D6DB;cursor:default;font-weight:400}
 #kkdrf .cald.s{background:var(--o);color:#fff}
 #kkdrf .li .nm small{font-weight:400}
@@ -192,7 +192,7 @@ function reach(stage){if(!stage||sentStage['r'+stage])return;sentStage['r'+stage
 function complete(stage){if(!stage||sentStage['c'+stage])return;sentStage['c'+stage]=1;boLog('complete',stage);track(stage==='submit'?'submit_success':'step_complete',stage);}
 /* ===== 상태 ===== */
 var a={},editing=null,ggAll=false,done=false,sending=false,userAct=false,otpLeft=0,otpTimer=null;
-var D={name:'',phone:'',otp:'',otpToken:'',otpState:'',agree1:false,agree2:false,tAll:false,t1:false,t2:false,month:null};
+var D={name:'',phone:'',otp:'',otpToken:'',otpState:'',agree1:false,agree2:false,tAll:false,t1:false,t2:false};
 /* ===== 유틸 ===== */
 /* 이사청소 업체 수: 바른오더에서 사업자 확인을 마치고 입주/이사청소를 고른 업체를 100곳 단위로 내린 수. 못 받으면 400(12/25 실제 419곳) */
 var VN=400;
@@ -290,22 +290,23 @@ function timeUI(n,q){var btw=el('div','sld'),bn=el('div');var w=el('div','tls');
   s.onchange=function(){D[k]=s.value;fo();fi();};return fill;}
  var fo=pick('out','짐 나가는 시간'),fi=pick('in','짐 들어오는 시간');fo();fi();
  var nx=btnEl('btn');nx.textContent='다음';nx.onclick=function(){fin('사이청소');};bn.appendChild(nx);if(tsel==='사이청소')btw.className='sld on';}
+/* 가까운 2주만 먼저 보이고, 나머지는 [다른 날짜 보기]로 한 달씩 열어요 (SKY 12/28 "너무 많은데 이런 느낌") */
 function dateUI(B,q){if(!D.date)D.date=a.date||'';var min=new Date();min.setHours(0,0,0,0);min.setDate(min.getDate()+1);var max=new Date(min);max.setDate(max.getDate()+120);
- function mon(d,n){return new Date(d.getFullYear(),d.getMonth()+(n||0),1);}var firstM=mon(min),lastM=mon(max);
- /* 지난 주는 빼고, 이번 달이 두 주도 안 남았으면 다음 달까지 한 번에 보여요 */
- function weeks(m){var n=mon(m,1),s=+m===+firstM?min.getDate():1;return Math.ceil((new Date(n-864e5).getDate()+m.getDay()-(s+m.getDay()-1-(s+m.getDay()-1)%7))/7);}
- var two=weeks(firstM)<=2;function pageOf(m){return two&&+m<=+mon(firstM,1)?firstM:m;}
- if(!D.month)D.month=pageOf(mon(D.date?new Date(D.date+'T00:00:00'):min));
- var cal=el('div','cal');
- function paint(){cal.innerHTML='';var ms=[D.month];if(two&&+D.month===+firstM)ms.push(mon(firstM,1));var last=ms[ms.length-1];
-  ms.forEach(function(M,i){var hd=el('div','calh');hd.appendChild(el('b','',(M.getFullYear()!==min.getFullYear()&&!i?M.getFullYear()+'년 ':'')+(M.getMonth()+1)+'월'));
-   if(!i){var nv=el('span'),pv=btnEl('calnav','‹'),nx=btnEl('calnav','›');pv.setAttribute('aria-label','이전 달');nx.setAttribute('aria-label','다음 달');pv.disabled=D.month<=firstM;nx.disabled=last>=lastM;pv.onclick=function(){D.month=pageOf(mon(D.month,-1));paint();};nx.onclick=function(){D.month=mon(last,1);paint();};nv.appendChild(pv);nv.appendChild(nx);hd.appendChild(nv);}
-   cal.appendChild(hd);var g=el('div','calg');if(!i)WK.forEach(function(w){g.appendChild(el('span','calw',w));});
-   var y=M.getFullYear(),m=M.getMonth(),n=new Date(y,m+1,0).getDate(),from=1;if(+M===+firstM){from=min.getDate()-min.getDay();if(from<1)from=1;}
-   for(var s=0;s<new Date(y,m,from).getDay();s++)g.appendChild(el('span',''));
-   for(var d=from;d<=n;d++){(function(d){var t=new Date(y,m,d),v=ymd(t),b=btnEl('cald'+(D.date===v?' s':'')+(t.getDay()===0?' sun':''));b.textContent=d;if(t<min||t>max)b.disabled=true;else b.onclick=function(){var o=cal.querySelector('.cald.s');if(o)o.classList.remove('s');b.classList.add('s');D.date=v;setTimeout(function(){set(q,v);},180);};g.appendChild(b);})(d);}
-   cal.appendChild(g);});}
+ function mon(d,n){return new Date(d.getFullYear(),d.getMonth()+(n||0),1);}function day(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);}
+ var from=day(min,-min.getDay()),rows=min.getDay()>4?3:2,end=day(from,rows*7-1),pick=D.date?new Date(D.date+'T00:00:00'):null;
+ var all=!!pick&&pick>end,month=mon(all?pick:day(end,1)),cal=el('div','cal');
+ function cell(g,t,lab){if(t<min||t>max){g.appendChild(el('span',''));return;}var v=ymd(t),b=btnEl('cald'+(D.date===v?' s':''));b.textContent=t.getDate();b.setAttribute('aria-label',dateText(v));if(lab)b.appendChild(el('small','',(t.getMonth()+1)+'월'));
+  b.onclick=function(){var o=cal.querySelector('.cald.s');if(o)o.classList.remove('s');b.classList.add('s');D.date=v;setTimeout(function(){set(q,v);},180);};g.appendChild(b);}
+ function paint(){cal.innerHTML='';var g=el('div','calg'+(all?'':' near')),d;
+  if(all){var hd=el('div','calh'),nv=el('span'),pv=btnEl('calnav','‹'),nx=btnEl('calnav','›');hd.appendChild(el('b','',(month.getFullYear()!==min.getFullYear()?month.getFullYear()+'년 ':'')+(month.getMonth()+1)+'월'));pv.setAttribute('aria-label','이전 달');nx.setAttribute('aria-label','다음 달');pv.disabled=month<=mon(min);nx.disabled=month>=mon(max);pv.onclick=function(){month=mon(month,-1);paint();};nx.onclick=function(){month=mon(month,1);paint();};nv.appendChild(pv);nv.appendChild(nx);hd.appendChild(nv);cal.appendChild(hd);}
+  WK.forEach(function(w){g.appendChild(el('span','calw',w));});
+  if(all){for(d=0;d<month.getDay();d++)g.appendChild(el('span',''));for(d=month;d<mon(month,1);d=day(d,1))cell(g,d);}
+  else for(d=from;d<=end;d=day(d,1))cell(g,d,+d===+min||d.getDate()===1);
+  cal.appendChild(g);
+  if(!all){var mo=btnEl('ch calm');mo.textContent='다른 날짜 보기';mo.onclick=function(){all=true;paint();fit(B);};cal.appendChild(mo);}}
  paint();B.appendChild(cal);}
+/* 질문이 다 보이는 만큼만 올리고, 남는 자리에 고른 답을 보여요 */
+function fit(C){var r=C.getBoundingClientRect(),up=window.scrollY+Math.min(r.top-76,r.bottom+16-window.innerHeight);window.scrollTo({top:Math.max(0,up),behavior:'smooth'});}
 function cityUI(B,q){
  if(a.pv!=='경기'){var ot=a.pv==='그 외 지역';B.appendChild(pick1(R[a.pv].split('|'),a.city,function(o){set(q,o,['gu','dg']);}));if(ot)B.appendChild(el('p','sub','이 지역도 문의 받아요. 연결까지 조금 더 걸릴 수 있어요.'));return;}
  var sr=el('div','sr');sr.innerHTML=svg('search');var si=el('input');si.type='search';si.placeholder='분당, 일산, 동탄처럼 검색';sr.appendChild(si);B.appendChild(sr);var res=el('div');B.appendChild(res);
@@ -425,7 +426,7 @@ function draw(){if(done){if(TMV)doneScreen();else timeAsk();return;}if(a.pv)bdLo
  var cur=editing?qs.filter(function(q){return q.k===editing;})[0]:qs.filter(function(q){return !has(q.k);})[0];
  if(cur){var C=el('div','cd');C.appendChild(el('h3','h',F(cur.t)));var hh=F(cur.h);if(hh)C.appendChild(el('p','sub',hh));cur.ui(C,cur);if(!userAct&&!editing)C.appendChild(el('p','trust','무료 · 견적만 받아도 돼요 · 1분이면 끝나요'));root.appendChild(C);reach(stg(cur.k));
   /* 정기청소 폼(/50)처럼 고른 답은 질문 위에. 질문이 다 보이는 만큼만 올리고, 남는 자리에 고른 답을 보여요 (SKY 12/28) */
-  if(going){C.classList.add('stp');root.style.paddingBottom='24px';var _r=C.getBoundingClientRect(),up=window.scrollY+Math.min(_r.top-76,_r.bottom+16-window.innerHeight);window.scrollTo({top:Math.max(0,up),behavior:'smooth'});}}}
+  if(going){C.classList.add('stp');root.style.paddingBottom='24px';fit(C);}}}
 reach('form');track('form_view','form');draw();
 /* 첫 화면을 3초 보거나 누르면 한 번 기록(seen), /50과 같은 조건 */
 loadVN();
