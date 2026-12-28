@@ -235,8 +235,8 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function winAt(v,base){var H=36e5,L=[[12,15,'noon'],[15,18,'pm'],[18,21,'ev']].filter(function(x){return v.split(',').indexOf(x[2])>=0;}),h=new Date(base).getHours(),f=base,k,i,d,o;if(!L.length||L.length===3)return base;
     if(h<9||h>=21){d=new Date(base);if(h>=21)d.setDate(d.getDate()+1);f=d.setHours(9,0,0,0);}
     for(k=0;k<3;k++)for(i=0;i<L.length;i++){d=new Date(f);d.setDate(d.getDate()+k);d.setHours(0,0,0,0);o=+d;if(o+L[i][1]*H-f>=H/2)return Math.max(base,o+L[i][0]*H);}return base;}
-  function dueFrom(c,m){var b=conAt(c)||m[c.name],v=String(D.call_time||'');return v&&v!=='any'?winAt(v,Math.max(b,+tpGot('tmat')||0)):b;}
-  function isDue(c,m){return !!c.due||seenOld(c,m)&&dayMs(dueFrom(c,m),Date.now())>=WAITMS;}
+  function dueFrom(c,m){var b=conAt(c)||m[c.name],v=String(D.call_time||'');if(D.call_day)b=Math.max(b,+new Date(D.call_day+'T09:00:00+09:00'));return v&&v!=='any'?winAt(v,Math.max(b,+tpGot('tmat')||0)):b;}
+  function isDue(c,m){if(D.call_day&&Date.now()<dueFrom(c,m))return false;return !!c.due||seenOld(c,m)&&dayMs(dueFrom(c,m),Date.now())>=WAITMS;}
   function askNext(){if(V||!D||!DEM&&CT===undefined&&!CTX)return null;var m=seenMap();
     var L=(D.companies||[]).slice(0,2).map(function(c,i){return c.st==='ok'||c.st==='swap'?-1:TAP[i]?i:c.st||OFF||tpGot('off')===new Date().toDateString()?-1:c.vok||isDue(c,m)?i:-1;}).filter(function(i){return i>=0;});
     return L.length?L[0]:null;}
@@ -280,7 +280,39 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   // 고른 시간은 바른오더 DB(kkd_status_get_v1)만 알고 구글 서버 응답에는 없어요. 구글 응답이 덮어써서 고른 고객에게 '안 고르셨어요'가 뜨던 것(12/28)을 막으려고 따로 들고 있어요
   // CT: undefined = 아직 모름(줄도 안 보이고 묻지도 않음) · '' = 안 고름 · 그 밖 = 고른 값. CTX = 끝내 못 읽음
   var CT, CTX=false;
-  function ctKeep(d){if(DEM||!d||CT===undefined||String(d.call_time||'')===CT)return d;d=JSON.parse(JSON.stringify(d));if(CT)d.call_time=CT;else delete d.call_time;return d;}
+  // ── 상담 시간 바꾸기(SKY 12/28 시안): 연결된 날 한 번, '내일'로만. 바꿀 수 있는지(call_next)와 바꾼 날(call_day)은 바른오더 DB만 알아요 ──
+  // CN_ON: 바른오더 저장 함수(kkd_call_tomorrow_v1)와 업체 채팅까지 끝까지 확인한 뒤 SKY에게 묻고 켜요. 꺼져 있으면 시험 화면(&ct=1)에서만 보여요
+  var CN_ON=false, CX=null, CNS=false;
+  function kDay(n){return new Date(Date.now()+324e5+(n||0)*864e5).toISOString().slice(0,10);}
+  function kHour(){return new Date(Date.now()+324e5).getUTCHours();}
+  function cxOf(d){return {next:d&&d.call_next||null,day:String(d&&d.call_day||'')};}
+  function cxKeep(d){if(DEM||!d||!CX||JSON.stringify(cxOf(d))===JSON.stringify(CX))return d;d=JSON.parse(JSON.stringify(d));if(CX.next)d.call_next=CX.next;else delete d.call_next;if(CX.day)d.call_day=CX.day;else delete d.call_day;return d;}
+  function cnOn(){return CN_ON||DEM&&q.get('ct')==='1';}
+  // 저장해 둔 어제 화면으로 바꾸지 않게 날짜가 정말 내일일 때만
+  function cnCan(){var x=cnOn()&&!V&&D&&D.call_next;return x&&x.day===kDay(1)&&kHour()<21?x:null;}
+  function cnWho(n){var c=((D&&D.companies)||[]).filter(function(x){return x.st!=='swap'&&x.st!=='ok';});return n>1?'업체 '+n+'곳':c.length===1?c[0].name+' 업체':'업체 1곳';}
+  function cnIga(w){var c=w.charCodeAt(w.length-1);return w+(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'이':'가');}
+  function cnTime(){var v=tmNow();return v==='any'?'언제든':v?tmText(v):'';}
+  function cnRow(){if(!cnOn()||!D)return '';var x=cnCan(),y=D.call_day,w=y===kDay(1)?'내일':y===kDay(0)?'오늘':'';if(!x&&!w)return '';
+    return '<div class="card in-up tmr"><div><small>상담 시간</small><b>'+((x?'오늘':w)+' '+cnTime()).trim()+'</b></div>'+(x?'<button type="button" data-cn="open">바꾸기</button>':'')+'</div>';}
+  function cnShut(){[].forEach.call(document.querySelectorAll('.dim,.sheet'),function(x){x.remove();});}
+  function cnOpen(){var x=cnCan();if(!x||document.querySelector('.sheet'))return;var dm=document.createElement('div'),sh=document.createElement('div'),pick='',busy=false,v=tmNow().split(',').filter(function(k){return k&&k!=='any';});
+    if(v.length===1)pick=v[0];dm.className='dim';sh.className='sheet tp';dm.onclick=function(){if(!busy)cnShut();};
+    var top='<div class="tph"><span style="visibility:hidden"></span><button type="button" data-cn="x" aria-label="닫기">×</button></div>',tm=cnTime(),late=v.length&&kHour()>=TMS.filter(function(o){return o[0]===v[v.length-1];}).map(function(o){return {noon:15,pm:18,ev:21}[o[0]];})[0];
+    function one(){sh.innerHTML=top+'<div class="tpc"><img src="'+tpImg('u1F4DE')+'" alt=""><h2>'+esc(cnIga(cnWho(x.n)))+' 오늘 상담을<br>준비하고 있어요</h2>'+(tm&&tm!=='언제든'&&!late?'<div class="tpt">오늘 '+tm+'에 전화 상담 드려요</div>':'')+'</div><div class="tpb" style="margin-top:22px"><button type="button" class="btn" data-cn="x">그대로 받을게요</button><button type="button" class="btn sub" data-cn="next">내일로 바꾸기</button></div>';}
+    function two(){sh.innerHTML=top+'<div class="tpc"><h2>내일 언제가 편하세요?</h2><div class="tpt">상담 시간은 한 번만 바꿀 수 있어요</div><div class="tpq">'+TMS.map(function(o){var on=pick===o[0];return '<button type="button" class="tpo'+(on?' on':'')+'" data-cnt="'+o[0]+'" aria-pressed="'+on+'"><img src="'+tpImg(o[4])+'" alt="">'+o[1]+' '+o[2]+TMC+'</button>';}).join('')+'</div></div><div class="tpb" style="margin-top:22px"><button type="button" class="btn" data-cn="save"'+(pick&&!busy?'':' disabled')+'>'+(busy?'업체에 전하고 있어요':pick?'내일 '+tmText(pick)+'로 바꾸기':'시간을 골라 주세요')+'</button></div>';}
+    sh.addEventListener('click',function(e){if(busy)return;var m=e.target.closest('[data-cnt]'),b=e.target.closest('[data-cn]');if(m){pick=m.getAttribute('data-cnt');two();return;}if(!b)return;var k=b.getAttribute('data-cn');
+      if(k==='x')cnShut();else if(k==='next')two();else if(k==='save'&&pick){busy=true;two();cnSave(pick).then(function(j){busy=false;
+        if(j&&j.ok){CT=pick;CX={next:null,day:String(j.day||x.day)};var d=JSON.parse(JSON.stringify(D));delete d.call_next;d.call_time=CT;d.call_day=CX.day;D=d;SIG=strip(D);if(!DEM)try{localStorage.setItem(CK,SIG);}catch(z){}tpPut('tmat',String(Date.now()));cnShut();cnDone(x.n,pick);return;}
+        if(j&&j.code==='CLOSED'){CX={next:null,day:''};var u=JSON.parse(JSON.stringify(D));delete u.call_next;cnShut();show(u,true);toast('지금은 상담 시간을 바꿀 수 없어요');return;}
+        two();toast('저장하지 못했어요. 한 번 더 눌러 주세요');});}});
+    one();document.body.appendChild(dm);document.body.appendChild(sh);}
+  function cnSave(v){if(DEM)return new Promise(function(r){setTimeout(function(){r({ok:true,day:kDay(1)});},400);});
+    return fetch(SB+'/rest/v1/rpc/kkd_call_tomorrow_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_time:v})}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
+  function cnDone(n,v){CNS=true;[].forEach.call(document.querySelectorAll('.bt,.toast'),function(x){x.remove();});app.classList.remove('na');
+    app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">'+esc(cnWho(n))+'에 바로 전했어요</h1><p class="in-up">내일 '+tmText(v)+'에 전화 상담 드려요</p></div>';stagger();bottom('<button type="button" class="btn sub" style="background:#E5E8EB" data-cn="list">진행 상황 보기</button>');try{window.scrollTo(0,0);}catch(z){}}
+  document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('[data-cn]');if(!el||!D||el.closest('.sheet'))return;var k=el.getAttribute('data-cn');if(k==='open')cnOpen();else if(k==='list'){CNS=false;again();}});
+  function ctKeep(d){d=cxKeep(d);if(DEM||!d||CT===undefined||String(d.call_time||'')===CT)return d;d=JSON.parse(JSON.stringify(d));if(CT)d.call_time=CT;else delete d.call_time;return d;}
   function tmOn(){return TM_ON&&(DEM||CT!==undefined)&&!(D&&D.industry==='이사청소')||DEM&&q.get('tm')==='1';}
   function tmNow(){var v=String((D&&D.call_time)||'');if(v==='any')return 'any';return TMS.filter(function(x){return v.split(',').indexOf(x[0])>=0;}).map(function(x){return x[0];}).join(',');}
   function tmSel(){return (TQ===null?tmNow():TQ).split(',');}
@@ -363,6 +395,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     d.companies=k==='wait'||k==='closed'?[]:k==='match1'||k==='late'?d.all.slice(0,1):d.all;if(k==='late')d.slow=true;
     if(k==='academy'||k==='food'){d.companies=[];d.name=k==='food'?'테스트식당':'테스트학원';d.industry=k==='food'?'음식점':'학원';d.form=[['사업장',d.industry],['지역','서울 마포구'],['평수','40평'],['주기','주 3회'],['청소 범위','바닥 청소, 일반쓰레기·재활용 배출, 기본 표면 청소, '+(k==='food'?'주방, 후드·덕트':'화장실 청소')]];}if(k==='one'){d.companies=d.all.slice(0,1);d.ended=true;}if(k==='closed')d.state='closed';
     if(k==='again')d.companies.forEach(function(c){c.due=true;});if(k==='vok'){d.companies[0].vok=true;}if(k==='vok2'){d.companies.forEach(function(c){c.vok=true;});}
+    if(q.get('ct')==='1'&&d.companies.length){d.call_time='pm';d.call_next={day:kDay(1),n:d.companies.length};}
     if(k==='mixed'){d.companies[0].st='ok';}
     if(k==='noold'){d.companies=d.all.slice(0,1);d.companies[0].st='no';d.companies[0].noAt='오후 4:30';d.companies[0].canSwap=true;}
     if(k==='swapping'){d.companies=d.all.slice(0,1);d.companies[0].st='swap';}
@@ -387,15 +420,15 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function show(d,quiet){if(!d||!d.ok){fail('문의를 찾을 수 없어요');return;}d=ctKeep(d);for(var z in LS){var lc=(d.companies||[])[z];if(lc&&lc.st!=='ok'&&lc.st!=='swap'){lc.st=LS[z].st;if(LS[z].noAt)lc.noAt=LS[z].noAt;}}if(LP){d=JSON.parse(JSON.stringify(d));if(LP.v)d.pick=LP.v;else delete d.pick;}else if(D&&D.pick&&!d.pick){d=JSON.parse(JSON.stringify(d));d.pick=D.pick;}D=d;SIG=strip(d);if(quiet)app.classList.add('na');else app.classList.remove('na');render(d);if(!V&&!DEM)try{localStorage.setItem(CK,SIG);}catch(e){}}
   // 12/14 SKY "반응이 너무 느려": 저장해 둔 화면을 먼저 바로 보여주고, 서버 응답이 오면 조용히 맞춤
   var cached=null;if(!a&&!V&&!DEM)try{cached=JSON.parse(localStorage.getItem(CK)||'null');}catch(e){}
-  if(cached&&cached.ok){if(cached.call_time)CT=String(cached.call_time);show(cached);}
+  if(cached&&cached.ok){CX=cxOf(cached);if(cached.call_time)CT=String(cached.call_time);show(cached);}
   // 12/14 바른오더 DB 복사본(0.2초)으로 먼저 그리고, 구글 서버 응답(1~3초)은 뒤에서 맞춤
   var SB='https://ermhotfporehahfbuptt.supabase.co', SBK='sb_publishable_MKasfsG9VVK-9TsBhDhMOw_sviELJHT', FRESH=false;
   var A0=a;
   function dbGet(n){fetch(SB+'/rest/v1/rpc/kkd_status_get_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t.replace(/-adm$/,'')})})
     .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
-      var had=CT;if(d&&d.ok&&!TPS.tmat)CT=String(d.call_time||'');else if(CT===undefined)CTX=true; // 방금 이 화면에서 고른 값은 늦게 온 답이 못 덮어요
-      if(FRESH||A0){if(!D)return;var u=JSON.parse(JSON.stringify(D)),np=!A0&&d&&d.pick&&!D.pick;if(np){u.pick=d.pick;show(u,true);}else if(CT!==had||CTX)redo(u);return;}
-      if(!d||!d.ok)return;d=ctKeep(d);if(D&&CT===had&&strip(d)===SIG)return;show(d,!!D);})
+      var had=CT,hx=JSON.stringify(CX);if(d&&d.ok&&!TPS.tmat){CT=String(d.call_time||'');CX=cxOf(d);}else if(CT===undefined)CTX=true; // 방금 이 화면에서 고른 값은 늦게 온 답이 못 덮어요
+      if(FRESH||A0){if(!D)return;var u=JSON.parse(JSON.stringify(D)),np=!A0&&d&&d.pick&&!D.pick;if(np){u.pick=d.pick;show(u,true);}else if(CT!==had||CTX||cnOn()&&JSON.stringify(CX)!==hx)redo(u);return;}
+      if(!d||!d.ok)return;d=ctKeep(d);if(D&&CT===had&&JSON.stringify(CX)===hx&&strip(d)===SIG)return;show(d,!!D);})
     .catch(function(){if(n<3){setTimeout(function(){dbGet(n+1);},1000*n);return;}if(CT===undefined){CTX=true;if(D&&FRESH)redo(D);}});}
   // 답을 고르는 중이거나 창이 떠 있으면 다시 그리지 않고 값만 맞춰요
   function redo(d){if(!document.querySelector('.sheet')&&app.querySelector('.fab')&&!(D&&D.acted)){show(d,true);return;}D=ctKeep(d);SIG=strip(D);}
@@ -587,6 +620,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(x==='undo')RA={};else{var i=+el.getAttribute('data-c');if(RA[i])return;RA[i]=x;reachSave(i,x);}
     app.classList.remove('na');renderReach(D);try{window.scrollTo(0,0);}catch(z){}});
   function render(d){
+    if(CNS){D=JSON.parse(JSON.stringify(d));delete D.acted;return;} // '업체에 바로 전했어요' 화면은 고객이 누를 때까지 그대로
     // 금액 적는 중에 늦게 온 서버 답이 화면을 지우지 않게, 이미 그렸으면 그대로 둬요. 업체가 연결된 고객은 진행 상황을 보여요
     // 금액이 낮아 멈춘 문의(_low)는 어느 링크로 와도 금액을 물어요. 이미 고친 고객이 문자 링크를 다시 열면 '다시 찾아볼게요'
     if(!P&&budForm(d,'_low'))P='bud';
@@ -655,6 +689,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(n===1&&!closed&&!swC&&MORE!=='enough')h+=one?'<div class="note2 in-up">이번에는 한 곳만 연결됐어요</div>':'<div class="note2 in-up"><i></i>두 번째 업체를 찾고 있어요</div>';
     // 업체가 연결된 뒤에는 시간을 묻지도 보여 주지도 않아요 (SKY 12/26 1:28)
     if(tmOn()&&!closed&&!cs.length)h+='<div class="card in-up tmr">'+tmRow()+'</div>';
+    if(n&&!closed&&!allOk&&!swC)h+=cnRow();
     var f=(d.form||[]).filter(function(r){return r[0]!=='_low';}), sm=f.map(function(r){return r[1];}).join(' · ');if(d.created)f.unshift(['문의 접수',d.created]);
     if(f.length)h+='<details class="card in-up"><summary><b>내가 남긴 문의</b><span>'+esc(sm)+'</span></summary><div class="bd">'+f.map(function(r){return '<div class="kv"><span>'+esc(r[0])+'</span><em>'+esc(r[1])+'</em></div>';}).join('')+'</div></details>';
     h+='</div>';if(!(closed&&!n))h+=fabHtml();
