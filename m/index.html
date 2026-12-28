@@ -535,12 +535,12 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function budForm(d,k){var f=d.form||[];for(var i=0;i<f.length;i++)if(f[i][0]===k)return String(f[i][1]||'');return '';}
   function budN(d){var x=/(주|월)\s*(\d+)/.exec(budForm(d,'주기')||budForm(d,'청소 주기'));if(!x||!+x[2])return 0;return x[1]==='월'?+x[2]:[0,5,9,13,18,22,26,31][+x[2]]||0;}
   // 평수·주기에 맞는 가장 낮은 금액과 보통 금액(만원)은 바른오더 함수에 물어요(SKY 12/28). 계산식은 바른오더 한 곳에만. 답이 없으면 1회 2만원 기준
-  var BUD_FN='lab_budget_guide_v1', BG=null, BGL=false;
-  function budGuide(d,cb){if(BGL)return;BGL=true;var y=parseFloat(budForm(d,'평수')||sizeOf(d)),f=(/(?:주|월)\s*\d+\s*회/.exec(budForm(d,'주기')||budForm(d,'청소 주기'))||[''])[0],on=true;
+  var BUD_FN='kkd_budget_floor_v1', BG=null, BGL=false;
+  function budGuide(d,cb){if(BGL)return;BGL=true;var y=parseFloat(budForm(d,'평수')||sizeOf(d)),f=(/(?:주|월)\s*\d+\s*[회일]/.exec(budForm(d,'주기')||budForm(d,'청소 주기'))||[''])[0],on=true;
     function go(v){if(!on)return;on=false;BG=v||{};cb();}
     if(!(y>0)||!f||/층/.test(budForm(d,'평수')))return go();
     setTimeout(go,1500);
-    fetch(SB+'/rest/v1/rpc/'+BUD_FN,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_size:String(y),p_schedule:f})}).then(function(r){return r.ok?r.json():null;}).then(function(j){go(j&&j.min_won>0?{min:Math.ceil(j.min_won/1e4),hi:Math.round((j.high_won||0)/1e4)}:null);}).catch(function(){go();});}
+    fetch(SB+'/rest/v1/rpc/'+BUD_FN,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_size:String(y),p_schedule:f})}).then(function(r){return r.ok?r.json():null;}).then(function(j){go(j&&j.floor_won>0?{min:Math.ceil(j.floor_won/1e4),hi:Math.round((j.typical_high||0)/1e4)}:null);}).catch(function(){go();});}
   function budRec(){return BG&&BG.min?{min:BG.min,lo:BG.min,hi:BG.hi}:null;}
   function budLow(d){return BG&&BG.min||Math.ceil(budN(d)*BMIN/10000);}
   function budWon(v){return String(v).replace(/\B(?=(\d{3})+$)/g,',')+'만원';}

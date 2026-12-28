@@ -352,15 +352,15 @@ function limitUI(B){var on=!!D.lim;var t=btnEl('ch'+(on?' s':''));t.textContent=
 function curV(){return String(D.cur||'').replace(/[|\n]/g,' ').trim();}
 function limitText(){if(!D.tf&&!D.tt)return '';var a1=D.tf?D.tf+'부터 출입 가능':'',a2=D.tt?D.tt+'까지 완료':'';return [a1,a2].filter(Boolean).join(', ');}
 /* 너무 낮은 월 예산 (SKY 12/28): 평수·주기에 맞는 가장 낮은 금액을 바른오더 함수에 물어요(계산식은 바른오더 한 곳에만). 답이 1.5초 안에 없으면 그대로 접수하고, 서버와 바른오더가 한 번 더 봐요 */
-var BUD_FN='lab_budget_guide_v1',BC={};
+var BUD_FN='kkd_budget_floor_v1',BC={};
 var BTX=/((?:월|한\s*달|매달|예산)[^\d\n]{0,8})(\d+)(\s*만)/;
 function budNow(){if(D.budget)return +D.budget;var m=/1회|회당|한\s*번/.test(D.req)?null:BTX.exec(D.req);return m?+m[2]:0;}
 function budKey(){var y=parseFloat(a.area);return !isB()&&y>0&&a.freq?y+'평|'+a.freq:'';}
 function budAsk(){var k=budKey();if(!k)return Promise.resolve(null);if(BC[k])return BC[k];var t=k.split('|');
- var f=fetch(BO_FUNNEL.replace('form_funnel_log',BUD_FN),{method:'POST',headers:{'Content-Type':'application/json',apikey:BO_PUB},body:JSON.stringify({p_size:t[0],p_schedule:t[1]})}).then(function(r){return r.ok?r.json():null;}).then(function(j){return j&&j.min_won>0?{min:Math.ceil(j.min_won/1e4),hi:Math.round((j.high_won||0)/1e4)}:null;}).catch(function(){return null;});
+ var f=fetch(BO_FUNNEL.replace('form_funnel_log',BUD_FN),{method:'POST',headers:{'Content-Type':'application/json',apikey:BO_PUB},body:JSON.stringify({p_size:t[0],p_schedule:t[1]})}).then(function(r){return r.ok?r.json():null;}).then(function(j){return j&&j.floor_won>0?{min:Math.ceil(j.floor_won/1e4),hi:Math.round((j.typical_high||0)/1e4)}:null;}).catch(function(){return null;});
  return BC[k]=f.then(function(v){if(!v)delete BC[k];return v;});}
 function man(n){return String(n).replace(/\B(?=(\d{3})+$)/g,',');}
-function budTitle(){return a.area.replace(/평$/,'')+'평 · '+a.freq.replace(/\s/,' ')+'는\n월 '+man(D.fl.min)+'만원부터 업체와 연결돼요';}
+function budTitle(){return a.area.replace(/평$/,'')+'평 · '+freqName(a.freq)+(/번$/.test(freqName(a.freq))?'은':'는')+'\n월 '+man(D.fl.min)+'만원부터 업체와 연결돼요';}
 function budTip(){return D.fl.hi>D.fl.min?'보통 월 '+man(D.fl.min)+'만~'+man(D.fl.hi)+'만원이에요':'';}
 function budDrop(v){if(BTX.test(D.req))D.req=v?D.req.replace(BTX,'$1'+v+'$3'):D.req.replace(/(?:월|한\s*달|매달)?\s*(?:예산[^\d\n]{0,8})?(?:월\s*)?\d+\s*만\s*원?\s*(?:정도|이내|이하|까지|안쪽|쯤|선)?(?:으로|에서|로|에)?\s*(?:부탁[^\s.,]*|가능할까요\??|생각[^.,]*)?/,' ').replace(/ {2,}/g,' ').trim();}
 function budLowUI(B,q){[['월 '+man(D.fl.min)+'만원으로 접수하기',function(){D.budget=String(D.fl.min);budDrop(D.budget);D.und=false;}],['금액은 상담하고 정할게요',function(){D.budget='';budDrop('');D.und=true;}]].forEach(function(x,i){var b=btnEl('btn');b.textContent=x[0];b.style.marginTop=i?'8px':'24px';if(i){b.style.background='var(--bg)';b.style.color='#191F28';}b.onclick=function(){x[1]();D.blow=0;extraEnd(q);};B.appendChild(b);});}
