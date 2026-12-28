@@ -1,0 +1,3 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>relay</title><p id="s">...</p><script>
+Promise.all(['bath','window'].map(n=>fetch(n+'.jpg').then(r=>r.blob()))).then(b=>{if(window.opener){window.opener.postMessage({kkdFiles:{bath:b[0],window:b[1]}},'https://adsmanager.facebook.com');s.textContent='sent';}else s.textContent='no opener';});
+</script>
