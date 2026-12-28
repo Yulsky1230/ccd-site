@@ -396,16 +396,20 @@ function contactUI(B,q){
  var a2=agItem('agree2','t2','[필수] 개인정보 제3자 제공 동의','<b>제공받는 자</b> 크크디가 선정해 안내하는 청소업체 최대 2곳<br><b>제공 항목</b> 사업장명, 휴대폰 번호, 사업장 유형, 면적, 지역<br><b>제공 목적</b> 견적 상담, 방문견적 일정 조율, 요청사항 확인<br><b>보유 기간</b> 견적 상담 목적을 달성할 때까지 (법령상 보존이 필요하면 그 기간)<br><b>동의 거부</b> 동의를 거부할 수 있지만, 거부하면 업체 연결(무료 견적 비교)을 받을 수 없어요.');
  function syncAll(){agAll.classList.toggle('s',D.agree1&&D.agree2);}
  agAll.onclick=function(){var v=!(D.agree1&&D.agree2);D.agree1=v;D.agree2=v;a1.classList.toggle('s',v);a2.classList.toggle('s',v);syncAll();};
- var sub=btnEl('btn');sub.textContent='무료 견적 받기';B.appendChild(sub);
+ var sub=btnEl('btn');sub.textContent='동의하고 무료 견적 받기';B.appendChild(sub);
+ /* 번호 칸 하나만 먼저 보여 주고, 번호를 다 적으면 인증번호 칸과 버튼이 나와요. 버튼을 누르면 동의 (옛 /50f와 같은 모양) */
+ agAll.style.display='none';var cl=el('p','tns');cl.style.cssText='margin:18px 0 8px;font-size:13px;color:#8B95A1;text-align:center';cl.innerHTML='개인정보 수집·이용, 업체 2곳 제공 동의 (필수) · <u style="cursor:pointer">보기</u>';B.insertBefore(cl,agAll);cl.querySelector('u').onclick=function(){D.tAll=!D.tAll;refresh();};
+ function refresh(){var ph=phoneOk(pi.value),on=ph&&!!D.otpState;o.style.display=on?'flex':'none';cl.style.display=on?'':'none';agSub.style.display=on&&D.tAll?'block':'none';sub.style.display=on?'':'none';sub.style.marginTop='0';sendB.style.display=ph&&!verified()?'':'none';
+  if(!sending){sub.disabled=!verified();sub.style.background=verified()?'':'#E5E8EB';sub.style.color=verified()?'':'#8B95A1';sub.style.opacity='1';}}
  var hp=el('input','hp');hp.name='website';hp.tabIndex=-1;hp.autocomplete='off';B.appendChild(hp);
  function verified(){return !!D.otpToken;}
- function paintOtp(){if(verified()){st.textContent='✓ 인증됐어요';st.style.color='#03B26C';oi.disabled=true;}else if(otpLeft>0){st.textContent=Math.floor(otpLeft/60)+':'+String(otpLeft%60).padStart(2,'0');st.style.color='#8B95A1';}else if(D.otpState){st.textContent='시간 초과';st.style.color='#F04452';}}
- pi.oninput=function(){pi.value=phoneFmt(pi.value);if(pi.value!==D.phone){D.phone=pi.value;D.otpToken='';}er.textContent='';if(pi.value.replace(/\D/g,'').length===11&&phoneOk(pi.value)&&!sentStage.pfull){sentStage.pfull=1;boLog('view','phone_full');}/* 번호 11자리를 다 적음(번호는 안 남김) */if(!D.otpState&&pi.value.replace(/\D/g,'').length===11&&phoneOk(pi.value))sendB.onclick();};
+ function paintOtp(){refresh();if(verified()){st.textContent='✓ 인증됐어요';st.style.color='#03B26C';oi.disabled=true;}else if(otpLeft>0){st.textContent=Math.floor(otpLeft/60)+':'+String(otpLeft%60).padStart(2,'0');st.style.color='#8B95A1';}else if(D.otpState){st.textContent='시간 초과';st.style.color='#F04452';}}
+ pi.oninput=function(){pi.value=phoneFmt(pi.value);if(pi.value!==D.phone){D.phone=pi.value;D.otpToken='';D.otpState='';D.otp='';oi.value='';oi.disabled=false;clearInterval(otpTimer);otpLeft=0;}er.textContent='';refresh();if(pi.value.replace(/\D/g,'').length===11&&phoneOk(pi.value)&&!sentStage.pfull){sentStage.pfull=1;boLog('view','phone_full');}/* 번호 11자리를 다 적음(번호는 안 남김) */if(!D.otpState&&pi.value.replace(/\D/g,'').length===11&&phoneOk(pi.value)){/* 방금 보낸 번호를 지웠다 다시 적으면 또 보내지 않고 그 인증번호를 이어 써요 */var lf=D.sentTo===pi.value.replace(/\D/g,'')?Math.round(((D.otpEnd||0)-Date.now())/1000):0;if(lf>5){D.otpState='sent';otpLeft=lf;otpTimer=setInterval(function(){otpLeft--;paintOtp();if(otpLeft<=0)clearInterval(otpTimer);},1000);paintOtp();oi.focus();}else sendB.onclick();}};
  function sentHint(){er.innerHTML=verified()?'':'<span style="color:#4E5968">문자로 보낸 번호 6자리를 적어 주세요</span>';}/* 문자가 이미 갔는데 또 받기를 누르면 빨간 글 대신 이 글 (SKY 12/28) */
  sendB.onclick=function(){if(!phoneOk(pi.value)){er.textContent='휴대폰 번호를 확인해 주세요';return;}er.textContent='';sendB.textContent='보내는 중…';if(!sentStage.otap){sentStage.otap=1;boLog('view','otp_tap');}/* 인증번호 받기를 누름(/50은 번호를 다 적으면 저절로 눌림) */
   var n=pi.value.replace(/\D/g,'');otpApi({action:'send',phone:n,session:SESSION,host:location.hostname}).then(function(r){
    if(!r||!r.ok){boLog('view','otp_err_'+otpWhy(r));if(D.sentTo===n&&/다시 받아주세요/.test((r&&r.message)||''))sentHint();else er.textContent=(r&&r.message)||'인증번호를 보내지 못했어요. 잠시 후 다시 눌러주세요.';sendB.textContent='1초 인증';return;}
-   boLog('complete','otp_sent');D.sentTo=n;if(/다시 받아주세요/.test(er.textContent))sentHint();D.otpState='sent';D.otp='';D.otpToken='';oi.value='';oi.disabled=false;o.style.display='flex';sendB.textContent='다시 받기';
+   boLog('complete','otp_sent');D.sentTo=n;D.otpEnd=Date.now()+CFG.OTP_SECONDS*1000;if(/다시 받아주세요/.test(er.textContent))sentHint();D.otpState='sent';D.otp='';D.otpToken='';oi.value='';oi.disabled=false;o.style.display='flex';sendB.textContent='다시 받기';
    otpLeft=CFG.OTP_SECONDS;clearInterval(otpTimer);otpTimer=setInterval(function(){otpLeft--;paintOtp();if(otpLeft<=0)clearInterval(otpTimer);},1000);paintOtp();
    oi.focus();
   });};
@@ -419,10 +423,10 @@ function contactUI(B,q){
   if(!D.company.trim()&&a.co)D.company=a.co;if(!D.company.trim()){subLog('no_name');er.textContent='사업장 이름을 입력해 주세요';return;}
   if(!phoneOk(pi.value)){subLog('no_phone');er.textContent='휴대폰 번호를 확인해 주세요';pi.focus();return;}
   if(!verified()){subLog('no_otp');er.textContent=D.otpState?'인증번호를 입력해 주세요':'인증번호를 받아주세요';return;}
-  if(!D.agree1||!D.agree2){subLog('no_agree');er.textContent='필수 항목에 모두 동의해 주세요';return;}
+  D.agree1=true;D.agree2=true;/* '동의하고 …' 버튼을 누름 = 동의 */if(!D.agree1||!D.agree2){subLog('no_agree');er.textContent='필수 항목에 모두 동의해 주세요';return;}
   if(sending)return;sending=true;sub.disabled=true;sub.textContent='접수하는 중…';track('submit_attempt','submit');subLog('send');
-  submitLead().then(function(ok){sending=false;if(ok===true){complete('contact');complete('consent');complete('submit');done=true;draw();}else{subLog(subWhy(ok&&ok.msg));sub.disabled=false;sub.textContent='무료 견적 받기';er.textContent=(ok&&ok.msg==='timeout')?'접수 확인이 늦어지고 있어요. 이미 접수됐을 수 있으니 다시 누르지 말고 카카오톡으로 확인해 주세요.':((ok&&ok.msg)||'접수하지 못했어요. 잠시 후 다시 눌러주세요.');}});};
- paintOtp();}
+  submitLead().then(function(ok){sending=false;if(ok===true){complete('contact');complete('consent');complete('submit');done=true;draw();}else{subLog(subWhy(ok&&ok.msg));sub.disabled=false;sub.textContent='동의하고 무료 견적 받기';er.textContent=(ok&&ok.msg==='timeout')?'접수 확인이 늦어지고 있어요. 이미 접수됐을 수 있으니 다시 누르지 말고 카카오톡으로 확인해 주세요.':((ok&&ok.msg)||'접수하지 못했어요. 잠시 후 다시 눌러주세요.');}});};
+ paintOtp();root.style.paddingBottom='220px';/* 화면이 짧아져도 질문이 맨 위로 오게 */if(!D.phone)setTimeout(function(){try{pi.focus({preventScroll:true});}catch(e){}},300);}
 /* 인증번호 발송 실패 이유만 기록(번호·이름은 안 남김): wait 30초 안 다시, day 하루 한도, sms 문자 회사 거절, num 번호 형식, prep 서버 설정, net 연결·응답 없음, etc 그 밖 */
 function otpWhy(r){var m=String((r&&r.message)||'');if(!m)return 'net';if(/너무 많아요/.test(m))return 'day';if(/다시 받아주세요/.test(m))return 'wait';if(/보내지 못했/.test(m))return 'sms';if(/번호를 확인/.test(m))return 'num';if(/준비 중/.test(m))return 'prep';return 'etc';}
 function otpApi(body){if(DEMO||!CFG.OTP_URL){return Promise.resolve(IS_TEST?(body.action==='send'?{ok:true}:{ok:body.code==='000000',token:'TEST',message:'테스트 모드: 000000을 입력하세요'}):{ok:false,message:'인증 서버 준비 중이에요'});}
@@ -481,7 +485,7 @@ function doneScreen(){root.innerHTML='';if(!document.getElementById('kkdfd')){va
  var d=el('div','done');root.style.background=root.parentNode.style.background='#fff';d.style.cssText='text-align:center;padding:12px 12px 0';d.innerHTML='<div class="fdo"><div class="rp"></div><div class="rp"></div><div class="rp"></div><div class="core"><svg viewBox="0 0 44 44" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><circle cx="20" cy="20" r="11"/><path d="M29 29l9 9"/></svg></div></div>'
  +'<p class="fdu" style="font-size:15px;font-weight:700;color:#FF5A1F;margin:0 0 8px">접수됐어요</p><h2 class="fdu" style="margin:0 0 14px;animation-delay:.12s"></h2><p class="fdu" style="font-size:16px;line-height:1.6;color:#6B7684;margin:0;animation-delay:.24s"></p>';
  root.appendChild(d);callDoneText(d);window.scrollTo(0,0);}
-function draw(){if(done){if(TMV)doneScreen();else timeAsk();return;}if(dongOn())bdLoad();if(isB()){a.co=D.company=(a.dg||a.gu||a.city||'')+' 상가·건물';}root.innerHTML='';var qs=Q.filter(vis),answered=qs.filter(function(q){return has(q.k);}).length;
+function draw(){if(done){if(TMV)doneScreen();else timeAsk();return;}if(dongOn())bdLoad();if(isB()){a.co=D.company=(a.dg||a.gu||a.city||'')+' 상가·건물';}root.innerHTML='';root.style.paddingBottom='';var qs=Q.filter(vis),answered=qs.filter(function(q){return has(q.k);}).length;
  var top=el('div','cd');if(AD){var ar=el('div','adrow');ar.appendChild(el('span','adfree','무료 견적 비교'));top.appendChild(ar);top.appendChild(el('h3','h adh',AD.h));
   if(!userAct&&!editing){if(AD.full)top.className='cd adf';if(AD.img){var ba=el('div',AD.staff?'adba tall adst':AD.full?'adba tall':'adba'),im=el('img');im.src='../img/hero/'+AD.img+'.webp';if(/^(restaurant|clinic)$/.test(AD.img))im.style.objectPosition='50% 100%';im.alt='';im.width=AD.full?960:720;im.height=AD.full?384:392;if(AD.staff){im.width=960;im.height=457;}ba.appendChild(im);if(AD.n)ba.appendChild(el('span','adbs',AD.n));top.appendChild(ba);}
    var ok=el('p','adok');ok.innerHTML=(AD.k?'<b class="adrot">'+(AD.rot?rotPair(ROTI):AD.k)+'</b>'+(/사무실$|0/.test(AD.k)?'':' 지점')+'도 크크디로 찾았어요'+(AD.cum?'<br>누적 10만 건 · 정기청소 전문 매칭':''):'누적 10만 건 · 정기청소 전문 매칭');top.appendChild(ok);if(AD.rot&&!ROTT){ROTT=setInterval(function(){var r=document.querySelector('#kkdrf .adrot');if(!r)return;r.classList.add('out');setTimeout(function(){ROTI++;r.textContent=rotPair(ROTI);r.classList.remove('out');},250);},2200);}}}
