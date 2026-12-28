@@ -662,9 +662,10 @@ function contactUI(B,q){
    if(num().length===11&&phoneOk(pi.value)){if(!sentStage.pfull){sentStage.pfull=1;boLog('view','phone_full');}/* 번호 11자리를 다 적음(번호는 안 남김) */
     if(!SKIP_OTP){if(D.sentTo===num()&&D.otpEnd-Date.now()>5000){D.otpState='sent';tick();oi.focus();}else sendB.onclick();}}}
   refresh();};
+ function sentHint(){er.innerHTML=verified()?'':'<span style="color:#4E5968">문자로 보낸 번호 6자리를 적어 주세요</span>';}/* 문자가 이미 갔는데 또 받기를 누르면 빨간 글 대신 이 글 (SKY 12/28) */
  sendB.onclick=function(){if(!phoneOk(pi.value)){er.textContent='휴대폰 번호를 확인해 주세요';return;}if(D.sending===num())return;var n=num();D.sending=n;er.textContent='';sendB.textContent='보내는 중…';refresh();if(!sentStage.otap){sentStage.otap=1;boLog('view','otp_tap');}/* 인증번호 발송을 부름(번호를 다 적으면 저절로) */
   otpApi({action:'send',phone:n,session:SESSION,host:location.hostname,form:'50'}).then(function(r){if(D.sending===n)D.sending='';
-   if(!r||!r.ok){boLog('view','otp_err_'+otpWhy(r));if(num()!==n)return;er.textContent=(r&&r.message)||'인증번호를 보내지 못했어요. 잠시 후 다시 눌러주세요.';sendB.textContent='다시 받기';refresh();return;}
+   if(!r||!r.ok){boLog('view','otp_err_'+otpWhy(r));if(num()!==n)return;if(D.sentTo===n&&/다시 받아주세요/.test((r&&r.message)||''))sentHint();else er.textContent=(r&&r.message)||'인증번호를 보내지 못했어요. 잠시 후 다시 눌러주세요.';sendB.textContent='다시 받기';refresh();return;}
    boLog('complete','otp_sent');D.sentTo=n;D.otpEnd=Date.now()+CFG.OTP_SECONDS*1000;if(num()!==n)return;/* 그사이 번호를 고쳤으면 화면은 새 번호 기준 */
    D.otpState='sent';D.otp='';D.otpToken='';oi.value='';oi.disabled=false;sendB.textContent='다시 받기';refresh();tick();
    oi.focus();
