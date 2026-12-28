@@ -113,7 +113,14 @@ var GG={};R['경기'].split('|').forEach(function(x){var p=x.split(' ');GG[p[0]]
 /* 광고 지역(tg) 다음, 실제 문의 많은 순 (12/11 기준) */var GG_RANK=["수원시","성남시","화성시","안산시","용인시","부천시","고양시","파주시","김포시","군포시","오산시"];
 var IND=[["음식점","restaurant"],["카페","cafe"],["사무실","office"],["병원","hospital"],["학원","academy"],["스터디카페","studycafe"],["운동·레슨","fitness"],["뷰티","beauty"],["스튜디오","studio"],["매장·쇼룸","store"],["건물","building"],["기타","other"]];
 /* 첫 질문에 보이는 업종: 문의 많은 순, 나머지는 '기타'를 누르면 나와요 (SKY 12/28). 업종 값과 광고별 첫 화면은 그대로라 자동 등록·통계도 그대로예요 */
-var IND_TOP=["학원","음식점","병원","뷰티","사무실","카페","운동·레슨"],IND_ETC=["매장·쇼룸","스터디카페","스튜디오","건물","기타"];
+var IND_TOP=["학원","음식점","병원","뷰티","사무실","카페","운동·레슨"],IND_ETC=["스터디카페","건물","스튜디오","매장·쇼룸"];
+/* '기타'에 직접 적은 글이 이미 있는 업종이면 그 버튼을 누른 것과 똑같이 접수해요 (연결비·업체 알림이 달라지지 않게) */
+var ETC_CHIPS=!/etcui=a/.test(location.search),ETC_SAME=(function(){var o={};function m(t,i,s){t.split('|').forEach(function(x){o[x]=[i,s||''];});}
+  m('학원|교습소|영어학원|수학학원|미술학원|음악학원|피아노학원','학원');m('스터디카페|독서실','스터디카페');m('사무실|오피스','사무실');m('카페|커피숍|커피전문점','카페');m('음식점|식당','음식점');
+  m('병원','병원');m('치과','병원','치과');m('의원','병원','의원');m('한의원','병원','한의원');m('동물병원','병원','동물병원');
+  m('미용실|헤어샵|헤어숍','뷰티','미용실');m('네일샵|네일숍|네일','뷰티','네일샵');m('피부관리|피부관리실|피부관리샵','뷰티','피부관리');m('왁싱샵|왁싱숍','뷰티','왁싱샵');
+  m('헬스장|헬스|헬스클럽|짐','운동·레슨','헬스장');m('PT샵|피티샵|pt샵|PT','운동·레슨','PT샵');m('필라테스|요가|요가원|필라테스요가','운동·레슨','필라테스·요가');
+  m('스튜디오|촬영스튜디오|사진관','스튜디오');m('건물|상가|상가건물|빌딩','건물');m('매장|쇼룸|옷가게','매장·쇼룸');m('편의점|마트','매장·쇼룸','마트·편의점');m('가구점|가구매장','매장·쇼룸','가구·침대');return o;})();
 var SUBI={"매장·쇼룸":["가구·침대","의류","자동차","마트·편의점","무인매장","기타"],"운동·레슨":["헬스장","PT샵","필라테스·요가","골프","댄스·발레","기타"],"뷰티":["미용실","네일샵","피부관리","왁싱샵","기타"],"병원":["치과","의원","한의원","동물병원","기타"]};
 var BASE=[["바닥","청소기·물걸레"],["쓰레기·재활용 배출","분리수거까지"],["표면 닦기","책상·선반·세면대"]];
 /* 상가 건물 (SKY 12/25): 화면 순서는 다른 업종과 같고, 지역은 동까지, 평수 → 층수, 청소할 곳만 달라요. 이름·주소는 안 물어요 */
@@ -220,13 +227,19 @@ function phoneOk(v){return /^01[016789]\d{7,8}$/.test(v.replace(/\D/g,''));}
 /* ===== 질문 ===== */
 var Q=[
  {k:'ind',t:'어떤 곳을 청소할까요?',ui:function(B,q){var w=el('div','grid g2'),pri=AD&&AD.pri&&!D.allInd?AD.pri:null,ic={};IND.forEach(function(x){ic[x[0]]=x[1];});
-  function add(box,n,cls,txt){var b=btnEl(cls+(a.ind===n?' s':''),(cls==='ch'?'':svg(ic[n]))+'<span>'+(txt||n)+'</span>');b.onclick=function(){b.className+=' s';setTimeout(function(){if(isB()!==(n==='건물')){['area','co'].concat(bdKey()&&!DG?['dg']:[]).forEach(function(k){delete a[k];});D.company='';D.scope=null;}set(q,n,['sub','etc','scope']);},150);};box.appendChild(b);}
+  function go(n,sub,etc){if(isB()!==(n==='건물')){['area','co'].concat(bdKey()&&!DG?['dg']:[]).forEach(function(k){delete a[k];});D.company='';D.scope=null;}['sub','etc','scope'].forEach(function(k){delete a[k];});if(sub)a.sub=sub;if(etc)a.etc=etc;set(q,n);}
+  function add(box,n,cls){var b=btnEl(cls+(a.ind===n?' s':''),(cls==='ch'?'':svg(ic[n]))+'<span>'+n+'</span>');b.onclick=function(){b.className+=' s';setTimeout(function(){go(n);},150);};box.appendChild(b);}
   (pri||IND_TOP).forEach(function(n){add(w,n,'ch lf'+(pri?' big':''));});B.appendChild(w);
   if(pri){var m=btnEl('morei','다른 업종이에요');m.onclick=function(){D.allInd=true;draw();};B.appendChild(m);return;}
-  var e=btnEl('ch lf',svg('other')+'<span>기타</span>'),g=el('div','grid etcg');IND_ETC.forEach(function(n){add(g,n,'ch',n==='기타'?'직접 적기':'');});
+  var e=btnEl('ch lf',svg('other')+'<span>기타</span>'),g=el('div'),f=el('div','fld'),i=el('input'),er=el('p','er'),ok=btnEl('btn','확인'),c=el('div','grid g2');
+  i.maxLength=30;i.placeholder='예) 교회, 공방, 공장';i.setAttribute('aria-label','어떤 곳인지 적어주세요');i.value=a.ind==='기타'&&a.etc||'';f.appendChild(i);g.appendChild(f);g.appendChild(er);
+  if(ETC_CHIPS){IND_ETC.forEach(function(n){add(c,n,'ch');});c.style.marginTop='10px';g.appendChild(c);}g.appendChild(ok);
+  function btnShow(){var t=!ETC_CHIPS||!!i.value.trim();ok.style.display=t?'':'none';c.style.display=t?'none':'';}btnShow();
+  i.oninput=function(){er.textContent='';btnShow();};i.onkeydown=function(x){if(x.key==='Enter')ok.click();};
+  ok.onclick=function(){var v=i.value.trim();if(!v){er.textContent='어떤 곳인지 적어주세요';i.focus();return;}var k=ETC_SAME[v.replace(/\s/g,'')];if(k)go(k[0],k[1]);else go('기타','',v);};
   function open(){e.className='ch lf s';e.setAttribute('aria-expanded','true');g.style.display='';}
-  e.setAttribute('aria-expanded','false');g.style.display='none';g.style.marginTop='16px';if(IND_ETC.indexOf(a.ind)>-1)open();
-  e.onclick=function(){[].forEach.call(w.querySelectorAll('.s'),function(x){x.classList.remove('s');});open();var r=g.getBoundingClientRect(),v=window.innerHeight;if(r.bottom>v-16)window.scrollTo({top:window.scrollY+r.bottom-v+32,behavior:'smooth'});};
+  e.setAttribute('aria-expanded','false');g.style.display='none';if(a.ind==='기타'||IND_ETC.indexOf(a.ind)>-1)open();
+  e.onclick=function(){[].forEach.call(w.querySelectorAll('.s'),function(x){x.classList.remove('s');});open();if(!ETC_CHIPS){i.focus();return;}var r=g.getBoundingClientRect(),v=window.innerHeight;if(r.bottom>v-16)window.scrollTo({top:window.scrollY+r.bottom-v+32,behavior:'smooth'});};
   w.appendChild(e);B.appendChild(g);}},
  {k:'sub',t:function(){return {'병원':'어떤 병원인가요?','뷰티':'어떤 매장인가요?','매장·쇼룸':'어떤 매장인가요?','운동·레슨':'어떤 시설인가요?'}[a.ind]||'조금 더 자세히 알려주세요';},c:askSub,ui:function(B,q){B.appendChild(pick1(SUBI[a.ind],a.sub,function(o){set(q,o,['etc','scope']);}));}},
  {k:'etc',t:'어떤 곳인지 적어주세요',h:'예) 교회, 공방, 매장 창고',c:needEtc,ui:etcUI},
