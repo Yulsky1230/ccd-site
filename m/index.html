@@ -236,7 +236,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   function company(c,i,lite){
     var st=c.st||'';
     if(st==='swap') return '<div class="co off"><div><b>'+esc(c.name)+'</b></div></div><div class="state sw">이 업체 대신 다른 업체를 찾고 있어요</div>';
-    var tx=st==='no'&&!lite?'업체에 전했어요 ›':!st&&!lite&&!V&&seenOld(c,seenMap())?'통화하셨나요 ›':'', inf=[];
+    var ln=st||lite?'':cnLine(c), tx=st==='no'&&!lite?'업체에 전했어요 ›':!st&&!lite&&!ln&&!V&&seenOld(c,seenMap())?'통화하셨나요 ›':'', inf=[];
     var say=expSay(c);if(c.career&&(!say||say!==yrs(c)))inf.push('업력 '+c.career);if(c.tax===true)inf.push('세금계산서 발행');
     return '<div class="co"><div><b>'+esc(c.name)+'</b>'+(tx?'<span class="cn">'+tx+'</span>':'')+'<div class="mu">'+esc(fmt(c.phone))+'</div>'+(say&&!lite&&st!=='no'?'<div class="say">'+esc(say)+'</div>':'')+(inf.length&&!lite&&st!=='no'?'<div class="mu3">'+inf.map(function(x){return '<span>'+esc(x)+'</span>';}).join(' · ')+'</div>':'')+'</div><a class="call" data-ci="'+i+'" aria-label="'+esc(c.name)+'에 전화하기" href="'+tel(c.phone)+'">전화</a></div>';
   }
@@ -326,11 +326,11 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   function cnWho(n){var c=((D&&D.companies)||[]).filter(function(x){return x.st!=='swap'&&x.st!=='ok';});return n>1?'업체 '+n+'곳':c.length===1?c[0].name+' 업체':'업체 1곳';}
   function cnIga(w){var c=w.charCodeAt(w.length-1);return w+(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'이':'가');}
   function cnTime(){var v=tmNow();return v==='any'?'언제든':v?tmText(v):'';}
-  // 업체가 연결된 뒤에도 고른 시간을 한 줄로 보여요(SKY 12/29 "왜 선택한 전화가능시간대가없지?"). 날짜 말은 업체 앱과 같은 셈(winAt)으로, 다 지난 뒤에는 시간만
-  function cnDay(){var v=tmNow(),w;if(D.call_day)return D.call_day===kDay(1)?'내일':D.call_day===kDay(0)?'오늘':'';if(!v||v==='any')return '';
-    var L=((D.companies)||[]).slice(0,2).filter(function(c){return c.st!=='swap'&&c.st!=='ok'&&conAt(c);}).map(function(c){var a=winAt(v,conAt(c)),x=TMS.filter(function(o){return v.split(',').indexOf(o[0])>=0;}).pop();return [a,new Date(a).setHours({noon:15,pm:18,ev:21}[x[0]],0,0,0)];}).filter(function(x){return x[1]>Date.now();}).sort(function(x,y){return x[0]-y[0];});
-    if(!L.length)return '';w=new Date(L[0][0]+324e5).toISOString().slice(0,10);return w===kDay(0)?'오늘':w===kDay(1)?'내일':'';}
-  function cnRow(){if(!D)return '';var x=cnCan(),v=tmNow(),d=x?'오늘':cnDay();if(!x&&!v)return '';
+  // 고른 전화 시간은 제목에만 한 번 보여요(SKY 12/29 19:27). 날짜 셈은 업체 앱과 같은 winAt, 시간이 끝나면 없어져요
+  function cnLine(c){var v=tmNow(),f=v&&v!=='any'&&conAt(c)?dueFrom(c,{}):0,w;if(!f)return '';
+    if(Date.now()>=new Date(f).setHours({noon:15,pm:18,ev:21}[TMS.filter(function(o){return v.split(',').indexOf(o[0])>=0;}).pop()[0]],0,0,0))return '';
+    w=new Date(f+324e5).toISOString().slice(0,10);return ((w===kDay(0)?'오늘':w===kDay(1)?'내일':'')+' '+cnTime()).trim();}
+  function cnRow(){if(!D)return '';var x=cnCan(),v=tmNow(),d=x?'오늘':'';if(!x&&v!=='any')return '';
     return '<div class="card in-up tmr'+(x?'':' one')+'"><div><small>상담 시간</small><b>'+(v==='any'&&!d?'언제든 괜찮아요':(d+' '+cnTime()).trim())+'</b></div>'+(x?'<button type="button" data-cn="open">바꾸기</button>':'')+'</div>';}
   function cnShut(){[].forEach.call(document.querySelectorAll('.dim,.sheet'),function(x){x.remove();});}
   function cnOpen(){var x=cnCan();if(!x||document.querySelector('.sheet'))return;var dm=document.createElement('div'),sh=document.createElement('div'),pick='',busy=false,v=tmNow().split(',').filter(function(k){return k&&k!=='any';});
@@ -757,10 +757,12 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
     else if(n>=2){head='업체 2곳이<br>전화 상담 드려요';sub='남겨주신 문의 내용은 이미 알고 있어요';}
     else{head=esc(cs[0].name)+' 업체가<br>전화 상담 드려요';sub='남겨주신 문의 내용은 이미 알고 있어요';}
     // 알림톡에서 연락 여부를 답하러 왔는데 두 곳이면 한 곳씩 차례로 물어요. 한 곳만 남았으면 바로 그 업체로
-    // 업체가 연결되면 전화 오는 시간이 주인공이에요(SKY 12/29). 시간이 지났거나 '언제든'이면 아래 '상담 시간' 줄로
-    var plain=n>0&&!closed&&!swC&&!allOk&&!okL.length&&!noC, day=plain&&!cnCan()&&tmNow()&&tmNow()!=='any'?cnDay():'';
+    // 전화가 남은 업체 모두 같은 시간이면 시간만, 첫 업체 차례가 지났거나 이미 통화했으면 남은 업체 이름과 함께. 날이 서로 다르면(둘째가 시간 끝나기 30분 안에 연결된 때만) 먼저 올 업체를 말하고, 그 시간이 끝나면 다음 업체로 바뀌어요
+    var plain=n>0&&!closed&&!swC&&!allOk&&!okL.length&&!noC;
     var eb=n?'':(d.name==='고객'?'':esc(d.name)+' ')+'고객님';if(late)eb='늦어져서 죄송해요';
-    if(plain){sub='';if(day){eb=n>1?'업체 2곳을 찾았어요':'업체를 찾았어요';head=esc(day+' '+cnTime())+'에<br>전화 상담 드려요';}}
+    var ls=n>0&&!closed&&!swC&&!allOk&&!noC&&!cnCan()?cs.map(function(c){return c.st?'':cnLine(c);}):[], nx1=ls.filter(Boolean).sort(function(x,y){return y.indexOf('오늘')-x.indexOf('오늘');})[0];
+    if(plain)sub='';
+    if(nx1){eb=ls.some(function(x){return x!==nx1;})?esc(cs[ls.indexOf(nx1)].name)+' 업체가':n>1?'업체 2곳을 찾았어요':'업체를 찾았어요';head=esc(nx1)+'에<br>전화 상담 드려요';}
     var askL=ask?live.filter(function(k){return ask==='ok'?cs[k].st!=='ok':!cs[k].st;}):[];
     if(d.acted&&(d.acted.a==='good'||d.acted.a==='bad')){QF=null;THX=true;}
     if(d.acted&&d.acted.a==='ok'&&cs[d.acted.c]){if(QT_ON)QF={i:+d.acted.c,step:'qt'};else if(FL()&&!(D.companies[+d.acted.c]||{}).rv)QF={i:+d.acted.c,step:'rv'};else THX=true;} // 저장되지 않는 답은 묻지 않아요. 상담 후기는 업체를 정하는 화면에서 한 번만 (SKY 12/26 "화면이 많다고 느끼지 않게")
@@ -779,7 +781,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
     if(n===1&&!closed&&!swC&&MORE!=='enough')h+=one?'<div class="note2 in-up">이번에는 한 곳만 연결됐어요</div>':'<div class="note2 in-up"><i></i>두 번째 업체를 찾고 있어요</div>';
     // 업체가 연결된 뒤에는 시간을 묻지 않고, 고른 시간만 cnRow로 보여요 (SKY 12/26 1:28, 12/29)
     if(tmOn()&&!closed&&!cs.length)h+='<div class="card in-up tmr">'+tmRow()+'</div>';
-    if(n&&!closed&&!allOk&&!swC&&!day)h+=cnRow();
+    if(n&&!closed&&!allOk&&!swC)h+=cnRow();
     var f=(d.form||[]).filter(function(r){return r[0]!=='_low';}), sm=f.map(function(r){return r[1];}).join(' · ');if(d.created)f.unshift(['문의 접수',d.created]);
     if(f.length)h+='<details class="card in-up"><summary><b>내가 남긴 문의</b><span>'+(n?'':esc(sm))+'</span></summary><div class="bd">'+f.map(function(r){return '<div class="kv"><span>'+esc(r[0])+'</span><em>'+esc(r[1])+'</em></div>';}).join('')+'</div></details>';
     h+='</div>';if(!(closed&&!n))h+=late?'<div hidden>'+fabHtml()+'</div>':fabHtml(); // 늦어진 화면은 떠 있는 버튼 대신 아래 큰 버튼 하나
