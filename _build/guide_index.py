@@ -54,6 +54,14 @@ JS = """(function(){var r=document.getElementById('gx');var bs=r.querySelectorAl
 bs.forEach(function(b){b.onclick=function(){bs.forEach(function(x){x.classList.toggle('on',x===b);});var c=b.dataset.c;
 cs.forEach(function(k){k.classList.toggle('hide',c!=='all'&&k.dataset.c!==c);});var g=r.querySelector('.grid');var y=g.getBoundingClientRect().top+window.scrollY-80;if(window.scrollY>y)window.scrollTo({top:y,behavior:'smooth'});};});})();"""
 
+DOCK = """<style>/* 홈 화면과 같은 견적 버튼 두 개 */
+.kkd-dock{position:fixed;z-index:99;left:50%;bottom:24px;transform:translateX(-50%);box-sizing:border-box;width:min(520px,calc(100% - 32px));padding:12px;border:1px solid #ece8e5;border-radius:20px;background:#fff;box-shadow:0 8px 32px #0002}
+.kkd-dock p{margin:0 0 9px;color:#343434;font-size:13px;font-weight:800;line-height:1.4;text-align:center}
+.kkd-dock div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kkd-dock a{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:54px;padding:12px 8px;border-radius:12px;background:#FF5A1F;color:#fff!important;font-size:16px!important;font-weight:800!important;line-height:1.4;text-align:center;text-decoration:none!important}
+.ccd-foot{padding-bottom:150px!important}
+@media(max-width:600px){.kkd-dock{bottom:calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);padding:10px;border-radius:17px}.kkd-dock div{gap:8px}.kkd-dock a{font-size:14px!important;min-height:52px}}</style><nav class="kkd-dock" aria-label="무료 견적 비교 신청"><p>무료 견적 비교</p><div><a href="../50/">사업장 정기청소</a><a href="../56/">이사청소</a></div></nav>"""
+
 def body():
     cats = ['전체'] + sorted({g[1] for g in GUIDES}, key=['관리 기준','비용·견적','업체 선택'].index)
     chips = ''.join(f'<button type="button" data-c="{"all" if c=="전체" else html.escape(c)}"{" class=\"on\"" if c=="전체" else ""}>{c}</button>' for c in cats)
@@ -63,6 +71,5 @@ def body():
             f'<h1>업체를 고르기 전에<br><em>꼭 알아둘 기준</em></h1><p class="lead">비용부터 작업 범위와 품질까지, 정기청소 업체를 비교할 때 필요한 내용만 짧게 정리했어요.</p>'
             f'<div class="stats"><span>가이드 <b>{len(GUIDES)}</b>편</span><span>읽는 데 <b>3분</b></span><span>무료 매칭 <b>2곳</b></span></div></section>'
             f'<nav class="chips">{chips}</nav><div class="grid">{cards}</div>'
-            '<section class="cta"><div><h3>우리 사업장에 맞는 업체가 궁금하다면</h3><p>조건만 입력하면 검증된 업체 2곳을 무료로 비교해 드려요.</p></div>'
-            '<a class="btn" href="../50/">무료 매칭 신청 →</a></section></div>'
+            f'{DOCK}</div>'
             f'<script>{JS}</script>')
