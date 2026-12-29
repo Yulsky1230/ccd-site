@@ -693,12 +693,13 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   // 두 곳이 연결돼도 한 번만 물어요. 답은 여는 순간 저장하고, 가격은 바른오더 함수가 업체 채팅에 전해요(누른 뒤 10분, 밤 21~9시는 아침 9시에)
   // CTU = 취소할 수 있는 끝(누른 뒤 10분, 밤에 눌러 아침에 전해도 같아요). 링크를 다시 열어도 '요청했어요'가 그대로 보이게 휴대폰에 적어 둬요
   var CTV, CTS, CTD, CTB, CTW; // 저장해 둔 화면을 먼저 그릴 때 이 줄보다 일찍 불려서, 값은 renderCt에서 넣어요
-  function ctLog(v){npsSave('npsct',{v:v});}
+  // 고른 답은 크크디 시트 기록과 관리자센터 '의견' 두 곳에 남겨요. 저장이 안 돼도 화면은 막지 않아요
+  function ctLog(v){npsSave('npsct',{v:v});ctVoice(v,null);}
   function ctAdj(cancel){if(V||DEM)return new Promise(function(r){setTimeout(function(){r(cancel?{ok:true,cancelled:true}:{ok:true,sent:s==='none'?0:((D&&D.companies)||[]).length,send_at:new Date(Date.now()+6e5).toISOString()});},300);});
     return fetch(SB+'/rest/v1/rpc/kkd_customer_adjust_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_reason:'price',p_cancel:!!cancel})}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
   // 적은 말은 관리자센터 '의견'으로만 가요(업체에는 안 보임)
-  function ctVoice(k,n){if(V||DEM)return new Promise(function(r){setTimeout(function(){r({ok:true});},300);});
-    return fetch(SB+'/rest/v1/rpc/kkd_customer_voice_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_kind:k,p_note:n})}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
+  function ctVoice(k,n){if(V||DEM)return new Promise(function(r){setTimeout(function(){r({ok:true,saved_note:true});},300);});
+    return fetch(SB+'/rest/v1/rpc/kkd_customer_opinion_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_answer:k==='good'?'good':'bad',p_reason:k==='price'?'price':k==='etc'?'other':null,p_note:n})}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
   // SKY 12/29 13:06: 보내면 위쪽 알림이 꼭 떠요
   function ctToast(m,bad){toast(m);var x=document.querySelector('.toast');x.classList.add('top');x.innerHTML='<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="#191F28"/><path d="'+(bad?'M11 6v6M11 15.6v.1':'M6.5 11.3l3 3 6-6.2')+'" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';x.lastChild.textContent=m;}
   function ctAsk(f,h,eg){app.innerHTML=hero(f,h,'업체에는 보이지 않아요','','','<button type="button" class="aqx" data-ct="skip" aria-label="닫기">×</button>')+'<div class="sc"><textarea class="ctx in-up" maxlength="200" aria-label="의견" placeholder="예) '+eg+'"></textarea></div>';
@@ -728,7 +729,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
     if(x==='etc'){ctLog('etc');ctGo('etc');return;}
     if(x==='skip'){ctGo('done');return;}
     if(x==='send'){var a=app.querySelector('.ctx'),n=a?a.value.trim():'';if(!n)return;CTB=true;a.readOnly=true;el.disabled=true;el.style.opacity='.5';a.blur();
-      ctVoice(CTS,n).then(function(r){CTB=false;if(r&&r.ok){tpPut('ctn',CTV);ctGo('done');ctToast('의견을 보냈어요');return;}a.readOnly=false;el.disabled=false;el.style.opacity='';ctToast('아직 안 보내졌어요. 다시 눌러 주세요',1);});return;}
+      ctVoice(CTS,n).then(function(r){CTB=false;if(r&&r.ok&&r.saved_note!==false){tpPut('ctn',CTV);ctGo('done');ctToast('의견을 보냈어요');return;}a.readOnly=false;el.disabled=false;el.style.opacity='';ctToast('아직 안 보내졌어요. 다시 눌러 주세요.',1);});return;}
     CTB=true;el.disabled=true;el.style.opacity='.5';
     ctAdj(x==='undo').then(function(r){CTB=false;el.disabled=false;el.style.opacity='';
       if(x==='price'){if(!r||!r.ok){ctToast('아직 요청되지 않았어요. 다시 눌러 주세요',1);return;}ctLog('price');
