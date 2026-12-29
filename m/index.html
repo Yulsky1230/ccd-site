@@ -172,9 +172,16 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
 .fab{position:fixed;right:max(16px,calc(50% - 224px));bottom:calc(24px + env(safe-area-inset-bottom));z-index:8;display:flex;flex-direction:column;align-items:flex-end;gap:10px;transition:opacity .2s}.fab.hid{opacity:0;pointer-events:none}.fab .fb{width:56px;height:56px;border:0;border-radius:50%;background:#333D4B;color:#fff;box-shadow:0 6px 18px rgba(25,31,40,.24);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .1s}.fab button:active{transform:scale(.95)}.fab .fb svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fab .x,.fab.open .c{display:none}.fab.open .x{display:block}.fab .fm{display:none}.fab.open .fm{display:flex;align-items:center;gap:8px;background:#fff;border:0;border-radius:28px;height:52px;padding:0 20px 0 16px;font-family:inherit;font-size:16px;font-weight:700;color:#191F28;box-shadow:0 6px 18px rgba(25,31,40,.18);cursor:pointer;animation:up .2s both}.fab .fm img{width:22px;height:22px}.fdm{display:none}.fdm.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:7}body:has(.sheet) .fab{visibility:hidden}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.bar i b{transform:scaleX(1)}.bar i.now b{transform:scaleX(.55)}.ic path{stroke-dashoffset:0}}
 /* 12/26 SKY 1:34 "글자가 너무 작아": 업체 소개 16px, 안내 글은 15px 아래로 내려가지 않게 */
-.nh.wm{text-align:left;padding:40px 24px 0}.nh.wm h1{font-size:min(28px,7.4vw);line-height:1.36;font-weight:700;letter-spacing:-.7px;word-break:keep-all}.nh.wm .sb{font-size:17px;margin-top:10px}.nh.wm .sb b{font-weight:600;color:#333D4B}
-.cos{padding:2px 20px}.cos .cv{padding:20px 0}.cos .cv+.cv{border-top:1px solid #F2F4F6}.cos .cv[data-do]{cursor:pointer;-webkit-tap-highlight-color:transparent}.cos .lg{width:48px;height:48px;border-radius:50%;font-size:19px;font-weight:700}.cos .co b{font-size:18px}.cos .call{font-size:16px;font-weight:600;padding:12px 17px}
-.say{margin:15px 0 3px;font-size:18px;font-weight:600;line-height:1.45;color:#333D4B;letter-spacing:-.3px;word-break:keep-all}.cos .say+.mu3{margin-top:0;color:#6B7684}.cos .mu{white-space:nowrap}.co+.mu3{margin-top:14px;color:#6B7684}
+.nh.hr,.nh.hr.cmp{position:relative;text-align:left;background:#FFF1E8;padding:30px 24px 78px;word-break:keep-all}
+.nh.hr .eb{font-size:17px;color:#4E5968;font-weight:600;margin:0 88px 10px 0}.nh.hr h1{font-size:min(30px,7.7vw);line-height:1.34;font-weight:800;letter-spacing:-1px;margin:0 84px 0 0;color:#191F28}.nh.hr .sb{font-size:17px;line-height:1.55;color:#4E5968;margin:12px 0 0}
+.state{font-size:15px}.card .ng button{flex:1;width:auto;min-width:0;height:auto;padding:4px}.card .ng svg{width:100%;height:auto;max-width:48px;margin:0 auto}.hr.half{min-height:196px;box-sizing:border-box}.fc.look g{animation:lk 2.6s ease-in-out infinite}@keyframes lk{0%,20%,100%{transform:translateX(-4px)}50%,70%{transform:translateX(4px)}}
+.hr .fc{position:absolute;right:20px;top:22px;width:78px;height:104px;transform:rotate(7deg)}.hr+.sc{margin-top:-42px;padding-top:0!important;position:relative}.hr.full{min-height:calc(100vh - 56px);min-height:calc(100dvh - 56px);box-sizing:border-box}.hr.full+.sc{margin-top:0;background:#FFF1E8}
+.hd:has(+#app .hr){background:#FFF1E8}#app:has(.hr.half){background:#FFF1E8;min-height:calc(100vh - 56px)}.hr.half{padding-bottom:26px!important}.hr.half+.sc{margin-top:0}
+body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{background:linear-gradient(rgba(255,241,232,0),#FFF1E8 32%)}
+.hr .aqx{top:-52px;z-index:3}@media (max-width:345px){.hr .fc{width:60px;height:80px}.nh.hr h1,.nh.hr .eb{margin-right:66px}}
+.co>div{flex:1;min-width:0}.co b{font-size:19px;color:#191F28}.co .mu{white-space:nowrap;margin-top:4px}.co .call{font-size:16px;font-weight:600;padding:13px 19px;border-radius:14px}.say{font-size:16px;line-height:1.55;color:#333D4B;font-weight:500;word-break:keep-all}.card .mu3{margin-top:0;line-height:1.55;color:#6B7684}
+.hr+.sc .pkc,.hr+.sc .pkw,.hr+.sc .pky button{background:#fff;border-radius:22px;margin:0 0 12px;padding:21px 20px;font-size:17px;font-weight:700;color:#191F28;text-align:left}.hr+.sc .pky{margin:0}.hr+.sc .pkw{color:#4E5968;font-weight:600}.hr+.sc .pkc b{font-size:19px}.hr+.sc .pkc span.s{font-size:16px}.hr+.sc .pkn{font-size:16px;color:#6B7684}
+.card .ng{margin:0 auto}.card .nn{font-size:15px;text-align:center;color:#6B7684;margin-top:14px}.card .chips{margin-top:0}.card .nq{font-size:18px;margin:26px 0 12px;text-align:center}.bud .hr+.sc label{margin-top:0}.card .ask:first-of-type{margin-top:0!important}.bud{padding:0;background:none;min-height:0}.bud label{background:#fff}.bud .nh h1{font-size:min(30px,7.7vw)}.bud .nh .eb{margin-bottom:10px}
 .mu3{font-size:16px;line-height:1.5;color:#4E5968;white-space:normal;word-break:keep-all}.mu3 span{white-space:nowrap}.co .mu{font-size:16px}.cn{font-size:14px;letter-spacing:-.4px}.mu2{font-size:15px}
 .nh .eb,.eyebrow,.note2,.lnk,.pkn,.bt .lnk,.tmr small{font-size:15px}.pkc span.s{font-size:16px}.nh.cmp .sb{font-size:16px}details.card summary{font-size:16px}.tpn em{font-size:16px}
 .ask span,.ask a{font-size:15px}
@@ -200,11 +207,13 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   var app = document.getElementById('app');
   if (V) { var vb=document.createElement('div'); vb.style.cssText='position:sticky;top:0;z-index:50;background:#191F28;color:#fff;font-size:13px;padding:8px 16px;text-align:center'; vb.textContent='관리자 보기 · 눌러도 고객에게 반영되지 않아요'; document.body.insertBefore(vb, document.body.firstChild); }
   var CHECK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  function icon(warn){return '<svg class="ic'+(warn?' warn':'')+'" viewBox="0 0 76 76"><circle cx="38" cy="38" r="38"/>'+(warn?'<path d="M38 22v20M38 53v.5" style="stroke-width:6"/>':'<path d="M24 39l9 9 19-19"/>')+'</svg>';}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function tel(p){return 'tel:'+String(p||'').replace(/[^0-9]/g,'');}
   function fmt(p){p=String(p||'').replace(/[^0-9]/g,'');return p.length===11?p.slice(0,3)+'-'+p.slice(3,7)+'-'+p.slice(7):p;}
   function self(x,c){return '?t='+encodeURIComponent(t)+(s?'&s='+encodeURIComponent(s):'')+(P?'&p='+P:'')+(x?'&a='+x:'')+(c!=null?'&c='+c:'')+(V?'&v=admin':'');}
+  // 진행 화면 공통 머리: 연한 주황 바탕에 가장 중요한 말 하나를 크게, 그림은 휴대폰 하나만(SKY 12/29). f = smile | look(찾는 중) | sorry
+  function face(f){var c='#FF5C00';return '<svg class="fc '+f+'" viewBox="0 0 84 112" aria-hidden="true"><rect x="10" y="6" width="64" height="100" rx="16" fill="'+c+'"/><rect x="16" y="12" width="52" height="88" rx="11" fill="#fff"/><g><circle cx="33" cy="50" r="3.6" fill="'+c+'"/><circle cx="51" cy="50" r="3.6" fill="'+c+'"/><path d="'+(f==='sorry'?'M35 65h14':'M31 62q11 9 22 0')+'" fill="none" stroke="'+c+'" stroke-width="4" stroke-linecap="round"/></g></svg>';}
+  function hero(f,h,p,eb,cls,x){return '<div class="nh hr'+(cls?' '+cls:'')+'">'+(x||'')+face(f)+(eb?'<div class="eb in-up">'+eb+'</div>':'')+'<h1 class="in-up">'+h+'</h1>'+(p?'<div class="sb in-up">'+p+'</div>':'')+'</div>';}
   function stagger(){var els=app.querySelectorAll('.in-up');for(var i=0;i<els.length;i++)els[i].style.animationDelay=(i*0.08)+'s';}
   function bottom(html){var d=document.createElement('div');d.className='bt';d.innerHTML='<div class="in">'+html+'</div>';document.body.appendChild(d);}
   function toast(msg){[].forEach.call(document.querySelectorAll('.toast'),function(x){x.remove();});var d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=msg;var bt=document.querySelector('.bt');if(bt&&!document.querySelector('.sheet'))d.style.bottom=bt.offsetHeight+4+'px';document.body.appendChild(d);setTimeout(function(){d.classList.add('out');},msg.indexOf('\n')>0?4500:2600);}
@@ -224,10 +233,10 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function yrs(c){var y=parseInt(c.career,10)||0;return y>=3?y+'년 넘게 청소 일을 해 왔어요':'';}
   function company(c,i,lite){
     var st=c.st||'';
-    if(st==='swap') return '<div class="co off"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b></div></div><div class="state sw">이 업체 대신 다른 업체를 찾고 있어요</div>';
+    if(st==='swap') return '<div class="co off"><div><b>'+esc(c.name)+'</b></div></div><div class="state sw">이 업체 대신 다른 업체를 찾고 있어요</div>';
     var tx=st==='no'&&!lite?'업체에 전했어요 ›':!st&&!lite&&!V&&seenOld(c,seenMap())?'통화하셨나요 ›':'', inf=[];
     var say=expSay(c);if(c.career&&(!say||say!==yrs(c)))inf.push('업력 '+c.career);if(c.tax===true)inf.push('세금계산서 발행');
-    return '<div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div style="flex:1"><b style="display:inline">'+esc(c.name)+'</b>'+(tx?'<span class="cn">'+tx+'</span>':'')+'<div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call" data-ci="'+i+'" aria-label="'+esc(c.name)+'에 전화하기" href="'+tel(c.phone)+'">전화</a></div>'+(say&&!lite&&st!=='no'?'<div class="say">'+esc(say)+'</div>':'')+(inf.length&&!lite&&st!=='no'?'<div class="mu3">'+inf.map(function(x){return '<span>'+esc(x)+'</span>';}).join(' · ')+'</div>':'');
+    return '<div class="co"><div><b>'+esc(c.name)+'</b>'+(tx?'<span class="cn">'+tx+'</span>':'')+'<div class="mu">'+esc(fmt(c.phone))+'</div>'+(say&&!lite&&st!=='no'?'<div class="say">'+esc(say)+'</div>':'')+(inf.length&&!lite&&st!=='no'?'<div class="mu3">'+inf.map(function(x){return '<span>'+esc(x)+'</span>';}).join(' · ')+'</div>':'')+'</div><a class="call" data-ci="'+i+'" aria-label="'+esc(c.name)+'에 전화하기" href="'+tel(c.phone)+'">전화</a></div>';
   }
   // 12/24 SKY: 전화를 누르게 했으면 결과까지 받아요. 통화하고 화면으로 돌아오면 한 번 물어요
   var CALL=null;
@@ -254,7 +263,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function askHtml(i,step){var c=D.companies[i],two=(D.companies||[]).length>1,nm=esc(c.name),b=function(k,v,tx,sub){return '<button type="button" class="btn'+(sub?' sub':'')+'" data-'+k+'="'+v+'" data-i="'+i+'">'+tx+'</button>';},h,x='',bt;
     if(step==='qt'){h=(two?nm+' 업체 견적은<br>어떻게 받기로 하셨어요?':'견적은 어떻게<br>받기로 하셨어요?');bt=b('q','phone','전화로 받았어요',1)+b('q','visit','보러 온대요',1);}
     else{h=nm+' 업체와<br>통화하셨나요?';bt=b('do','no','연락이 없어요',1)+b('do','ok','통화했어요');}
-    app.innerHTML='<div class="nh aq"><button type="button" class="aqx" data-do="later" aria-label="나중에 할게요">×</button><h1 class="in-up">'+h+'</h1>'+x+'</div>'+(step==='call'?'<div class="sc" style="padding-top:30px"><div class="card in-up">'+company(c,i,1)+'</div></div>':'');
+    app.innerHTML=hero('smile',h,'','','','<button type="button" class="aqx" data-do="later" aria-label="나중에 할게요">×</button>')+(step==='call'?'<div class="sc" style="padding-top:30px"><div class="card in-up">'+company(c,i,1)+'</div></div>':'');
     AT=Date.now();stagger();bottom('<div class="b2">'+bt+'</div>');}
   function again(){var d=JSON.parse(JSON.stringify(D));delete d.acted;show(d,true);try{window.scrollTo(0,0);}catch(z){}}
   function callBack(){if(document.hidden)return;var i=CALL;CALL=null;if(!D||P||document.querySelector('.sheet')||!app.querySelector('.fab'))return;if(i!=null){TAP[i]=1;OFF=false;}if(askNext()!=null)again();}
@@ -325,7 +334,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function cnSave(v){if(DEM)return new Promise(function(r){setTimeout(function(){r({ok:true,day:kDay(1)});},400);});
     return fetch(SB+'/rest/v1/rpc/kkd_call_tomorrow_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_time:v})}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
   function cnDone(n,v){CNS=true;[].forEach.call(document.querySelectorAll('.bt,.toast'),function(x){x.remove();});app.classList.remove('na');
-    app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">'+esc(cnWho(n))+'에 바로 전했어요</h1><p class="in-up">내일 '+tmText(v)+'에 전화 상담 드려요</p></div>';stagger();bottom('<button type="button" class="btn sub" style="background:#E5E8EB" data-cn="list">진행 상황 보기</button>');try{window.scrollTo(0,0);}catch(z){}}
+    app.innerHTML=hero('smile',''+esc(cnWho(n))+'에 바로 전했어요','내일 '+tmText(v)+'에 전화 상담 드려요','','full cen');stagger();bottom('<button type="button" class="btn sub" style="background:#E5E8EB" data-cn="list">진행 상황 보기</button>');try{window.scrollTo(0,0);}catch(z){}}
   document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('[data-cn]');if(!el||!D||el.closest('.sheet'))return;var k=el.getAttribute('data-cn');if(k==='open')cnOpen();else if(k==='list'){CNS=false;again();}});
   function ctKeep(d){d=cxKeep(d);if(DEM||!d||CT===undefined||String(d.call_time||'')===CT)return d;d=JSON.parse(JSON.stringify(d));if(CT)d.call_time=CT;else delete d.call_time;return d;}
   function tmOn(){return TM_ON&&(DEM||CT!==undefined)&&!(D&&D.industry==='이사청소')||DEM&&q.get('tm')==='1';}
@@ -396,7 +405,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     var q=f.querySelector('.fb').getBoundingClientRect(),hit=[].some.call(document.querySelectorAll('#app a.call,.ask a,.tmr button,#app summary'),function(x){var c=x.getBoundingClientRect();return c.width&&c.right>q.left-6&&c.left<q.right+6&&c.bottom>q.top-6&&c.top<q.bottom+6;});f.classList.toggle('hid',hit);}
   window.addEventListener('scroll',fabPlace,{passive:true});window.addEventListener('resize',fabPlace);document.addEventListener('animationend',fabPlace);
   document.addEventListener('click',function(e){if(!e.target.closest)return;if(e.target.closest('.fb')){fabSet(!document.querySelector('.fab').classList.contains('open'));return;}fabSet(false);var el=e.target.closest('[data-tip]');if(!el||!D)return;if(el.getAttribute('data-tip')==='talk')tpGo(KT,'카카오톡은');else tpOpen(el.getAttribute('data-tip')==='time'?'time':false);});
-  function fail(msg){app.innerHTML='<div class="cen in-up">'+icon(true)+'<h1>'+esc(msg)+'</h1><p>알림톡의 버튼으로 다시 열어주세요</p></div>';}
+  function fail(msg){app.innerHTML=hero('sorry',esc(msg),'알림톡의 버튼으로 다시 열어주세요','','full cen');}
   if(!t){fail('링크가 올바르지 않아요');return;}
 
   // 미리보기용 예시 (t=test… / demo…): 실제 고객 데이터 없이 화면만 보여줌
@@ -471,7 +480,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function form(d){return d.industry==='이사청소'?'/56/':'/50/'}
   function sizeOf(d){var f=d.form||[];for(var i=0;i<f.length;i++)if(f[i][0]==='평수')return f[i][1];return '';}
   // 12/23 SKY: 바른오더 후기 문자 대신 답한 화면에서 바로 물어요. [아직이요]를 누른 업체는 빼요
-  function pkRv(d){var L=(d.companies||[]).slice(0,2),x='';L.forEach(function(c,i){if(c.st==='no'||c.st==='swap')return;x+='<div class="ask" style="margin-top:16px"><span>'+esc(c.name)+'</span>'+(c.rv?'<span class="ok">'+CHECK+'고마워요</span>':'<a class="y" href="'+self('good',i)+'">좋았어요</a><a href="'+self('bad',i)+'">아쉬웠어요</a>')+'</div>';});return x?'<div class="in-up" style="margin-top:36px;text-align:left;padding:22px 20px"><b style="font-size:19px">상담은 어떠셨어요?</b>'+x+'</div>':'';}
+  function pkRv(d){var L=(d.companies||[]).slice(0,2),x='';L.forEach(function(c,i){if(c.st==='no'||c.st==='swap')return;x+='<div class="ask" style="margin-top:16px"><span>'+esc(c.name)+'</span>'+(c.rv?'<span class="ok">'+CHECK+'고마워요</span>':'<a class="y" href="'+self('good',i)+'">좋았어요</a><a href="'+self('bad',i)+'">아쉬웠어요</a>')+'</div>';});return x?'<div class="card in-up"><b style="font-size:19px">상담은 어떠셨어요?</b>'+x+'</div>':'';}
   // 안 하기로 한 이유 하나: 누르면 바로 저장하고 감사 화면으로. 다시 열어도 또 묻지 않아요
   var WY=[['price','금액이 부담됐어요'],['contact','연락이 늦거나 없었어요'],['etc','다른 이유예요']],WK='kkd_why_'+t,WV='';
   function whyGet(){if(!WV&&!V&&!DEM)try{WV=localStorage.getItem(WK)||'';}catch(e){}return WV;}
@@ -482,18 +491,19 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(pk&&pk.choice){
       var nm=pk.name||(all[pk.c]&&all[pk.c].name)||'업체', h, p;
       if(pk.choice==='picked'){h=esc(nm)+' 업체로 정하셨군요<br>축하드려요';p='청소 날짜는 업체와 정하시면 돼요'+(Date.now()-Date.parse(pk.at||'')>30*864e5?'':'<br>한 달 뒤에 청소가 괜찮은지 여쭤볼게요');}
-      else if(pk.choice==='deciding'){h='천천히 정하세요';p='';}
+      else if(pk.choice==='deciding'){h='천천히<br>정하세요';p='';}
       else{h='알려 주셔서 감사합니다';p='';}
       // 10분 안에는 '잘못 눌렀어요'로 다시 고를 수 있어요 (업체 알림은 10분 뒤에 가요, SKY 12/20)
       var at=Date.parse(pk.at||''), fresh=!V&&(isNaN(at)||Date.now()-at<9.5*60000);
-      app.innerHTML='<div class="pkd">'+(pk.choice==='picked'?'<img class="in-up" src="'+(location.protocol==='file:'?'u1F389.svg':'/m/u1F389.svg')+'" alt="">':'')+'<h1 class="in-up">'+h+'</h1>'+(p?'<p class="in-up">'+p+'</p>':'')+pkRv(d)+(fresh?'<button type="button" class="pkn in-up" data-undo="1" style="margin-top:28px">잘못 눌렀어요</button>':'')+'</div>';
-      if(pk.choice==='neither'&&fresh&&!whyGet())app.innerHTML='<div class="pkd"><h1 class="in-up">가장 큰 이유가<br>무엇이었나요?</h1><p class="in-up">하나만 골라 주세요.</p><div class="pky in-up">'+WY.map(function(w){return '<button type="button" data-why="'+w[0]+'">'+w[1]+'</button>';}).join('')+'</div><button type="button" class="pkn in-up" data-undo="1" style="margin-top:24px">잘못 눌렀어요</button></div>';
+      var un=fresh?'<button type="button" class="pkn in-up" data-undo="1">잘못 눌렀어요</button>':'';
+      app.innerHTML=hero('smile',h,p,'','half')+'<div class="sc">'+pkRv(d)+un+'</div>';
+      if(pk.choice==='neither'&&fresh&&!whyGet())app.innerHTML=hero('smile','가장 큰 이유가<br>무엇이었나요?')+'<div class="sc"><div class="pky in-up">'+WY.map(function(w){return '<button type="button" data-why="'+w[0]+'">'+w[1]+'</button>';}).join('')+'</div>'+un+'</div>';
       stagger();try{window.scrollTo(0,0);}catch(x){}return;
     }
     // [아직 연락 없어요]를 누른 업체는 목록에서 빼요(모두 그렇다면 다 보여요) — 데이터 분석 3번
     var ix=[];all.forEach(function(c,i){if(c.st!=='no')ix.push(i);});if(!ix.length)ix=all.map(function(c,i){return i;});
-    var h='<div class="pk"><div class="eyebrow in-up">'+esc(eb)+'</div><h1 class="in-up">어느 업체와<br>하기로 하셨나요?</h1>';
-    ix.forEach(function(i){var c=all[i];h+='<button type="button" class="pkc in-up" data-pick="picked" data-c="'+i+'"><span class="lg">'+esc(short(c.name).charAt(0))+'</span><span><b>'+esc(c.name)+'</b><span class="s">'+esc(day(c.at))+'에 안내드렸어요</span></span><i>›</i></button>';});
+    var h=hero('smile','어느 업체와<br>하기로 하셨나요?')+'<div class="sc">';
+    ix.forEach(function(i){var c=all[i];h+='<button type="button" class="pkc in-up" data-pick="picked" data-c="'+i+'"><span><b>'+esc(c.name)+'</b><span class="s">'+esc(day(c.at))+'에 안내드렸어요</span></span><i>›</i></button>';});
     h+='<button type="button" class="pkw in-up" data-pick="deciding">아직 정하는 중이에요</button>';
     h+='<button type="button" class="pkn in-up" data-pick="neither">'+(ix.length>1?'두 곳 모두 안 하기로 했어요':'안 하기로 했어요')+'</button></div>';
     app.innerHTML=h;stagger();
@@ -550,18 +560,16 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(!NS){var x=d.nps||{};NS={s:x.s==null?null:+x.s,k:x.k||'',r:x.r||''};}  // 링크를 다시 열면 전에 고른 별이 켜진 채로 보이고 바로 다시 고를 수 있어요
     if(NSTEP==='end'){
       var top=NS.s>=9;
-      h='<div class="nps c">'+(top?'<img class="in-up" style="width:72px;height:72px" src="'+(location.protocol==='file:'?'u1F389.svg':'/m/u1F389.svg')+'" alt=""><h1 class="in-up" style="margin-top:22px">감사합니다</h1><p class="in-up">소중한 별점 잘 받았어요</p>'
-          :icon()+'<h1 class="in-up">알려 주셔서 감사합니다</h1><p class="in-up">더 좋은 업체를 찾는 데 쓸게요</p>')
-        +'<div class="nn in-up">이 화면은 닫으셔도 돼요</div></div>';
+      h=hero('smile',top?'감사합니다':'알려 주셔서<br>감사합니다',(top?'소중한 별점 잘 받았어요':'더 좋은 업체를 찾는 데 쓸게요')+'<br>이 화면은 닫으셔도 돼요','','full');
     }else if(NSTEP==='why'){
-      h='<div class="nps c"><h1 class="in-up">어떤 점이<br>아쉬우셨나요?</h1><p class="in-up">하나만 골라 주세요</p><div class="chips in-up">'
+      h=hero('sorry','어떤 점이<br>아쉬우셨나요?')+'<div class="sc"><div class="card in-up"><div class="chips">'
         +NR.map(function(r){return '<button type="button" class="chip'+(NS.r===r[0]?' on':'')+'" data-nr="'+r[0]+'">'+r[1]+'</button>';}).join('')+'</div>'
-        +(NS.r&&co?'<div class="nq in-up">지금도 이 업체와 청소하고 계세요?</div><div class="nb in-up"><button type="button" data-nk="n"'+(NS.k==='n'?' class="on"':'')+'>아니요</button><button type="button" data-nk="y"'+(NS.k==='y'?' class="on"':'')+'>네</button></div>':'')+'</div>';
+        +(NS.r&&co?'<div class="nq in-up">지금도 이 업체와 청소하고 계세요?</div><div class="nb in-up"><button type="button" data-nk="n"'+(NS.k==='n'?' class="on"':'')+'>아니요</button><button type="button" data-nk="y"'+(NS.k==='y'?' class="on"':'')+'>네</button></div>':'')+'</div></div>';
     }else{
       var st=NS.s==null?0:Math.ceil(NS.s/2);
-      h='<div class="nps c"><h1 class="in-up">'+(co?esc(co)+' 업체 청소,':'정기청소,')+'<br>마음에 드세요?</h1><div class="ng in-up">';
+      h=hero('smile',(co?esc(co)+' 업체 청소,':'정기청소,')+'<br>마음에 드세요?')+'<div class="sc"><div class="card in-up"><div class="ng">';
       for(var i=1;i<=5;i++)h+='<button type="button" data-ns="'+i*2+'" aria-label="별 '+i+'개" aria-pressed="'+(i===st)+'"'+(i<=st?' class="on"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4-5.8-3-5.8 3 1.1-6.4L2.6 9.4l6.5-.9z"/></svg></button>';
-      h+='</div><div class="nn in-up">별점은 이름 없이 다른 고객에게 보일 수 있어요</div></div>';
+      h+='</div><div class="nn in-up">별점은 이름 없이 다른 고객에게 보일 수 있어요</div></div></div>';
     }
     app.innerHTML=h;stagger();
   }
@@ -594,12 +602,12 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function renderBud(d){
     [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
     var eb=[String(d.region||'').split(' ').slice(-1)[0],d.industry,sizeOf(d)].filter(Boolean).join(' ')+reg(d), old=(/월 예산:\s*(\d+)\s*만원/.exec(budForm(d,'요청사항'))||[])[1], rec=budRec(d), low=rec?rec.lo:budLow(d), usual=rec&&rec.hi>rec.min?'보통 월 '+budWon(rec.min).replace('만원','만')+'~'+budWon(rec.hi)+'이에요':'';
-    if(BSTEP==='done'){app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">월 '+budWon(BV)+'으로<br>다시 찾아볼게요</h1><p class="in-up">알려 주셔서 감사합니다<br>업체가 정해지면 알림톡으로 알려 드릴게요</p></div>';stagger();return;}
-    if(BSTEP==='low'){app.innerHTML='<div class="cen">'+icon(true)+'<h1 class="in-up">죄송해요, 이 금액으로는<br>업체를 찾기 어려워요</h1><p class="in-up">'+'월 '+budWon(low)+'부터 찾아드릴 수 있어요'+'</p></div>';stagger();
+    if(BSTEP==='done'){app.innerHTML=hero('smile','월 '+budWon(BV)+'으로<br>다시 찾아볼게요','알려 주셔서 감사합니다<br>업체가 정해지면 알림톡으로 알려 드릴게요','','full cen');stagger();return;}
+    if(BSTEP==='low'){app.innerHTML=hero('sorry','죄송해요, 이 금액으로는<br>업체를 찾기 어려워요',''+'월 '+budWon(low)+'부터 찾아드릴 수 있어요'+'','','full cen');stagger();
       bottom('<div class="b2"><button type="button" class="btn sub" data-bud="back">금액 다시 적기</button><button type="button" class="btn" data-bud="min">'+budWon(low)+'으로 찾기</button></div>');return;}
-    if(rec&&BSTEP!=='type'){app.innerHTML='<div class="bud"><div class="eyebrow in-up">'+esc(eb)+'</div><h1 class="in-up">월 '+budWon(rec.lo)+'으로<br>다시 찾아볼까요?</h1>'+(usual?'<p class="now in-up">'+usual+'</p>':'')+'</div>';stagger();
+    if(rec&&BSTEP!=='type'){app.innerHTML='<div class="bud">'+hero('look','월 '+budWon(rec.lo)+'으로<br>다시 찾아볼까요?',usual,'','full')+'</div>';stagger();
       bottom('<div class="b2"><button type="button" class="btn sub" data-bud="type">직접 적기</button><button type="button" class="btn" data-bud="min">'+budWon(rec.lo)+'으로 찾기</button></div>');return;}
-    app.innerHTML='<div class="bud"><div class="eyebrow in-up">'+esc(eb)+'</div><h1 class="in-up">한 달에 얼마까지<br>괜찮으세요?</h1>'+(old?'<p class="now in-up">지금은 월 '+budWon(+old)+'으로 적혀 있어요</p>':'')+'<label class="in-up"><span>월</span><input id="bud" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="금액" aria-label="월 예산(만원)" value="'+esc(BV)+'"><span>만원</span></label></div>';
+    app.innerHTML='<div class="bud">'+hero('smile','한 달에 얼마까지<br>괜찮으세요?',old?'지금은 월 '+budWon(+old)+'으로 적혀 있어요':'')+'<div class="sc"><label class="in-up"><span>월</span><input id="bud" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="금액" aria-label="월 예산(만원)" value="'+esc(BV)+'"><span>만원</span></label></div></div>';
     stagger();bottom('<button type="button" class="btn" data-bud="go"></button>');
     var i=document.getElementById('bud'),b=document.querySelector('[data-bud=go]');
     function sync(){i.value=i.value.replace(/\D/g,'').replace(/^0+/,'');BV=i.value;b.disabled=!BV;b.textContent=BV?'월 '+budWon(BV)+'으로 찾기':'금액을 적어 주세요';}
@@ -620,10 +628,10 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function renderReach(d){
     var cs=d.companies||[],L=reachL(d),left=L.filter(function(i){return !RA[i];}),eb=[String(d.region||'').split(' ').slice(-1)[0],d.industry].filter(Boolean).join(' ')+' 정기청소';
     if(left.length){var i=left[0],c=cs[i];
-      app.innerHTML='<div class="pk"><div class="eyebrow in-up">'+esc(eb)+(L.length>1?' · '+(L.length-left.length+1)+'/'+L.length:'')+'</div><h1 class="in-up">'+esc(c.name)+' 업체와<br>통화나 문자를 나누셨나요?</h1><div class="pky in-up" style="margin-top:0">'+RO.map(function(o){return '<button type="button" data-reach="'+o[0]+'" data-c="'+i+'">'+o[1]+'</button>';}).join('')+'</div></div>';
+      app.innerHTML=hero('smile',esc(c.name)+' 업체와<br>통화나 문자를<br>나누셨나요?','',L.length>1?(L.length-left.length+1)+' / '+L.length:'')+'<div class="sc"><div class="pky in-up">'+RO.map(function(o){return '<button type="button" data-reach="'+o[0]+'" data-c="'+i+'">'+o[1]+'</button>';}).join('')+'</div></div>';
       stagger();return;}
     var no=L.filter(function(i){return RA[i]!=='talked';});
-    app.innerHTML='<div class="pkd" style="padding-top:72px"><h1 class="in-up">알려 주셔서 고마워요</h1>'+(no.length?'<p class="in-up">편하실 때 먼저 전화하셔도 돼요.</p><div class="in-up" style="margin-top:28px;text-align:left">'+no.map(function(i){return '<div class="card" style="background:#F9FAFB">'+company({name:cs[i].name,phone:cs[i].phone},i).replace(' data-ci="'+i+'"','')+'</div>';}).join('')+'</div>':'<p class="in-up">상담 잘 받아 보세요.</p>')+(V?'':'<button type="button" class="pkn in-up" data-reach="undo" style="margin-top:20px">잘못 눌렀어요</button>')+'</div>';
+    app.innerHTML=hero('smile','알려 주셔서<br>고마워요',no.length?'편하실 때 먼저 전화하셔도 돼요':'상담 잘 받아 보세요','','half')+'<div class="sc">'+no.map(function(i){return '<div class="card in-up">'+company({name:cs[i].name,phone:cs[i].phone},i).replace(' data-ci="'+i+'"','')+'</div>';}).join('')+(V?'':'<button type="button" class="pkn in-up" data-reach="undo">잘못 눌렀어요</button>')+'</div>';
     stagger();
   }
   function reachSave(i,x){if(V||DEM)return;
@@ -652,23 +660,23 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     // 이미 정했다고 답한 고객은 진행 상황에서도 그 결과를 보여요
     if(d.pick&&(d.pick.choice==='picked'||d.pick.choice==='neither')&&n&&!closed){renderPick(d);return;}
     if(a==='done'||d.state==='done'){
-      app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">업체를 정하셨군요<br>축하드려요</h1><p class="in-up">이제 매칭 알림은 더 보내지 않을게요<br>청소하시다 궁금한 점은 업체에 바로 물어보세요</p></div>'+(n?'<div class="sc" style="padding-top:32px"><div class="card in-up"><div class="lab">연결된 업체</div>'+cs.map(function(c){return '<div class="co"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b><div class="mu">'+esc(fmt(c.phone))+'</div></div><a class="call" href="'+tel(c.phone)+'">전화</a></div>';}).join('<div class="sep"></div>')+'</div></div>':'');
+      app.innerHTML=hero('smile','업체를 정하셨군요<br>축하드려요','이제 매칭 알림은 더 보내지 않을게요<br>청소하시다 궁금한 점은 업체에 바로 물어보세요','','cen'+(n?' half':' full'))+(n?'<div class="sc">'+cs.map(function(c,i){return '<div class="card in-up">'+company(c,i,1).replace(' data-ci="'+i+'"','')+'</div>';}).join('')+'</div>':'');
       stagger();return;
     }
     // 12/20 SKY: 업체 0곳 2일째 알림톡 [조금 더 찾아볼게요]/[이번엔 괜찮아요] (시안 kkd-zero-applicant-v1)
     if(a==='more0'||a==='stop0'){
       var st0=a==='stop0';
-      app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">'+(st0?'알겠습니다':'계속 찾아볼게요')+'</h1><p class="in-up">'+(st0?'더는 연락드리지 않을게요<br>오래 기다리시게 해서 죄송합니다':'기다려 주셔서 감사합니다<br>업체가 정해지면 알림톡으로 알려 드릴게요')+'</p></div>';
+      app.innerHTML=hero('smile',''+(st0?'알겠습니다':'계속<br>찾아볼게요')+'',''+(st0?'더는 연락드리지 않을게요<br>오래 기다리시게 해서 죄송합니다':'기다려 주셔서 감사합니다<br>업체가 정해지면 알림톡으로 알려 드릴게요')+'','','full cen');
       stagger();bottom(st0?'<a class="btn sub" href="'+form(d)+'">다시 신청하기</a>':'<a class="btn" href="'+self()+'">진행 상황 보기</a>');return;
     }
     // 12/20 SKY: 마감 뒤 [연락받기]/[알림 받지 않기]는 실제로 아무 일도 안 해서 없앰 → 옛 알림톡 버튼으로 와도 같은 안내(다시 신청하기)
     if(a==='again'||a==='stop'){
-      app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">알겠습니다</h1><p class="in-up">'+esc(d.region)+' · '+esc(d.industry)+reg(d)+'<br>이번에는 연결해 드리지 못했어요<br>필요하실 때 다시 신청해 주세요</p></div>';
+      app.innerHTML=hero('smile','알겠습니다',''+esc(d.region)+' · '+esc(d.industry)+reg(d)+'<br>이번에는 연결해 드리지 못했어요<br>필요하실 때 다시 신청해 주세요','','full cen');
       stagger();bottom('<a class="btn" href="'+form(d)+'">다시 신청하기</a><a class="btn sub" href="'+self()+'">진행 상황 보기</a>');return;
     }
     // 업체 바꾸기 확인 화면
     if(a==='swapask'&&ci!=null&&cs[+ci]){var sc=cs[+ci];
-      app.innerHTML='<div class="cen">'+icon(true)+'<h1 class="in-up">'+esc(sc.name)+' 대신<br>다른 업체를 찾아드릴까요?</h1><p class="in-up">이 업체와의 연결은 끝내고<br>크크디가 새 업체를 다시 찾아드려요<br>정해지면 알림톡으로 바로 알려드려요</p></div>';
+      app.innerHTML=hero('sorry',''+esc(sc.name)+' 대신<br>다른 업체를 찾아드릴까요?','이 업체와의 연결은 끝내고<br>크크디가 새 업체를 다시 찾아드려요<br>정해지면 알림톡으로 바로 알려드려요','','full cen');
       stagger();bottom('<a class="btn" href="'+self('swap',ci)+'">다른 업체 찾아주세요</a><a class="btn sub" href="'+self()+'">조금 더 기다릴게요</a>');return;}
     // 12/22 SKY 새 모양(큰 제목·업체 카드·아래 큰 버튼), 12/23 '상담' 문구, 12/24 버튼을 누르면 결과까지
     var ask=(a==='ok'||a==='no')&&!d.acted&&ci==null&&n>1?a:'';
@@ -684,10 +692,10 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     else if(n>=2){head='업체 2곳이<br>전화 상담 드려요';sub='남겨주신 문의 내용은 이미 알고 있어요';}
     else{head=esc(cs[0].name)+' 업체가<br>전화 상담 드려요';sub='남겨주신 문의 내용은 이미 알고 있어요';}
     // 알림톡에서 연락 여부를 답하러 왔는데 두 곳이면 한 곳씩 차례로 물어요. 한 곳만 남았으면 바로 그 업체로
-    // 업체가 연결되면 제목은 좋은 소식, 바로 아래가 전화 오는 시간(SKY 12/29 "첫 호감"). 시간이 지났거나 '언제든'이면 아래 '상담 시간' 줄로
-    var warm=n>0&&!closed&&!swC, plain=warm&&!allOk&&!okL.length&&!noC, day=plain&&!cnCan()&&tmNow()&&tmNow()!=='any'?cnDay():'';
-    if(plain){head=(n>1?'업체 2곳을':'업체를')+' 찾았어요';
-      sub=(day?'<b>'+esc(day+' '+cnTime())+'</b>에 ':'업체가 ')+'전화 상담 드려요';}
+    // 업체가 연결되면 전화 오는 시간이 주인공이에요(SKY 12/29). 시간이 지났거나 '언제든'이면 아래 '상담 시간' 줄로
+    var plain=n>0&&!closed&&!swC&&!allOk&&!okL.length&&!noC, day=plain&&!cnCan()&&tmNow()&&tmNow()!=='any'?cnDay():'';
+    var eb=n?'':(d.name==='고객'?'':esc(d.name)+' ')+'고객님';
+    if(plain){sub='';if(day){eb=n>1?'업체 2곳을 찾았어요':'업체를 찾았어요';head=esc(day+' '+cnTime())+'에<br>전화 상담 드려요';}}
     var askL=ask?live.filter(function(k){return ask==='ok'?cs[k].st!=='ok':!cs[k].st;}):[];
     if(d.acted&&(d.acted.a==='good'||d.acted.a==='bad')){QF=null;THX=true;}
     if(d.acted&&d.acted.a==='ok'&&cs[d.acted.c]){if(QT_ON)QF={i:+d.acted.c,step:'qt'};else THX=true;} // 저장되지 않는 답은 묻지 않아요. 상담 후기는 업체를 정하는 화면에서 한 번만 (SKY 12/26 "화면이 많다고 느끼지 않게")
@@ -695,23 +703,19 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(askL.length>1){a='';askL.forEach(function(k){TAP[k]=1;});}
     if(!closed&&!deciding&&!V){var nx=QF?QF.i:askNext();if(nx!=null&&cs[nx]){askHtml(nx,QF?QF.step:'call');return;}}
     if(allOk&&!closed&&live.length)btn='<button type="button" class="btn" data-do="pick">업체를 정했어요</button>';
-    if((!n&&!closed)||swC)mark='<div class="orb in-up"><div class="rp"></div><div class="rp"></div><div class="rp"></div><i class="sp"></i><i class="sp"></i><i class="sp"></i><div class="core"><svg viewBox="0 0 44 44" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><circle cx="20" cy="20" r="11"/><path d="M29 29l9 9"/></svg></div></div>';
-    else if(closed&&!n||noC)mark='<div class="pop warn"><svg viewBox="0 0 44 44" style="stroke-dasharray:none;stroke-dashoffset:0;animation:none"><path d="M22 12v16M22 35v.5" style="stroke-width:6"/></svg></div>';
-    else mark='<div class="pop"><svg viewBox="0 0 44 44"><path d="M10 23l8 8 16-17"/></svg></div>';
+    mark=closed&&!n||noC?'sorry':!n||swC?'look':'smile';
     // [연락이 없어요]를 누른 직후에는 마지막 말만. 업체 카드는 [진행 상황 보기] 뒤에 (SKY 12/26 "난잡해 보인다")
     if(noC&&d.acted&&d.acted.a==='no'&&!closed){THX=false;
-      app.innerHTML='<div class="cen">'+icon()+'<h1 class="in-up">업체에 바로 전했어요</h1></div>';
+      app.innerHTML=hero('smile','업체에<br>바로 전했어요','','','full cen');
       stagger();a='';ci=null;bottom('<button type="button" class="btn sub" data-do="list">진행 상황 보기</button>');return;}
-    var h='<div class="nh'+(warm?' wm':n||mark.indexOf('orb')>0?' cmp':'')+'">'+(warm?'':'<div class="eb in-up">'+(d.name==='고객'?'':esc(d.name)+' ')+'고객님 · '+esc(d.industry)+reg(d)+'</div>'+mark)+'<h1 class="in-up">'+head+'</h1>'+(sub?'<div class="sb in-up">'+sub+'</div>':'')+'</div><div class="sc" style="padding-top:26px">';
-    if(n)h+='<div class="card cos in-up">';
-    cs.forEach(function(c,i){h+='<div class="cv"'+(closed||deciding||c.st==='ok'||c.st==='swap'?'':' role="button" tabindex="0" data-do="ask" data-i="'+i+'"')+'>'+company(c,i)+'</div>';});
-    if(n)h+='</div>';
+    var h=hero(mark,head,sub,eb)+'<div class="sc">';
+    cs.forEach(function(c,i){h+='<div class="card in-up"'+(closed||deciding||c.st==='ok'||c.st==='swap'?'':' role="button" tabindex="0" data-do="ask" data-i="'+i+'"')+'>'+company(c,i)+'</div>';});
     if(n===1&&!closed&&!swC&&MORE!=='enough')h+=one?'<div class="note2 in-up">이번에는 한 곳만 연결됐어요</div>':'<div class="note2 in-up"><i></i>두 번째 업체를 찾고 있어요</div>';
     // 업체가 연결된 뒤에는 시간을 묻지 않고, 고른 시간만 cnRow로 보여요 (SKY 12/26 1:28, 12/29)
     if(tmOn()&&!closed&&!cs.length)h+='<div class="card in-up tmr">'+tmRow()+'</div>';
     if(n&&!closed&&!allOk&&!swC&&!day)h+=cnRow();
     var f=(d.form||[]).filter(function(r){return r[0]!=='_low';}), sm=f.map(function(r){return r[1];}).join(' · ');if(d.created)f.unshift(['문의 접수',d.created]);
-    if(f.length)h+='<details class="card in-up"><summary><b>내가 남긴 문의</b><span>'+(warm?'':esc(sm))+'</span></summary><div class="bd">'+f.map(function(r){return '<div class="kv"><span>'+esc(r[0])+'</span><em>'+esc(r[1])+'</em></div>';}).join('')+'</div></details>';
+    if(f.length)h+='<details class="card in-up"><summary><b>내가 남긴 문의</b><span>'+(n?'':esc(sm))+'</span></summary><div class="bd">'+f.map(function(r){return '<div class="kv"><span>'+esc(r[0])+'</span><em>'+esc(r[1])+'</em></div>';}).join('')+'</div></details>';
     h+='</div>';if(!(closed&&!n))h+=fabHtml();
     app.innerHTML=h;stagger();
     // 업체 연락 여부를 답하러 온 고객(a=ok|no)과 이미 통화한 고객에게는 저절로 띄우지 않아요
