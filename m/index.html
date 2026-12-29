@@ -335,12 +335,15 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   function cnIga(w){var c=w.charCodeAt(w.length-1);return w+(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'이':'가');}
   function cnTime(){var v=tmNow();return v==='any'?'언제든':v?tmText(v):'';}
   // 업체 칸 맨 아래 상태 줄은 늘 하나(SKY 12/29 "심플하게 교통정리"): 전화 시간 전 = 그 업체의 날과 시간 / 지났으면 [연락 받으셨나요?] / 답했으면 없음
-  // 업체에 먼저 묻고(SKY 12/29 "그게 낫겠다"), 업체가 [연락됐어요]를 눌렀으면(vc) 고객에게는 안 물어요. 시간이 끝나고 1시간까지는 업체가 답할 때라 기다려요
-  // 업체마다 연결된 때로 따로 셈해요(두 업체의 날이 달라도 섞이지 않게). 날짜 셈은 업체 앱과 같은 winAt. 시간을 안 골랐거나 '언제든'이면 번호를 본 뒤 물어요
+  // 업체에 먼저 묻고(SKY 12/29 "그게 낫겠다"), 업체가 [연락됐어요]를 눌렀으면(vc) 고객에게는 안 물어요. 업체에 묻고 1시간은 업체가 답할 때라 기다려요
+  // 업체마다 연결된 때로 따로 셈해요(두 업체의 날이 달라도 섞이지 않게). 날짜 셈은 업체 앱과 같은 winAt. 시간을 안 골랐거나 '언제든'이면 번호를 본 뒤에만 물어요
   var ASKT='연락 받으셨나요?';
-  function cnLine(c){var v=tmNow(),f=v&&v!=='any'&&conAt(c)?dueFrom(c,{}):0,k,w;if(c.vc)return '';if(!f)return !V&&seenOld(c,seenMap())?ASKT:'';
-    k=TMS.filter(function(o){return v.split(',').indexOf(o[0])>=0;}).pop()[0];if(Date.now()>=new Date(f).setHours({noon:16,pm:19,ev:22}[k],0,0,0))return ASKT;
-    w=new Date(f+324e5).toISOString().slice(0,10);return ((w===kDay(0)?'오늘':w===kDay(1)?'내일':'')+' '+cnTime()).trim();}
+  // 고객에게 묻는 때 = 업체에 묻는 때 + 1시간. 업체에 묻는 때(바른오더 lab_contact_ask1_due와 같음) = 고른 시간의 끝, 안 골랐거나 '언제든'이면 연결 24시간 뒤, 밤 9시~아침 9시면 아침 9시
+  function askAt(c,v,f){var p=v.split(','),b=conAt(c)||seenMap()[c.name]||Date.now(),e=f&&p.length<3?new Date(f).setHours({noon:15,pm:18,ev:21}[TMS.filter(function(o){return p.indexOf(o[0])>=0;}).pop()[0]],0,0,0):b+864e5,d=new Date(e),h=d.getHours();
+    if(h>=21)d.setDate(d.getDate()+1);if(h>=21||h<9)d.setHours(9,0,0,0);return +d+36e5;}
+  function cnLine(c){var v=tmNow(),f=v&&v!=='any'&&conAt(c)?dueFrom(c,{}):0,w;if(c.vc)return '';
+    if(Date.now()>=askAt(c,v,f)&&(f||!V&&seenOld(c,seenMap())))return ASKT;if(!f)return '';
+    w=new Date(f+324e5).toISOString().slice(0,10);return w<kDay(0)?'':((w===kDay(0)?'오늘':w===kDay(1)?'내일':'')+' '+cnTime()).trim();}
   function cnRow(){if(!D)return '';var x=cnCan(),v=tmNow(),d=x?'오늘':'';if(!x&&v!=='any')return '';
     return '<div class="card in-up tmr'+(x?'':' one')+'"><div><small>상담 시간</small><b>'+(v==='any'&&!d?'언제든 괜찮아요':(d+' '+cnTime()).trim())+'</b></div>'+(x?'<button type="button" data-cn="open">바꾸기</button>':'')+'</div>';}
   function cnShut(){[].forEach.call(document.querySelectorAll('.dim,.sheet'),function(x){x.remove();});}
