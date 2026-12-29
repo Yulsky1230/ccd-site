@@ -260,7 +260,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   function dueFrom(c,m){var b=conAt(c)||m[c.name],v=String(D.call_time||'');if(D.call_day)b=Math.max(b,+new Date(D.call_day+'T09:00:00+09:00'));return v&&v!=='any'?winAt(v,Math.max(b,+tpGot('tmat')||0)):b;}
   function isDue(c,m){if(D.call_day&&Date.now()<dueFrom(c,m))return false;return !!c.due||seenOld(c,m)&&dayMs(dueFrom(c,m),Date.now())>=WAITMS;}
   function askNext(){if(V||!D||!DEM&&CT===undefined&&!CTX)return null;var m=seenMap();
-    var L=(D.companies||[]).slice(0,2).map(function(c,i){return c.st==='ok'||c.st==='swap'?-1:TAP[i]?i:c.st||OFF||tpGot('off')===new Date().toDateString()?-1:!c.vok&&cnLine(c)===ASKT&&isDue(c,m)?i:-1;}).filter(function(i){return i>=0;});
+    var L=(D.companies||[]).slice(0,2).map(function(c,i){return c.st==='ok'||c.st==='swap'?-1:TAP[i]?i:c.st||OFF||tpGot('off')===new Date().toDateString()?-1:!c.vc&&cnLine(c)===ASKT&&isDue(c,m)?i:-1;}).filter(function(i){return i>=0;});
     return L.length?L[0]:null;}
   function askHtml(i,step){var c=D.companies[i],two=(D.companies||[]).length>1,nm=esc(c.name),b=function(k,v,tx,sub){return '<button type="button" class="btn'+(sub?' sub':'')+'" data-'+k+'="'+v+'" data-i="'+i+'">'+tx+'</button>';},h,x='',bt;
     var two2=two&&D.companies.some(function(y,k){return k!==i&&y.st!=='ok'&&y.st!=='swap';});
@@ -335,10 +335,10 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   function cnIga(w){var c=w.charCodeAt(w.length-1);return w+(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'이':'가');}
   function cnTime(){var v=tmNow();return v==='any'?'언제든':v?tmText(v):'';}
   // 업체 칸 맨 아래 상태 줄은 늘 하나(SKY 12/29 "심플하게 교통정리"): 전화 시간 전 = 그 업체의 날과 시간 / 지났으면 [연락 받으셨나요?] / 답했으면 없음
-  // 업체에 먼저 묻고(SKY 12/29 "그게 낫겠다"), 업체가 [연락됐어요]를 눌렀으면(vok) 고객에게는 안 물어요. 시간이 끝나고 1시간까지는 업체가 답할 때라 기다려요
+  // 업체에 먼저 묻고(SKY 12/29 "그게 낫겠다"), 업체가 [연락됐어요]를 눌렀으면(vc) 고객에게는 안 물어요. 시간이 끝나고 1시간까지는 업체가 답할 때라 기다려요
   // 업체마다 연결된 때로 따로 셈해요(두 업체의 날이 달라도 섞이지 않게). 날짜 셈은 업체 앱과 같은 winAt. 시간을 안 골랐거나 '언제든'이면 번호를 본 뒤 물어요
   var ASKT='연락 받으셨나요?';
-  function cnLine(c){var v=tmNow(),f=v&&v!=='any'&&conAt(c)?dueFrom(c,{}):0,k,w;if(c.vok)return '';if(!f)return !V&&seenOld(c,seenMap())?ASKT:'';
+  function cnLine(c){var v=tmNow(),f=v&&v!=='any'&&conAt(c)?dueFrom(c,{}):0,k,w;if(c.vc)return '';if(!f)return !V&&seenOld(c,seenMap())?ASKT:'';
     k=TMS.filter(function(o){return v.split(',').indexOf(o[0])>=0;}).pop()[0];if(Date.now()>=new Date(f).setHours({noon:16,pm:19,ev:22}[k],0,0,0))return ASKT;
     w=new Date(f+324e5).toISOString().slice(0,10);return ((w===kDay(0)?'오늘':w===kDay(1)?'내일':'')+' '+cnTime()).trim();}
   function cnRow(){if(!D)return '';var x=cnCan(),v=tmNow(),d=x?'오늘':'';if(!x&&v!=='any')return '';
@@ -440,7 +440,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   function demoData(){var k=s||'match2',d=JSON.parse(JSON.stringify(DEMO));d.ok=true;
     d.companies=k==='wait'||k==='closed'?[]:k==='match1'||k==='late'?d.all.slice(0,1):d.all;if(k==='late')d.slow=true;
     if(k==='academy'||k==='food'){d.companies=[];d.name=k==='food'?'테스트식당':'테스트학원';d.industry=k==='food'?'음식점':'학원';d.form=[['사업장',d.industry],['지역','서울 마포구'],['평수','40평'],['주기','주 3회'],['청소 범위','바닥 청소, 일반쓰레기·재활용 배출, 기본 표면 청소, '+(k==='food'?'주방, 후드·덕트':'화장실 청소')]];}if(k==='one'){d.companies=d.all.slice(0,1);d.ended=true;}if(k==='closed')d.state='closed';
-    if(k==='again')d.companies.forEach(function(c){c.due=true;});if(k==='vok'){d.companies[0].vok=true;}if(k==='vok2'){d.companies.forEach(function(c){c.vok=true;});}
+    if(k==='again')d.companies.forEach(function(c){c.due=true;});if(k==='vok'){d.companies[0].vc=true;}if(k==='vok2'){d.companies.forEach(function(c){c.vc=true;});}
     if(q.get('ct')==='1'&&d.companies.length){d.call_time='pm';d.call_next={day:kDay(1),n:d.companies.length};}
     if(q.get('ct')==='2'&&d.companies.length){d.call_time='ev';d.companies.forEach(function(c){var n=new Date();c.at=(n.getMonth()+1)+'월 '+n.getDate()+'일 오전 9:56';});}
     if(k==='mixed'){d.companies[0].st='ok';}
