@@ -750,7 +750,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
     if(askL.length===1){a='';act(ask,askL);return;}
     if(askL.length>1){a='';askL.forEach(function(k){TAP[k]=1;});}
     if(P==='rv'&&FL()&&!QF&&!closed){var rx=-1;cs.forEach(function(c,k){if(rx<0&&!c.rv&&c.st!=='no'&&c.st!=='swap')rx=k;});if(rx>=0)QF={i:rx,step:'rv'};else P='';}
-    if(!closed&&!deciding&&!V){var nx=QF?QF.i:askNext();if(nx!=null&&cs[nx]){askHtml(nx,QF?QF.step:'call');return;}}
+    if(!closed&&(!deciding||P==='rv'&&QF)&&!V){var nx=QF?QF.i:askNext();if(nx!=null&&cs[nx]){askHtml(nx,QF?QF.step:'call');return;}}
     if(allOk&&!closed&&live.length)btn='<button type="button" class="btn" data-do="pick">업체를 정했어요</button>';
     mark=closed&&!n||noC?'sorry':!n||swC?'look':'smile';
     // [연락이 없어요]를 누른 직후에는 마지막 말만. 업체 카드는 [진행 상황 보기] 뒤에 (SKY 12/26 "난잡해 보인다")
