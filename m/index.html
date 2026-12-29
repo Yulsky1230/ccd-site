@@ -274,8 +274,8 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   // 바닥 사진은 늘, 고객이 따로 요청한 곳은 견적 차이가 큰 순서로 하나만 더해요
   var TPX=[[/후드|덕트/,'주방 후드','u1F373'],[/주방|튀김기/,'주방','u1F373'],[/화장실/,'화장실','u1F6BD'],[/복도|계단/,'복도·계단','u1F6AA'],[/유리|창문/,'유리창','u1FA9F']];
   // 전화 받기 편한 시간: 바른오더의 저장 함수(kkd_customer_time_v1)가 생기고 업체 채팅에 실제로 전해지는 것을 확인한 뒤에만 켜요
-  // 값은 'noon' · 'pm,ev' · 'any'(언제든, 셋 다 고른 것과 같음). 여러 칸은 [정하기]를 눌러야 한 번에 저장해요
-  var TM_ON=true, TMS=[['noon','낮','12~3시',12,'u2600'],['pm','오후','3~6시',3,'u1F324'],['ev','저녁','6~9시',6,'u1F319']], TQ=null, TMC='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  // 값은 'noon' · 'pm,ev' · 'any'(언제든). 하나만 골라요: 한 번 누르면 바로 저장하고 닫혀요. 문의폼 /50·/56과 같은 방식 (SKY 12/28). 'pm,ev'처럼 여러 칸은 예전 값을 보여 줄 때만 읽어요
+  var TM_ON=true, TMS=[['noon','낮','12~3시',12,'u2600'],['pm','오후','3~6시',3,'u1F324'],['ev','저녁','6~9시',6,'u1F319']], TMC='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   // 이사 고객: 고른 시간이 업체에 전해지는 길이 아직 없어서 묻지 않아요(이어지면 이 조건만 빼기)
   // 고른 시간은 바른오더 DB(kkd_status_get_v1)만 알고 구글 서버 응답에는 없어요. 구글 응답이 덮어써서 고른 고객에게 '안 고르셨어요'가 뜨던 것(12/28)을 막으려고 따로 들고 있어요
   // CT: undefined = 아직 모름(줄도 안 보이고 묻지도 않음) · '' = 안 고름 · 그 밖 = 고른 값. CTX = 끝내 못 읽음
@@ -283,11 +283,10 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function ctKeep(d){if(DEM||!d||CT===undefined||String(d.call_time||'')===CT)return d;d=JSON.parse(JSON.stringify(d));if(CT)d.call_time=CT;else delete d.call_time;return d;}
   function tmOn(){return TM_ON&&(DEM||CT!==undefined)&&!(D&&D.industry==='이사청소')||DEM&&q.get('tm')==='1';}
   function tmNow(){var v=String((D&&D.call_time)||'');if(v==='any')return 'any';return TMS.filter(function(x){return v.split(',').indexOf(x[0])>=0;}).map(function(x){return x[0];}).join(',');}
-  function tmSel(){return (TQ===null?tmNow():TQ).split(',');}
+  function tmSel(){return tmNow().split(',');}
   // '오후 3~6시' · 이어진 칸은 '낮 12시~저녁 6시' · 떨어진 칸은 '낮 12~3시, 저녁 6~9시'
   function tmText(v){var a=TMS.filter(function(x){return v.split(',').indexOf(x[0])>=0;});if(a.length===2&&TMS.indexOf(a[1])-TMS.indexOf(a[0])===1)return a[0][1]+' '+a[0][3]+'시~'+(a[1][0]==='ev'?'저녁 9시':'저녁 6시');return a.map(function(x){return x[1]+' '+x[2];}).join(', ');}
   function tmHtml(){var c=tmSel();return TMS.map(function(x){var on=c.indexOf(x[0])>=0;return '<button type="button" class="tpo'+(on?' on':'')+'" data-tm="'+x[0]+'" aria-pressed="'+on+'"><img src="'+tpImg(x[4])+'" alt="">'+x[1]+' '+x[2]+TMC+'</button>';}).join('')+'<button type="button" class="tpo any'+(c[0]==='any'?' on':'')+'" data-tm="any" aria-pressed="'+(c[0]==='any')+'"><img src="'+tpImg('u1F44C')+'" alt="">언제든 괜찮아요'+TMC+'</button>';}
-  function tmBtn(){var a=(TQ||'').split(',').filter(Boolean);return a.length===1?tmText(TQ)+'로 정하기':TMS.filter(function(x){return a.indexOf(x[0])>=0;}).map(function(x){return x[1];}).join('·')+(a.indexOf('ev')>=0?'으로':'로')+' 정하기';}
   // 진행 화면의 한 줄: 고른 시간과 [바꾸기]
   function tmRow(){var v=tmNow();return '<div><small>통화 가능 시간</small><b>'+(v==='any'?'언제든 괜찮아요':v?tmText(v):'아직 안 고르셨어요')+'</b></div><button type="button" data-tip="time">'+(v?'바꾸기':'고르기')+'</button>';}
   function tmSave(v){if(DEM||V)return Promise.resolve(true);
@@ -302,7 +301,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
       // 사진과 방문은 시키지 않고 이득만 한 줄로. 방문 장은 통화 뒤 '보러 온대요'라고 한 고객에게만(SKY 12/25)
       photo=['','','사진 한 장 있으면<br>견적이 더 정확해져요',phoHtml(),'pic'],
       walk=['','u1F3E2','오시면 같이<br>한 바퀴 둘러보세요','','big'],
-      time=['','','언제 전화 상담이 편하실까요?','<div class="tpq">'+tmHtml()+'</div>','time'],
+      time=['','','언제 전화 상담이 편하실까요?','업체가 정해지면 이 시간에 전화 상담 드려요<div class="tpq">'+tmHtml()+'</div>','time'],
       ask=tmOn()&&!cs.length&&!(auto===true&&(tmNow()||tpGot('time')))?[time]:[]; // 저절로 묻는 것은 한 번만. 뒤에는 진행 화면의 [고르기]
     if(auto==='time')return ask;if(auto==='one')ask=[];
     if(!n)return ask.concat([photo]);
@@ -315,20 +314,19 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function tpKnown(){return DEM&&s==='second'&&!TPS.live?[D.companies[0].name]:tpGot('live').split('\n').filter(Boolean);}
   function tpNew(){var k=tpKnown(),cs=(D&&D.companies)||[];return tpLive().filter(function(i){return k.indexOf(cs[i].name)<0;});}
   function tpGo(u,what){if(V||DEM){toast('시험 화면이라 '+what+' 열리지 않아요');return;}location.href=u;}
-  function tpOpen(auto,only){if(document.querySelector('.sheet')||!D)return;TQ=null;var C=tpCards(auto,only),k=0;if(!C.length)return;var dm=document.createElement('div'),sh=document.createElement('div');dm.className='dim';sh.className='sheet tp'+(auto===true&&C.length>1?' step':''); // step = 접수 뒤 저절로 뜨는 것: 시간을 고르면 같은 팝업이 사진 안내로 바뀜(옆으로 넘기지 않음)
+  function tpOpen(auto,only){if(document.querySelector('.sheet')||!D)return;var C=tpCards(auto,only),k=0;if(!C.length)return;var dm=document.createElement('div'),sh=document.createElement('div');dm.className='dim';sh.className='sheet tp'+(auto===true&&C.length>1?' step':''); // step = 접수 뒤 저절로 뜨는 것: 시간을 고르면 같은 팝업이 사진 안내로 바뀜(옆으로 넘기지 않음)
 
     sh.innerHTML='<div class="tph"><span></span><button type="button" data-tp="x" aria-label="닫기">×</button></div><div class="tpr">'+C.map(function(c){return '<div class="tpc'+(c[4]==='big'||c[4]==='pic'?' '+c[4]:'')+'">'+(c[1]?'<img src="'+tpImg(c[1])+'" alt="">':'')+(c[4]==='pic'?'<div class="tpk"></div>':'')+'<h2>'+c[2]+'</h2><div class="tpt">'+c[3]+'</div></div>';}).join('')+'</div><div class="tpd">'+(C.length>1?C:[]).map(function(){return '<i></i>';}).join('')+'</div><div class="tpb"></div>';
-    var rw=sh.querySelector('.tpr'),close=function(){TQ=null;dm.remove();sh.remove();};
+    var rw=sh.querySelector('.tpr'),close=function(){dm.remove();sh.remove();};
     function draw(){var c=C[k],last=k===C.length-1;if(c[4]==='time'){tmSeen();tpPut('time','1');}[].forEach.call(sh.querySelectorAll('.tpd i'),function(x,i){x.className=i===k?'on':'';});
-      sh.querySelector('.tph span').textContent=c[0];sh.querySelector('.tph span').style.visibility=c[0]?'':'hidden';sh.querySelector('.tpb').innerHTML=c[4]==='time'&&TQ?'<button type="button" class="btn" data-tp="set">'+tmBtn()+'</button>':c[4]==='time'&&!tmNow()?'<button type="button" class="btn sub" data-tp="'+(last?'x':'n')+'">나중에 고를게요</button>':'<button type="button" class="btn" data-tp="'+(last?'x':'n')+'">'+(last?'확인':'다음')+'</button>';}
-    // 고른 시간 저장: 되면 다음 장으로(하나뿐이면 닫기), 안 되면 고르기 전으로. stay=손으로 넘겨서 저장할 때는 그 자리에 있어요
-    var busy=false;function save(v,stay){if(busy||!v)return;if(v.split(',').length===TMS.length)v='any';busy=true;var was=D.call_time,q=sh.querySelector('.tpq');D.call_time=v;TQ=null;q.innerHTML=tmHtml();draw();
-      tmSave(v).then(function(ok){busy=false;if(ok&&!DEM){CT=v;D=ctKeep(D);SIG=strip(D);if(!V)try{localStorage.setItem(CK,SIG);}catch(e){}}if(!ok){D.call_time=was;q.innerHTML=tmHtml();draw();toast('저장하지 못했어요. 한 번 더 눌러 주세요');return;}tpPut('tmat',String(Date.now()));var el=document.querySelector('.tmr');if(el)el.innerHTML=tmRow();if(stay)return;
+      sh.querySelector('.tph span').textContent=c[0];sh.querySelector('.tph span').style.visibility=c[0]?'':'hidden';sh.querySelector('.tpb').innerHTML=c[4]==='time'&&last&&tmNow()?'':c[4]==='time'&&!tmNow()?'<button type="button" class="btn sub" data-tp="'+(last?'x':'n')+'">나중에 고를게요</button>':'<button type="button" class="btn" data-tp="'+(last?'x':'n')+'">'+(last?'확인':'다음')+'</button>';}
+    // 고른 시간 저장: 되면 다음 장으로(하나뿐이면 닫기), 안 되면 고르기 전으로.
+    var busy=false;function save(v){if(busy||!v)return;if(v===tmNow()){if(C.length===1)close();return;}busy=true;var was=D.call_time,q=sh.querySelector('.tpq');D.call_time=v;q.innerHTML=tmHtml();draw();
+      tmSave(v).then(function(ok){busy=false;if(ok&&!DEM){CT=v;D=ctKeep(D);SIG=strip(D);if(!V)try{localStorage.setItem(CK,SIG);}catch(e){}}if(!ok){D.call_time=was;q.innerHTML=tmHtml();draw();toast('저장하지 못했어요. 한 번 더 눌러 주세요');return;}tpPut('tmat',String(Date.now()));var el=document.querySelector('.tmr');if(el)el.innerHTML=tmRow();
         setTimeout(function(){if(!sh.isConnected||!C[k]||C[k][4]!=='time')return;var ty='알려 주셔서 감사합니다\n업체에 이 시간을 전해 드릴게요',th=sh.querySelector('.tpk');if(k===C.length-1){close();toast(was?'감사합니다\n바꾼 시간을 업체에 전해 드릴게요':ty);}else{if(th)th.textContent='감사합니다. 업체에 전해 드릴게요';rw.scrollTo({left:rw.clientWidth*(k+1),behavior:'smooth'});}},500);});}
-    rw.addEventListener('scroll',function(){var j=Math.round(rw.scrollLeft/(rw.clientWidth||1));if(j!==k&&C[j]){var w=C[k][4]==='time'&&TQ;k=j;draw();if(w)save(TQ,true);}});
-    dm.onclick=close;sh.addEventListener('click',function(e){if(e.target.closest('a.call')){setTimeout(close,0);return;}var m=e.target.closest('[data-tm]');if(m){if(busy)return;var v=m.getAttribute('data-tm');if(v==='any'){save('any');return;}
-        var a=tmSel().filter(function(x){return x&&x!=='any';}),z=a.indexOf(v);if(z>=0)a.splice(z,1);else a.push(v);TQ=TMS.map(function(x){return x[0];}).filter(function(x){return a.indexOf(x)>=0;}).join(',');sh.querySelector('.tpq').innerHTML=tmHtml();draw();return;}
-      var b=e.target.closest('[data-tp]');if(!b)return;var x=b.getAttribute('data-tp');if(x==='set'){save(TQ);return;}if(x==='n'){rw.scrollTo({left:rw.clientWidth*(k+1),behavior:'smooth'});return;}close();});
+    rw.addEventListener('scroll',function(){var j=Math.round(rw.scrollLeft/(rw.clientWidth||1));if(j!==k&&C[j]){k=j;draw();}});
+    dm.onclick=close;sh.addEventListener('click',function(e){if(e.target.closest('a.call')){setTimeout(close,0);return;}var m=e.target.closest('[data-tm]');if(m){if(busy)return;save(m.getAttribute('data-tm'));return;}
+      var b=e.target.closest('[data-tp]');if(!b)return;var x=b.getAttribute('data-tp');if(x==='n'){rw.scrollTo({left:rw.clientWidth*(k+1),behavior:'smooth'});return;}close();});
     draw();document.body.appendChild(dm);document.body.appendChild(sh);}
   // 저절로 뜨기: 찾는 중에 한 번, 업체가 연결될 때마다 그 업체 번호로 한 번. 관리자 보기와 다른 창이 떠 있을 때는 안 떠요
   // numOn: 업체 번호 팝업. 첫 화면과 같은 내용이라 껐어요. 시험 링크 &pop=1에서만 떠요
