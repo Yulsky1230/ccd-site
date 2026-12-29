@@ -696,7 +696,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
       app.innerHTML=hero('smile',esc(c.name)+' 업체와<br>통화나 문자를<br>나누셨나요?','',L.length>1?(L.length-left.length+1)+' / '+L.length:'')+'<div class="sc"><div class="pky in-up">'+RO.map(function(o){return '<button type="button" data-reach="'+o[0]+'" data-c="'+i+'">'+o[1]+'</button>';}).join('')+'</div></div>';
       stagger();return;}
     var no=L.filter(function(i){return RA[i]!=='talked';});
-    app.innerHTML=hero('smile','알려 주셔서<br>고마워요',no.length?'편하실 때 먼저 전화하셔도 돼요':'상담 잘 받아 보세요','','half')+'<div class="sc">'+no.map(function(i){return '<div class="card in-up">'+company({name:cs[i].name,phone:cs[i].phone},i).replace(' data-ci="'+i+'"','')+'</div>';}).join('')+(V?'':'<button type="button" class="pkn in-up" data-reach="undo">잘못 눌렀어요</button>')+'</div>';
+    app.innerHTML=hero('smile','알려 주셔서<br>감사합니다',no.length?'편하실 때 먼저 전화하셔도 돼요':'상담 잘 받아 보세요','','half')+'<div class="sc">'+no.map(function(i){return '<div class="card in-up">'+company({name:cs[i].name,phone:cs[i].phone},i).replace(' data-ci="'+i+'"','')+'</div>';}).join('')+(V?'':'<button type="button" class="pkn in-up" data-reach="undo">잘못 눌렀어요</button>')+'</div>';
     stagger();
   }
   function reachSave(i,x){if(V||DEM)return;
@@ -782,10 +782,10 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
     mark=closed&&!n||noC?'sorry':late?'soft':!n||swC?'look':'smile';
     // [연락이 없어요]를 누른 직후에는 마지막 말만. 업체 카드는 [진행 상황 보기] 뒤에 (SKY 12/26 "난잡해 보인다")
     if(noC&&d.acted&&d.acted.a==='no'&&!closed){THX=false;
-      app.innerHTML=hero('smile','알려 주셔서 고마워요<br>업체에 바로 전했어요','','','full cen');
+      app.innerHTML=hero('smile','알려 주셔서 감사합니다<br>업체에 바로 전했어요','','','full cen');
       stagger();a='';ci=null;bottom('<button type="button" class="btn sub" data-do="list">진행 상황 보기</button>');return;}
     if(d.acted&&d.acted.a==='came'&&!closed){THX=false;
-      app.innerHTML=hero('smile','알려 주셔서 고마워요<br>상담 잘 받아 보세요','','','full cen');
+      app.innerHTML=hero('smile','알려 주셔서 감사합니다<br>상담 잘 받아 보세요','','','full cen');
       stagger();a='';ci=null;bottom('<button type="button" class="btn sub" data-do="list">진행 상황 보기</button>');return;}
     var h=hero(mark,head,sub,eb)+'<div class="sc">';
     cs.forEach(function(c,i){h+='<div class="card in-up"'+(closed||deciding||c.st==='ok'||c.st==='swap'?'':' role="button" tabindex="0" data-do="ask" data-i="'+i+'"')+'>'+company(c,i)+'</div>';});
