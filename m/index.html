@@ -696,11 +696,11 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
     if(x==='undo')RA={};else{var i=+el.getAttribute('data-c');if(RA[i])return;RA[i]=x;reachSave(i,x);}
     app.classList.remove('na');renderReach(D);try{window.scrollTo(0,0);}catch(z){}});
   // 12/29 SKY 매칭이 늦어질 때: 접수 24시간이 지나도 업체가 없으면 '언제까지 알려 드리는지'를 먼저 말해요(사과 → 약속 → 이유).
-  // 오더는 72시간에 저절로 닫히고 바로 결과 알림톡이 가요. 약속 = 접수 72시간 42분 뒤를 시간 단위로 올림, 밤이면 다음 날 9시. 지났으면 null(원래 화면)
+  // 오더는 72시간에 저절로 닫히고 바로 결과 알림톡이 가요. 약속 = 접수 72시간 42분 뒤 처음 오는 오후 6시(SKY 12/29, 12/29 0시 전 접수는 이미 본 시각 그대로). Apps Script kkdLateBy_와 같은 규칙. 지났으면 null(원래 화면)
   function lateBy(d){var m=/^(\d+)월 (\d+)일 (오전|오후) (\d+):(\d+)$/.exec(d.created||'');if(!m||d.industry==='이사청소'||d.visit||(d.companies||[]).length||d.state==='closed')return null;
     var H=36e5,K=9*H,now=Date.now(),y=new Date(now+K).getUTCFullYear(),at=Date.UTC(y,m[1]-1,+m[2],m[4]%12+(m[3]==='오후'?12:0),+m[5])-K;if(at>now+H)at=Date.UTC(y-1,m[1]-1,+m[2],m[4]%12+(m[3]==='오후'?12:0),+m[5])-K;
     if(now-at<24*H)return null;
-    var k=at+72.7*H+K,o=new Date(k),h=o.getUTCHours()+o.getUTCMinutes()/60,day=Math.floor(k/864e5);if(h>20){day++;h=9;}else h=h<9?9:Math.ceil(h);
+    var k=at+72.7*H+K,o=new Date(k),h=o.getUTCHours()+o.getUTCMinutes()/60,day=Math.floor(k/864e5);if(at>=Date.UTC(2026,11,28,15)){if(h>18)day++;h=18;}else if(h>20){day++;h=9;}else h=h<9?9:Math.ceil(h);
     if(day*864e5+h*H-K<=now)return null;
     var n=day-Math.floor((now+K)/864e5),x=new Date(day*864e5);
     return (n===0?'오늘':n===1?'내일':n===2?'모레':(x.getUTCMonth()+1)+'월 '+x.getUTCDate()+'일')+' '+(h<12?'오전 '+h:h===12?'낮 12':h<18?'오후 '+(h-12):'저녁 '+(h-12))+'시';}
