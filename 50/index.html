@@ -38,7 +38,7 @@ else if(b==='front'&&(meta||u.get('ab')==='front')&&KKD_FRONT_RATIO>0||u.get('ab
 #kkdrf .ch.lf{justify-content:flex-start;padding:0 16px;height:52px}
 #kkdrf .ch svg{width:18px;height:18px;flex:none;stroke:var(--t3)}
 #kkdrf .ch:active{transform:scale(.96)}
-#kkdrf .ch.s{background:var(--ot);color:var(--od);font-weight:600}
+@media (max-width:374px){#kkdrf .ch.lf{padding:0 10px;gap:6px}#kkdrf .ch small{white-space:normal;word-break:keep-all}}@media (max-width:345px){#kkdrf .ch.lf{padding:0 6px 0 10px!important;font-size:16px!important}#kkdrf .ch.lf svg{width:16px!important}}#kkdrf .ch.s{background:var(--ot);color:var(--od);font-weight:600}
 #kkdrf .ch.s svg{stroke:var(--od)}
 #kkdrf .gh{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 2px}
 #kkdrf .gh b{font-size:14px;font-weight:700}
@@ -367,7 +367,7 @@ function budLowUI(B,q){[['월 '+man(D.fl.min)+'만원으로 접수하기',functi
 function extraDone(q,b){var n=budNow();if(n)D.und=false;if(!n||!budKey())return extraEnd(q);if(b){if(b.disabled)return;b.disabled=true;}var on=true;function go(v){if(!on)return;on=false;if(b)b.disabled=false;if(v&&n<v.min){D.fl=v;D.blow=n;draw();}else extraEnd(q);}setTimeout(function(){go(null);},1500);budAsk().then(go);}
 function extraEnd(q){var p=[];if(D.budget)p.push('월 '+man(D.budget)+'만원');else if(D.und)p.push('금액은 상담 후 결정');if(limitText())p.push(limitText());if(D.park)p.push(D.park);if(D.req.trim())p.push('요청 있음');if(curV())p.push('지금 업체 빼기');set(q,p.length?p.join(' · '):'추가 조건 없음');}
 function extraUI(B,q){if(D.blow)return budLowUI(B,q);budAsk();B.appendChild(el('p','lb first','월 예산'));var f=el('div','fld'),bi=el('input');bi.inputMode='numeric';bi.placeholder='모르면 비워두세요';bi.value=D.budget;bi.oninput=function(){bi.value=bi.value.replace(/\D/g,'');D.budget=bi.value;};f.appendChild(bi);f.appendChild(el('b','','만원'));B.appendChild(f);
- var mb=btnEl('ch'+(D.more?' s':''),'<b style="display:block;font-size:16px">요청사항 추가</b><small style="display:block;font-size:13px;font-weight:500;opacity:.75;margin-top:2px">시간 · 주차 · 지금 업체 빼기</small>');mb.style.cssText='width:100%;margin-top:20px;padding:16px';mb.onclick=function(){D.more=true;draw();};if(!D.more)B.appendChild(mb);
+ var mb=btnEl('ch'+(D.more?' s':''),'<b style="display:block;font-size:16px">요청사항 추가</b><small style="display:block;font-size:13px;font-weight:500;opacity:.75;margin-top:2px">시간 · 주차 · 지금 업체 빼기</small>');mb.style.cssText='width:100%;margin-top:20px;padding:16px 8px';mb.onclick=function(){D.more=true;draw();};if(!D.more)B.appendChild(mb);
  if(D.more){
   B.appendChild(el('p','lb','시간 제한'));limitUI(B);
   B.appendChild(el('p','lb','주차'));B.appendChild(pick1(['무료주차 가능','주차 어려워요'],D.park,function(o){D.park=o;draw();},'g2'));
