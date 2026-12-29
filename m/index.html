@@ -219,11 +219,9 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
   function expSay(c){var e=String(c.exp||''),mv=D&&D.industry==='이사청소',k=c.industry&&c.industry!=='기타'?c.industry:'';if(!e||/없|처음/.test(e))return yrs(c);
     if(/정기관리/.test(e)&&!mv)return k?'지금도 '+eul(k)+' 청소하고 있어요':'지금도 정기 청소를 하고 있어요';
     if(mv){e=e.replace(/^정기관리 중( · )?/,'');if(!e)return yrs(c);}
-    return (mv?'이사청소':k?k+' 청소':'정기 청소')+(/다수|많/.test(e)?'를 많이 해봤어요':'도 해봤어요');}
+    return (mv?'이사청소':k?k+' 청소':'정기 청소')+(/다수|많/.test(e)?'를 많이 해봤어요':' 경험 있어요');}
   // 처음이거나 안 적은 업체는 경험을 지어내지 않고 업력으로 말해요(3년부터). 이때 아래 줄에는 업력을 다시 쓰지 않아요
   function yrs(c){var y=parseInt(c.career,10)||0;return y>=3?y+'년 넘게 청소 일을 해 왔어요':'';}
-  // 이 업종을 지금 청소 중이거나 많이 해본 업체인지(제목의 '잘 아는')
-  function knows(c){var e=String(c.exp||'');return (D&&D.industry==='이사청소'?/다수/:/정기관리|다수/).test(e);}
   function company(c,i,lite){
     var st=c.st||'';
     if(st==='swap') return '<div class="co off"><div class="lg">'+esc(short(c.name).charAt(0))+'</div><div><b>'+esc(c.name)+'</b></div></div><div class="state sw">이 업체 대신 다른 업체를 찾고 있어요</div>';
@@ -688,8 +686,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     // 알림톡에서 연락 여부를 답하러 왔는데 두 곳이면 한 곳씩 차례로 물어요. 한 곳만 남았으면 바로 그 업체로
     // 업체가 연결되면 제목은 좋은 소식, 바로 아래가 전화 오는 시간(SKY 12/29 "첫 호감"). 시간이 지났거나 '언제든'이면 아래 '상담 시간' 줄로
     var warm=n>0&&!closed&&!swC, plain=warm&&!allOk&&!okL.length&&!noC, day=plain&&!cnCan()&&tmNow()&&tmNow()!=='any'?cnDay():'';
-    if(plain){var kk=d.industry==='이사청소'?'이사청소':cs[0].industry&&cs[0].industry!=='기타'&&cs.every(function(c){return c.industry===cs[0].industry;})?cs[0].industry+' 청소':'';
-      head=(kk&&cs.every(knows)?esc(kk)+'를 잘&nbsp;아는<br>':'')+(n>1?'업체 2곳을':'업체를')+' 찾았어요';
+    if(plain){head=(n>1?'업체 2곳을':'업체를')+' 찾았어요';
       sub=(day?'<b>'+esc(day+' '+cnTime())+'</b>에 ':'업체가 ')+'전화 상담 드려요';}
     var askL=ask?live.filter(function(k){return ask==='ok'?cs[k].st!=='ok':!cs[k].st;}):[];
     if(d.acted&&(d.acted.a==='good'||d.acted.a==='bad')){QF=null;THX=true;}
