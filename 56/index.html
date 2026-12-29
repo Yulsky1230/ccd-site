@@ -243,7 +243,7 @@ var ROWS=[
  {keys:['pv','city','gu','dg'],edit:'pv',text:regionText,ready:function(){return D.tap&&has('city');}}
 ];
 /* 평수 × 9천 원, 20평 미만은 금액 없이 (SKY 12/27) */
-function priceText(v){var n=+(v||a.area);if(!(n>=20&&n<=300))return '';var c=Math.floor(n*9),m=Math.floor(c/10),r=c%10;return ' · '+m+'만 '+(r?r+'천 ':'')+'원부터';}
+function priceText(v){var n=+(v||a.area);if(D.room||!/9천/.test(AD.h))return '';/* 금액은 평당 9천 원을 보여 준 광고 손님에게만 (SKY 12/30) */if(!(n>=20&&n<=300))return '';var c=Math.floor(n*9),m=Math.floor(c/10),r=c%10;return ' · '+m+'만 '+(r?r+'천 ':'')+'원부터';}
 function priceLine(p,v){var t=v?priceText(v):'';p.textContent=t?v+'평'+t:'';p.style.display=t?'':'none';}
 function regionText(){return [a.pv==='그 외 지역'?'':a.pv,a.city,a.gu,a.dg].filter(Boolean).join(' ');}
 /* 주소: 검색 한 번 + 동·호수 (SKY 12/27, 전체 주소가 기본). 검색을 못 불러오면 예전처럼 지역을 눌러 고르게 해요 */
@@ -271,11 +271,16 @@ function moreText(){var l=moreList();return !l.length?'함께 청소할 것 없�
 function moreUI(B,q){if(!D.add)D.add=[];var w=el('div','chips');MORE.forEach(function(x){var n=x[0],b=btnEl('chip'+(D.add.indexOf(n)>=0?' s':''));b.textContent=n;b.onclick=function(){var i=D.add.indexOf(n);if(i<0)D.add.push(n);else D.add.splice(i,1);b.className='chip'+(i<0?' s':'');b.setAttribute('aria-pressed',i<0?'true':'false');};b.setAttribute('aria-pressed',D.add.indexOf(n)>=0?'true':'false');w.appendChild(b);});B.appendChild(w);
  B.appendChild(el('p','lb','더 알려줄 것'));var f=el('div','fld'),i=el('input');i.maxLength=80;i.placeholder='예) 붙박이장 안쪽도 부탁드려요';i.value=D.memo||'';i.oninput=function(){D.memo=i.value.trim();};i.onkeydown=function(e){if(e.key==='Enter')b.click();};f.appendChild(i);B.appendChild(f);
  var b=btnEl('btn');function lab(){b.textContent=moreList().length?'다음':'없어요, 다음으로';}b.onclick=function(){set(q,'1');};B.appendChild(b);w.addEventListener('click',lab);i.addEventListener('input',lab);lab();}
-function areaText(){return a.area+'평';}
-function areaUI(B,q){var f=el('div','fld'),i=el('input');f.style.marginTop='4px';i.inputMode='decimal';i.placeholder='예) 25';i.value=a.area||'';f.appendChild(i);f.appendChild(el('b','','평'));B.appendChild(f);
+function areaText(){return D.room||a.area+'평';}
+/* 평수를 모르면 방 개수로. 접수 서버는 평수 숫자가 꼭 있어야 해서 어림 숫자를 함께 보내고, 화면과 오더에는 방 개수만 보여요 (SKY 12/30) */
+var ROOMS=[['원룸',8],['방 2개',16],['방 3개',25],['방 4개',35]];
+function areaUI(B,q){if(D.rm){var h=B.querySelector('h3'),sb=B.querySelector('.sub');h.textContent='방이 몇 개인가요?';sb.textContent='평수는 업체와 통화할 때 정하면 돼요.';
+  B.appendChild(pick1(ROOMS.map(function(x){return x[0];}),D.room,function(o){D.room=o;D.rm=false;set(q,String(ROOMS.filter(function(x){return x[0]===o;})[0][1]));},'g2'));var bk=btnEl('lk','평수로 적을게요');bk.onclick=function(){D.rm=false;D.room='';draw();};B.appendChild(bk);return;}
+ var f=el('div','fld'),i=el('input');f.style.marginTop='4px';i.inputMode='decimal';i.placeholder='예) 25';i.value=D.room?'':a.area||'';f.appendChild(i);f.appendChild(el('b','','평'));B.appendChild(f);
  var pr=el('p','pr');B.appendChild(pr);priceLine(pr,i.value);var er=el('p','er');B.appendChild(er);var b=btnEl('btn');b.textContent='확인';B.appendChild(b);
  i.oninput=function(){var v=i.value.replace(/[^\d.]/g,'');var m=v.match(/^\d{0,3}(\.\d?)?/);i.value=m?m[0]:'';priceLine(pr,i.value);er.textContent='';ck.style.display='none';b.style.display='';};i.onkeydown=function(e){if(e.key==='Enter')b.click();};
- b.onclick=function(){var v=Math.round(parseFloat(i.value)*10)/10;if(!(v>=3&&v<=300)){er.textContent='평수를 숫자로 입력해 주세요';i.focus();return;}if(v>=100&&D.areaOk!==String(v)){askBig(v);return;}set(q,String(v));};
+ b.onclick=function(){var v=Math.round(parseFloat(i.value)*10)/10;if(!(v>=3&&v<=300)){er.textContent='평수를 숫자로 입력해 주세요';i.focus();return;}if(v>=100&&D.areaOk!==String(v)){askBig(v);return;}D.room='';set(q,String(v));};
+ var dk=btnEl('ch');dk.style.cssText='width:100%;margin-top:10px';dk.textContent='평수를 몰라요';dk.onclick=function(){D.rm=true;draw();};B.appendChild(dk);
  /* 0을 하나 더 누른 평수는 /50처럼 한 번 여쭤봐요 */
  var ck=el('div','');ck.style.display='none';B.appendChild(ck);
  function askBig(v){ck.innerHTML='';var t=el('p','',v+'평이 맞나요?');t.style.cssText='font-size:17px;font-weight:700;color:#191F28;margin:18px 0 4px';ck.appendChild(t);var s=el('p','sub','0을 하나 더 누르는 경우가 많아서 한 번 여쭤봐요.');s.style.margin='0 0 10px';ck.appendChild(s);
@@ -398,7 +403,7 @@ function payload(){var ks=['utm_source','utm_medium','utm_campaign','utm_content
  var p={customer:'고객',phone:D.phone.replace(/\D/g,''),address:D.tap?regionText():D.addr,addressDetail:D.tap?'':D.detail||'',postcode:D.tap?'':D.zip||'',home:a.home==='빌라·주택'?'주택/빌라':a.home,pets:'',rooms:'',unit:'평',
   cleaningTime:a.time||'',moveOutTime:a.time==='사이청소'?D.out||'':'',moveInTime:a.time==='사이청소'?D.in||'':'',area:+a.area,cleaningDate:a.date,
   privacy:true,thirdParty:true,consentVersion:CFG.CONSENT_VERSION,extras:[],livingWindows:0,roomWindows:0,fridge:0,washer:0,ac:0,dishwasher:0,oven:0,ceilingAc:0,wallAc:0,standingAc:0,mold:0,sticker:0,insulation:0,nicotine:0,attribution:att,phoneConfirmed:true,service:'입주·이사청소',idempotencyKey:idemKey};
- (D.add||[]).forEach(function(n){MORE.forEach(function(x){if(x[0]===n){if(/^[a-z]/.test(x[1]))p[x[1]]=1;else p.extras.push(x[1]);}});});if(D.memo)p.memo=D.memo;
+ (D.add||[]).forEach(function(n){MORE.forEach(function(x){if(x[0]===n){if(/^[a-z]/.test(x[1]))p[x[1]]=1;else p.extras.push(x[1]);}});});var mm=(D.room?'['+D.room+'] ':'')+(D.memo||'');if(mm)p.memo=mm.trim().slice(0,80);
  return p;}
 function submitLead(){if(IS_TEST)return new Promise(function(r){setTimeout(function(){r({ok:true,requestId:'MOVE-TEST'});},600);});
  return moveRpc('submit',payload()).then(function(r){if(r&&r.ok===true&&r.requestId){var rid=r.requestId;
