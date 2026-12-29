@@ -236,9 +236,9 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   function company(c,i,lite){
     var st=c.st||'';
     if(st==='swap') return '<div class="co off"><div><b>'+esc(c.name)+'</b></div></div><div class="state sw">이 업체 대신 다른 업체를 찾고 있어요</div>';
-    var tx=st==='no'&&!lite?'업체에 전했어요 ›':!st&&!lite&&!V&&seenOld(c,seenMap())?'통화하셨나요 ›':'', inf=[];
+    var tm=!st&&!lite?cnOf(c):null,tx=st==='no'&&!lite?'업체에 전했어요 ›':!st&&!lite&&(tm?tm.past:!V&&seenOld(c,seenMap()))?'통화하셨나요 ›':'', inf=[];
     var say=expSay(c);if(c.career&&(!say||say!==yrs(c)))inf.push('업력 '+c.career);if(c.tax===true)inf.push('세금계산서 발행');
-    return '<div class="co"><div><b>'+esc(c.name)+'</b>'+(tx?'<span class="cn">'+tx+'</span>':'')+'<div class="mu">'+esc(fmt(c.phone))+'</div>'+(say&&!lite&&st!=='no'?'<div class="say">'+esc(say)+'</div>':'')+(inf.length&&!lite&&st!=='no'?'<div class="mu3">'+inf.map(function(x){return '<span>'+esc(x)+'</span>';}).join(' · ')+'</div>':'')+'</div><a class="call" data-ci="'+i+'" aria-label="'+esc(c.name)+'에 전화하기" href="'+tel(c.phone)+'">전화</a></div>';
+    return '<div class="co"><div><b>'+esc(c.name)+'</b>'+(tx?'<span class="cn">'+tx+'</span>':'')+'<div class="mu">'+esc(fmt(c.phone))+'</div>'+(tm&&tm.t?'<div class="say"><b style="font-size:16px">'+esc(tm.t)+'</b></div>':'')+(say&&!lite&&st!=='no'?'<div class="say">'+esc(say)+'</div>':'')+(inf.length&&!lite&&st!=='no'?'<div class="mu3">'+inf.map(function(x){return '<span>'+esc(x)+'</span>';}).join(' · ')+'</div>':'')+'</div><a class="call" data-ci="'+i+'" aria-label="'+esc(c.name)+'에 전화하기" href="'+tel(c.phone)+'">전화</a></div>';
   }
   // 12/24 SKY: 전화를 누르게 했으면 결과까지 받아요. 통화하고 화면으로 돌아오면 한 번 물어요
   var CALL=null;
@@ -328,8 +328,19 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   function cnTime(){var v=tmNow();return v==='any'?'언제든':v?tmText(v):'';}
   // 업체가 연결된 뒤에도 고른 시간을 한 줄로 보여요(SKY 12/29 "왜 선택한 전화가능시간대가없지?"). 날짜 말은 업체 앱과 같은 셈(winAt)으로, 다 지난 뒤에는 시간만
   function cnDay(){var v=tmNow(),w;if(D.call_day)return D.call_day===kDay(1)?'내일':D.call_day===kDay(0)?'오늘':'';if(!v||v==='any')return '';
-    var L=((D.companies)||[]).slice(0,2).filter(function(c){return c.st!=='swap'&&c.st!=='ok'&&conAt(c);}).map(function(c){var a=winAt(v,conAt(c)),x=TMS.filter(function(o){return v.split(',').indexOf(o[0])>=0;}).pop();return [a,new Date(a).setHours({noon:15,pm:18,ev:21}[x[0]],0,0,0)];}).filter(function(x){return x[1]>Date.now();}).sort(function(x,y){return x[0]-y[0];});
-    if(!L.length)return '';w=new Date(L[0][0]+324e5).toISOString().slice(0,10);return w===kDay(0)?'오늘':w===kDay(1)?'내일':'';}
+    if(cnTwo())return '';
+    var L=cnWins(v).filter(function(x){return x[1]>Date.now();}).sort(function(x,y){return x[0]-y[0];});
+    return L.length?dayW(L[0][0]):'';}
+  function dayW(a){var w=new Date(a+324e5).toISOString().slice(0,10);return w===kDay(0)?'오늘':w===kDay(1)?'내일':'';}
+  // 아직 통화 전인 업체마다 [전화가 시작되는 때, 끝나는 때, 업체]
+  function cnWins(v){return ((D.companies)||[]).slice(0,2).filter(function(c){return c.st!=='swap'&&c.st!=='ok'&&conAt(c);}).map(function(c){var a=winAt(v,conAt(c)),x=TMS.filter(function(o){return v.split(',').indexOf(o[0])>=0;}).pop();return [a,new Date(a).setHours({noon:15,pm:18,ev:21}[x[0]],0,0,0),c];});}
+  // 두 업체가 전화하는 날이 다르면 제목 하나로 묶지 않고 업체마다 보여요(12/29: 오늘 전화할 업체까지 '내일'로 보이던 것). 둘 다 지났으면 아님
+  function cnTwo(){var v=tmNow(),W;if(!v||v==='any'||D.call_day)return null;W=cnWins(v);
+    if(W.some(function(x){return cnAgain(x[2]);}))return W;
+    return W.length===2&&dayW(W[0][0])!==dayW(W[1][0])&&W.some(function(x){return x[1]>Date.now();})?W:null;}
+  // 업체가 '안 됐어요 → 내일 다시 해 볼게요'를 눌렀으면 다시 전화하는 날(again, 바른오더가 넣어 줄 때만). 그날이 지나면 안 보여요
+  function cnAgain(c){return !c.again?'':c.again===kDay(0)?'오늘':c.again===kDay(1)?'내일':'';}
+  function cnOf(c){var W=cnTwo(),g=W&&cnAgain(c),x;if(g)return {t:g+' 다시 전화드려요'};x=W&&W.filter(function(o){return o[2].name===c.name&&o[2].phone===c.phone;})[0];return !x?null:x[1]>Date.now()?{t:(dayW(x[0])+' '+cnTime()).trim()}:{past:1};}
   function cnRow(){if(!D)return '';var x=cnCan(),v=tmNow(),d=x?'오늘':cnDay();if(!x&&!v)return '';
     return '<div class="card in-up tmr'+(x?'':' one')+'"><div><small>상담 시간</small><b>'+(v==='any'&&!d?'언제든 괜찮아요':(d+' '+cnTime()).trim())+'</b></div>'+(x?'<button type="button" data-cn="open">바꾸기</button>':'')+'</div>';}
   function cnShut(){[].forEach.call(document.querySelectorAll('.dim,.sheet'),function(x){x.remove();});}
@@ -779,7 +790,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
     if(n===1&&!closed&&!swC&&MORE!=='enough')h+=one?'<div class="note2 in-up">이번에는 한 곳만 연결됐어요</div>':'<div class="note2 in-up"><i></i>두 번째 업체를 찾고 있어요</div>';
     // 업체가 연결된 뒤에는 시간을 묻지 않고, 고른 시간만 cnRow로 보여요 (SKY 12/26 1:28, 12/29)
     if(tmOn()&&!closed&&!cs.length)h+='<div class="card in-up tmr">'+tmRow()+'</div>';
-    if(n&&!closed&&!allOk&&!swC&&!day)h+=cnRow();
+    if(n&&!closed&&!allOk&&!swC&&!day&&!cnTwo())h+=cnRow();
     var f=(d.form||[]).filter(function(r){return r[0]!=='_low';}), sm=f.map(function(r){return r[1];}).join(' · ');if(d.created)f.unshift(['문의 접수',d.created]);
     if(f.length)h+='<details class="card in-up"><summary><b>내가 남긴 문의</b><span>'+(n?'':esc(sm))+'</span></summary><div class="bd">'+f.map(function(r){return '<div class="kv"><span>'+esc(r[0])+'</span><em>'+esc(r[1])+'</em></div>';}).join('')+'</div></details>';
     h+='</div>';if(!(closed&&!n))h+=late?'<div hidden>'+fabHtml()+'</div>':fabHtml(); // 늦어진 화면은 떠 있는 버튼 대신 아래 큰 버튼 하나
