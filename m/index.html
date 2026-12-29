@@ -689,7 +689,39 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   document.addEventListener('click',function(e){var el=P==='reach'&&D&&e.target.closest&&e.target.closest('[data-reach]');if(!el||V)return;var x=el.getAttribute('data-reach');
     if(x==='undo')RA={};else{var i=+el.getAttribute('data-c');if(RA[i])return;RA[i]=x;reachSave(i,x);}
     app.classList.remove('na');renderReach(D);try{window.scrollTo(0,0);}catch(z){}});
+  // ── 12/29 SKY 연결 4일째 상담 질문: 알림톡 [좋았어요]/[아쉬웠어요] → ?t=토큰&p=ct&v=good|bad ──
+  // 두 곳이 연결돼도 한 번만 물어요. 답은 여는 순간 저장하고, 가격은 바른오더 함수가 업체 채팅에 전해요(누른 뒤 10분, 밤 21~9시는 아침 9시에)
+  // CTU = 보내는 시각(그 전까지만 취소). 링크를 다시 열어도 '요청했어요'가 그대로 보이게 휴대폰에 적어 둬요
+  var CTV=q.get('v')==='good'?'good':'bad', CTS='', CTD='', CTB=false, CTW=0;
+  function ctLog(v){npsSave('npsct',{v:v});}
+  function ctAdj(cancel){if(V||DEM)return new Promise(function(r){setTimeout(function(){r(cancel?{ok:true,cancelled:true}:{ok:true,sent:s==='none'?0:((D&&D.companies)||[]).length,send_at:new Date(Date.now()+6e5).toISOString()});},300);});
+    return fetch(SB+'/rest/v1/rpc/kkd_customer_adjust_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_reason:'price',p_cancel:!!cancel})}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
+  function ctUntil(){return Date.parse(tpGot('ctu'))||0;}
+  function ctBt(){[].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});}
+  function ctGo(x){CTS=x;app.classList.remove('na');renderCt();try{window.scrollTo(0,0);}catch(z){}}
+  function renderCt(){
+    if(!CTS){CTS=CTV==='good'?'good':tpGot('ctu')?'price':'why';if(CTS!=='price')ctLog(CTV);}
+    if(CTD===CTS)return;CTD=CTS;AT=Date.now();clearTimeout(CTW);ctBt(); // 늦게 온 서버 답이 보고 있는 화면을 다시 그리지 않게
+    if(CTS==='good')app.innerHTML=hero('smile','좋은 상담이었다니<br>기뻐요','청소까지 마음에 드시도록<br>더 좋은 서비스로 보답하겠습니다','','full cen');
+    else if(CTS==='etc')app.innerHTML=hero('sorry','아쉬움을 드려<br>죄송해요','말씀해 주신 덕분에 더 나아질게요<br>더 좋은 서비스로 보답하겠습니다','','full cen');
+    else if(CTS==='price'){var left=ctUntil()-Date.now();
+      app.innerHTML=hero('smile','가격 조정을<br>요청했어요','업체가 확인한 뒤<br>전화로 다시 상담 드려요','','full cen');
+      if(left>0){bottom('<button type="button" class="btn sub" style="background:#E5E8EB" data-ct="undo">취소하기</button>');CTW=setTimeout(ctBt,Math.min(left,2e9));}}
+    else app.innerHTML=hero('sorry','어떤 점이<br>아쉬우셨나요?','','','','<button type="button" class="aqx" data-ct="x" aria-label="닫기">×</button>')+'<div class="sc"><div class="pky in-up"><button type="button" data-ct="price">가격이 높았어요<small style="display:block;font-size:16px;font-weight:500;color:#6B7684;margin-top:5px">조정할 수 있는지 확인해 드려요</small></button><button type="button" data-ct="etc">다른 이유예요</button></div></div>';
+    stagger();}
+  document.addEventListener('click',function(e){var el=P==='ct'&&D&&e.target.closest&&e.target.closest('[data-ct]');if(!el||CTB||Date.now()-AT<350)return;var x=el.getAttribute('data-ct');
+    if(x==='x'){P='';OFF=true;if(history.replaceState)history.replaceState(null,'',self());again();return;}
+    if(x==='etc'){ctLog('etc');ctGo('etc');return;}
+    CTB=true;el.disabled=true;el.style.opacity='.5';
+    ctAdj(x==='undo').then(function(r){CTB=false;el.disabled=false;el.style.opacity='';
+      if(x==='price'){if(!r||!r.ok){toast('요청하지 못했어요. 한 번 더 눌러 주세요');return;}ctLog('price');
+        // 받을 업체가 없으면(모두 환불 등) 요청했다고 말하지 않아요
+        if(!(r.sent>0)){ctGo('etc');return;}tpPut('ctu',String(r.send_at||new Date().toISOString()));ctGo('price');return;}
+      if(r&&r.ok&&r.cancelled){ctLog('undo');tpPut('ctu','');ctGo('why');toast('요청을 취소했어요');return;}
+      if(r&&(r.code==='TOO_LATE'||r.error==='TOO_LATE'||r.reason==='TOO_LATE')){tpPut('ctu',new Date(0).toISOString());ctBt();toast('이미 업체에 전했어요');return;}
+      toast('취소하지 못했어요. 한 번 더 눌러 주세요');});});
   function render(d){
+    if(P==='ct'){renderCt();return;}
     if(CNS){D=JSON.parse(JSON.stringify(d));delete D.acted;return;} // '업체에 바로 전했어요' 화면은 고객이 누를 때까지 그대로
     // 금액 적는 중에 늦게 온 서버 답이 화면을 지우지 않게, 이미 그렸으면 그대로 둬요. 업체가 연결된 고객은 진행 상황을 보여요
     // 금액이 낮아 멈춘 문의(_low)는 어느 링크로 와도 금액을 물어요. 이미 고친 고객이 문자 링크를 다시 열면 '다시 찾아볼게요'
