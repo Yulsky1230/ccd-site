@@ -120,7 +120,7 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
 .state{margin-top:14px;font-size:14px;color:#4E5968;background:#F2F4F6;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:6px;animation:up .4s both}.state.ok{color:#FF5C00;background:#FFF1E8;font-weight:700}.state svg{width:16px;height:16px}
 .more{display:block;margin-top:14px;font-size:15px;color:#6b7684;text-decoration:none}.state.sw{color:#8B95A1}.co.off{opacity:.45}.hint{font-size:13px;color:#8B95A1;margin-top:8px}
 .done-link{display:block;text-align:center;color:#6B7684;font-size:15px;padding:14px;text-decoration:underline;text-underline-offset:3px}
-.toast{pointer-events:none;position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#191F28;color:#fff;font-size:15px;font-weight:600;padding:13px 18px;border-radius:14px;max-width:calc(100% - 32px);animation:up .4s both;z-index:9;transition:opacity .4s;white-space:pre-line;text-align:center;line-height:1.5;width:max-content;word-break:keep-all}.toast.out{opacity:0}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#191F28;color:#fff;font-size:15px;font-weight:600;padding:13px 18px;border-radius:14px;max-width:calc(100% - 32px);animation:up .4s both;z-index:9;transition:opacity .4s;white-space:pre-line;text-align:center;line-height:1.5;width:max-content;word-break:keep-all}.toast.out{opacity:0}.toast.top{top:14px;bottom:auto!important;width:calc(100% - 32px);max-width:448px;box-sizing:border-box;background:#fff;color:#191F28;font-size:16px;text-align:left;display:flex;align-items:center;gap:9px;box-shadow:0 6px 24px rgba(0,0,0,.13);animation:tdn .3s both;z-index:20}.toast.top svg{flex:none}@keyframes tdn{from{opacity:0;transform:translate(-50%,-24px)}to{opacity:1;transform:translate(-50%,0)}}.ctx{display:block;width:100%;box-sizing:border-box;min-height:120px;border:0;border-radius:22px;background:#fff;padding:20px;font-family:inherit;font-size:17px;font-weight:500;line-height:1.55;color:#191F28;resize:none;outline:none}.ctx::placeholder{color:#8B95A1}
 /* 12/22 새 진행 상황 디자인 (시안 progress-v4) */
 .nh{text-align:center;padding:26px 24px 0}
 .nh .eb{font-size:14px;color:#8B95A1;font-weight:600;margin-bottom:22px}
@@ -692,18 +692,32 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   // ── 12/29 SKY 연결 4일째 상담 질문: 알림톡 [좋았어요]/[아쉬웠어요] → ?t=토큰&p=ct&v=good|bad ──
   // 두 곳이 연결돼도 한 번만 물어요. 답은 여는 순간 저장하고, 가격은 바른오더 함수가 업체 채팅에 전해요(누른 뒤 10분, 밤 21~9시는 아침 9시에)
   // CTU = 취소할 수 있는 끝(누른 뒤 10분, 밤에 눌러 아침에 전해도 같아요). 링크를 다시 열어도 '요청했어요'가 그대로 보이게 휴대폰에 적어 둬요
-  var CTV=q.get('v')==='good'?'good':'bad', CTS='', CTD='', CTB=false, CTW=0;
+  var CTV, CTS, CTD, CTB, CTW; // 저장해 둔 화면을 먼저 그릴 때 이 줄보다 일찍 불려서, 값은 renderCt에서 넣어요
   function ctLog(v){npsSave('npsct',{v:v});}
   function ctAdj(cancel){if(V||DEM)return new Promise(function(r){setTimeout(function(){r(cancel?{ok:true,cancelled:true}:{ok:true,sent:s==='none'?0:((D&&D.companies)||[]).length,send_at:new Date(Date.now()+6e5).toISOString()});},300);});
     return fetch(SB+'/rest/v1/rpc/kkd_customer_adjust_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_reason:'price',p_cancel:!!cancel})}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
+  // 적은 말은 관리자센터 '의견'으로만 가요(업체에는 안 보임)
+  function ctVoice(k,n){if(V||DEM)return new Promise(function(r){setTimeout(function(){r({ok:true});},300);});
+    return fetch(SB+'/rest/v1/rpc/kkd_customer_voice_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_kind:k,p_note:n})}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
+  // SKY 12/29 13:06: 보내면 위쪽 알림이 꼭 떠요
+  function ctToast(m,bad){toast(m);var x=document.querySelector('.toast');x.classList.add('top');x.innerHTML='<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="#191F28"/><path d="'+(bad?'M11 6v6M11 15.6v.1':'M6.5 11.3l3 3 6-6.2')+'" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';x.lastChild.textContent=m;}
+  function ctAsk(f,h,eg){app.innerHTML=hero(f,h,'업체에는 보이지 않아요','','','<button type="button" class="aqx" data-ct="skip" aria-label="닫기">×</button>')+'<div class="sc"><textarea class="ctx in-up" maxlength="200" aria-label="의견" placeholder="예) '+eg+'"></textarea></div>';
+    bottom('<button type="button" class="btn" data-ct="send" disabled>의견 보내기</button>');
+    var a=app.querySelector('.ctx'),b=document.querySelector('[data-ct=send]');a.addEventListener('input',function(){if(CTB)return;b.disabled=!a.value.trim();});ctLift();}
+  // 자판이 올라와도 보내기 버튼이 가려지지 않게
+  function ctLift(){var w=window.visualViewport,b=document.querySelector('.bt');if(w&&b&&P==='ct')b.style.bottom=Math.max(0,window.innerHeight-w.height-w.offsetTop)+'px';}
+  if(window.visualViewport){visualViewport.addEventListener('resize',ctLift);visualViewport.addEventListener('scroll',ctLift);}
   function ctUntil(){return Date.parse(tpGot('ctu'))||0;}
   function ctBt(){[].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});}
   function ctGo(x){CTS=x;app.classList.remove('na');renderCt();try{window.scrollTo(0,0);}catch(z){}}
   function renderCt(){
-    if(!CTS){CTS=CTV==='good'?'good':tpGot('ctu')?'price':'why';if(CTS!=='price')ctLog(CTV);}
+    CTV=q.get('v')==='good'?'good':'bad';
+    if(!CTS){CTS=tpGot('ctn')===CTV?'done':CTV==='good'?'good':tpGot('ctu')?'price':'why';if(CTS!=='price'&&CTS!=='done')ctLog(CTV);}
     if(CTD===CTS)return;CTD=CTS;AT=Date.now();clearTimeout(CTW);ctBt(); // 늦게 온 서버 답이 보고 있는 화면을 다시 그리지 않게
-    if(CTS==='good')app.innerHTML=hero('smile','좋은 상담이었다니<br>기뻐요','청소까지 마음에 드시도록<br>더 좋은 서비스로 보답하겠습니다','','full cen');
-    else if(CTS==='etc')app.innerHTML=hero('sorry','아쉬움을 드려<br>죄송해요','말씀해 주신 덕분에 더 나아질게요<br>더 좋은 서비스로 보답하겠습니다','','full cen');
+    if(CTS==='good')ctAsk('smile','하나만 고친다면<br>무엇일까요?','전화 올 시간을 알고 싶어요');
+    else if(CTS==='etc')ctAsk('sorry','무엇이<br>아쉬우셨나요?','견적이 너무 달라 고르기 어려웠어요');
+    else if(CTS==='done')app.innerHTML=hero('smile','감사합니다','더 좋은 서비스로<br>보답하겠습니다','','full cen');
+    else if(CTS==='none')app.innerHTML=hero('sorry','아쉬움을 드려<br>죄송해요','더 좋은 서비스로<br>보답하겠습니다','','full cen');
     else if(CTS==='price'){var left=ctUntil()-Date.now();
       app.innerHTML=hero('smile','가격 조정을<br>요청했어요','업체가 확인한 뒤<br>전화로 다시 상담 드려요','','full cen');
       if(left>0){bottom('<button type="button" class="btn sub" style="background:#E5E8EB" data-ct="undo">취소하기</button>');CTW=setTimeout(ctBt,Math.min(left,2e9));}}
@@ -712,14 +726,17 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   document.addEventListener('click',function(e){var el=P==='ct'&&D&&e.target.closest&&e.target.closest('[data-ct]');if(!el||CTB||Date.now()-AT<350)return;var x=el.getAttribute('data-ct');
     if(x==='x'){P='';OFF=true;if(history.replaceState)history.replaceState(null,'',self());again();return;}
     if(x==='etc'){ctLog('etc');ctGo('etc');return;}
+    if(x==='skip'){ctGo('done');return;}
+    if(x==='send'){var a=app.querySelector('.ctx'),n=a?a.value.trim():'';if(!n)return;CTB=true;a.readOnly=true;el.disabled=true;el.style.opacity='.5';a.blur();
+      ctVoice(CTS,n).then(function(r){CTB=false;if(r&&r.ok){tpPut('ctn',CTV);ctGo('done');ctToast('의견을 보냈어요');return;}a.readOnly=false;el.disabled=false;el.style.opacity='';ctToast('아직 안 보내졌어요. 다시 눌러 주세요',1);});return;}
     CTB=true;el.disabled=true;el.style.opacity='.5';
     ctAdj(x==='undo').then(function(r){CTB=false;el.disabled=false;el.style.opacity='';
-      if(x==='price'){if(!r||!r.ok){toast('요청하지 못했어요. 한 번 더 눌러 주세요');return;}ctLog('price');
+      if(x==='price'){if(!r||!r.ok){ctToast('아직 요청되지 않았어요. 다시 눌러 주세요',1);return;}ctLog('price');
         // 받을 업체가 없으면(모두 환불 등) 요청했다고 말하지 않아요
-        if(!(r.sent>0)){ctGo('etc');return;}tpPut('ctu',new Date(Math.min(Date.parse(r.send_at)||Date.now(),Date.now()+6e5)).toISOString());ctGo('price');return;}
-      if(r&&r.ok){ctLog('undo');tpPut('ctu','');ctGo('why');toast('요청을 취소했어요');return;}
-      if(r&&r.code==='TOO_LATE'){tpPut('ctu',new Date(0).toISOString());ctBt();toast('취소할 수 있는 시간이 지났어요');return;}
-      toast('취소하지 못했어요. 한 번 더 눌러 주세요');});});
+        if(!(r.sent>0)){ctGo('none');return;}tpPut('ctu',new Date(Math.min(Date.parse(r.send_at)||Date.now(),Date.now()+6e5)).toISOString());ctGo('price');return;}
+      if(r&&r.ok){ctLog('undo');tpPut('ctu','');ctGo('why');ctToast('요청을 취소했어요');return;}
+      if(r&&r.code==='TOO_LATE'){tpPut('ctu',new Date(0).toISOString());ctBt();ctToast('취소할 수 있는 시간이 지났어요',1);return;}
+      ctToast('아직 취소되지 않았어요. 다시 눌러 주세요',1);});});
   function render(d){
     if(P==='ct'){renderCt();return;}
     if(CNS){D=JSON.parse(JSON.stringify(d));delete D.acted;return;} // '업체에 바로 전했어요' 화면은 고객이 누를 때까지 그대로
