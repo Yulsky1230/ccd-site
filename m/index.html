@@ -120,7 +120,7 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
 .state{margin-top:14px;font-size:14px;color:#4E5968;background:#F2F4F6;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:6px;animation:up .4s both}.state.ok{color:#FF5C00;background:#FFF1E8;font-weight:700}.state svg{width:16px;height:16px}
 .more{display:block;margin-top:14px;font-size:15px;color:#6b7684;text-decoration:none}.state.sw{color:#8B95A1}.co.off{opacity:.45}.hint{font-size:13px;color:#8B95A1;margin-top:8px}
 .done-link{display:block;text-align:center;color:#6B7684;font-size:15px;padding:14px;text-decoration:underline;text-underline-offset:3px}
-.toast{pointer-events:none;position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#191F28;color:#fff;font-size:15px;font-weight:600;padding:13px 18px;border-radius:14px;max-width:calc(100% - 32px);animation:up .4s both;z-index:9;transition:opacity .4s;white-space:pre-line;text-align:center;line-height:1.5;width:max-content;word-break:keep-all}.toast.out{opacity:0}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#191F28;color:#fff;font-size:15px;font-weight:600;padding:13px 18px;border-radius:14px;max-width:calc(100% - 32px);animation:up .4s both;z-index:9;transition:opacity .4s;white-space:pre-line;text-align:center;line-height:1.5;width:max-content;word-break:keep-all}.toast.out{opacity:0}.toast.top{top:14px;bottom:auto!important;width:calc(100% - 32px);max-width:448px;box-sizing:border-box;background:#fff;color:#191F28;font-size:16px;text-align:left;display:flex;align-items:center;gap:9px;box-shadow:0 6px 24px rgba(0,0,0,.13);animation:tdn .3s both;z-index:20}.toast.top svg{flex:none}@keyframes tdn{from{opacity:0;transform:translate(-50%,-24px)}to{opacity:1;transform:translate(-50%,0)}}.ctx{display:block;width:100%;box-sizing:border-box;min-height:120px;border:0;border-radius:22px;background:#fff;padding:20px;font-family:inherit;font-size:17px;font-weight:500;line-height:1.55;color:#191F28;resize:none;outline:none}.ctx::placeholder{color:#8B95A1}
 /* 12/22 새 진행 상황 디자인 (시안 progress-v4) */
 .nh{text-align:center;padding:26px 24px 0}
 .nh .eb{font-size:14px;color:#8B95A1;font-weight:600;margin-bottom:22px}
@@ -201,6 +201,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   // 12/20 SKY 계약 묻기: 알림톡 [업체 고르기] → ?t=토큰&p=pick (어느 업체와 하기로 하셨나요?)
   var P = q.get('p') || '';
   // 알림톡 답 버튼: ?t=토큰&p=pick&r=picked|deciding|neither (한 번 누르면 저장, 시안)
+  var AK = P === 'pick'; // 계약 묻기 알림톡으로 들어옴: 업체를 늘 고르게 하고(다른 업체 포함) 답하면 바로 끝
   var R = ({picked:1,deciding:1,neither:1})[q.get('r')] ? q.get('r') : '';
   // 관리자 보기 전용(v=admin 또는 토큰 끝 -adm): 고객 화면 그대로 보되, 눌러도 고객에게 반영되지 않음
   var V = q.get('v') === 'admin' || /-adm$/.test(t); if (V) { a = ''; ci = null; }
@@ -215,6 +216,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   function face(f){var c='#FF5C00';return '<svg class="fc '+f+'" viewBox="0 0 84 112" aria-hidden="true"><rect x="10" y="6" width="64" height="100" rx="16" fill="'+c+'"/><rect x="16" y="12" width="52" height="88" rx="11" fill="#fff"/><g><circle cx="33" cy="50" r="3.6" fill="'+c+'"/><circle cx="51" cy="50" r="3.6" fill="'+c+'"/><path d="'+(f==='sorry'?'M35 67q7 -5 14 0':f==='soft'?'M34 63q8 5 16 0':'M31 62q11 9 22 0')+'" fill="none" stroke="'+c+'" stroke-width="4" stroke-linecap="round"/>'+(f==='sorry'?'<path d="M29 42l6.5-3M55 42l-6.5-3" fill="none" stroke="'+c+'" stroke-width="3" stroke-linecap="round"/>':'')+'</g></svg>';}
   function hero(f,h,p,eb,cls,x){return '<div class="nh hr'+(cls?' '+cls:'')+'">'+(x||'')+(f==='look'?'<div class="lkr" aria-hidden="true"><i></i><i></i></div>':'')+face(f)+(eb?'<div class="eb in-up">'+eb+'</div>':'')+'<h1 class="in-up">'+h+'</h1>'+(p?'<div class="sb in-up">'+p+'</div>':'')+'</div>';}
   function stagger(){var els=app.querySelectorAll('.in-up');for(var i=0;i<els.length;i++)els[i].style.animationDelay=(i*0.08)+'s';}
+  function ctToast(m,bad){toast(m);var x=document.querySelector('.toast');x.classList.add('top');x.innerHTML='<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="#191F28"/><path d="'+(bad?'M11 6v6M11 15.6v.1':'M6.5 11.3l3 3 6-6.2')+'" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';x.lastChild.textContent=m;}
   function bottom(html){var d=document.createElement('div');d.className='bt';d.innerHTML='<div class="in">'+html+'</div>';document.body.appendChild(d);}
   function toast(msg){[].forEach.call(document.querySelectorAll('.toast'),function(x){x.remove();});var d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=msg;var bt=document.querySelector('.bt');if(bt&&!document.querySelector('.sheet'))d.style.bottom=bt.offsetHeight+4+'px';document.body.appendChild(d);setTimeout(function(){d.classList.add('out');},msg.indexOf('\n')>0?4500:2600);}
   // 12/26 SKY 기준: 고객이 답하면 늘 '감사 한 줄 + 다음 할 일 한 줄'로 끝나요. 실제로 일어나는 일만 적고 '곧'은 쓰지 않아요
@@ -499,6 +501,9 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   function renderPick(d){
     [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
     var all=(d.companies||[]).slice(0,2), pk=pkOpen(d.pick)?null:d.pick, eb=[String(d.region||'').split(' ').slice(-1)[0],d.industry,sizeOf(d)].filter(Boolean).join(' ')+reg(d);
+    if(pk&&pk.choice&&AK){var a0=Date.parse(pk.at||''),ud=!V&&(pk.choice==='picked'||pk.choice==='other')&&(isNaN(a0)||Date.now()-a0<9.5*60000);
+      app.innerHTML=hero('smile','알려 주셔서<br>감사해요','','',ud?'half':'full cen')+(ud?'<div class="sc"><button type="button" class="pkn in-up" data-undo="1">잘못 눌렀어요</button></div>':'');
+      stagger();try{window.scrollTo(0,0);}catch(x){}return;}
     if(pk&&pk.choice==='picked'&&NSTEP==='added'){renderNps(d);return;}
     if(pk&&pk.choice==='picked'&&addOk()){addView();
       app.innerHTML=hero('smile',esc(pk.name||'')+' 업체로<br>정하셨군요','에어컨·가전 청소도 필요하세요?','','full');
@@ -516,9 +521,10 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
       stagger();try{window.scrollTo(0,0);}catch(x){}return;
     }
     // [아직 연락 없어요]를 누른 업체는 목록에서 빼요(모두 그렇다면 다 보여요) — 데이터 분석 3번
-    var ix=[];all.forEach(function(c,i){if(c.st!=='no')ix.push(i);});if(!ix.length)ix=all.map(function(c,i){return i;});
-    var h=hero('smile','어느 업체와<br>하기로 하셨나요?')+'<div class="sc">';
+    var ix=[];all.forEach(function(c,i){if(AK||c.st!=='no')ix.push(i);});if(!ix.length)ix=all.map(function(c,i){return i;});
+    var h=hero('smile',AK?'어느 업체로<br>정하셨나요?':'어느 업체와<br>하기로 하셨나요?')+'<div class="sc">';
     ix.forEach(function(i){var c=all[i];h+='<button type="button" class="pkc in-up" data-pick="picked" data-c="'+i+'"><span><b>'+esc(c.name)+'</b><span class="s">'+esc(day(c.at))+'에 안내드렸어요</span></span><i>›</i></button>';});
+    if(AK){app.innerHTML=h+'<button type="button" class="pkc in-up" data-pick="other"><span><b>다른 업체예요</b></span><i>›</i></button></div>';stagger();return;}
     h+='<button type="button" class="pkw in-up" data-pick="deciding">아직 정하는 중이에요</button>';
     h+='<button type="button" class="pkn in-up" data-pick="neither">'+(ix.length>1?'두 곳 모두 안 하기로 했어요':'안 하기로 했어요')+'</button></div>';
     app.innerHTML=h;stagger();
@@ -544,7 +550,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   function savePick(ch,c,quiet){
     if(V||DEM)return;var my=++PN;
     PQ=PQ.then(function(){return fetch(SB+'/rest/v1/rpc/kkd_customer_pick_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_choice:ch,p_idx:c})});})
-      .then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw 0;if(quiet||my!==PN||r.choice===ch&&r.c==c)return;
+      .then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw 0;if(quiet||my!==PN||r.choice===ch&&r.c==c){if(AK&&!quiet&&my===PN)ctToast('보냈어요');return;}
         var u=JSON.parse(JSON.stringify(D));u.pick={choice:r.choice,c:r.c,name:r.name||'',at:'2000-01-01T00:00:00Z'};LP={v:u.pick};D=u;SIG=strip(u);renderPick(u);toast('전에 알려 주신 답이 저장돼 있어요');})
       .catch(function(){if(quiet||my!==PN)return;var u=JSON.parse(JSON.stringify(D));delete u.pick;LP={v:null};D=u;renderPick(u);toast('저장이 안 됐어요. 다시 눌러 주세요');});
   }
@@ -556,7 +562,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
     R='';if(history.replaceState)history.replaceState(null,'',self());
     if(D.pick&&D.pick.choice===ch&&!pkOpen(D.pick))return;
     var w=JSON.parse(JSON.stringify(D)),c=null;delete w.pick;
-    if(ch==='picked'){if(L.length!==1||ix.length!==1){if(!(D.pick&&D.pick.choice==='picked')){LP={v:null};D=w;SIG=strip(w);renderPick(w);}return;}c=0;}
+    if(ch==='picked'){if(AK||L.length!==1||ix.length!==1){if(!(D.pick&&D.pick.choice==='picked')){LP={v:null};D=w;SIG=strip(w);renderPick(w);}return;}c=0;}
     w.pick={choice:ch,c:c,name:c!=null?L[c].name:'',at:new Date().toISOString()};LP={v:w.pick};D=w;SIG=strip(w);renderPick(w);savePick(ch,c);
   }
   function pkOpen(pk){return !!(pk&&pk.choice==='deciding'&&Date.now()-Date.parse(pk.at||'')>6*864e5);}
