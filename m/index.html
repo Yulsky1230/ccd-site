@@ -703,7 +703,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
     var k=at+72.7*H+K,o=new Date(k),h=o.getUTCHours()+o.getUTCMinutes()/60,day=Math.floor(k/864e5);if(at>=Date.UTC(2026,11,28,15)){if(h>18)day++;h=18;}else if(h>20){day++;h=9;}else h=h<9?9:Math.ceil(h);
     if(day*864e5+h*H-K<=now)return null;
     var n=day-Math.floor((now+K)/864e5),x=new Date(day*864e5);
-    return (n===0?'오늘':n===1?'내일':n===2?'모레':(x.getUTCMonth()+1)+'월 '+x.getUTCDate()+'일')+' '+(h<12?'오전 '+h:h===12?'낮 12':h<18?'오후 '+(h-12):'저녁 '+(h-12))+'시';}
+    return (n===0?'오늘':n===1?'내일':n===2?'모레':(x.getUTCMonth()+1)+'월 '+x.getUTCDate()+'일')+' '+(h<12?'오전 '+h:h===12?'낮 12':h<19?'오후 '+(h-12):'저녁 '+(h-12))+'시';}
   var ASKB='<button type="button" class="btn" data-tip="talk">고객센터에 물어보기</button>';
   function render(d){
     if(CNS){D=JSON.parse(JSON.stringify(d));delete D.acted;return;} // '업체에 바로 전했어요' 화면은 고객이 누를 때까지 그대로
