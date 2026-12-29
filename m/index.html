@@ -762,7 +762,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
     var eb=n?'':(d.name==='고객'?'':esc(d.name)+' ')+'고객님';if(late)eb='늦어져서 죄송해요';
     var ls=n>0&&!closed&&!swC&&!allOk&&!noC&&!cnCan()?cs.map(function(c){return c.st?'':cnLine(c);}):[], nx1=ls.filter(Boolean).sort(function(x,y){return y.indexOf('오늘')-x.indexOf('오늘');})[0];
     if(plain)sub='';
-    if(nx1){eb=n>1?'업체 2곳을 찾았어요':'업체를 찾았어요';head=(ls.every(function(x){return x===nx1;})?'':esc(cs[ls.indexOf(nx1)].name)+' 업체가<br>')+esc(nx1)+'에<br>전화 상담 드려요';}
+    if(nx1){eb=ls.some(function(x){return x!==nx1;})?esc(cs[ls.indexOf(nx1)].name)+' 업체가':n>1?'업체 2곳을 찾았어요':'업체를 찾았어요';head=esc(nx1)+'에<br>전화 상담 드려요';}
     var askL=ask?live.filter(function(k){return ask==='ok'?cs[k].st!=='ok':!cs[k].st;}):[];
     if(d.acted&&(d.acted.a==='good'||d.acted.a==='bad')){QF=null;THX=true;}
     if(d.acted&&d.acted.a==='ok'&&cs[d.acted.c]){if(QT_ON)QF={i:+d.acted.c,step:'qt'};else if(FL()&&!(D.companies[+d.acted.c]||{}).rv)QF={i:+d.acted.c,step:'rv'};else THX=true;} // 저장되지 않는 답은 묻지 않아요. 상담 후기는 업체를 정하는 화면에서 한 번만 (SKY 12/26 "화면이 많다고 느끼지 않게")
