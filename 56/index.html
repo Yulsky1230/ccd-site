@@ -225,7 +225,7 @@ var Q=[
  {k:'area',t:'몇 평인가요?',h:'대략이면 돼요. 정확할수록 견적이 정확해져요.',ui:areaUI},
  {k:'date',t:'언제 청소할까요?',h:'아직 안 정했으면 비슷한 날로 골라 주세요.',ui:dateUI},
  {k:'time',t:'언제 시작하면 좋을까요?',ui:timeUI},
- {k:'more',t:'함께 청소할 게 있나요?',h:'없으면 그냥 다음을 눌러주세요.',ui:moreUI},
+ {k:'more',t:'함께 청소할 게 있나요?',h:'견적을 받을 때 말씀하셔도 돼요.',ui:moreUI},
  {k:'addr',t:'어디로 가면 될까요?',h:'연결된 업체에게만 알려드려요.',c:function(){return !D.tap;},ui:addrUI},
  {k:'pv',t:'집이 어느 지역인가요?',c:function(){return D.tap;},ui:function(B,q){B.appendChild(pick1(['서울','경기','인천','그 외 지역'],a.pv,function(o){set(q,o,['city','gu','dg']);},'g2'));}},
  {k:'city',t:function(){return a.pv==='경기'?'경기 어디인가요?':a.pv==='그 외 지역'?'어느 지역인가요?':a.pv+' 어느 구인가요?';},c:function(){return D.tap&&a.pv;},ui:cityUI},
@@ -270,7 +270,7 @@ function moreList(){return (D.add||[]).concat(D.memo?[D.memo]:[]);}
 function moreText(){var l=moreList();return !l.length?'함께 청소할 것 없음':l.length>2?l[0]+' 외 '+(l.length-1)+'개':l.join(', ');}
 function moreUI(B,q){if(!D.add)D.add=[];var w=el('div','chips');MORE.forEach(function(x){var n=x[0],b=btnEl('chip'+(D.add.indexOf(n)>=0?' s':''));b.textContent=n;b.onclick=function(){var i=D.add.indexOf(n);if(i<0)D.add.push(n);else D.add.splice(i,1);b.className='chip'+(i<0?' s':'');b.setAttribute('aria-pressed',i<0?'true':'false');};b.setAttribute('aria-pressed',D.add.indexOf(n)>=0?'true':'false');w.appendChild(b);});B.appendChild(w);
  B.appendChild(el('p','lb','더 알려줄 것'));var f=el('div','fld'),i=el('input');i.maxLength=80;i.placeholder='예) 붙박이장 안쪽도 부탁드려요';i.value=D.memo||'';i.oninput=function(){D.memo=i.value.trim();};i.onkeydown=function(e){if(e.key==='Enter')b.click();};f.appendChild(i);B.appendChild(f);
- var b=btnEl('btn');b.textContent='다음';b.onclick=function(){set(q,'1');};B.appendChild(b);}
+ var b=btnEl('btn');function lab(){b.textContent=moreList().length?'다음':'없어요, 다음으로';}b.onclick=function(){set(q,'1');};B.appendChild(b);w.addEventListener('click',lab);i.addEventListener('input',lab);lab();}
 function areaText(){return a.area+'평';}
 function areaUI(B,q){var f=el('div','fld'),i=el('input');f.style.marginTop='4px';i.inputMode='decimal';i.placeholder='예) 25';i.value=a.area||'';f.appendChild(i);f.appendChild(el('b','','평'));B.appendChild(f);
  var pr=el('p','pr');B.appendChild(pr);priceLine(pr,i.value);var er=el('p','er');B.appendChild(er);var b=btnEl('btn');b.textContent='확인';B.appendChild(b);
@@ -352,17 +352,21 @@ function contactUI(B,q){
  var a2=agItem('agree2','t2','[필수] 개인정보 제3자 제공 동의','<b>제공받는 자</b> 크크디가 선별한 매칭업체 최대 2곳<br><b>제공 항목</b> 이름, 휴대전화 번호, 주소·상세주소 및 신청서에 입력한 청소 조건<br><b>제공 목적</b> 자세한 견적 안내와 청소 일정 조율<br><b>보유 기간</b> 제공 목적 달성 후 지체 없이 파기합니다. 단, 관련 법령에 따라 보관이 필요한 경우 해당 기간 동안 보관합니다.<br><b>동의 거부</b> 동의를 거부할 수 있으나 무료 매칭 신청이 제한될 수 있습니다.');
  function syncAll(){agAll.classList.toggle('s',D.agree1&&D.agree2);}
  agAll.onclick=function(){var v=!(D.agree1&&D.agree2);D.agree1=v;D.agree2=v;a1.classList.toggle('s',v);a2.classList.toggle('s',v);syncAll();};
- var sub=btnEl('btn');sub.textContent='무료 견적 받기';B.appendChild(sub);
+ var sub=btnEl('btn');sub.textContent='동의하고 무료 견적 받기';B.appendChild(sub);
+ /* 번호 칸 하나만 먼저 보여 주고, 번호를 다 적으면 인증번호 칸과 버튼이 나와요. 버튼을 누르면 동의 (/50과 같은 모양) */
+ agAll.style.display='none';var cl=el('p','');cl.style.cssText='margin:18px 0 8px;font-size:min(13px,3.4vw);white-space:nowrap;color:#8B95A1;text-align:center';cl.innerHTML='개인정보 수집·이용, 업체 2곳 제공 동의 (필수) · <u style="cursor:pointer">보기</u>';B.insertBefore(cl,agAll);cl.querySelector('u').onclick=function(){D.tAll=!D.tAll;refresh();};
+ function refresh(){var ph=phoneOk(pi.value),on=ph&&!!D.otpState;o.style.display=on?'flex':'none';cl.style.display=on?'':'none';agSub.style.display=on&&D.tAll?'block':'none';sub.style.display=on?'':'none';sub.style.marginTop='0';sendB.style.display=ph&&!verified()?'':'none';
+  if(!sending){sub.disabled=!verified();sub.style.background=verified()?'':'#E5E8EB';sub.style.color=verified()?'':'#8B95A1';sub.style.opacity='1';}}
  var hp=el('input','hp');hp.name='website';hp.tabIndex=-1;hp.autocomplete='off';B.appendChild(hp);
  function verified(){return !!D.otpToken;}
- function paintOtp(){if(verified()){st.textContent='✓ 인증됐어요';st.style.color='#03B26C';oi.disabled=true;}else if(otpLeft>0){st.textContent=Math.floor(otpLeft/60)+':'+pad(otpLeft%60);st.style.color='#8B95A1';}else if(D.otpState){st.textContent='시간 초과';st.style.color='#F04452';}}
+ function paintOtp(){refresh();if(verified()){st.textContent='✓ 인증됐어요';st.style.color='#03B26C';oi.disabled=true;}else if(otpLeft>0){st.textContent=Math.floor(otpLeft/60)+':'+pad(otpLeft%60);st.style.color='#8B95A1';}else if(D.otpState){st.textContent='시간 초과';st.style.color='#F04452';}}
  
- pi.oninput=function(){pi.value=phoneFmt(pi.value);if(pi.value!==D.phone){D.phone=pi.value;D.otpToken='';}er.textContent='';if(!D.otpState&&pi.value.replace(/\D/g,'').length===11&&phoneOk(pi.value))sendB.onclick();};
+ pi.oninput=function(){pi.value=phoneFmt(pi.value);if(pi.value!==D.phone){D.phone=pi.value;D.otpToken='';D.otpState='';D.otp='';oi.value='';oi.disabled=false;clearInterval(otpTimer);otpLeft=0;}er.textContent='';refresh();if(!D.otpState&&pi.value.replace(/\D/g,'').length===11&&phoneOk(pi.value)){/* 방금 보낸 번호를 다시 적으면 그 인증번호를 이어 써요 */var lf=D.sentTo===pi.value.replace(/\D/g,'')?Math.round(((D.otpEnd||0)-Date.now())/1000):0;if(lf>5){D.otpState='sent';otpLeft=lf;otpTimer=setInterval(function(){otpLeft--;paintOtp();if(otpLeft<=0)clearInterval(otpTimer);},1000);paintOtp();oi.focus();}else sendB.onclick();}};
  function sentHint(){er.innerHTML=verified()?'':'<span style="color:#4E5968">문자로 보낸 번호 6자리를 적어 주세요</span>';}/* 문자가 이미 갔는데 또 받기를 누르면 빨간 글 대신 이 글 (SKY 12/28) */
  sendB.onclick=function(){if(!phoneOk(pi.value)){er.textContent='휴대폰 번호를 확인해 주세요';return;}er.textContent='';sendB.textContent='보내는 중…';
   var n=pi.value.replace(/\D/g,'');otpApi({action:'send',phone:n,session:SESSION,host:location.hostname}).then(function(r){
    if(!r||!r.ok){if(D.sentTo===n&&/다시 받아주세요/.test((r&&r.message)||''))sentHint();else er.textContent=(r&&r.message)||'인증번호를 보내지 못했어요. 잠시 후 다시 눌러주세요.';sendB.textContent='1초 인증';return;}
-   boLog('complete','otp_sent');D.sentTo=n;if(/다시 받아주세요/.test(er.textContent))sentHint();D.otpState='sent';D.otp='';D.otpToken='';oi.value='';oi.disabled=false;o.style.display='flex';sendB.textContent='다시 받기';
+   boLog('complete','otp_sent');D.sentTo=n;D.otpEnd=Date.now()+CFG.OTP_SECONDS*1000;if(/다시 받아주세요/.test(er.textContent))sentHint();D.otpState='sent';D.otp='';D.otpToken='';oi.value='';oi.disabled=false;o.style.display='flex';sendB.textContent='다시 받기';
    otpLeft=CFG.OTP_SECONDS;clearInterval(otpTimer);otpTimer=setInterval(function(){otpLeft--;paintOtp();if(otpLeft<=0)clearInterval(otpTimer);},1000);paintOtp();oi.focus();});};
  oi.oninput=function(){oi.value=oi.value.replace(/\D/g,'').slice(0,6);D.otp=oi.value;er.textContent='';if(oi.value.length===6)verify();};
  function verify(){if(verified()||otpLeft<=0)return;st.textContent='확인 중…';
@@ -374,11 +378,11 @@ function contactUI(B,q){
   
   if(!phoneOk(pi.value)){subLog('no_phone');er.textContent='휴대폰 번호를 확인해 주세요';pi.focus();return;}
   if(!verified()){subLog('no_otp');er.textContent=D.otpState?'인증번호를 입력해 주세요':'인증번호를 받아주세요';return;}
-  if(!D.agree1||!D.agree2){subLog('no_agree');er.textContent='필수 항목에 모두 동의해 주세요';return;}
+  D.agree1=true;D.agree2=true;/* '동의하고 …' 버튼을 누름 = 동의 */if(!D.agree1||!D.agree2){subLog('no_agree');er.textContent='필수 항목에 모두 동의해 주세요';return;}
   if(sending)return;sending=true;sub.disabled=true;sub.textContent='접수하는 중…';track('submit_attempt','submit');subLog('send');
   submitLead().then(function(r){sending=false;if(r&&r.ok){complete('contact');complete('submit');done=true;draw();window.scrollTo({top:0,behavior:'smooth'});}
-   else{subLog(subWhy(r&&r.msg));sub.disabled=false;sub.textContent='무료 견적 받기';er.textContent=(r&&r.msg)||'접수하지 못했어요. 잠시 후 다시 눌러주세요.';}});};
- paintOtp();}
+   else{subLog(subWhy(r&&r.msg));sub.disabled=false;sub.textContent='동의하고 무료 견적 받기';er.textContent=(r&&r.msg)||'접수하지 못했어요. 잠시 후 다시 눌러주세요.';}});};
+ paintOtp();if(!D.phone)setTimeout(function(){try{pi.focus({preventScroll:true});}catch(e){}},300);}
 /* ===== 접수: 기존 입주청소 스크립트(move=1) 형식 그대로 ===== */
 function uuid(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():'mv-'+Date.now()+'-'+Math.random().toString(36).slice(2);}
 var idemKey=uuid(),channel=uuid().replace(/-/g,'');
