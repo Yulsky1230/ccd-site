@@ -236,7 +236,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   function company(c,i,lite){
     var st=c.st||'';
     if(st==='swap') return '<div class="co off"><div><b>'+esc(c.name)+'</b></div></div><div class="state sw">이 업체 대신 다른 업체를 찾고 있어요</div>';
-    var ln=st||lite?'':cnLine(c), tx=st==='no'&&!lite?'업체에 전했어요 ›':!st&&!lite&&!ln&&!V&&seenOld(c,seenMap())?'통화하셨나요 ›':'', inf=[];
+    var ln=st||lite||SAME?'':cnLine(c), tx=st==='no'&&!lite?'업체에 전했어요 ›':!st&&!lite&&!ln&&!V&&seenOld(c,seenMap())?'통화하셨나요 ›':'', inf=[];
     var say=expSay(c);if(c.career&&(!say||say!==yrs(c)))inf.push('업력 '+c.career);if(c.tax===true)inf.push('세금계산서 발행');
     return '<div class="co"><div><b>'+esc(c.name)+'</b>'+(tx?'<span class="cn">'+tx+'</span>':'')+'<div class="mu">'+esc(fmt(c.phone))+'</div>'+(say&&!lite&&st!=='no'?'<div class="say">'+esc(say)+'</div>':'')+(inf.length&&!lite&&st!=='no'?'<div class="mu3">'+inf.map(function(x){return '<span>'+esc(x)+'</span>';}).join(' · ')+'</div>':'')+'</div><a class="call" data-ci="'+i+'" aria-label="'+esc(c.name)+'에 전화하기" href="'+tel(c.phone)+'">전화</a></div>'+(ln?'<div class="stl">'+ln+'</div>':'');
   }
@@ -326,7 +326,8 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   function cnWho(n){var c=((D&&D.companies)||[]).filter(function(x){return x.st!=='swap'&&x.st!=='ok';});return n>1?'업체 '+n+'곳':c.length===1?c[0].name+' 업체':'업체 1곳';}
   function cnIga(w){var c=w.charCodeAt(w.length-1);return w+(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'이':'가');}
   function cnTime(){var v=tmNow();return v==='any'?'언제든':v?tmText(v):'';}
-  // 고른 전화 시간은 업체 칸마다 따로 보여요(SKY 12/29: 두 업체의 전화 날이 다르면 제목 하나에 남은 쪽 날만 보였음). 날짜 셈은 업체 앱과 같은 winAt, 시간이 끝나면 없어져요
+  // 고른 전화 시간: 연결된 업체의 시간이 모두 같으면 제목에 한 번(SAME), 다르면 업체 칸마다 보여요(SKY 12/29 19:24). 날짜 셈은 업체 앱과 같은 winAt, 시간이 끝나면 없어져요
+  var SAME='';
   function cnLine(c){var v=tmNow(),f=v&&v!=='any'&&conAt(c)?dueFrom(c,{}):0,w;if(!f)return '';
     if(Date.now()>=new Date(f).setHours({noon:15,pm:18,ev:21}[TMS.filter(function(o){return v.split(',').indexOf(o[0])>=0;}).pop()[0]],0,0,0))return '';
     w=new Date(f+324e5).toISOString().slice(0,10);return ((w===kDay(0)?'오늘':w===kDay(1)?'내일':'')+' '+cnTime()).trim();}
@@ -757,10 +758,11 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
     else if(n>=2){head='업체 2곳이<br>전화 상담 드려요';sub='남겨주신 문의 내용은 이미 알고 있어요';}
     else{head=esc(cs[0].name)+' 업체가<br>전화 상담 드려요';sub='남겨주신 문의 내용은 이미 알고 있어요';}
     // 알림톡에서 연락 여부를 답하러 왔는데 두 곳이면 한 곳씩 차례로 물어요. 한 곳만 남았으면 바로 그 업체로
-    // 전화 오는 시간은 업체 칸 맨 아래 줄(cnLine)에만 보여요. '언제든'이면 아래 '상담 시간' 줄로
+    // 전화 오는 시간이 모두 같으면 제목에 한 번, 다르면 업체 칸 맨 아래 줄(cnLine)에. '언제든'이면 아래 '상담 시간' 줄로
     var plain=n>0&&!closed&&!swC&&!allOk&&!okL.length&&!noC;
     var eb=n?'':(d.name==='고객'?'':esc(d.name)+' ')+'고객님';if(late)eb='늦어져서 죄송해요';
-    if(plain)sub='';
+    var ls=plain&&!cnCan()?cs.map(cnLine):[];SAME=ls[0]&&ls.every(function(x){return x===ls[0];})?ls[0]:'';
+    if(plain){sub='';if(SAME){eb=n>1?'업체 2곳을 찾았어요':'업체를 찾았어요';head=esc(SAME)+'에<br>전화 상담 드려요';}}
     var askL=ask?live.filter(function(k){return ask==='ok'?cs[k].st!=='ok':!cs[k].st;}):[];
     if(d.acted&&(d.acted.a==='good'||d.acted.a==='bad')){QF=null;THX=true;}
     if(d.acted&&d.acted.a==='ok'&&cs[d.acted.c]){if(QT_ON)QF={i:+d.acted.c,step:'qt'};else if(FL()&&!(D.companies[+d.acted.c]||{}).rv)QF={i:+d.acted.c,step:'rv'};else THX=true;} // 저장되지 않는 답은 묻지 않아요. 상담 후기는 업체를 정하는 화면에서 한 번만 (SKY 12/26 "화면이 많다고 느끼지 않게")
