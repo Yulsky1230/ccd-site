@@ -505,7 +505,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
       stagger();bottom('<div class="b2"><button type="button" class="btn sub" data-add="no">괜찮아요</button><button type="button" class="btn" data-add="go">견적 받아보기</button></div>');return;}
     if(pk&&pk.choice){
       var nm=pk.name||(all[pk.c]&&all[pk.c].name)||'업체', h, p;
-      if(pk.choice==='picked'){h=esc(nm)+' 업체로 정하셨군요<br>축하드려요';p='청소 날짜는 업체와 정하시면 돼요'+(Date.now()-Date.parse(pk.at||'')>30*864e5?'':'<br>'+(W2()?'2주':'한 달')+' 뒤에 청소가 괜찮은지 여쭤볼게요');}
+      if(pk.choice==='picked'){h=esc(nm)+' 업체로 정하셨군요<br>축하드려요';p='청소 날짜는 업체와 정하시면 돼요'+(Date.now()-Date.parse(pk.at||'')>30*864e5?'':d.industry==='이사청소'?'<br>청소 다음 날 어땠는지 여쭤볼게요':'<br>'+(W2()?'2주':'한 달')+' 뒤에 청소가 괜찮은지 여쭤볼게요');}
       else if(pk.choice==='deciding'){h='천천히<br>정하세요';p='';}
       else{h='알려 주셔서 감사합니다';p='';}
       // 10분 안에는 '잘못 눌렀어요'로 다시 고를 수 있어요 (업체 알림은 10분 뒤에 가요, SKY 12/20)
@@ -564,7 +564,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   // 12/26 SKY '토스처럼': 별 하나만 누르면 저장되고 끝. 모든 답은 마지막 말로 끝나요
   // 별 5개 → 감사합니다 / 4개 이하 → 아쉬운 점 하나 → 지금도 청소하는지 → 감사합니다. 크크디는 전화하지 않아요 (SKY 12/26)
   // 서버에는 별 × 2(2~10점)로 저장해서 관리자 문자 기준(6점 이하 = 별 3개 이하)이 그대로 맞아요. 별 5개는 '지금도 청소'를 묻지 않아서 유지로 셀 때는 추정이에요
-  var NS=null, NSTEP='', NTM=0;
+  var NS=NS||null, NSTEP='', NTM=0; // 저장해 둔 화면을 먼저 그렸으면 그때 만든 값을 지우지 않아요 (지우면 별이 안 눌려요)
   /*ADD 시안: 에어컨·가전은 별 5개를 준 고객에게만 한 번. 시험 주소 &add=1에서만 보여요*/
   var NADD=[];
   // ADV = 이 화면에서 이미 보여 준 중(서버에 '봄'이 적혀도 답할 때까지는 그대로), ADS = 답함
@@ -606,7 +606,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
     }else if(NSTEP==='why'){
       h=hero('sorry','어떤 점이<br>아쉬우셨나요?')+'<div class="sc"><div class="card in-up"><div class="chips">'
         +NR.map(function(r){return '<button type="button" class="chip'+(NS.r===r[0]?' on':'')+'" data-nr="'+r[0]+'">'+r[1]+'</button>';}).join('')+'</div>'
-        +(NS.r&&co?'<div class="nq in-up">지금도 이 업체와 청소하고 계세요?</div><div class="nb in-up"><button type="button" data-nk="n"'+(NS.k==='n'?' class="on"':'')+'>아니요</button><button type="button" data-nk="y"'+(NS.k==='y'?' class="on"':'')+'>네</button></div>':'')+'</div></div>';
+        +(NS.r&&co&&D.industry!=='이사청소'?'<div class="nq in-up">지금도 이 업체와 청소하고 계세요?</div><div class="nb in-up"><button type="button" data-nk="n"'+(NS.k==='n'?' class="on"':'')+'>아니요</button><button type="button" data-nk="y"'+(NS.k==='y'?' class="on"':'')+'>네</button></div>':'')+'</div></div>';
     }else{
       var st=NS.s==null?0:Math.ceil(NS.s/2);
       h=hero('smile',(co?esc(co)+' 업체 청소,':(reg(d).trim()||'이사청소')+',')+'<br>마음에 드세요?')+'<div class="sc"><div class="card in-up"><div class="ng">';
@@ -629,7 +629,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
     if(e.target.closest('[data-nw]')){npsSave('npswait',{});NSTEP='wait';renderNps(D);return;}
     if(el=e.target.closest('[data-ns]')){NS.r=NS.k='';npsPut('s',+el.getAttribute('data-ns'));npsSave('nps',{s:NS.s});
       npsGo(NS.s<9?'why':addOk()?'add':'end');return;}
-    if(el=e.target.closest('[data-nr]')){npsPut('r',el.getAttribute('data-nr'));npsSave('npsr',{r:NS.r});if(!npsCo(D)||NS.k)npsGo('end');return;}
+    if(el=e.target.closest('[data-nr]')){npsPut('r',el.getAttribute('data-nr'));npsSave('npsr',{r:NS.r});if(!npsCo(D)||NS.k||D.industry==='이사청소')npsGo('end');return;}
     if(el=e.target.closest('[data-nk]')){npsPut('k',el.getAttribute('data-nk'));npsSave('npsk',{k:NS.k});npsGo('end');return;}
   });
   // ── 12/25 SKY 월 예산 다시 묻기: 예산이 너무 낮은 고객에게 문자 링크로 → ?t=토큰&p=bud ──
