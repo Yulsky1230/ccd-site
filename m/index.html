@@ -617,7 +617,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
       var st=NS.s==null?0:Math.ceil(NS.s/2);
       h=hero('smile',(co?esc(co)+' 업체 청소,':(reg(d).trim()||'이사청소')+',')+'<br>마음에 드세요?')+'<div class="sc"><div class="card in-up"><div class="ng">';
       for(var i=1;i<=5;i++)h+='<button type="button" data-ns="'+i*2+'" aria-label="별 '+i+'개" aria-pressed="'+(i===st)+'"'+(i<=st?' class="on"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4-5.8-3-5.8 3 1.1-6.4L2.6 9.4l6.5-.9z"/></svg></button>';
-      h+='</div><div class="nn in-up">별점은 이름 없이 다른 고객에게 보일 수 있어요</div></div></div>';
+      h+='</div></div></div>';
     }
     app.innerHTML=h;stagger();if(!NSTEP&&!V&&W2()&&!nf('wait')&&NS.s==null)bottom('<button type="button" class="btn sub" data-nw="1">아직 청소 전이에요</button>');
   }
