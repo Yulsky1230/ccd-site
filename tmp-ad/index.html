@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>send</title><body>wait<script>
+const f={aca:1,sal:1,food:1}[location.search.slice(1)]?location.search.slice(1):'aca';
+fetch('./'+f+'.png').then(r=>r.blob()).then(b=>{opener.postMessage({kkdImg:b,name:f},'https://adsmanager.facebook.com');document.body.textContent='sent '+f+' '+b.size;}).catch(e=>document.body.textContent='err '+e);
+</script>
