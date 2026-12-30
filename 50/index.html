@@ -38,7 +38,7 @@ else if(b==='front'&&(meta||u.get('ab')==='front')&&KKD_FRONT_RATIO>0||u.get('ab
 #kkdrf .ch.lf{justify-content:flex-start;padding:0 16px;height:52px}
 #kkdrf .ch svg{width:18px;height:18px;flex:none;stroke:var(--t3)}
 #kkdrf .ch:active{transform:scale(.96)}
-#kkdrf .ch.s{background:var(--ot);color:var(--od);font-weight:600}
+@media (max-width:374px){#kkdrf .ch.lf{padding:0 10px;gap:6px}#kkdrf .ch small{white-space:normal;word-break:keep-all}}@media (max-width:345px){#kkdrf .ch.lf{padding:0 6px 0 10px!important;font-size:16px!important}#kkdrf .ch.lf svg{width:16px!important}}#kkdrf .ch.s{background:var(--ot);color:var(--od);font-weight:600}
 #kkdrf .ch.s svg{stroke:var(--od)}
 #kkdrf .gh{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 2px}
 #kkdrf .gh b{font-size:14px;font-weight:700}
@@ -164,6 +164,7 @@ var KKD_DONG_RATIO=1;
 var DG=(function(){var q=params.get('dong');if(q==='1'||q==='0')return q==='1';if(KKD_DONG_RATIO<=0||KKD_DONG_RATIO>=1)return KKD_DONG_RATIO>=1;try{var K='kkd_ab_dong',v=localStorage.getItem(K);if(v!=='1'&&v!=='0'){v=Math.random()<KKD_DONG_RATIO?'1':'0';localStorage.setItem(K,v);}return v==='1';}catch(e){return false;}})();
 /* ===== 광고 유입 전용 첫 화면 (utm_content로 판별, 그 외 유입은 기존 화면) ===== */
 var ADS={
+ restaurant_wide_v1:{pri:['음식점','카페'],ey:'음식점·카페 사장님',h:'40평 넘는 식당,\n혼자 닦지 마세요',s:'매일 하는 홀 청소는 맡기세요. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'restaurant_wide',staff:1,k:'메가커피·명륜진사갈비',t:['','']},
  restaurant_night_v1:{pri:['음식점','카페'],ey:'음식점·카페 사장님',h:'밤 11시,\n아직도 청소 중이세요?',s:'마감 청소는 맡기고 먼저 퇴근하세요. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'restaurant_night',staff:1,k:'메가커피·명륜진사갈비',t:['','']},
  restaurant_cafe_owner_v1:{pri:['음식점','카페'],ey:'음식점·카페 사장님',h:'마감청소, 이제 그만\n전문 업체에 맡기세요',s:'마감 청소 대신 퇴근하세요. 우리 동네 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'restaurant',k:'메가커피·명륜진사갈비',t:['밤 11시','다음 날 아침']},
  office_owner_v1:{pri:['학원','스터디카페'],ey:'학원·스터디카페 원장님',h:'수업 끝난 뒤 청소,\n전문 업체에 맡기세요',s:'학생과 학부모가 먼저 보는 청결. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'studycafe',k:'청담어학원·작심',t:['수업 끝난 뒤','다음 날 오픈 전']},
@@ -172,7 +173,7 @@ var ADS={
  nail_v1:{ey:'네일샵·피부관리 원장님',h:'영업 끝난 뒤 청소,\n전문 업체에 맡기세요',s:'손님이 먼저 보는 매장 바닥. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'nail_desk',k:'준오헤어·더부띠끄',t:['영업 끝난 뒤','다음 날 오픈 전'],ind:'뷰티'},
  showroom_v1:{ey:'매장·쇼룸 사장님',h:'영업 끝난 뒤 청소,\n전문 업체에 맡기세요',s:'손님이 먼저 보는 매장 바닥. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'showroom_ba',t:['영업 끝난 뒤','다음 날 오픈 전'],ind:'매장·쇼룸'},
  academy_trash_v1:{ey:'학원 정기청소',h:'원장님, 이 쓰레기통\n누가 비우고 있나요?',s:'수업 끝난 뒤 청소 업체가 비워 드려요. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'academy_trash',staff:1,t:['',''],ind:'학원',k:'청담어학원·작심'},
- office_trash_v1:{ey:'사무실 정기청소',h:'대표님, 이 쓰레기통\n누가 비우고 있나요?',s:'퇴근한 사이 청소 업체가 비워 드려요. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'office_trash',staff:1,t:['',''],ind:'사무실',k:'한화투자증권·DB손해보험 사무실'},office_price_v1:{ey:'사무실 정기청소',h:'하루 커피 2잔 값이면\n사무실 청소가 달라져요',n:'월 15만 원부터 · 30평 이하 · 주 1회 (1회당 금액 아님)',s:'30평 이하 · 주 1회 기준이에요. 정확한 금액은 방문 견적 후 확정돼요.',img:'office_price',t:['퇴근 후','출근 전'],ind:'사무실',k:'한화투자증권·DB손해보험 사무실'},office_monday_v1:{ey:'사무실 정기청소',h:'월요일 아침 청소,\n이제 업체에 맡기세요',s:'월 1회부터 맡길 수 있어요. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'office',t:['금요일 퇴근 후','월요일 출근 전'],ind:'사무실',k:'현0로보틱스·삼0증권'},
+ office_nomore_v1:{ey:'사무실 정기청소',h:'이 쓰레기통,\n이제 비우지 마세요',s:'퇴근한 사이 청소 업체가 비워 드려요. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'office_trash',staff:1,t:['',''],ind:'사무실',k:'한화투자증권·DB손해보험 사무실'},office_trash_v1:{ey:'사무실 정기청소',h:'대표님, 이 쓰레기통\n누가 비우고 있나요?',s:'퇴근한 사이 청소 업체가 비워 드려요. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'office_trash',staff:1,t:['',''],ind:'사무실',k:'한화투자증권·DB손해보험 사무실'},office_price_v1:{ey:'사무실 정기청소',h:'하루 커피 2잔 값이면\n사무실 청소가 달라져요',n:'월 15만 원부터 · 30평 이하 · 주 1회 (1회당 금액 아님)',s:'30평 이하 · 주 1회 기준이에요. 정확한 금액은 방문 견적 후 확정돼요.',img:'office_price',t:['퇴근 후','출근 전'],ind:'사무실',k:'한화투자증권·DB손해보험 사무실'},office_monday_v1:{ey:'사무실 정기청소',h:'월요일 아침 청소,\n이제 업체에 맡기세요',s:'월 1회부터 맡길 수 있어요. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'office',t:['금요일 퇴근 후','월요일 출근 전'],ind:'사무실',k:'현0로보틱스·삼0증권'},
  all_staff_v1:{ey:'매장·사무실 정기청소',h:'직원이 하던 청소,\n전문 업체에 맡기세요',s:'근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'all_staff',staff:1,t:['',''],k:'명륜진사갈비·BBQ',rot:['명륜진사갈비·BBQ','준오헤어·더부띠끄','청담어학원·작심','블리비의원·유앤아이의원','메가커피·백소정'],cum:1},
  home_v2:{h:'우리 사업장 정기청소,\n전문 업체에 맡기세요',k:'메가커피',rot:['명륜진사갈비·BBQ','준오헤어·더부띠끄','청담어학원·작심','블리비의원·유앤아이의원','에이블짐·짐박스','메가커피·백소정']},
  salon_price_v1:{ey:'미용실 정기청소',h:'미용실 정기청소,\n하루 1만 원이면 돼요',s:'30평 미용실 · 주 1회 기준이에요. 정확한 금액은 방문 견적 후 확정돼요.',n:'월 30만 원 · 30평 · 주 1회 (1회당 금액 아님)',img:'salon_ad',k:'준오헤어·더부띠끄',t:['영업 끝난 뒤','다음 날 오픈 전'],ind:'뷰티',sub:'미용실'},salon_owner_v1:{ey:'미용실 원장님',h:'영업 끝난 뒤 청소,\n전문 업체에 맡기세요',s:'손님이 먼저 보는 바닥과 거울. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'salon_ad',k:'준오헤어·더부띠끄',t:['영업 끝난 뒤','다음 날 오픈 전'],ind:'뷰티',sub:'미용실'},
@@ -203,7 +204,7 @@ var ADV={
 var AD=null,ADK='home',userAct=false,ROTI=0,ROTT=0;(function(){var uc=params.get('utm_content')||'';if((params.get('utm_source')||'')==='coltalk'&&CT.hasOwnProperty(uc)){AD=CT[uc];ADK='ct_'+uc;}if(!AD)Object.keys(ADS).some(function(k){if(uc.indexOf(k)===0){AD=ADS[k];ADK=k.replace(/_owner|_v\d+$/g,'');return true;}return false;});if(AD&&/^(academy_price|office_price)$/.test(ADK)&&ADV.hasOwnProperty(params.get('utm_term')||''))AD=Object.assign({},AD,ADV[params.get('utm_term')]);if(!AD)AD=ADS.home_v2;/* 지점 예시는 모든 첫 화면에 항상 (SKY 12/28). 업종에 맞는 이름(k)이 없으면 홈과 같은 지점들을 돌려 보여줘요 */if(!AD.k)AD=Object.assign({},AD,{k:ADS.home_v2.k,rot:ADS.home_v2.rot});if(AD&&AD.ind)a.ind=AD.ind;if(AD&&AD.sub)a.sub=AD.sub;})();
 var SESSION=(function(){try{var k='kkdrf_sid',v=sessionStorage.getItem(k);if(!v){v='S'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);sessionStorage.setItem(k,v);}return v;}catch(e){return 'S'+Date.now().toString(36);}})();
 /* ===== 통계 (기존 regular_v1_stats 단계 이름 유지) ===== */
-var STAGE={ind:'type',sub:'type',etc:'type',pv:'location',city:'location',gu:'location',dg:'location',area:'area',freq:'frequency',days:'frequency',scope:'scope',extra:'request',contact:'contact'};
+var STAGE={ind:'type',sub:'type',etc:'type',pv:'location',city:'location',gu:'location',dg:'location',dn:'location',area:'area',freq:'frequency',days:'frequency',scope:'scope',extra:'request',contact:'contact'};
 var sentStage={};
 function track(kind,stage){if(IS_TEST)return;try{if(window.gtag)gtag('event','kkd_regular_'+kind,{form_stage:stage+'_regular_v1',form_version:'regular_v1_stats',form_layout:CFG.FORM_VERSION});}catch(e){}}
 // 바른오더 관리자센터 문의폼 통계(Funnel)로 단계 기록을 직접 보내요. 공개용 publishable 키만 쓰고, 실패해도 폼은 그대로 동작해요.
@@ -234,10 +235,11 @@ var Q=[
   w.appendChild(indBtn('기타','ch lf'));}},
  {k:'sub',t:function(){return {'병원':'어떤 병원인가요?','뷰티':'어떤 매장인가요?','매장·쇼룸':'어떤 매장인가요?','운동·레슨':'어떤 시설인가요?'}[a.ind]||'조금 더 자세히 알려주세요';},c:askSub,ui:function(B,q){B.appendChild(pick1(SUBI[a.ind],a.sub,function(o){set(q,o,['etc','scope']);}));}},
  {k:'etc',t:function(){return a.ind==='기타'?'어떤 곳인가요?':'어떤 곳인지 적어주세요';},h:function(){return a.ind==='기타'?'':'예) 교회, 공방, 매장 창고';},c:needEtc,ui:etcUI},
- {k:'pv',t:'어느 지역인가요?',ui:function(B,q){B.appendChild(pick1(['서울','경기','인천','그 외 지역'],a.pv,function(o){set(q,o,['city','gu','dg']);},'g2'));}},
+ {k:'pv',t:'어느 지역인가요?',ui:function(B,q){B.appendChild(pick1(['서울','경기','인천','그 외 지역'],a.pv,function(o){set(q,o,['city','gu','dg','dn']);},'g2'));}},
  {k:'city',t:function(){return a.pv==='경기'?'경기 어디인가요?':a.pv==='그 외 지역'?'어느 지역인가요?':a.pv+' 어느 구인가요?';},c:function(){return a.pv;},ui:cityUI},
- {k:'gu',t:function(){return a.pv==='그 외 지역'?a.city+(OUTM[a.city]?' 어느 구인가요?':' 어디인가요?'):a.city+' 어느 구인가요?';},c:function(){return a.pv==='그 외 지역'?!!(a.city&&OUT[a.city]):a.pv==='경기'&&a.city&&GG[a.city]&&GG[a.city].length;},ui:function(B,q){if(a.pv==='그 외 지역'){B.appendChild(pick1(OUT[a.city].split('|'),a.gu,function(o){set(q,o,['dg']);}));return;}B.appendChild(pick1(GG[a.city],a.gu,function(o){set(q,o);}));}},
- {k:'dg',t:function(){return askBd()?'어느 동인가요?':a.pv==='그 외 지역'?a.gu+' 어느 구인가요?':'동네까지 알려주세요';},h:function(){return a.pv==='그 외 지역'||askBd()?'':'구가 없는 지역은 동네까지 알아야 가까운 업체를 찾을 수 있어요.';},c:function(){return askBd()||(a.pv==='그 외 지역'?!!(a.gu&&OUTGU[a.gu]):a.pv==='경기'&&a.city&&DONG[a.city]);},ui:function(B,q){if(askBd()){dongUI(B,q);return;}B.appendChild(pick1((a.pv==='그 외 지역'?OUTGU[a.gu]:DONG[a.city]).split('|'),a.dg,function(o){set(q,o);}));}},
+ {k:'gu',t:function(){return a.pv==='그 외 지역'?a.city+(OUTM[a.city]?' 어느 구인가요?':' 어디인가요?'):a.city+' 어느 구인가요?';},c:function(){return a.pv==='그 외 지역'?!!(a.city&&OUT[a.city]):a.pv==='경기'&&a.city&&GG[a.city]&&GG[a.city].length;},ui:function(B,q){if(a.pv==='그 외 지역'){B.appendChild(pick1(OUT[a.city].split('|'),a.gu,function(o){set(q,o,['dg','dn']);}));return;}B.appendChild(pick1(GG[a.city],a.gu,function(o){set(q,o);}));}},
+ {k:'dg',t:function(){return askBd()?'어느 동인가요?':a.pv==='그 외 지역'?a.gu+' 어느 구인가요?':'동네까지 알려주세요';},h:function(){return a.pv==='그 외 지역'||askBd()?'':'구가 없는 지역은 동네까지 알아야 가까운 업체를 찾을 수 있어요.';},c:function(){return askBd()||(a.pv==='그 외 지역'?!!(a.gu&&OUTGU[a.gu]):a.pv==='경기'&&a.city&&DONG[a.city]);},ui:function(B,q){if(askBd()){dongUI(B,q);return;}B.appendChild(pick1((a.pv==='그 외 지역'?OUTGU[a.gu]:DONG[a.city]).split('|'),a.dg,function(o){set(q,o,['dn']);}));}},
+ {k:'dn',t:outAsk,c:function(){return dongOn()&&!!outKey();},ui:dongUI},
  {k:'area',t:function(){return isB()?'몇 층 건물인가요?':'몇 평인가요?';},h:function(){return isB()?'층수만 적어 주세요.':'대략이면 돼요. 정확할수록 가견적이 정확해져요.';},ui:function(B,q){(isB()?floorUI:areaUI)(B,q);}},
   {k:'freq',t:'얼마나 자주 청소할까요?',ui:freqUI},
  {k:'days',t:'어느 요일에 청소할까요?',c:function(){return has('freq')&&dayMax()<7;},ui:daysStepUI},
@@ -247,7 +249,7 @@ var Q=[
 ];
 var ROWS=[
  {keys:['ind','sub','etc'],edit:'ind',text:typeText,ready:function(){return has('ind')&&(!askSub()||has('sub'))&&(!needEtc()||has('etc'));}},
- {keys:['pv','city','gu','dg'],edit:'pv',text:function(){return [a.pv==='그 외 지역'?'':a.pv,a.city,a.gu,a.dg].filter(Boolean).join(' ');},ready:function(){return has('city');}},
+ {keys:['pv','city','gu','dg','dn'],edit:'pv',text:function(){return [a.pv==='그 외 지역'?'':a.pv,a.city,a.gu,a.dg,a.dn].filter(Boolean).join(' ');},ready:function(){return has('city');}},
  {keys:['area'],edit:'area',text:function(){return isB()?a.area+'층':a.area+'평'+(a.co?' · '+a.co:'');},ready:function(){return has('area');}},
  {keys:['freq'],edit:'freq',text:function(){return freqName(a.freq)+' 청소';},ready:function(){return has('freq');}},
  {keys:['days'],edit:'days',text:function(){return a.days==='협의'?'요일 협의':a.days+'요일';},ready:function(){return has('days');}},
@@ -277,7 +279,7 @@ function etcUI(B,q){if(a.ind==='기타'){etcPick(B);return;}var f=el('div','fld'
  var b=btnEl('btn');b.textContent='확인';i.oninput=function(){er.textContent='';};i.onkeydown=function(e){if(e.key==='Enter')b.click();};
  b.onclick=function(){var v=i.value.trim();if(!v){er.textContent='어떤 곳인지 적어주세요';i.focus();return;}set(q,v);};B.appendChild(b);setTimeout(function(){try{i.focus({preventScroll:true});}catch(e){}},300);}
 function cityUI(B,q){
- if(a.pv!=='경기'){var ot=a.pv==='그 외 지역';B.appendChild(pick1(R[a.pv].split('|'),a.city,function(o){set(q,o,ot?['gu','dg']:null);}));if(ot)B.appendChild(el('p','sub','이 지역도 문의 받아요. 연결까지 조금 더 걸릴 수 있어요.'));return;}
+ if(a.pv!=='경기'){var ot=a.pv==='그 외 지역';B.appendChild(pick1(R[a.pv].split('|'),a.city,function(o){set(q,o,ot?['gu','dg','dn']:null);}));if(ot)B.appendChild(el('p','sub','이 지역도 문의 받아요. 연결까지 조금 더 걸릴 수 있어요.'));return;}
  var sr=el('div','sr');sr.innerHTML=svg('search');var si=el('input');si.type='search';si.placeholder='분당, 일산, 동탄처럼 검색';sr.appendChild(si);B.appendChild(sr);var res=el('div');B.appendChild(res);
  function go(c,g){a.city=c;delete a.dg;if(g)a.gu=g;else delete a.gu;editing=null;ggAll=false;draw();}
  function paint(){res.innerHTML='';var s=si.value.trim();
@@ -297,17 +299,21 @@ function areaUI(B,q){var f=el('div','fld'),i=el('input');i.inputMode='decimal';i
  var oi=i.oninput;i.oninput=function(){oi();ck.style.display='none';b.style.display='';};
  b.onclick=function(){var v=parseFloat(i.value);if(!(v>0)||v>5000){er.textContent='평수를 숫자로 입력해 주세요';i.focus();return;}var cv=ci.value.trim();if(!cv){er.textContent='사업장 이름을 입력해 주세요';ci.focus();return;}if(v>=150&&D.areaOk!==String(v)){askBig(v);return;}a.co=cv;D.company=cv;set(q,String(v));};B.appendChild(b);}
 /* 상가 건물: 동까지만 묻고 주소는 안 물어요 (SKY 12/25). 접수 이름은 "역삼동 상가·건물"로 만들어요 */
-var BD=null,bdP=null;function bdKey(){return a.pv==='서울'||a.pv==='인천'?a.pv+' '+a.city:a.pv==='경기'&&a.gu?a.pv+' '+a.city+' '+a.gu:'';}
-function bdLoad(){if(!bdP)bdP=fetch('/50/dong.json').then(function(r){return r.json();}).then(function(j){BD=j;}).catch(function(){BD={};});return bdP;}
-/* 동까지 묻는 손님: 모든 업종. 그 외 지역은 시·군·구까지만 */function dongOn(){return isB()||DG;}
+var BD={},bdP={};function bdKey(){return a.pv==='서울'||a.pv==='인천'?a.pv+' '+a.city:a.pv==='경기'&&a.gu?a.pv+' '+a.city+' '+a.gu:'';}
+function bdFile(){return a.pv==='그 외 지역'?'/50/dong-out.json':'/50/dong.json';}
+function bdLoad(){var f=bdFile();if(!bdP[f])bdP[f]=fetch(f).then(function(r){return r.json();}).then(function(j){BD[f]=j;}).catch(function(){BD[f]={};});return bdP[f];}
+/* 그 외 지역도 읍·면·동까지 물어요 (SKY 12/26 "다 동단위까지", 12/30 빠진 지방 채움). 목록 = 법정동(data.go.kr 15063424), 가게 많은 동네부터 */
+function outKey(){if(a.pv!=='그 외 지역'||!a.city)return '';if(!OUT[a.city])return a.city;if(!a.gu)return '';return OUTGU[a.gu]?(a.dg?a.city+' '+a.gu+' '+a.dg:''):a.city+' '+a.gu;}
+function outAsk(){return /군$/.test(a.gu||'')?'어느 읍·면인가요?':OUTM[a.city]?'어느 동인가요?':'어느 동(읍·면)인가요?';}
+/* 동까지 묻는 손님: 모든 업종, 모든 지역 */function dongOn(){return isB()||DG;}
 function askBd(){return dongOn()&&!!a.city&&!!bdKey()&&(a.pv!=='경기'||has('gu'));}
-function dongUI(B,q){var box=el('div');B.appendChild(box);function go(){var L=((BD||{})[bdKey()]||'').split('|').filter(Boolean),all=false;
+function dongUI(B,q){var box=el('div');B.appendChild(box);function go(){var L=((BD[bdFile()]||{})[q.k==='dn'?outKey():bdKey()]||'').split('|').filter(Boolean),all=false;
   if(!L.length){var f=el('div','fld'),i=el('input');i.maxLength=12;i.placeholder='예) 역삼동';f.appendChild(i);box.appendChild(f);var er=el('p','er');box.appendChild(er);var b=btnEl('btn');b.textContent='확인';i.oninput=function(){er.textContent='';};i.onkeydown=function(e){if(e.key==='Enter')b.click();};b.onclick=function(){var v=i.value.replace(/\s/g,'');if(!/^[가-힣]{1,7}\d?(동|읍|면|가)$/.test(v)){er.textContent='동 이름을 적어 주세요. 예) 역삼동';i.focus();return;}set(q,v);};box.appendChild(b);return;}
   var res=el('div'),si=null;if(L.length>18){var sr=el('div','sr');sr.innerHTML=svg('search');si=el('input');si.type='search';si.placeholder='동 이름 검색';sr.appendChild(si);box.appendChild(sr);si.oninput=paint;}box.appendChild(res);
-  function paint(){res.innerHTML='';var s=si?si.value.replace(/\s/g,''):'';if(s){var s2=s.replace(/제?\d+동?$/,''),h=L.filter(function(x){return x.indexOf(s)>=0;});if(!h.length&&s2)h=L.filter(function(x){return x.indexOf(s2)===0;});if(!h.length){res.appendChild(el('p','hint','찾는 동이 없어요. 다르게 입력해 보세요.'));return;}res.appendChild(pick1(h.slice(0,12),a.dg,function(o){set(q,o);}));return;}
-   var more=L.length>18;res.appendChild(pick1(!more?L:all?L.slice().sort():L.slice(0,12),a.dg,function(o){set(q,o);}));if(more){var l=btnEl('lk',(all?'접기':'전체 동 보기')+svg(all?'up':'down'));l.querySelector('svg').style.cssText='width:16px;height:16px;stroke:currentColor';l.onclick=function(){all=!all;paint();};res.appendChild(l);}}
+  function paint(){res.innerHTML='';var s=si?si.value.replace(/\s/g,''):'';if(s){var s2=s.replace(/제?\d+동?$/,''),h=L.filter(function(x){return x.indexOf(s)>=0;});if(!h.length&&s2)h=L.filter(function(x){return x.indexOf(s2)===0;});if(!h.length){res.appendChild(el('p','hint','찾는 동이 없어요. 다르게 입력해 보세요.'));return;}res.appendChild(pick1(h.slice(0,12),a[q.k],function(o){set(q,o);}));return;}
+   var more=L.length>18;res.appendChild(pick1(!more?L:all?L.slice().sort():L.slice(0,12),a[q.k],function(o){set(q,o);}));if(more){var l=btnEl('lk',(all?'접기':'전체 동 보기')+svg(all?'up':'down'));l.querySelector('svg').style.cssText='width:16px;height:16px;stroke:currentColor';l.onclick=function(){all=!all;paint();};res.appendChild(l);}}
   paint();}
- if(BD)go();else bdLoad().then(go);}
+ if(BD[bdFile()])go();else bdLoad().then(go);}
 function floorUI(B,q){var f=el('div','fld'),i=el('input');i.inputMode='numeric';i.maxLength=3;i.placeholder='5';i.value=a.area||'';f.appendChild(i);f.appendChild(el('b','','층'));B.appendChild(f);var er=el('p','er');B.appendChild(er);
  var b=btnEl('btn');b.textContent='확인';i.oninput=function(){i.value=i.value.replace(/\D/g,'');er.textContent='';};i.onkeydown=function(e){if(e.key==='Enter')b.click();};
  b.onclick=function(){var v=parseInt(i.value,10);if(!(v>=1)||v>100){er.textContent='층수를 숫자로 적어 주세요';i.focus();return;}set(q,String(v));};B.appendChild(b);}
@@ -367,7 +373,7 @@ function budLowUI(B,q){[['월 '+man(D.fl.min)+'만원으로 접수하기',functi
 function extraDone(q,b){var n=budNow();if(n)D.und=false;if(!n||!budKey())return extraEnd(q);if(b){if(b.disabled)return;b.disabled=true;}var on=true;function go(v){if(!on)return;on=false;if(b)b.disabled=false;if(v&&n<v.min){D.fl=v;D.blow=n;draw();}else extraEnd(q);}setTimeout(function(){go(null);},1500);budAsk().then(go);}
 function extraEnd(q){var p=[];if(D.budget)p.push('월 '+man(D.budget)+'만원');else if(D.und)p.push('금액은 상담 후 결정');if(limitText())p.push(limitText());if(D.park)p.push(D.park);if(D.req.trim())p.push('요청 있음');if(curV())p.push('지금 업체 빼기');set(q,p.length?p.join(' · '):'추가 조건 없음');}
 function extraUI(B,q){if(D.blow)return budLowUI(B,q);budAsk();B.appendChild(el('p','lb first','월 예산'));var f=el('div','fld'),bi=el('input');bi.inputMode='numeric';bi.placeholder='모르면 비워두세요';bi.value=D.budget;bi.oninput=function(){bi.value=bi.value.replace(/\D/g,'');D.budget=bi.value;};f.appendChild(bi);f.appendChild(el('b','','만원'));B.appendChild(f);
- var mb=btnEl('ch'+(D.more?' s':''),'<b style="display:block;font-size:16px">요청사항 추가</b><small style="display:block;font-size:13px;font-weight:500;opacity:.75;margin-top:2px">시간 · 주차 · 지금 업체 빼기</small>');mb.style.cssText='width:100%;margin-top:20px;padding:16px';mb.onclick=function(){D.more=true;draw();};if(!D.more)B.appendChild(mb);
+ var mb=btnEl('ch'+(D.more?' s':''),'<b style="display:block;font-size:16px">요청사항 추가</b><small style="display:block;font-size:13px;font-weight:500;opacity:.75;margin-top:2px">시간 · 주차 · 지금 업체 빼기</small>');mb.style.cssText='width:100%;margin-top:20px;padding:16px 8px';mb.onclick=function(){D.more=true;draw();};if(!D.more)B.appendChild(mb);
  if(D.more){
   B.appendChild(el('p','lb','시간 제한'));limitUI(B);
   B.appendChild(el('p','lb','주차'));B.appendChild(pick1(['무료주차 가능','주차 어려워요'],D.park,function(o){D.park=o;draw();},'g2'));
@@ -451,7 +457,7 @@ function payload(reqId,token){var lg=legacy();var sc=[],other=[];a.scope.forEach
   sessionId:SESSION,requestId:reqId,receiptToken:token,testMode:IS_TEST?'1':'0',
   utmSource:params.get('utm_source')||'',utmMedium:params.get('utm_medium')||'',utmCampaign:params.get('utm_campaign')||'',utmContent:params.get('utm_content')||'',utmTerm:params.get('utm_term')||(params.get('utm_source')?'':kkdRef()),
   type:lg.type,typeOther:lg.other,industryCategory:lg.cat,industryCategoryLabel:a.ind,industryDetail:lg.det,industryDetailLabel:noSub()?lg.other:(a.sub||''),
-  frequency:a.freq,area:isB()?'':a.area,location:[a.pv==='그 외 지역'?'':a.pv,a.city,a.gu,a.dg].filter(Boolean).join(' '),
+  frequency:a.freq,area:isB()?'':a.area,location:[a.pv==='그 외 지역'?'':a.pv,a.city,a.gu,a.dg,a.dn].filter(Boolean).join(' '),
   scope:sc.join(', '),scopeOther:other.join(', '),preferredDays:a.freq==='주 7일'?'주 7일':(has('days')&&a.days!=='협의'?a.days.split('·').map(function(d){return d+'요일';}).join(', '):'요일 협의 가능'),
   parkingSupport:D.park==='무료주차 가능'?'무료주차 가능':(D.park?'주차 지원 불가':''),additionalRequest:req.join('\n'),
   currentProviderStatus:curV()?'업체명 알고 있음':'',currentProviderName:curV(),company:D.company.trim(),phone:D.phone,otpToken:D.otpToken,website:''};}
@@ -467,8 +473,8 @@ function submitLead(){if(DEMO)return new Promise(function(res){setTimeout(functi
  .then(function(r){var ok=r===true;if(ok&&!IS_TEST){try{if(window.fbq)fbq('track','Lead',{},{eventID:'WEB-'+reqId});}catch(e){}try{if(window.karrotPixel)karrotPixel.track('SubmitApplication');}catch(e){}try{if(window.gtag)gtag('event','generate_lead',{form_version:CFG.FORM_VERSION});}catch(e){}}return ok?true:r;});}
 /* ===== 그리기 ===== */
 function rotPair(i){var r=AD.rot;return r[i%r.length];}
-/* 완료 화면의 '늦어도 ○시까지': 접수 알림톡에 적힌 시각과 똑같아요(하루 뒤 정각, 저녁 8시까지, 밤 9시~아침 9시 접수는 오후 6시). Apps Script kkdRcpt2Due_·kkdDelayDue_와 같은 규칙이라 함께 고칠 것 (12/28) */
-function byWhen(ms){var H=36e5,D=24*H,f=function(t){var k=t+9*H,day=Math.floor(k/D)*D,m=k-day;return m<9*H?day+18*H:m>=21*H?day+D+18*H:day+D+Math.min(Math.ceil(m/H),20)*H;},d=Math.max(f(ms),f(ms+36e4)),h=d%D/H;return (Math.floor(d/D)>Math.floor((ms+9*H)/D)?'내일 ':'오늘 ')+(h<12?'오전 ':'오후 ')+(h%12||12)+'시';}
+/* 완료 화면의 '늦어도 ○시까지': 접수 알림톡에 적힌 시각과 똑같아요(늘 오후 6시. 아침 9시 전 접수는 그날, 그 뒤는 다음 날. SKY 12/29). Apps Script kkdRcpt2Due_·kkdDelayDue_와 같은 규칙이라 함께 고칠 것 (12/28) */
+function byWhen(ms){var H=36e5,D=24*H,f=function(t){var k=t+9*H,day=Math.floor(k/D)*D;return day+(k-day<9*H?0:D)+18*H;},d=Math.max(f(ms),f(ms+36e4));return (Math.floor(d/D)>Math.floor((ms+9*H)/D)?'내일 ':'오늘 ')+'오후 6시';}
 /* 접수 바로 뒤 전화 시간 고르기 (SKY 12/26 카드, 목표 90%). 접수는 이미 저장된 뒤라 여기서 나가도 문의는 남아요. 한 번 누르면 웹앱(vt=ocall)에 맡기고 완료 화면으로 가요. 업체 채팅까지는 Apps Script kkdOcSync_와 바른오더가 이어요 */
 var RID='',TMV='',TM_URL='https://script.google.com/macros/s/AKfycbxQ7xeRzypNo7gcA0xXA4ysa6FCntOoFsR8ITRdLDLzwHqPuexzOMLFRqQWwz6PY8zsDQ/exec',TMA=[['noon','낮 12~3시','u2600'],['pm','오후 3~6시','u1F324'],['ev','저녁 6~9시','u1F319'],['any','언제든 괜찮아요','u1F44C']];
 function timeSend(v){boLog('complete','calltime');boLog('complete','calltime_'+v);if(IS_TEST)return;var n=0;(function go(){fetch(TM_URL+'?vt=ocall&rid='+encodeURIComponent(RID)+'&v='+v,{keepalive:true}).then(function(r){return r.json();}).then(function(j){if(!j||!j.ok)throw 0;}).catch(function(){if(++n<5)setTimeout(go,2000*n);});})();}
@@ -485,7 +491,7 @@ function doneScreen(){root.innerHTML='';if(!document.getElementById('kkdfd')){va
  var d=el('div','done');root.style.background=root.parentNode.style.background='#fff';d.style.cssText='text-align:center;padding:12px 12px 0';d.innerHTML='<div class="fdo"><div class="rp"></div><div class="rp"></div><div class="rp"></div><div class="core"><svg viewBox="0 0 44 44" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><circle cx="20" cy="20" r="11"/><path d="M29 29l9 9"/></svg></div></div>'
  +'<p class="fdu" style="font-size:15px;font-weight:700;color:#FF5A1F;margin:0 0 8px">접수됐어요</p><h2 class="fdu" style="margin:0 0 14px;animation-delay:.12s"></h2><p class="fdu" style="font-size:16px;line-height:1.6;color:#6B7684;margin:0;animation-delay:.24s"></p>';
  root.appendChild(d);callDoneText(d);window.scrollTo(0,0);}
-function draw(){if(done){if(TMV)doneScreen();else timeAsk();return;}if(dongOn())bdLoad();if(isB()){a.co=D.company=(a.dg||a.gu||a.city||'')+' 상가·건물';}root.innerHTML='';root.style.paddingBottom='';var qs=Q.filter(vis),answered=qs.filter(function(q){return has(q.k);}).length;
+function draw(){if(done){if(TMV)doneScreen();else timeAsk();return;}if(dongOn())bdLoad();if(isB()){a.co=D.company=(a.dn||a.dg||a.gu||a.city||'')+' 상가·건물';}root.innerHTML='';root.style.paddingBottom='';var qs=Q.filter(vis),answered=qs.filter(function(q){return has(q.k);}).length;
  var top=el('div','cd');if(AD){var ar=el('div','adrow');ar.appendChild(el('span','adfree','무료 견적 비교'));top.appendChild(ar);top.appendChild(el('h3','h adh',AD.h));
   if(!userAct&&!editing){if(AD.full)top.className='cd adf';if(AD.img){var ba=el('div',AD.staff?'adba tall adst':AD.full?'adba tall':'adba'),im=el('img');im.src='../img/hero/'+AD.img+'.webp';if(/^(restaurant|clinic)$/.test(AD.img))im.style.objectPosition='50% 100%';im.alt='';im.width=AD.full?960:720;im.height=AD.full?384:392;if(AD.staff){im.width=960;im.height=457;}ba.appendChild(im);if(AD.n)ba.appendChild(el('span','adbs',AD.n));top.appendChild(ba);}
    var ok=el('p','adok');ok.innerHTML=(AD.k?'<b class="adrot">'+(AD.rot?rotPair(ROTI):AD.k)+'</b>'+(/사무실$|0/.test(AD.k)?'':' 지점')+'도 크크디로 찾았어요'+(AD.cum?'<br>누적 10만 건 · 정기청소 전문 매칭':''):'누적 10만 건 · 정기청소 전문 매칭');top.appendChild(ok);if(AD.rot&&!ROTT){ROTT=setInterval(function(){var r=document.querySelector('#kkdrf .adrot');if(!r)return;r.classList.add('out');setTimeout(function(){ROTI++;r.textContent=rotPair(ROTI);r.classList.remove('out');},250);},2200);}}}
