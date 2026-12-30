@@ -258,10 +258,11 @@ function openPostcode(onPick,onFail){var ov=el('div','pcov'),bx=el('div','pcbx')
 /* 오더에는 동까지만 올라가야 해서, 고른 주소 뒤에 (동 이름)을 늘 붙여요 */
 function pickedAddr(r){var ad=r.roadAddress||r.autoRoadAddress||r.jibunAddress||r.address||'',d=r.bname1||r.bname||'';return ad+(d?' ('+d+')':'');}
 function addrUI(B,q){var c=btnEl('fld adq'),v=el('span',D.addr?'':'ph',D.addr||'도로명, 건물 이름, 지번'),ic=el('span');ic.innerHTML=svg('search');c.appendChild(v);c.appendChild(ic);B.appendChild(c);
+ var tb=btnEl('ch');tb.style.cssText='width:100%;margin-top:10px';tb.textContent='동까지만 고를게요';tb.style.display=D.addr?'none':'';tb.onclick=function(){D.tap=true;editing=null;reach('addr_tap');draw();};B.appendChild(tb);/* 주소를 다 적기 부담스러운 손님은 동까지만 */
  var w=el('div');w.style.display=D.addr?'':'none';B.appendChild(w);var f=el('div','fld'),i=el('input');f.style.marginTop='10px';i.maxLength=60;i.placeholder='동·호수 예) 103동 1203호';i.value=D.detail||'';f.appendChild(i);w.appendChild(f);
  var er=el('p','er');w.appendChild(er);var b=btnEl('btn');b.textContent='확인';w.appendChild(b);var no=btnEl('lk','동·호수가 없는 집이에요');w.appendChild(no);
  function next(){a.addr='';set(q,D.addr);}
- c.onclick=function(){openPostcode(function(r){D.addr=pickedAddr(r);D.zip=/^\d{5}$/.test(r.zonecode||'')?r.zonecode:'';v.className='';v.textContent=D.addr;w.style.display='';reach('addr_pick');setTimeout(function(){i.focus();},350);},function(){D.tap=true;editing=null;reach('addr_tap');draw();});};
+ c.onclick=function(){openPostcode(function(r){D.addr=pickedAddr(r);D.zip=/^\d{5}$/.test(r.zonecode||'')?r.zonecode:'';v.className='';v.textContent=D.addr;tb.style.display='none';w.style.display='';reach('addr_pick');setTimeout(function(){i.focus();},350);},function(){D.tap=true;editing=null;reach('addr_tap');draw();});};
  i.oninput=function(){D.detail=i.value.trim();er.textContent='';};i.onkeydown=function(e){if(e.key==='Enter')b.click();};
  b.onclick=function(){if(!D.detail){er.textContent='동·호수를 적어 주세요. 없으면 아래를 눌러주세요.';i.focus();return;}next();};
  no.onclick=function(){D.detail='';next();};}
