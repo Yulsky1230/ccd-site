@@ -617,7 +617,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
       var st=NS.s==null?0:Math.ceil(NS.s/2);
       h=hero('smile',(co?esc(co)+' 업체 청소,':(reg(d).trim()||'이사청소')+',')+'<br>마음에 드세요?')+'<div class="sc"><div class="card in-up"><div class="ng">';
       for(var i=1;i<=5;i++)h+='<button type="button" data-ns="'+i*2+'" aria-label="별 '+i+'개" aria-pressed="'+(i===st)+'"'+(i<=st?' class="on"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4-5.8-3-5.8 3 1.1-6.4L2.6 9.4l6.5-.9z"/></svg></button>';
-      h+='</div><div class="nn in-up">별점은 이름 없이 다른 고객에게 보일 수 있어요</div></div></div>';
+      h+='</div></div></div>';
     }
     app.innerHTML=h;stagger();if(!NSTEP&&!V&&W2()&&!nf('wait')&&NS.s==null)bottom('<button type="button" class="btn sub" data-nw="1">아직 청소 전이에요</button>');
   }
@@ -695,6 +695,54 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   document.addEventListener('click',function(e){var el=P==='reach'&&D&&e.target.closest&&e.target.closest('[data-reach]');if(!el||V)return;var x=el.getAttribute('data-reach');
     if(x==='undo')RA={};else{var i=+el.getAttribute('data-c');if(RA[i])return;RA[i]=x;reachSave(i,x);}
     app.classList.remove('na');renderReach(D);try{window.scrollTo(0,0);}catch(z){}});
+  // ── 12/29 SKY 연결 4일째 상담 질문: 알림톡 [좋았어요]/[아쉬웠어요] → ?t=토큰&p=ct&v=good|bad ──
+  // 두 곳이 연결돼도 한 번만 물어요. 답은 여는 순간 저장하고, 가격은 바른오더 함수가 업체 채팅에 전해요(누른 뒤 10분, 밤 21~9시는 아침 9시에)
+  // CTU = 취소할 수 있는 끝(누른 뒤 10분, 밤에 눌러 아침에 전해도 같아요). 링크를 다시 열어도 '요청했어요'가 그대로 보이게 휴대폰에 적어 둬요
+  var CTV, CTS, CTD, CTB, CTW; // 저장해 둔 화면을 먼저 그릴 때 이 줄보다 일찍 불려서, 값은 renderCt에서 넣어요
+  // 고른 답은 크크디 시트 기록과 관리자센터 '의견' 두 곳에 남겨요. 저장이 안 돼도 화면은 막지 않아요
+  function ctLog(v){setTimeout(function(){npsSave('npsct',{v:v});ctVoice(v,null);},0);} // 저장해 둔 화면을 먼저 그릴 때는 아래쪽 주소 값이 아직 없어서 다 읽은 뒤에 보내요
+  function ctAdj(cancel){if(V||DEM)return new Promise(function(r){setTimeout(function(){r(cancel?{ok:true,cancelled:true}:{ok:true,sent:s==='none'?0:((D&&D.companies)||[]).length,send_at:new Date(Date.now()+6e5).toISOString()});},300);});
+    return fetch(SB+'/rest/v1/rpc/kkd_customer_adjust_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_reason:'price',p_cancel:!!cancel})}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
+  // 적은 말은 관리자센터 '의견'으로만 가요(업체에는 안 보임)
+  function ctVoice(k,n){if(V||DEM)return new Promise(function(r){setTimeout(function(){r({ok:true,saved_note:true});},300);});
+    return fetch(SB+'/rest/v1/rpc/kkd_customer_opinion_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_answer:k==='good'?'good':'bad',p_reason:k==='price'?'price':k==='etc'?'other':k==='undo'?'none':null,p_note:n})}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
+  // SKY 12/29 13:06: 보내면 위쪽 알림이 꼭 떠요
+  function ctAsk(f,h,eg){app.innerHTML=hero(f,h,'업체에는 보이지 않아요','','','<button type="button" class="aqx" data-ct="skip" aria-label="닫기">×</button>')+'<div class="sc"><textarea class="ctx in-up" maxlength="200" aria-label="의견" placeholder="예) '+eg+'"></textarea></div>';
+    bottom('<button type="button" class="btn" data-ct="send" disabled>의견 보내기</button>');
+    var a=app.querySelector('.ctx'),b=document.querySelector('[data-ct=send]');a.addEventListener('input',function(){if(CTB)return;b.disabled=!a.value.trim();});ctLift();}
+  // 자판이 올라와도 보내기 버튼이 가려지지 않게
+  function ctLift(){var w=window.visualViewport,b=document.querySelector('.bt');if(w&&b&&P==='ct')b.style.bottom=Math.max(0,window.innerHeight-w.height-w.offsetTop)+'px';}
+  if(window.visualViewport){visualViewport.addEventListener('resize',ctLift);visualViewport.addEventListener('scroll',ctLift);}
+  function ctUntil(){return Date.parse(tpGot('ctu'))||0;}
+  function ctBt(){[].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});}
+  function ctGo(x){CTS=x;app.classList.remove('na');renderCt();try{window.scrollTo(0,0);}catch(z){}}
+  function renderCt(){
+    CTV=q.get('v')==='good'?'good':'bad';
+    if(!CTS){CTS=tpGot('ctn')===CTV?'done':CTV==='good'?'good':tpGot('ctu')?'price':'why';if(CTS!=='price'&&CTS!=='done')ctLog(CTV);}
+    if(CTD===CTS)return;CTD=CTS;AT=Date.now();clearTimeout(CTW);ctBt(); // 늦게 온 서버 답이 보고 있는 화면을 다시 그리지 않게
+    if(CTS==='good')ctAsk('smile','하나만 고친다면<br>무엇일까요?','전화 올 시간을 알고 싶어요');
+    else if(CTS==='etc')ctAsk('sorry','무엇이<br>아쉬우셨나요?','견적이 너무 달라 고르기 어려웠어요');
+    else if(CTS==='done')app.innerHTML=hero('smile','감사합니다','더 좋은 서비스로<br>보답하겠습니다','','full cen');
+    else if(CTS==='none')app.innerHTML=hero('sorry','아쉬움을 드려<br>죄송해요','더 좋은 서비스로<br>보답하겠습니다','','full cen');
+    else if(CTS==='price'){var left=ctUntil()-Date.now();
+      app.innerHTML=hero('smile','가격 조정을<br>요청했어요','업체가 확인한 뒤<br>전화로 다시 상담 드려요','','full cen');
+      if(left>0){bottom('<button type="button" class="btn sub" style="background:#E5E8EB" data-ct="undo">취소하기</button>');CTW=setTimeout(ctBt,Math.min(left,2e9));}}
+    else app.innerHTML=hero('sorry','어떤 점이<br>아쉬우셨나요?','','','','<button type="button" class="aqx" data-ct="x" aria-label="닫기">×</button>')+'<div class="sc"><div class="pky in-up"><button type="button" data-ct="price">가격이 높았어요<small style="display:block;font-size:16px;font-weight:500;color:#6B7684;margin-top:5px">조정할 수 있는지 확인해 드려요</small></button><button type="button" data-ct="etc">다른 이유예요</button></div></div>';
+    stagger();}
+  document.addEventListener('click',function(e){var el=P==='ct'&&D&&e.target.closest&&e.target.closest('[data-ct]');if(!el||CTB||Date.now()-AT<350)return;var x=el.getAttribute('data-ct');
+    if(x==='x'){P='';OFF=true;if(history.replaceState)history.replaceState(null,'',self());again();return;}
+    if(x==='etc'){ctLog('etc');ctGo('etc');return;}
+    if(x==='skip'){ctGo('done');return;}
+    if(x==='send'){var a=app.querySelector('.ctx'),n=a?a.value.trim():'';if(!n)return;CTB=true;a.readOnly=true;el.disabled=true;el.style.opacity='.5';a.blur();
+      ctVoice(CTS,n).then(function(r){CTB=false;if(r&&r.ok&&r.saved_note!==false){tpPut('ctn',CTV);ctGo('done');ctToast('의견을 보냈어요');return;}a.readOnly=false;el.disabled=false;el.style.opacity='';ctToast('아직 안 보내졌어요. 다시 눌러 주세요.',1);});return;}
+    CTB=true;el.disabled=true;el.style.opacity='.5';
+    ctAdj(x==='undo').then(function(r){CTB=false;el.disabled=false;el.style.opacity='';
+      if(x==='price'){if(!r||!r.ok){ctToast('아직 요청되지 않았어요. 다시 눌러 주세요',1);return;}ctLog('price');
+        // 받을 업체가 없으면(모두 환불 등) 요청했다고 말하지 않아요
+        if(!(r.sent>0)){ctGo('none');return;}tpPut('ctu',new Date(Math.min(Date.parse(r.send_at)||Date.now(),Date.now()+6e5)).toISOString());ctGo('price');return;}
+      if(r&&r.ok){ctLog('undo');tpPut('ctu','');ctGo('why');ctToast('요청을 취소했어요');return;}
+      if(r&&r.code==='TOO_LATE'){tpPut('ctu',new Date(0).toISOString());ctBt();ctToast('취소할 수 있는 시간이 지났어요',1);return;}
+      ctToast('아직 취소되지 않았어요. 다시 눌러 주세요',1);});});
   // 12/29 SKY 매칭이 늦어질 때: 접수 24시간이 지나도 업체가 없으면 '언제까지 알려 드리는지'를 먼저 말해요(사과 → 약속 → 이유).
   // 오더는 72시간에 저절로 닫히고 바로 결과 알림톡이 가요. 약속 = 접수 72시간 42분 뒤 처음 오는 오후 6시(SKY 12/29, 12/29 0시 전 접수는 이미 본 시각 그대로). Apps Script kkdLateBy_와 같은 규칙. 지났으면 null(원래 화면)
   function lateBy(d){var m=/^(\d+)월 (\d+)일 (오전|오후) (\d+):(\d+)$/.exec(d.created||'');if(!m||d.industry==='이사청소'||d.visit||(d.companies||[]).length||d.state==='closed')return null;
@@ -706,6 +754,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
     return (n===0?'오늘':n===1?'내일':n===2?'모레':(x.getUTCMonth()+1)+'월 '+x.getUTCDate()+'일')+' '+(h<12?'오전 '+h:h===12?'낮 12':h<19?'오후 '+(h-12):'저녁 '+(h-12))+'시';}
   var ASKB='<button type="button" class="btn" data-tip="talk">고객센터에 물어보기</button>';
   function render(d){
+    if(P==='ct'){renderCt();return;}
     if(CNS){D=JSON.parse(JSON.stringify(d));delete D.acted;return;} // '업체에 바로 전했어요' 화면은 고객이 누를 때까지 그대로
     // 금액 적는 중에 늦게 온 서버 답이 화면을 지우지 않게, 이미 그렸으면 그대로 둬요. 업체가 연결된 고객은 진행 상황을 보여요
     // 금액이 낮아 멈춘 문의(_low)는 어느 링크로 와도 금액을 물어요. 이미 고친 고객이 문자 링크를 다시 열면 '다시 찾아볼게요'
