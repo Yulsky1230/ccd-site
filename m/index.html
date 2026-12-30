@@ -700,7 +700,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   // CTU = 취소할 수 있는 끝(누른 뒤 10분, 밤에 눌러 아침에 전해도 같아요). 링크를 다시 열어도 '요청했어요'가 그대로 보이게 휴대폰에 적어 둬요
   var CTV, CTS, CTD, CTB, CTW; // 저장해 둔 화면을 먼저 그릴 때 이 줄보다 일찍 불려서, 값은 renderCt에서 넣어요
   // 고른 답은 크크디 시트 기록과 관리자센터 '의견' 두 곳에 남겨요. 저장이 안 돼도 화면은 막지 않아요
-  function ctLog(v){npsSave('npsct',{v:v});ctVoice(v,null);}
+  function ctLog(v){setTimeout(function(){npsSave('npsct',{v:v});ctVoice(v,null);},0);} // 저장해 둔 화면을 먼저 그릴 때는 아래쪽 주소 값이 아직 없어서 다 읽은 뒤에 보내요
   function ctAdj(cancel){if(V||DEM)return new Promise(function(r){setTimeout(function(){r(cancel?{ok:true,cancelled:true}:{ok:true,sent:s==='none'?0:((D&&D.companies)||[]).length,send_at:new Date(Date.now()+6e5).toISOString()});},300);});
     return fetch(SB+'/rest/v1/rpc/kkd_customer_adjust_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_reason:'price',p_cancel:!!cancel})}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});}
   // 적은 말은 관리자센터 '의견'으로만 가요(업체에는 안 보임)
