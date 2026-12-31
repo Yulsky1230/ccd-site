@@ -1,6 +1,7 @@
 /* 업체 소개 페이지 모양과 글. functions/vendors/index.js(실제 주소)와 _build/vendors.mjs(시험 페이지)가 같이 쓴다.
  * 이 저장소는 공개라 업체 이름을 넣지 않는다. 글은 자료에 있는 사실만으로 만들고, 없는 칸은 적지 않는다.
- * 업체 한 곳: {name, serves:["서울 강남구","경기 전체","전국"], deals:[["학원",5]] 또는 total:6, career, tax, areaText, intro, near:{"서울 강남구":2}} */
+ * 업체 한 곳: {name, serves:["서울 강남구","경기 전체","전국"], deals:[["학원",5]] 또는 total:6, near:{"서울 강남구":2}}
+ * 업체가 동의한 것은 이름, 지역, 계약 건수뿐이다. 경력, 세금계산서, 미리 써 둔 글은 자료에 있어도 싣지 않는다. */
 const SIDO = ['서울', '경기', '인천'];
 const AREAS = '서울 강남구,서울 강동구,서울 강북구,서울 강서구,서울 관악구,서울 광진구,서울 구로구,서울 금천구,서울 노원구,서울 도봉구,서울 동대문구,서울 동작구,서울 마포구,서울 서대문구,서울 서초구,서울 성동구,서울 성북구,서울 송파구,서울 양천구,서울 영등포구,서울 용산구,서울 은평구,서울 종로구,서울 중구,서울 중랑구,경기 고양시,경기 과천시,경기 광명시,경기 광주시,경기 구리시,경기 군포시,경기 김포시,경기 남양주시,경기 동두천시,경기 부천시,경기 성남시,경기 수원시,경기 시흥시,경기 안산시,경기 안성시,경기 안양시,경기 양주시,경기 여주시,경기 오산시,경기 용인시,경기 의왕시,경기 의정부시,경기 이천시,경기 파주시,경기 평택시,경기 포천시,경기 하남시,경기 화성시,인천 전체'.split(',');
 const e = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -24,13 +25,24 @@ function clean(v) {
   const name = String(v.name || '').trim(), s = (v.serves || []).map(x => String(x).trim()).filter(Boolean);
   const deals = (v.deals || []).map(d => [String(d[0]), Number(d[1])]).filter(d => d[1] > 0);
   if (!deals.length && Number(v.total) > 0) deals.push(['사업장', Number(v.total)]);
-  return name && s.length && deals.length ? { ...v, name, serves: s, deals, areaText: v.areaText || areaText(s), near: v.near || {} } : null;
+  deals.sort((a, b) => b[1] - a[1]);
+  return name && s.length && deals.length ? { name, serves: s, deals, areaText: areaText(s), near: v.near || {} } : null;
 }
-function say(v) {
-  const k = v.deals.map(d => `${d[0]} ${d[1]}곳`).join(', ');
-  const c = v.career && v.tax ? `경력은 ${v.career}이고, 세금계산서를 받을 수 있어요.` : v.career ? `경력은 ${v.career}이에요.` : v.tax ? '세금계산서를 받을 수 있어요.' : '';
-  return [`${v.name}${eun(v.name)} ${v.areaText}에 가는 정기청소 업체예요. 크크디 고객 중 ${k}${gwa(k)} 계약했어요.`, c, v.intro].filter(Boolean).join(' ');
+/* 소개 글: 업체마다 다른 사실(맡은 업종의 구성, 실제로 가는 구와 시)로만 문장을 만든다 */
+function sayDeals(v) {
+  const n = total(v), [[k, c], ...rest] = v.deals, list = rest.map(d => `${d[0]} ${d[1]}곳`).join(', ');
+  if (k === '사업장') return `크크디 고객 ${n}곳과 정기청소를 계약했어요.`;
+  if (!rest.length) return n === 1 ? `크크디 고객의 ${k} 1곳과 정기청소를 계약했어요.` : `크크디에서 만나 계약한 ${n}곳이 모두 ${k}${bat(k) ? '이에요' : '예요'}.`;
+  if (c > n / 2) return `크크디에서 ${n}곳과 계약했고, 그중 ${c}곳이 ${k}${bat(k) ? '이에요' : '예요'}. 나머지는 ${list}이에요.`;
+  if (rest.length === 1) return `크크디에서 만난 ${k} ${c}곳, ${list}과 계약했어요.`;
+  return `${v.deals.map(d => d[0]).join(', ')}까지 ${v.deals.length}가지 업종을 맡았어요. 크크디에서 계약한 곳은 ${k} ${c}곳, ${list}이에요.`;
 }
+function sayAreas(v) { // 앞 문장에서 '등'으로 줄인 곳만 모두 적는다
+  if (!v.areaText.endsWith(' 등')) return '';
+  return [...new Set(v.serves.map(x => x.split(' ')[0]))].filter(c => !v.serves.includes(c + ' 전체') && !v.serves.includes(c))
+    .map(c => ` ${c}에서는 ${[...new Set(v.serves.filter(x => x.startsWith(c + ' ')).map(x => x.slice(c.length + 1)))].join(', ')}에 가요.`).join('');
+}
+const say = v => `${v.name}${eun(v.name)} ${v.areaText}에 가는 정기청소 업체예요. ${sayDeals(v)}${sayAreas(v)}`;
 const DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 const NEXT = '<span class="a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>';
 const CSS = `*{box-sizing:border-box}body{margin:0;background:#fff;color:#191f28;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;letter-spacing:-.02em}
@@ -46,7 +58,6 @@ h1{font-size:clamp(27px,8.2vw,34px);line-height:1.34;font-weight:800;letter-spac
 dialog{position:fixed;inset:auto 0 0;width:100%;max-width:560px;margin:0 auto;max-height:88vh;overflow:auto;border:0;background:#fff;color:#191f28;border-radius:32px 32px 0 0;padding:12px 24px 0}dialog[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}dialog::backdrop{background:rgba(0,0,0,.45)}@keyframes up{from{transform:translateY(100%)}}
 .h{width:40px;height:5px;border-radius:9px;background:#e5e8eb;margin:0 auto 28px}h2{font-size:27px;line-height:1.32;font-weight:800;letter-spacing:-.04em;margin:0 0 22px}
 .t{display:grid;grid-template-columns:1fr 1fr;gap:10px}.t div{background:#f2f4f6;border-radius:22px;padding:18px}.t .wd{grid-column:1/3}.t span{display:block;color:#6b7684;font-size:13.5px;font-weight:500;margin-bottom:6px}.t b{font-size:19px;font-weight:700;line-height:1.4}.t .wd b{font-size:17px}
-.nt{font-size:16.5px;line-height:1.7;color:#4e5968;margin:-8px 0 24px;letter-spacing:-.01em}
 .b{position:sticky;bottom:20px;display:block;width:100%;background:#ff5a1f;color:#fff;text-align:center;font-weight:700;font-size:17px;border-radius:18px;padding:19px 0;margin:22px 0 28px;text-decoration:none}
 .f{color:#8b95a1;font-size:12.5px;line-height:1.6;padding:18px 24px 0;margin:0}footer{background:#f2f4f6;color:#8b95a1;font-size:12.5px;line-height:1.7;margin-top:40px;padding:24px 22px 60px}footer a{color:#4e5968;margin-right:12px}
 .r{padding:44px 24px 0}.r h2{margin:0 0 6px;font-size:24px}.r h3{font-size:18px;margin:26px 0 8px;line-height:1.4}.r ul{margin:10px 0 0;padding:0 0 0 18px}.r p,.r li{font-size:16px;line-height:1.75;color:#4e5968;margin:0;letter-spacing:-.01em}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
@@ -58,10 +69,9 @@ A.forEach(function(x){var d=x.querySelector('dialog');x.querySelector('.k').addE
 function card(v, i, form) {
   const n = total(v), t = e(v.name), one = v.deals.length === 1;
   const rows = (one ? '' : `<div class="wd"><span>계약한 곳</span><b>${v.deals.map(d => `${e(d[0])} ${d[1]}곳`).join(', ')}</b></div>`)
-    + (v.career ? `<div><span>경력</span><b>${e(v.career)}</b></div>` : '') + (v.tax ? '<div><span>세금계산서</span><b>가능해요</b></div>' : '')
     + `<div class="wd"><span>가는 지역</span><b>${e(v.areaText)}</b></div>`;
   return `<article id="v${i}"><button class="k" aria-haspopup="dialog"><strong class="n">${t}</strong><span class="w">${e(v.deals.slice(0, 3).map(d => d[0]).join('·'))} 계약</span><span class="v">${n}<small>곳</small></span>${NEXT}</button>`
-    + `<dialog aria-label="${t}"><div class="h"></div><h2>${t}${eun(v.name)}<br>${one ? e(v.deals[0][0]) + ' ' : ''}${n}곳과 계약했어요</h2>${v.intro ? `<p class="nt">${e(v.intro)}</p>` : ''}<div class="t">${rows}</div><a class="b" href="${form}">크크디에서 무료 견적 비교하기</a></dialog></article>`;
+    + `<dialog aria-label="${t}"><div class="h"></div><h2>${t}${eun(v.name)}<br>${one ? e(v.deals[0][0]) + ' ' : ''}${n}곳과 계약했어요</h2><div class="t">${rows}</div><a class="b" href="${form}">크크디에서 무료 견적 비교하기</a></dialog></article>`;
 }
 /* 실을 업체가 없으면 null */
 export function render({ vendors, period, first = '서울 강남구', test = false }) {
@@ -72,8 +82,8 @@ export function render({ vendors, period, first = '서울 강남구', test = fal
   if (!areas.length) return null;
   if (!O[first]) first = areas[0];
   const who = k => V.filter(v => v.deals.some(d => d[0] === k)).map(v => [v, v.deals.find(d => d[0] === k)[1]]).sort((a, b) => b[1] - a[1]).map(([v, n]) => `${v.name}: ${k} ${n}곳과 계약, ${v.areaText}`);
-  const Q = [['사무실 정기청소 업체 추천해 주세요', '사무실'], ['병원 청소 업체 어디서 구해요?', '병원'], ['학원 청소 업체 추천해 주세요', '학원']].map(([q, k]) => [q, k, who(k)]).filter(x => x[2].length)
-    .map(([q, k, w]) => [q, `크크디 고객 중 ${k}${gwa(k)} 실제로 계약한 업체가 ${w.length}곳 있어요. 가는 지역을 보고, 2곳쯤 견적을 받아 비교해 보세요.`, w]);
+  const Q = [['사무실 정기청소 업체 추천해 주세요', '사무실'], ['병원 청소 업체 어디서 구해요?', '병원'], ['학원 청소 업체 추천해 주세요', '학원', ' 크크디 고객이 실제로 계약한 금액은 주 1회 월 15만~30만원, 주 2회 월 30만~66만원이었어요(2026년 12월 기준).']].map(([q, k, more = '']) => [q, k, who(k), more]).filter(x => x[2].length)
+    .map(([q, k, w, more]) => [q, `크크디 고객 중 ${k}${gwa(k)} 실제로 계약한 업체가 ${w.length}곳 있어요. 가는 지역을 보고, 2곳쯤 견적을 받아 비교해 보세요.${more}`, w]);
   Q.push(['정기청소 업체 견적을 비교할 수 있는 곳 있나요?', '크크디에서 무료로 비교할 수 있어요. 업종, 지역, 평수, 횟수를 남기면 조건에 맞는 업체 2곳이 직접 연락해 견적을 드려요. 청소 비용은 고른 업체에 바로 내면 돼요.', []]);
   const read = `<section class="r"><h2>어떤 업체인가요?</h2>${V.map(v => `<h3>${e(v.name)}</h3><p>${e(say(v))}</p>`).join('')}</section><section class="r"><h2>자주 묻는 질문</h2>${Q.map(([q, a, w]) => `<h3>${e(q)}</h3><p>${e(a)}</p>${w.length ? `<ul>${w.map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''}`).join('')}</section>`;
   const ld = [{ '@context': 'https://schema.org', '@type': 'ItemList', name: '크크디 고객과 계약한 정기청소 업체', numberOfItems: V.length, itemListElement: V.map((v, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Organization', name: v.name, description: say(v), areaServed: v.serves } })) },

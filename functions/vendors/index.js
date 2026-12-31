@@ -1,10 +1,10 @@
-/* 업체 소개 페이지(/vendors/) — 바른오더에서 동의한 업체 목록을 받아 그때그때 만든다.
- * 이름은 저장소에 남지 않고, 업체가 동의를 거두면 목록에서 빠져 10분 안에 소개 글도 내려간다.
+/* 업체 소개 페이지(/vendors/) — 바른오더에서 동의한 업체 목록을 받아 그때그때 만든다. 동의가 들어오면 사람 손 없이 소개 글이 실린다.
+ * 이름은 저장소에 남지 않고, 업체가 동의를 거두면 목록에서 빠져 5분 안에 소개 글도 내려간다.
  * 환경 변수(Secret): VENDOR_FEED_URL, VENDOR_FEED_KEY, 선택 VENDOR_FEED_APIKEY. 없으면 꺼진 상태(없는 페이지와 같음).
- * 받는 모양(바른오더와 맞춘 뒤 고칠 것): {ok:true, vendors:[{name, serves, deals 또는 total, career, tax, intro, agreed_at}]}
+ * 받는 모양(바른오더와 맞춘 뒤 고칠 것): {ok:true, vendors:[{name, serves, deals 또는 total, agreed_at}]}
  */
 import { render } from '../../_build/vendors-page.mjs';
-const KEEP_SEC = 600;
+const KEEP_SEC = 300;
 const day = t => { const d = new Date(t + 9 * 36e5); return `${d.getUTCFullYear()}년 ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일`; };
 
 async function feed(env) {
