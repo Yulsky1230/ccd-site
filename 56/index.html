@@ -179,7 +179,7 @@ var ADS={
   move_b_bath:{h:'앞사람 곰팡이까지\n물려받지 마세요',img:'move_bath_mold_v1',ih:620,ba:1},
   move_b_window:{h:'이사 갈 집 창틀,\n열어 보셨나요?',img:'move_window_v1',ih:620,ba:1},
   move_b_sink:{h:'여기에 우리 집\n그릇 넣으시게요?',img:'move_sink_v1',ih:620,ba:1},
-  move_b_call:{h:'청소 견적 받다가,\n전화 폭탄 맞으셨나요?',img:'move_call_v1',ih:620},
+  move_b_chat:{h:'청소 견적 받다가,\n채팅 폭탄 맞으셨나요?',img:'move_chat_v1',ih:620},
   move_b:{h:'이사청소,\n평당 9천 원부터',img:'move_stove_v1',ih:620,ba:1},
   move_c:{h:'소파 놓을 자리,\n지금 아니면 못 닦아요'},
   move_d:{h:'이사 첫날,\n걸레 말고 치킨부터 드세요',img:'move_clean'},
@@ -446,7 +446,7 @@ function doneScreen(){root.innerHTML='';if(!document.getElementById('kkdfd')){va
 /* 첫 화면(시안 12/31): 카드 하나, 큰 글씨는 질문 하나, 고르는 버튼은 사진 바로 아래 */
 function firstOne(){var c=root.querySelectorAll('.cd');if(c.length<2)return;var A=c[0],C=c[1],q=C.querySelector('h3'),g=q.nextElementSibling,ad=A.querySelector('.adh'),ph=A.querySelector('.adba'),nm=A.querySelector('.adnum'),tr=C.querySelector('.trust'),ar=A.querySelector('.adrow');
  if(!ad||!ph||!g)return;ad.textContent=AD.h.replace('\n',' ');ad.className='f1h';if(ar)ar.remove();
- C.insertBefore(ph,q);C.insertBefore(ad,ph);C.insertBefore(el('p','sub f1s','내 번호는 업체 2곳에만 전달돼요'),g);if(nm)C.appendChild(nm);if(tr)tr.remove();C.classList.add('f1');A.remove();}
+ C.insertBefore(ph,q);C.insertBefore(ad,ph);C.insertBefore(el('p','sub f1s','가격·경험·후기로 고른 2곳만 상담해요'),g);if(nm)C.appendChild(nm);if(tr)tr.remove();C.classList.add('f1');A.remove();}
 function draw(){if(done){if(TMV)doneScreen();else timeAsk();return;}if(a.pv)bdLoad();root.innerHTML='';var qs=Q.filter(vis),answered=qs.filter(function(q){return has(q.k);}).length;
  var top=el('div','cd');
  var going=!done&&(userAct||editing);
