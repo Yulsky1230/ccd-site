@@ -21,7 +21,7 @@ art = ('<div class="ccd-article"><div class="ccd-hero"><div><br></div><div><br><
        + ''.join(map(sec, s['sections']))
        + f"<div><div><br></div><p>크크디의 역할</p><h2>{s['role']['h2']}</h2>{s['role']['body']}</div>"
        + f"<div><p>{s['check'].get('label', '한눈에 정리')}</p><h2>{s['check']['h2']}</h2>" + ''.join(f'<div><strong>✓ {b}</strong><br><span>{t}</span></div>' for b, t in s['check']['items']) + '</div>'
-       + f"<div><h2>{s['cta']['h2']}</h2><p>{s['cta']['body']}</p><a class=\"ccd-cta-btn\" href=\"../../50/\">정기청소 무료 견적 받기</a>"
+       + f"<div><h2>{s['cta']['h2']}</h2><p>{s['cta']['body']}</p><a class=\"ccd-cta-btn\" href=\"{s['cta'].get('href', '../../50/')}\">{s['cta'].get('btn', '정기청소 무료 견적 받기')}</a>"
        + f"<p style=\"font-size:12px;color:#8b95a1;margin-top:12px\">{s['cta']['note']}</p></div></div></div>")
 assert len(s['sections']) == 5
 st = h.index('<div class="ccd-article">'); d = 0
