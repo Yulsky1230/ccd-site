@@ -225,10 +225,11 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   var ONE=false, MORE='';
   function mvc(d){return d.industry==='이사청소'||d.industry==='준공청소';} // 한 번 하는 청소: 이사, 매장 오픈 전(준공) 12/31
   function gwa(w){var c=String(w||'').charCodeAt(String(w||'').length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'과':'와';}
-  function expTxt(c){if(c.industry==='에어컨·가전')return '';var e=String(c.exp||'');if(D&&mvc(D)){e=e.replace(/^정기관리 중( · )?/,'');return !e||/없|처음/.test(e)?'':D.industry+' '+e;}var k=c.industry&&c.industry!=='기타'?c.industry+' ':'';return !e||/없|처음/.test(e)?'':/정기관리/.test(e)?k+(k?'청소 중':'정기관리 중'):k+(/^청소/.test(e)?'':'청소 ')+e;}
+  // 업체 지원칸이 아직 '입주청소 경험'을 물어서, 준공청소 고객에게는 경험을 말하지 않아요(업력만). 바른오더가 질문을 나누면 풀어요 12/31
+  function expTxt(c){if(c.industry==='에어컨·가전'||(D&&D.industry==='준공청소'))return '';var e=String(c.exp||'');if(D&&mvc(D)){e=e.replace(/^정기관리 중( · )?/,'');return !e||/없|처음/.test(e)?'':D.industry+' '+e;}var k=c.industry&&c.industry!=='기타'?c.industry+' ':'';return !e||/없|처음/.test(e)?'':/정기관리/.test(e)?k+(k?'청소 중':'정기관리 중'):k+(/^청소/.test(e)?'':'청소 ')+e;}
   // 업체 경험을 사람이 말하듯 한 문장으로(SKY 12/29 "이사람들에게 미리호감이 갔으면"). 업체가 지원할 때 적은 값만 써요
   function eul(w){var c=w.charCodeAt(w.length-1);return w+(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28===0?'를':'을');}
-  function expSay(c){if(c.industry==='에어컨·가전')return '';var e=String(c.exp||''),mv=D&&mvc(D),k=c.industry&&c.industry!=='기타'?c.industry:'';if(!e||/없|처음/.test(e))return yrs(c);
+  function expSay(c){if(c.industry==='에어컨·가전')return '';if(D&&D.industry==='준공청소')return yrs(c);var e=String(c.exp||''),mv=D&&mvc(D),k=c.industry&&c.industry!=='기타'?c.industry:'';if(!e||/없|처음/.test(e))return yrs(c);
     if(/정기관리/.test(e)&&!mv)return k?'지금도 '+eul(k)+' 청소하고 있어요':'지금도 정기 청소를 하고 있어요';
     if(mv){e=e.replace(/^정기관리 중( · )?/,'');if(!e)return yrs(c);}
     return (mv?D.industry:k?k+' 청소':'정기 청소')+(/다수|많/.test(e)?'를 많이 해봤어요':' 경험 있어요');}
