@@ -223,14 +223,15 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   function short(n){return String(n||'').replace(/^\(주\)|^주식회사\s*/,'');}
   // 업체 한 곳: 이름·번호·전화 + 연락 여부를 업체별로
   var ONE=false, MORE='';
+  function mvc(d){return d.industry==='이사청소'||d.industry==='준공청소';} // 한 번 하는 청소: 이사, 매장 오픈 전(준공) 12/31
   function gwa(w){var c=String(w||'').charCodeAt(String(w||'').length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'과':'와';}
-  function expTxt(c){if(c.industry==='에어컨·가전')return '';var e=String(c.exp||'');if(D&&D.industry==='이사청소'){e=e.replace(/^정기관리 중( · )?/,'');return !e||/없|처음/.test(e)?'':'이사청소 '+e;}var k=c.industry&&c.industry!=='기타'?c.industry+' ':'';return !e||/없|처음/.test(e)?'':/정기관리/.test(e)?k+(k?'청소 중':'정기관리 중'):k+(/^청소/.test(e)?'':'청소 ')+e;}
+  function expTxt(c){if(c.industry==='에어컨·가전')return '';var e=String(c.exp||'');if(D&&mvc(D)){e=e.replace(/^정기관리 중( · )?/,'');return !e||/없|처음/.test(e)?'':D.industry+' '+e;}var k=c.industry&&c.industry!=='기타'?c.industry+' ':'';return !e||/없|처음/.test(e)?'':/정기관리/.test(e)?k+(k?'청소 중':'정기관리 중'):k+(/^청소/.test(e)?'':'청소 ')+e;}
   // 업체 경험을 사람이 말하듯 한 문장으로(SKY 12/29 "이사람들에게 미리호감이 갔으면"). 업체가 지원할 때 적은 값만 써요
   function eul(w){var c=w.charCodeAt(w.length-1);return w+(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28===0?'를':'을');}
-  function expSay(c){if(c.industry==='에어컨·가전')return '';var e=String(c.exp||''),mv=D&&D.industry==='이사청소',k=c.industry&&c.industry!=='기타'?c.industry:'';if(!e||/없|처음/.test(e))return yrs(c);
+  function expSay(c){if(c.industry==='에어컨·가전')return '';var e=String(c.exp||''),mv=D&&mvc(D),k=c.industry&&c.industry!=='기타'?c.industry:'';if(!e||/없|처음/.test(e))return yrs(c);
     if(/정기관리/.test(e)&&!mv)return k?'지금도 '+eul(k)+' 청소하고 있어요':'지금도 정기 청소를 하고 있어요';
     if(mv){e=e.replace(/^정기관리 중( · )?/,'');if(!e)return yrs(c);}
-    return (mv?'이사청소':k?k+' 청소':'정기 청소')+(/다수|많/.test(e)?'를 많이 해봤어요':' 경험 있어요');}
+    return (mv?D.industry:k?k+' 청소':'정기 청소')+(/다수|많/.test(e)?'를 많이 해봤어요':' 경험 있어요');}
   // 처음이거나 안 적은 업체는 경험을 지어내지 않고 업력으로 말해요(3년부터). 이때 아래 줄에는 업력을 다시 쓰지 않아요
   function yrs(c){var y=parseInt(c.career,10)||0;return y>=3?y+'년 넘게 청소 일을 해 왔어요':'';}
   function company(c,i,lite){
@@ -350,7 +351,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
     app.innerHTML=hero('smile',''+esc(cnWho(n))+'에 바로 전했어요','내일 '+tmText(v)+'에 전화 상담 드려요','','full cen');stagger();bottom('<button type="button" class="btn sub" style="background:#E5E8EB" data-cn="list">진행 상황 보기</button>');try{window.scrollTo(0,0);}catch(z){}}
   document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('[data-cn]');if(!el||!D||el.closest('.sheet'))return;var k=el.getAttribute('data-cn');if(k==='open')cnOpen();else if(k==='list'){CNS=false;again();}});
   function ctKeep(d){d=cxKeep(d);if(DEM||!d||CT===undefined||String(d.call_time||'')===CT)return d;d=JSON.parse(JSON.stringify(d));if(CT)d.call_time=CT;else delete d.call_time;return d;}
-  function tmOn(){return TM_ON&&(DEM||CT!==undefined)&&!(D&&D.industry==='이사청소')||DEM&&q.get('tm')==='1';}
+  function tmOn(){return TM_ON&&(DEM||CT!==undefined)&&!(D&&mvc(D))||DEM&&q.get('tm')==='1';}
   function tmNow(){var v=String((D&&D.call_time)||'');if(v==='any')return 'any';return TMS.filter(function(x){return v.split(',').indexOf(x[0])>=0;}).map(function(x){return x[0];}).join(',');}
   function tmSel(){return tmNow().split(',');}
   // '오후 3~6시' · 이어진 칸은 '낮 12시~저녁 6시' · 떨어진 칸은 '낮 12~3시, 저녁 6~9시'
@@ -400,7 +401,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   // 저절로 뜨기: 찾는 중에 한 번, 업체가 연결될 때마다 그 업체 번호로 한 번. 관리자 보기와 다른 창이 떠 있을 때는 안 떠요
   // numOn: 업체 번호 팝업. 첫 화면과 같은 내용이라 껐어요. 시험 링크 &pop=1에서만 떠요
   function numOn(){return DEM&&q.get('pop')==='1';}
-  function tpAuto(stage){if(D&&D.industry==='이사청소'||TPS.w||stage==='wait'&&!DEM&&CT===undefined||(stage==='wait'?tpGot('wait')&&!(tmOn()&&!tmNow()&&!tpGot('time')):V||!numOn()||!tpNew().length))return;
+  function tpAuto(stage){if(D&&mvc(D)||TPS.w||stage==='wait'&&!DEM&&CT===undefined||(stage==='wait'?tpGot('wait')&&!(tmOn()&&!tmNow()&&!tpGot('time')):V||!numOn()||!tpNew().length))return;
     TPS.w=1;setTimeout(function(){TPS.w=0;if(P||document.querySelector('.sheet')||!document.querySelector('.fab'))return;if(stage==='wait'){var w=tpGot('wait');tpPut('wait','1');tpOpen(w?'time':true);return;}
       var L=tpNew(),k=tpKnown();if(!L.length)return;tpPut('live',k.concat(L.map(function(i){return D.companies[i].name;})).join('\n'));tpOpen(k.length?'one':true,L);},900);}
   // 통화했어요 뒤 이어서 묻기: 견적을 어떻게 받는지 → 전화면 상담이 어땠는지(SKY 12/25). 화면은 askHtml
@@ -489,8 +490,8 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
 
   // ── 계약 묻기: 업체 이름이 곧 버튼, 한 번 누르면 끝 (SKY 12/20 시안 deals-customer-pick-v2, 문의 버튼 없음) ──
   function day(at){var m=/(\d+월 \d+일)/.exec(String(at||''));return m?m[1]:'';}
-  function reg(d){return d.industry==='이사청소'?'':d.industry==='에어컨·가전'?' 청소':' 정기청소'} // 이사 고객은 업종 이름이 이미 '이사청소'
-  function form(d){return d.industry==='이사청소'?'/56/':'/50/'}
+  function reg(d){return mvc(d)?'':d.industry==='에어컨·가전'?' 청소':' 정기청소'} // 이사 고객은 업종 이름이 이미 '이사청소'
+  function form(d){return d.industry==='준공청소'?'/57/':mvc(d)?'/56/':'/50/'}
   function sizeOf(d){var f=d.form||[];for(var i=0;i<f.length;i++)if(f[i][0]==='평수')return f[i][1];return '';}
   // 12/23 SKY: 바른오더 후기 문자 대신 답한 화면에서 바로 물어요. [아직이요]를 누른 업체는 빼요
   function pkRv(d){var L=(d.companies||[]).slice(0,2),x='';L.forEach(function(c,i){if(c.st==='no'||c.st==='swap')return;x+='<div class="ask" style="margin-top:16px"><span>'+esc(c.name)+'</span>'+(c.rv?'<span class="ok">'+CHECK+'고마워요</span>':'<a class="y" href="'+self('good',i)+'">좋았어요</a><a href="'+self('bad',i)+'">아쉬웠어요</a>')+'</div>';});return x?'<div class="card in-up"><b style="font-size:19px">상담은 어떠셨어요?</b>'+x+'</div>':'';}
@@ -510,7 +511,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
       stagger();bottom('<div class="b2"><button type="button" class="btn sub" data-add="no">괜찮아요</button><button type="button" class="btn" data-add="go">견적 받아보기</button></div>');return;}
     if(pk&&pk.choice){
       var nm=pk.name||(all[pk.c]&&all[pk.c].name)||'업체', h, p;
-      if(pk.choice==='picked'){h=esc(nm)+' 업체로 정하셨군요<br>축하드려요';p='청소 날짜는 업체와 정하시면 돼요'+(Date.now()-Date.parse(pk.at||'')>30*864e5?'':d.industry==='이사청소'?'<br>청소 다음 날 어땠는지 여쭤볼게요':'<br>'+(W2()?'2주':'한 달')+' 뒤에 청소가 괜찮은지 여쭤볼게요');}
+      if(pk.choice==='picked'){h=esc(nm)+' 업체로 정하셨군요<br>축하드려요';p='청소 날짜는 업체와 정하시면 돼요'+(Date.now()-Date.parse(pk.at||'')>30*864e5?'':mvc(d)?'<br>청소 다음 날 어땠는지 여쭤볼게요':'<br>'+(W2()?'2주':'한 달')+' 뒤에 청소가 괜찮은지 여쭤볼게요');}
       else if(pk.choice==='deciding'){h='천천히<br>정하세요';p='';}
       else{h='알려 주셔서 감사합니다';p='';}
       // 10분 안에는 '잘못 눌렀어요'로 다시 고를 수 있어요 (업체 알림은 10분 뒤에 가요, SKY 12/20)
@@ -612,10 +613,10 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
     }else if(NSTEP==='why'){
       h=hero('sorry','어떤 점이<br>아쉬우셨나요?')+'<div class="sc"><div class="card in-up"><div class="chips">'
         +NR.map(function(r){return '<button type="button" class="chip'+(NS.r===r[0]?' on':'')+'" data-nr="'+r[0]+'">'+r[1]+'</button>';}).join('')+'</div>'
-        +(NS.r&&co&&D.industry!=='이사청소'?'<div class="nq in-up">지금도 이 업체와 청소하고 계세요?</div><div class="nb in-up"><button type="button" data-nk="n"'+(NS.k==='n'?' class="on"':'')+'>아니요</button><button type="button" data-nk="y"'+(NS.k==='y'?' class="on"':'')+'>네</button></div>':'')+'</div></div>';
+        +(NS.r&&co&&!mvc(D)?'<div class="nq in-up">지금도 이 업체와 청소하고 계세요?</div><div class="nb in-up"><button type="button" data-nk="n"'+(NS.k==='n'?' class="on"':'')+'>아니요</button><button type="button" data-nk="y"'+(NS.k==='y'?' class="on"':'')+'>네</button></div>':'')+'</div></div>';
     }else{
       var st=NS.s==null?0:Math.ceil(NS.s/2);
-      h=hero('smile',(co?esc(co)+' 업체 청소,':(reg(d).trim()||'이사청소')+',')+'<br>마음에 드세요?')+'<div class="sc"><div class="card in-up"><div class="ng">';
+      h=hero('smile',(co?esc(co)+' 업체 청소,':(reg(d).trim()||d.industry)+',')+'<br>마음에 드세요?')+'<div class="sc"><div class="card in-up"><div class="ng">';
       for(var i=1;i<=5;i++)h+='<button type="button" data-ns="'+i*2+'" aria-label="별 '+i+'개" aria-pressed="'+(i===st)+'"'+(i<=st?' class="on"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4-5.8-3-5.8 3 1.1-6.4L2.6 9.4l6.5-.9z"/></svg></button>';
       h+='</div></div></div>';
     }
@@ -635,7 +636,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
     if(e.target.closest('[data-nw]')){npsSave('npswait',{});NSTEP='wait';renderNps(D);return;}
     if(el=e.target.closest('[data-ns]')){NS.r=NS.k='';npsPut('s',+el.getAttribute('data-ns'));npsSave('nps',{s:NS.s});
       npsGo(NS.s<9?'why':addOk()?'add':'end');return;}
-    if(el=e.target.closest('[data-nr]')){npsPut('r',el.getAttribute('data-nr'));npsSave('npsr',{r:NS.r});if(!npsCo(D)||NS.k||D.industry==='이사청소')npsGo('end');return;}
+    if(el=e.target.closest('[data-nr]')){npsPut('r',el.getAttribute('data-nr'));npsSave('npsr',{r:NS.r});if(!npsCo(D)||NS.k||mvc(D))npsGo('end');return;}
     if(el=e.target.closest('[data-nk]')){npsPut('k',el.getAttribute('data-nk'));npsSave('npsk',{k:NS.k});npsGo('end');return;}
   });
   // ── 12/25 SKY 월 예산 다시 묻기: 예산이 너무 낮은 고객에게 문자 링크로 → ?t=토큰&p=bud ──
@@ -745,7 +746,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
       ctToast('아직 취소되지 않았어요. 다시 눌러 주세요',1);});});
   // 12/29 SKY 매칭이 늦어질 때: 접수 24시간이 지나도 업체가 없으면 '언제까지 알려 드리는지'를 먼저 말해요(사과 → 약속 → 이유).
   // 오더는 72시간에 저절로 닫히고 바로 결과 알림톡이 가요. 약속 = 접수 72시간 42분 뒤 처음 오는 오후 6시(SKY 12/29, 12/29 0시 전 접수는 이미 본 시각 그대로). Apps Script kkdLateBy_와 같은 규칙. 지났으면 null(원래 화면)
-  function lateBy(d){var m=/^(\d+)월 (\d+)일 (오전|오후) (\d+):(\d+)$/.exec(d.created||'');if(!m||d.industry==='이사청소'||d.visit||(d.companies||[]).length||d.state==='closed')return null;
+  function lateBy(d){var m=/^(\d+)월 (\d+)일 (오전|오후) (\d+):(\d+)$/.exec(d.created||'');if(!m||mvc(d)||d.visit||(d.companies||[]).length||d.state==='closed')return null;
     var H=36e5,K=9*H,now=Date.now(),y=new Date(now+K).getUTCFullYear(),at=Date.UTC(y,m[1]-1,+m[2],m[4]%12+(m[3]==='오후'?12:0),+m[5])-K;if(at>now+H)at=Date.UTC(y-1,m[1]-1,+m[2],m[4]%12+(m[3]==='오후'?12:0),+m[5])-K;
     if(now-at<24*H)return null;
     var k=at+72.7*H+K,o=new Date(k),h=o.getUTCHours()+o.getUTCMinutes()/60,day=Math.floor(k/864e5);if(at>=Date.UTC(2026,11,28,15)){if(h>18)day++;h=18;}else if(h>20){day++;h=9;}else h=h<9?9:Math.ceil(h);
