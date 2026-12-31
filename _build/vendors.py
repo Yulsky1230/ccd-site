@@ -1,17 +1,20 @@
 """업체 소개 페이지 만들기: python3 _build/vendors.py 자료.json 결과폴더
 자료에는 업체 이름이 있으니 이 저장소(공개)에 넣지 않는다. 저장소에는 이름을 가린 _build/vendors-sample.json만 둔다.
 자료: {"test": true, "areas": ["서울 강남구", ...], "first": "서울 강남구", "period": "...", "vendors": [
-  {"name", "deals": [["학원", 5]], "career", "tax", "serves": ["서울 강남구", "경기 전체", "전국"], "areaText", "near": {"서울 강남구": 2}, "story": [["질문", "답"]]}]}
+  {"name", "consent": true, "deals": [["학원", 5]], "career", "tax", "serves": ["서울 강남구", "경기 전체", "전국"], "areaText", "near": {"서울 강남구": 2}, "story": [["질문", "답"]]}]}
 near는 그 지역에서 계약한 수로, 순서를 정할 때만 쓰고 페이지에는 적지 않는다. intro는 크크디가 실제 기록만으로 쓴 소개 글이고, 업체가 동의한 뒤에만 공개한다. story는 사장님이 직접 적고 동의한 글만 넣는다."""
 import json, sys, os, html, re
 d = json.load(open(sys.argv[1], encoding='utf-8')); out = sys.argv[2]
 e = html.escape
 V = d['vendors']
+if not d.get('test'):  # 공개 페이지에는 동의한 업체만. 동의 칸이 없거나 true가 아니면 이름도 글도 나가지 않는다
+    V = [v for v in V if v.get('consent') is True]
+    if not V: raise SystemExit('동의한 업체가 아직 없어서 만들지 않았어요.')
 def serves(v, a): return '전국' in v['serves'] or a in v['serves'] or a.split(' ')[0] + ' 전체' in v['serves']
 def total(v): return sum(n for _, n in v['deals'])
 def order(a): return sorted((i for i, v in enumerate(V) if serves(v, a)), key=lambda i: (-V[i].get('near', {}).get(a, 0), '전국' in V[i]['serves'], i))
 areas = [a for a in d['areas'] if order(a)]
-first = d['first']; assert first in areas
+first = d['first'] if d['first'] in areas else areas[0]
 def eun(s):  # 은/는
     m = re.findall('[가-힣]', s[-1]); return '은' if m and (ord(s[-1]) - 0xAC00) % 28 else '는'
 DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
@@ -53,7 +56,7 @@ S.addEventListener('change',function(){draw(S.value);});draw(S.value);
 A.forEach(function(x){var d=x.querySelector('dialog');x.querySelector('.k').addEventListener('click',function(){d.showModal();document.body.style.overflow='hidden';d.scrollTop=0;});d.addEventListener('close',function(){document.body.style.overflow='';});d.addEventListener('click',function(ev){if(ev.target===d&&ev.clientY<d.getBoundingClientRect().top)d.close();});
 d.querySelector('.b').addEventListener('click',function(){d.close();T.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){T.classList.remove('on');},2500);});});})();"""
 if not d.get('test'):
-    raise SystemExit('업체 한 곳에만 연결하는 접수가 아직 없어요. 접수를 만든 뒤 이 줄과 버튼 동작을 바꾸세요.')
+    print('동의한 업체', len(V), '곳'); raise SystemExit('업체 한 곳에만 연결하는 접수가 아직 없어요. 접수를 만든 뒤 이 줄과 버튼 동작을 바꾸세요.')
 opts = ''.join(f'<option{" selected" if a == first else ""}>{e(a)}</option>' for a in areas)
 page = f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>계약 경험 있는 정기청소 업체 | 크크디</title><meta name="description" content="크크디 고객과 실제로 계약한 정기청소 업체를 지역별로 볼 수 있어요. 계약한 업종, 경력, 가는 지역과 사장님 이야기를 확인하세요."><meta name="theme-color" content="#ffffff"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style>{CSS}</style></head><body><div class="in"><header><a href="../">크크디<i>.</i></a></header><main><h1><span class="p"><b>{e(first)}</b>{DOWN}<select aria-label="지역 고르기">{opts}</select></span>에 오는<br>계약 경험 있는<br>청소업체예요</h1><div class="g">{''.join(card(i, v) for i, v in enumerate(V))}</div><p class="f">{e(d['period'])}</p></main></div><footer><div class="in"><a href="../privacy/">개인정보처리방침</a><a href="../terms/">이용약관</a><a href="https://pf.kakao.com/_bxdDCn">카카오톡 문의</a><br>크크디 컴퍼니 · 대표 박혜율 · 사업자등록번호 102-59-00833 · 경기도 남양주시 경춘로 490, 9074호 · ccd240821@gmail.com</div></footer><div class="to" role="status">시험 페이지라 아직 접수되지 않아요</div><script>{JS % json.dumps({a: order(a) for a in areas}, ensure_ascii=False)}</script></body></html>"""
 os.makedirs(out, exist_ok=True); open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(page); print('ok', out, len(V), '곳', len(areas), '지역')
