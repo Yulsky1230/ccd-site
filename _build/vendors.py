@@ -2,7 +2,7 @@
 자료에는 업체 이름이 있으니 이 저장소(공개)에 넣지 않는다. 저장소에는 이름을 가린 _build/vendors-sample.json만 둔다.
 자료: {"test": true, "areas": ["서울 강남구", ...], "first": "서울 강남구", "period": "...", "vendors": [
   {"name", "deals": [["학원", 5]], "career", "tax", "serves": ["서울 강남구", "경기 전체", "전국"], "areaText", "near": {"서울 강남구": 2}, "story": [["질문", "답"]]}]}
-near는 그 지역에서 계약한 수로, 순서를 정할 때만 쓰고 페이지에는 적지 않는다. story는 업체가 공개에 동의한 글만 넣는다."""
+near는 그 지역에서 계약한 수로, 순서를 정할 때만 쓰고 페이지에는 적지 않는다. intro는 크크디가 실제 기록만으로 쓴 소개 글이고, 업체가 동의한 뒤에만 공개한다. story는 사장님이 직접 적고 동의한 글만 넣는다."""
 import json, sys, os, html, re
 d = json.load(open(sys.argv[1], encoding='utf-8')); out = sys.argv[2]
 e = html.escape
@@ -24,10 +24,11 @@ def card(i, v):
     rows += f"<div><span>경력</span><b>{e(v['career'])}</b></div>" if v.get('career') else ''
     rows += '<div><span>세금계산서</span><b>가능해요</b></div>' if v.get('tax') else ''
     rows += f"<div class=\"wd\"><span>가는 지역</span><b>{e(v['areaText'])}</b></div>"
+    intro = f'<p class="nt">{e(v["intro"])}</p>' if v.get('intro') else ''
     story = ''.join(f'<h3>{e(q)}</h3><p>{e(a)}</p>' for q, a in v.get('story') or [])
     if story: story = f'<section class="st"><small>{t} 사장님이 직접 적었어요</small>{story}</section>'
     return (f'<article id="v{i}"><button class="k" aria-haspopup="dialog"><strong class="n">{t}</strong><span class="w">{e(kinds)} 계약</span><span class="v">{n}<small>곳</small></span>{NEXT}</button>'
-            f'<dialog aria-label="{t}"><div class="h"></div><h2>{t}{eun(v["name"])}<br>{had} 계약했어요</h2><div class="t">{rows}</div>{story}<button class="b" data-v="{i}">{t}에 견적 받기</button></dialog></article>')
+            f'<dialog aria-label="{t}"><div class="h"></div><h2>{t}{eun(v["name"])}<br>{had} 계약했어요</h2>{intro}<div class="t">{rows}</div>{story}<button class="b" data-v="{i}">{t}에 견적 받기</button></dialog></article>')
 CSS = """*{box-sizing:border-box}body{margin:0;background:#fff;color:#191f28;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;letter-spacing:-.02em}
 button{font:inherit;color:inherit;letter-spacing:inherit;border:0;cursor:pointer;text-align:left}.in{max-width:560px;margin:0 auto}
 header{height:56px;padding:0 22px;display:flex;align-items:center}header a{color:#191f28;text-decoration:none;font-weight:900;font-size:22px;letter-spacing:-1.5px}header i{font-style:normal;color:#ff5a1f}
@@ -41,6 +42,7 @@ h1{font-size:clamp(27px,8.2vw,34px);line-height:1.34;font-weight:800;letter-spac
 dialog{position:fixed;inset:auto 0 0;width:100%;max-width:560px;margin:0 auto;max-height:88vh;overflow:auto;border:0;background:#fff;color:#191f28;border-radius:32px 32px 0 0;padding:12px 24px 0}dialog[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}dialog::backdrop{background:rgba(0,0,0,.45)}@keyframes up{from{transform:translateY(100%)}}
 .h{width:40px;height:5px;border-radius:9px;background:#e5e8eb;margin:0 auto 28px}h2{font-size:27px;line-height:1.32;font-weight:800;letter-spacing:-.04em;margin:0 0 22px}
 .t{display:grid;grid-template-columns:1fr 1fr;gap:10px}.t div{background:#f2f4f6;border-radius:22px;padding:18px}.t .wd{grid-column:1/3}.t span{display:block;color:#6b7684;font-size:13.5px;font-weight:500;margin-bottom:6px}.t b{font-size:19px;font-weight:700;line-height:1.4}.t .wd b{font-size:17px}
+.nt{font-size:16.5px;line-height:1.7;color:#4e5968;margin:-8px 0 24px;letter-spacing:-.01em}
 .st{margin:30px 0 6px}.st small{color:#6b7684;font-size:13.5px;font-weight:500}.st h3{font-size:19px;line-height:1.4;margin:12px 0 8px}.st p{font-size:16px;line-height:1.7;color:#4e5968;margin:0 0 20px;letter-spacing:-.01em}
 .b{position:sticky;bottom:20px;display:block;width:100%;background:#ff5a1f;color:#fff;text-align:center;font-weight:700;font-size:17px;border-radius:18px;padding:19px 0;margin:22px 0 28px}
 .f{color:#8b95a1;font-size:12.5px;line-height:1.6;padding:18px 24px 0;margin:0}footer{background:#f2f4f6;color:#8b95a1;font-size:12.5px;line-height:1.7;margin-top:40px;padding:24px 22px 60px}footer a{color:#4e5968;margin-right:12px}
