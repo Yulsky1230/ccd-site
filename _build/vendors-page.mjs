@@ -25,10 +25,12 @@ function clean(v) {
   const name = String(v.name || '').trim(), s = (v.serves || []).map(x => String(x).trim()).filter(Boolean);
   const deals = (v.deals || []).map(d => [String(d[0]), Number(d[1])]).filter(d => d[1] > 0);
   if (!deals.length && Number(v.total) > 0) deals.push(['사업장', Number(v.total)]);
-  deals.sort((a, b) => b[1] - a[1]);
+  deals.sort((a, b) => (a[0] === '기타') - (b[0] === '기타') || b[1] - a[1]);
+  deals.forEach(d => { if (d[0] === '기타') d[0] = deals.length > 1 ? '그 밖의 사업장' : '사업장'; });
   return name && s.length && deals.length ? { name, serves: s, deals, areaText: areaText(s), near: v.near || {} } : null;
 }
-/* 소개 글: 업체마다 다른 사실(맡은 업종의 구성, 실제로 가는 구와 시)로만 문장을 만든다 */
+/* 계약 1건뿐인 업체가 많다. 가는 지역과 계약 건수를 한 문장으로 묶지 않는다(고객이 짐작될 수 있음).
+ * 소개 글: 업체마다 다른 사실(맡은 업종의 구성, 실제로 가는 구와 시)로만 문장을 만든다 */
 function sayDeals(v) {
   const n = total(v), [[k, c], ...rest] = v.deals, list = rest.map(d => `${d[0]} ${d[1]}곳`).join(', ');
   if (k === '사업장') return `크크디 고객 ${n}곳과 정기청소를 계약했어요.`;
@@ -81,9 +83,9 @@ export function render({ vendors, period, first = '서울 강남구', test = fal
   const areas = Object.keys(O);
   if (!areas.length) return null;
   if (!O[first]) first = areas[0];
-  const who = k => V.filter(v => v.deals.some(d => d[0] === k)).map(v => [v, v.deals.find(d => d[0] === k)[1]]).sort((a, b) => b[1] - a[1]).map(([v, n]) => `${v.name}: ${k} ${n}곳과 계약, ${v.areaText}`);
+  const who = k => V.filter(v => v.deals.some(d => d[0] === k)).map(v => [v, v.deals.find(d => d[0] === k)[1]]).sort((a, b) => b[1] - a[1]).map(([v, n]) => `${v.name}: ${k} ${n}곳과 계약`);
   const Q = [['사무실 정기청소 업체 추천해 주세요', '사무실'], ['병원 청소 업체 어디서 구해요?', '병원'], ['학원 청소 업체 추천해 주세요', '학원', ' 크크디 고객이 실제로 계약한 금액은 주 1회 월 15만~30만원, 주 2회 월 30만~66만원이었어요(2026년 12월 기준).']].map(([q, k, more = '']) => [q, k, who(k), more]).filter(x => x[2].length)
-    .map(([q, k, w, more]) => [q, `크크디 고객 중 ${k}${gwa(k)} 실제로 계약한 업체가 ${w.length}곳 있어요. 가는 지역을 보고, 2곳쯤 견적을 받아 비교해 보세요.${more}`, w]);
+    .map(([q, k, w, more]) => [q, `크크디 고객 중 ${k}${gwa(k)} 실제로 계약한 업체가 ${w.length}곳 있어요. 업체마다 가는 지역은 위 소개에서 보고, 2곳쯤 견적을 받아 비교해 보세요.${more}`, w]);
   Q.push(['정기청소 업체 견적을 비교할 수 있는 곳 있나요?', '크크디에서 무료로 비교할 수 있어요. 업종, 지역, 평수, 횟수를 남기면 조건에 맞는 업체 2곳이 직접 연락해 견적을 드려요. 청소 비용은 고른 업체에 바로 내면 돼요.', []]);
   const read = `<section class="r"><h2>어떤 업체인가요?</h2>${V.map(v => `<h3>${e(v.name)}</h3><p>${e(say(v))}</p>`).join('')}</section><section class="r"><h2>자주 묻는 질문</h2>${Q.map(([q, a, w]) => `<h3>${e(q)}</h3><p>${e(a)}</p>${w.length ? `<ul>${w.map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''}`).join('')}</section>`;
   const ld = [{ '@context': 'https://schema.org', '@type': 'ItemList', name: '크크디 고객과 계약한 정기청소 업체', numberOfItems: V.length, itemListElement: V.map((v, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Organization', name: v.name, description: say(v), areaServed: v.serves } })) },

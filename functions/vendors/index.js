@@ -1,10 +1,11 @@
 /* 업체 소개 페이지(/vendors/) — 바른오더에서 동의한 업체 목록을 받아 그때그때 만든다. 동의가 들어오면 사람 손 없이 소개 글이 실린다.
- * 이름은 저장소에 남지 않고, 업체가 동의를 거두면 목록에서 빠져 5분 안에 소개 글도 내려간다.
+ * 이름은 저장소에 남지 않고, 업체가 동의를 거두면 목록에서 빠져 5분 안에 소개 글도 내려간다(목록을 못 읽는 동안은 최대 하루).
  * 환경 변수(Secret): VENDOR_FEED_URL, VENDOR_FEED_KEY, 선택 VENDOR_FEED_APIKEY. 없으면 꺼진 상태(없는 페이지와 같음).
- * 받는 모양(바른오더와 맞춘 뒤 고칠 것): {ok:true, vendors:[{name, serves, deals 또는 total, agreed_at}]}
+ * 받는 것: 바른오더 kkd_biz_intro_feed_v1(p_key) → {ok:true, vendors:[{name, serves:["서울 강남구"], deals:[["학원",5]], total, agreed_at}]}
+ * 목록을 못 읽으면(오류, 열쇠 틀림) 하루 안에 만든 마지막 페이지를 보여 준다. 정상 응답인데 비었으면 바로 내린다.
  */
 import { render } from '../../_build/vendors-page.mjs';
-const KEEP_SEC = 300;
+const KEEP_SEC = 300, LAST_SEC = 86400;
 const day = t => { const d = new Date(t + 9 * 36e5); return `${d.getUTCFullYear()}년 ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일`; };
 
 async function feed(env) {
@@ -19,18 +20,19 @@ async function feed(env) {
 export async function onRequestGet(ctx) {
   const env = ctx.env;
   if (!env.VENDOR_FEED_URL || !env.VENDOR_FEED_KEY) return ctx.next();
-  const cache = globalThis.caches && caches.default, key = new Request(new URL('/vendors/', ctx.request.url));
+  const cache = globalThis.caches && caches.default, key = new Request(new URL('/vendors/', ctx.request.url)), last = new Request(new URL('/vendors/?last=1', ctx.request.url));
   const hit = cache && await cache.match(key);
   if (hit) return hit;
   let list;
   try { list = await feed(env); } catch (err) {
-    // 동의를 거둔 업체가 남지 않도록 옛 페이지를 대신 보여 주지 않는다
     console.warn('vendors ' + err.message);
+    const old = cache && await cache.match(last);
+    if (old) return new Response(old.body, { headers: { 'Content-Type': 'text/html;charset=utf-8', 'Cache-Control': 'no-store' } });
     return new Response('잠시 뒤 다시 열어 주세요.', { status: 503, headers: { 'Content-Type': 'text/plain;charset=utf-8', 'Retry-After': '300', 'Cache-Control': 'no-store' } });
   }
   const html = render({ vendors: list, period: `${day(Date.now())}까지 업체가 크크디 고객과 계약했다고 알려 준 정기청소 기준이에요.` });
-  if (!html) return ctx.next();
+  if (!html) { if (cache) await cache.delete(last); return ctx.next(); }
   const res = new Response(html, { headers: { 'Content-Type': 'text/html;charset=utf-8', 'Cache-Control': `public, max-age=0, s-maxage=${KEEP_SEC}` } });
-  if (cache) ctx.waitUntil(cache.put(key, res.clone()));
+  if (cache) ctx.waitUntil(Promise.all([cache.put(key, res.clone()), cache.put(last, new Response(html, { headers: { 'Content-Type': 'text/html;charset=utf-8', 'Cache-Control': `public, s-maxage=${LAST_SEC}` } }))]));
   return res;
 }
