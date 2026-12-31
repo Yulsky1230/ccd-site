@@ -117,7 +117,7 @@
 #kkdrf .adbs{position:absolute;right:8px;bottom:8px;font-size:11px;line-height:1.3;color:#fff;background:rgba(25,31,40,.45);padding:2px 6px;border-radius:6px}
 #kkdrf .adba.mv{aspect-ratio:960/440}
 #kkdrf .adba.mvp{aspect-ratio:960/370}
-#kkdrf .f1 .f1h{margin:0;font-size:17px;line-height:1.4;font-weight:700;color:#4e5968}#kkdrf .f1 .adba{margin:12px 0 24px}#kkdrf .f1 .f1s{margin-top:8px;font-size:16px}#kkdrf .f1 .hm button{background:#FFF1E8;color:#191F28}#kkdrf .f1 .hm button svg{stroke:#FF5A1F}#kkdrf .f1 .adnum{margin-top:18px}
+#kkdrf .f1 .f1h{margin:0;font-size:17px;line-height:1.4;font-weight:700;color:#4e5968}#kkdrf .f1 .adba{margin:12px 0 24px}#kkdrf .f1w .f1h{font-size:24px;line-height:1.35;font-weight:800;letter-spacing:-.5px;color:#191f28;white-space:pre-line}#kkdrf .f1w .adba{margin:14px 0 20px}#kkdrf .f1w h3:not(.f1h){font-size:19px}#kkdrf .f1 .f1s{margin-top:8px;font-size:16px}#kkdrf .f1 .hm button{background:#FFF1E8;color:#191F28}#kkdrf .f1 .hm button svg{stroke:#FF5A1F}#kkdrf .f1 .adnum{margin-top:18px}
 #kkdrf .adnum{margin:12px 0 0;font-size:min(14px,3.5vw);line-height:1.5;color:#4e5968;text-align:center;white-space:nowrap}
 #kkdrf .adnum b{color:var(--t1,#191f28);font-weight:700}
 #kkdrf .wp{position:absolute;inset:0;opacity:0;transition:opacity .35s}
@@ -182,7 +182,9 @@ var ADS={
   move_b_chat:{h:'청소 견적 받다가,\n채팅 폭탄 맞으셨나요?',img:'move_chat_v1',ih:620},
   move_b_call:{h:'업체마다\n전화 돌리지 마세요',img:'move_calls_v1',ih:620},
   move_b_extra:{h:'이삿날 추가금,\n미리 물어보셨어요?',img:'move_extra_v1',ih:620},
-  move_b_pick:{h:'이사청소 업체,\n저희가 먼저 골라드려요',img:'move_pick_v1',ih:620},
+  move_h_sink:{h:'이거 닦아줄 업체,\n저희가 골라드려요',img:'move_hook_sink_v1',ih:440,ba:1,wd:1},
+  move_h_window:{h:'여기 닦아줄 업체,\n저희가 골라드려요',img:'move_hook_window_v1',ih:440,ba:1,wd:1},
+  move_h_two:{h:'이사청소 업체,\n저희가 먼저 골라드려요',img:'move_hook_two_v1',ih:440,wd:1},
   move_b:{h:'이사청소,\n평당 9천 원부터',img:'move_stove_v1',ih:620,ba:1},
   move_c:{h:'소파 놓을 자리,\n지금 아니면 못 닦아요'},
   move_d:{h:'이사 첫날,\n걸레 말고 치킨부터 드세요',img:'move_clean'},
@@ -448,12 +450,12 @@ function doneScreen(){root.innerHTML='';if(!document.getElementById('kkdfd')){va
 /* ===== 그리기 ===== */
 /* 첫 화면(시안 12/31): 카드 하나, 큰 글씨는 질문 하나, 고르는 버튼은 사진 바로 아래 */
 function firstOne(){var c=root.querySelectorAll('.cd');if(c.length<2)return;var A=c[0],C=c[1],q=C.querySelector('h3'),g=q.nextElementSibling,ad=A.querySelector('.adh'),ph=A.querySelector('.adba'),nm=A.querySelector('.adnum'),tr=C.querySelector('.trust'),ar=A.querySelector('.adrow');
- if(!ad||!ph||!g)return;ad.textContent=AD.h.replace('\n',' ');ad.className='f1h';if(ar)ar.remove();
- C.insertBefore(ph,q);C.insertBefore(ad,ph);C.insertBefore(el('p','sub f1s','연락은 많아야 두 곳이에요'),g);if(nm)C.appendChild(nm);if(tr)tr.remove();C.classList.add('f1');A.remove();}
+ if(!ad||!ph||!g)return;ad.textContent=AD.wd?AD.h:AD.h.replace('\n',' ');ad.className='f1h';if(ar)ar.remove();
+ C.insertBefore(ph,q);C.insertBefore(ad,ph);C.insertBefore(el('p','sub f1s','연락은 많아야 두 곳이에요'),g);if(nm)C.appendChild(nm);if(tr)tr.remove();C.classList.add('f1');if(AD.wd)C.classList.add('f1w');A.remove();}
 function draw(){if(done){if(TMV)doneScreen();else timeAsk();return;}if(a.pv)bdLoad();root.innerHTML='';var qs=Q.filter(vis),answered=qs.filter(function(q){return has(q.k);}).length;
  var top=el('div','cd');
  var going=!done&&(userAct||editing);
- if(!done){var ar=el('div','adrow');ar.appendChild(el('span','adfree','무료 견적 비교'));top.appendChild(ar);top.appendChild(el('h3','h adh',AD.h));if(!userAct&&!editing){top.className='cd adf';var ba=el('div','adba '+(AD.img&&!AD.ih?'mv':'mvp')),im=el('img');im.src='../img/hero/'+(AD.img||'move_path_v1')+'.webp';im.width=960;im.height=AD.ih||(AD.img?440:620);im.alt='이사청소 전과 후';ba.appendChild(im);if(!AD.img)wipe(ba);if(AD.ba){ba.appendChild(el('span','bal','청소 전'));ba.appendChild(el('span','bal af','청소 후'));}top.appendChild(ba);if(AD.n)top.appendChild(el('p','adsn',AD.n));var nm=el('p','adnum');nm.innerHTML='<b>누적 10만 건</b> 전문청소 매칭 · 이사청소 업체 <b class="vn">'+VN.toLocaleString('ko-KR')+'곳</b>';top.appendChild(nm);}}
+ if(!done){var ar=el('div','adrow');ar.appendChild(el('span','adfree','무료 견적 비교'));top.appendChild(ar);top.appendChild(el('h3','h adh',AD.h));if(!userAct&&!editing){top.className='cd adf';var ba=el('div','adba '+(AD.wd||AD.img&&!AD.ih?'mv':'mvp')),im=el('img');im.src='../img/hero/'+(AD.img||'move_path_v1')+'.webp';im.width=960;im.height=AD.ih||(AD.img?440:620);im.alt='이사청소 전과 후';ba.appendChild(im);if(!AD.img)wipe(ba);if(AD.ba){ba.appendChild(el('span','bal','청소 전'));ba.appendChild(el('span','bal af','청소 후'));}top.appendChild(ba);if(AD.n)top.appendChild(el('p','adsn',AD.n));var nm=el('p','adnum');nm.innerHTML='<b>누적 10만 건</b> 전문청소 매칭 · 이사청소 업체 <b class="vn">'+VN.toLocaleString('ko-KR')+'곳</b>';top.appendChild(nm);}}
  else{top.appendChild(el('p','ey','이사청소 무료 견적 비교'));top.appendChild(el('h3','h','접수됐어요'));var dn=el('div','dn');dn.style.wordBreak='keep-all';dn.appendChild(el('p','','업체 최대 2곳이 전화로 견적을 알려드려요. 시간은 통화로 정하면 돼요.'));top.appendChild(dn);}
  var bar=el('div','bar'),bi=el('i');if(!userAct&&!editing&&!done)bar.style.display='none';bi.style.width=(done?100:Math.max(4,Math.round(answered/qs.length*100)))+'%';bar.appendChild(bi);if(going){top=el('div','cd');bar.className='bar tp';root.appendChild(bar);}else top.appendChild(bar);
  var rows=ROWS.filter(function(r){return r.ready();});
