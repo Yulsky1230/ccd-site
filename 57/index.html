@@ -247,10 +247,13 @@ var WHENS=['2주 안에','한 달 안에','아직 안 정했어요'];
 function whenUI(B,q){if(D.cal||/^\d{4}-/.test(a.date||'')){D.date='';D.cal=false;dateUI(B,q);return;}
  var w=el('div','grid');w.style.gridTemplateColumns='1fr';var c=btnEl('ch','정한 날이 있어요');c.onclick=function(){D.cal=true;draw();};w.appendChild(c);
  WHENS.forEach(function(o){var b=btnEl('ch'+(o===a.date?' s':''),o);b.onclick=function(){b.className+=' s';setTimeout(function(){set(q,o);},150);};w.appendChild(b);});B.appendChild(w);}
+function noTel(v){return String(v||'').replace(/(?:\+?82[\s.-]*)?0?1[016-9](?:[\s.\-·]*\d){7,8}/g,' ').replace(/ {2,}/g,' ').trim();}
 var MORE=['에어컨','바깥 유리창','간판','스티커·실리콘 자국','바닥 왁스'];
-function moreUI(B,q){if(!D.add)D.add=[];var w=el('div','chips'),b=btnEl('btn');function lab(){b.textContent=D.add.length?'다음':'없어요, 다음으로';}
+function moreUI(B,q){if(!D.add)D.add=[];var w=el('div','chips'),b=btnEl('btn');function lab(){b.textContent=D.add.length||D.memo?'다음':'없어요, 다음으로';}
  MORE.forEach(function(n){var x=btnEl('chip'+(D.add.indexOf(n)>=0?' s':''),n);x.onclick=function(){var i=D.add.indexOf(n);if(i<0)D.add.push(n);else D.add.splice(i,1);x.className='chip'+(i<0?' s':'');lab();};w.appendChild(x);});B.appendChild(w);
- b.onclick=function(){set(q,D.add.length?D.add.join(', '):'더 필요한 곳 없음');};B.appendChild(b);lab();}
+ /* 요청사항·예산 한 칸, 비워도 됨 (SKY 12/31 22:36). 전화번호는 지우고 보내요 */
+ B.appendChild(el('p','lb','요청사항이나 예산'));var f=el('div','fld'),i=el('input');i.maxLength=150;i.placeholder='예) 예산은 50만원쯤이에요';i.setAttribute('aria-label','요청사항이나 예산');i.value=D.memo||'';i.oninput=function(){D.memo=i.value.trim();lab();};i.onkeydown=function(e){if(e.key==='Enter')b.click();};f.appendChild(i);B.appendChild(f);
+ b.onclick=function(){D.memo=noTel(D.memo);set(q,D.add.concat(D.memo?['요청 있음']:[]).join(', ')||'더 필요한 곳 없음');};B.appendChild(b);lab();}
 /* ===== 질문 ===== */
 var Q=[
  {k:'ind',t:'어떤 곳을 청소할까요?',ui:function(B,q){var w=el('div','grid g2'),pri=AD&&AD.pri&&!D.allInd?AD.pri:null;
