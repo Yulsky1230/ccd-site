@@ -1,17 +1,17 @@
 /* 업체 소개 페이지(/vendors/) — 바른오더에서 동의한 업체 목록을 받아 그때그때 만든다. 동의가 들어오면 사람 손 없이 소개 글이 실린다.
  * 이름은 저장소에 남지 않고, 업체가 동의를 거두면 목록에서 빠져 5분 안에 소개 글도 내려간다(목록을 못 읽는 동안은 최대 하루).
- * 환경 변수(Secret): VENDOR_FEED_URL, VENDOR_FEED_KEY, 선택 VENDOR_FEED_APIKEY. 없으면 꺼진 상태(없는 페이지와 같음).
+ * 환경 변수(Secret): VENDOR_FEED_KEY 하나. 없으면 꺼진 상태(없는 페이지와 같음). 아래 주소와 공개용 publishable 키는 문의폼(50/index.html)이 쓰는 것과 같다.
  * 받는 것: 바른오더 kkd_biz_intro_feed_v1(p_key) → {ok:true, vendors:[{name, serves:["서울 강남구"], deals:[["학원",5]], total, agreed_at}]}
  * 목록을 못 읽으면(오류, 열쇠 틀림) 하루 안에 만든 마지막 페이지를 보여 준다. 정상 응답인데 비었으면 바로 내린다.
  */
 import { render } from '../../_build/vendors-page.mjs';
+const FEED = 'https://ermhotfporehahfbuptt.supabase.co/rest/v1/rpc/kkd_biz_intro_feed_v1', PUB = 'sb_publishable_MKasfsG9VVK-9TsBhDhMOw_sviELJHT';
 const KEEP_SEC = 300, LAST_SEC = 86400;
 const day = t => { const d = new Date(t + 9 * 36e5); return `${d.getUTCFullYear()}년 ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일`; };
 
 async function feed(env) {
-  const h = { 'Content-Type': 'application/json' };
-  if (env.VENDOR_FEED_APIKEY) h.apikey = env.VENDOR_FEED_APIKEY;
-  const r = await fetch(env.VENDOR_FEED_URL, { method: 'POST', headers: h, body: JSON.stringify({ p_key: env.VENDOR_FEED_KEY }), signal: AbortSignal.timeout(8000) });
+  const h = { 'Content-Type': 'application/json', apikey: PUB };
+  const r = await fetch(FEED, { method: 'POST', headers: h, body: JSON.stringify({ p_key: env.VENDOR_FEED_KEY }), signal: AbortSignal.timeout(8000) });
   const j = r.ok ? await r.json() : null;
   if (!j || j.ok !== true || !Array.isArray(j.vendors)) throw new Error('feed ' + r.status);
   return j.vendors.filter(v => v && v.agreed_at); // 동의한 때가 없으면 싣지 않는다
@@ -19,7 +19,7 @@ async function feed(env) {
 
 export async function onRequestGet(ctx) {
   const env = ctx.env;
-  if (!env.VENDOR_FEED_URL || !env.VENDOR_FEED_KEY) return ctx.next();
+  if (!env.VENDOR_FEED_KEY) return ctx.next();
   const cache = globalThis.caches && caches.default, key = new Request(new URL('/vendors/', ctx.request.url)), last = new Request(new URL('/vendors/?last=1', ctx.request.url));
   const hit = cache && await cache.match(key);
   if (hit) return hit;
