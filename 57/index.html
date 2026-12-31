@@ -421,7 +421,7 @@ function contactUI(B,q){
   var t=el('div','terms');t.style.display=D[tkey]?'block':'none';t.innerHTML=txt+'<br><a href="../privacy/" target="_blank" rel="noopener">개인정보처리방침 전문 보기</a>';agSub.appendChild(t);
   a.querySelector('u').onclick=function(e){e.stopPropagation();D[tkey]=!D[tkey];t.style.display=D[tkey]?'block':'none';};
   a.onclick=function(){D[key]=!D[key];a.classList.toggle('s',D[key]);syncAll();};return a;}
- var a1=agItem('agree1','t1','[필수] 개인정보 수집·이용 동의','<b>수집 항목</b> 사업장명(또는 입력한 명칭), 휴대폰 번호, 청소 장소·지역, 청소 유형·면적·희망 주기와 일정, 요청사항, 지금 이용하는 청소업체 이름이나 번호(적은 경우)<br><b>이용 목적</b> 문의 접수와 상담, 청소업체 선별·매칭, 견적 상담·일정 조율 지원, 진행 확인과 만족도 조사<br><b>보유 기간</b> 업체 연결 시 연결일로부터 1년, 연결되지 않으면 상담 종료 후 6개월 (법령상 보존이 필요하면 그 기간)<br><b>동의 거부</b> 동의를 거부할 수 있지만, 거부하면 문의를 접수할 수 없어요.');
+ var a1=agItem('agree1','t1','[필수] 개인정보 수집·이용 동의','<b>수집 항목</b> 사업장명(또는 입력한 명칭), 휴대폰 번호, 청소 장소·지역, 청소 유형·면적·희망 일정, 요청사항<br><b>이용 목적</b> 문의 접수와 상담, 청소업체 선별·매칭, 견적 상담·일정 조율 지원, 진행 확인과 만족도 조사<br><b>보유 기간</b> 업체 연결 시 연결일로부터 1년, 연결되지 않으면 상담 종료 후 6개월 (법령상 보존이 필요하면 그 기간)<br><b>동의 거부</b> 동의를 거부할 수 있지만, 거부하면 문의를 접수할 수 없어요.');
  var a2=agItem('agree2','t2','[필수] 개인정보 제3자 제공 동의','<b>제공받는 자</b> 크크디가 선정해 안내하는 청소업체 최대 2곳<br><b>제공 항목</b> 사업장명, 휴대폰 번호, 사업장 유형, 면적, 지역<br><b>제공 목적</b> 견적 상담, 방문견적 일정 조율, 요청사항 확인<br><b>보유 기간</b> 견적 상담 목적을 달성할 때까지 (법령상 보존이 필요하면 그 기간)<br><b>동의 거부</b> 동의를 거부할 수 있지만, 거부하면 업체 연결(무료 견적 비교)을 받을 수 없어요.');
  function syncAll(){agAll.classList.toggle('s',D.agree1&&D.agree2);}
  agAll.onclick=function(){var v=!(D.agree1&&D.agree2);D.agree1=v;D.agree2=v;a1.classList.toggle('s',v);a2.classList.toggle('s',v);syncAll();};
