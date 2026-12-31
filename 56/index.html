@@ -182,6 +182,7 @@ var ADS={
   move_b_chat:{h:'청소 견적 받다가,\n채팅 폭탄 맞으셨나요?',img:'move_chat_v1',ih:620},
   move_b_call:{h:'업체마다\n전화 돌리지 마세요',img:'move_calls_v1',ih:620},
   move_b_extra:{h:'이삿날 추가금,\n미리 물어보셨어요?',img:'move_extra_v1',ih:620},
+  move_b_pick:{h:'이사청소 업체,\n저희가 먼저 골라드려요',img:'move_pick_v1',ih:620},
   move_b:{h:'이사청소,\n평당 9천 원부터',img:'move_stove_v1',ih:620,ba:1},
   move_c:{h:'소파 놓을 자리,\n지금 아니면 못 닦아요'},
   move_d:{h:'이사 첫날,\n걸레 말고 치킨부터 드세요',img:'move_clean'},
@@ -236,7 +237,7 @@ var Q=[
  {k:'gu',t:function(){return a.pv==='그 외 지역'?a.city+(OUTM[a.city]?' 어느 구인가요?':' 어디인가요?'):a.city+' 어느 구인가요?';},c:function(){return !D.tap?false:a.pv==='그 외 지역'?!!(a.city&&OUT[a.city]):a.pv==='경기'&&a.city&&GG[a.city]&&GG[a.city].length;},ui:function(B,q){if(a.pv==='그 외 지역'){B.appendChild(pick1(OUT[a.city].split('|'),a.gu,function(o){set(q,o,['dg','dn']);}));return;}B.appendChild(pick1(GG[a.city],a.gu,function(o){set(q,o,['dg']);}));}},
  {k:'dg',t:function(){return askBd()?'어느 동인가요?':a.pv==='그 외 지역'?a.gu+' 어느 구인가요?':'동네까지 알려주세요';},h:function(){return a.pv==='그 외 지역'||askBd()?'':'';},c:function(){return !D.tap?false:askBd()||(a.pv==='그 외 지역'?!!(a.gu&&OUTGU[a.gu]):a.pv==='경기'&&a.city&&DONG[a.city]);},ui:function(B,q){if(askBd()){dongUI(B,q);return;}B.appendChild(pick1((a.pv==='그 외 지역'?OUTGU[a.gu]:DONG[a.city]).split('|'),a.dg,function(o){set(q,o,['dn']);}));}},
  {k:'dn',t:outAsk,c:function(){return D.tap&&!!outKey();},ui:dongUI},
- {k:'contact',t:'견적 받을 번호를\n알려주세요',h:'업체 2곳이 연락드려요. 광고 문자는 없어요.',ui:contactUI}
+ {k:'contact',t:'견적 받을 번호를\n알려주세요',h:'업체 최대 2곳이 연락드려요. 광고 문자는 없어요.',ui:contactUI}
 ];
 var ROWS=[
  {keys:['home'],edit:'home',text:function(){return a.home;},ready:function(){return has('home');}},
@@ -448,7 +449,7 @@ function doneScreen(){root.innerHTML='';if(!document.getElementById('kkdfd')){va
 /* 첫 화면(시안 12/31): 카드 하나, 큰 글씨는 질문 하나, 고르는 버튼은 사진 바로 아래 */
 function firstOne(){var c=root.querySelectorAll('.cd');if(c.length<2)return;var A=c[0],C=c[1],q=C.querySelector('h3'),g=q.nextElementSibling,ad=A.querySelector('.adh'),ph=A.querySelector('.adba'),nm=A.querySelector('.adnum'),tr=C.querySelector('.trust'),ar=A.querySelector('.adrow');
  if(!ad||!ph||!g)return;ad.textContent=AD.h.replace('\n',' ');ad.className='f1h';if(ar)ar.remove();
- C.insertBefore(ph,q);C.insertBefore(ad,ph);C.insertBefore(el('p','sub f1s','가격·경험·후기로 고른 2곳만 상담해요'),g);if(nm)C.appendChild(nm);if(tr)tr.remove();C.classList.add('f1');A.remove();}
+ C.insertBefore(ph,q);C.insertBefore(ad,ph);C.insertBefore(el('p','sub f1s','연락은 많아야 두 곳이에요'),g);if(nm)C.appendChild(nm);if(tr)tr.remove();C.classList.add('f1');A.remove();}
 function draw(){if(done){if(TMV)doneScreen();else timeAsk();return;}if(a.pv)bdLoad();root.innerHTML='';var qs=Q.filter(vis),answered=qs.filter(function(q){return has(q.k);}).length;
  var top=el('div','cd');
  var going=!done&&(userAct||editing);
