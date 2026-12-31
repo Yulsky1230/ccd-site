@@ -1,0 +1,4 @@
+<!doctype html><meta charset=utf-8><meta name=robots content=noindex><body style="font:20px sans-serif">relay
+<script>
+Promise.all(['open_fnb','open_academy','open_store'].map(n=>fetch('/img/ad/'+n+'.jpg').then(r=>r.blob()).then(b=>new File([b],n+'.jpg',{type:'image/jpeg'})))).then(f=>{ if(window.opener){window.opener.postMessage({kkdImgs:f},'https://adsmanager.facebook.com');document.body.append(' sent');setTimeout(()=>window.close(),1500)} else document.body.append(' no opener')});
+</script>
