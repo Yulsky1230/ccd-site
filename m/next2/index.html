@@ -326,9 +326,9 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
       }
       TST=true;if(j.p==='gone'){goneUI();return;}
       var tw=j.at>0?Number(j.at):Date.UTC(2026,11,29,6),tl=function(m){var x=new Date(m+324e5),h=x.getUTCHours();return (x.getUTCMonth()+1)+'월 '+x.getUTCDate()+'일('+'일월화수목금토'.charAt(x.getUTCDay())+') '+(h<12?'오전 ':'오후 ')+(h%12||12)+'시';},ta='경기 남양주시 다산중앙로 82, 201호';
-      if(j.p==='vi'){viPage({name:'엘랑카페 다산점',when:tl(tw),addr:ta,tel:'01000000000',fee:1});return;}
-      if(j.p==='mv'){mvPage({name:'엘랑카페 다산점',was:tl(tw-6048e5),when:tl(tw),fee:1},function(){return Promise.resolve();});return;}
-      if(j.p==='met'||j.p==='nm'){(j.p==='nm'?nmPage:metPage)({addr:ta,cut:'오후 1시',name:'엘랑카페 다산점',co:'엘랑 업체',h:'오후 3시',early:/early/.test(j.s||'')?1:0,ok:/ok$/.test(j.s||'')?1:0,when:'오늘 오후 3시',by:'오후 1시까지 꼭 전화해 보세요.',skip:1,day:1,fee:1,tel:'01000000000'},function(){return Promise.resolve();});return;}
+      if(j.p==='vi'){viPage({name:'예시카페',when:tl(tw),addr:ta,tel:'01000000000',fee:1});return;}
+      if(j.p==='mv'){mvPage({name:'예시카페',was:tl(tw-6048e5),when:tl(tw),fee:1},function(){return Promise.resolve();});return;}
+      if(j.p==='met'||j.p==='nm'){(j.p==='nm'?nmPage:metPage)({addr:ta,cut:'오후 1시',name:'예시카페',co:'가나청소',h:'오후 3시',early:/early/.test(j.s||'')?1:0,ok:/ok$/.test(j.s||'')?1:0,when:'오늘 오후 3시',by:'오후 1시까지 꼭 전화해 보세요.',skip:1,day:1,fee:1,tel:'01000000000'},function(){return Promise.resolve();});return;}
       if(j.p==='q'){quotePage({name:'시험'},function(){return Promise.resolve();});return;}
       if(j.p==='again'){location.replace('/50v/?again=1');return;}   // 시험: [다시 찾기] = 문의폼의 시간 고르기 한 화면
       location.replace('/m/next2/?t=test'+encodeURIComponent(K)+'&s='+encodeURIComponent(j.s)+(j.p?'&p='+encodeURIComponent(j.p):'')+'&at='+Number(j.at));
@@ -348,7 +348,7 @@ details.card{padding:0}details.card summary{list-style:none;cursor:pointer;paddi
     if(k==='called1'){d.companies[0].st='ok';}
     if(k==='qt1'){d.companies[0].st='ok';d.companies[0].qt=true;}
     if(k==='qt2'){d.companies.forEach(function(c){c.st='ok';c.qt=true;});}
-    if(/^vt/.test(k)){var past=/past/.test(k0);var _a=Number(new URLSearchParams(location.search).get('at')),_l=function(m){var x=new Date(m+324e5),h=x.getUTCHours();return (x.getUTCMonth()+1)+'월 '+x.getUTCDate()+'일('+'일월화수목금토'.charAt(x.getUTCDay())+') '+(h<12?'오전 ':'오후 ')+(h%12||12)+'시';};if(!(_a>0))_a=Date.UTC(2026,11,29,6);d.vt=_l(_a);d.vtMs=Date.now()+(past?-3:/today/.test(k0)?.02:120)*36e5;d.vtMove=1;d.form=d.form.concat([['방문 견적',d.vt]]);d.created='12월 23일 오후 12:10';if(/^vtwait|^vtkeep|^vtstop/.test(k))d.companies=[];if(/^vtkeep/.test(k))d.vtKeep=true;else if(/^vt1/.test(k))d.companies=d.all.slice(0,1);d.companies.forEach(function(c,i){c.name=i?'반짝':'엘랑';c.vt=_l(_a+i*36e5);c.vtMs=d.vtMs+i*36e5;if(past)c.quote=i?32:35;c.at='12월 23일 오후 5:00';});}
+    if(/^vt/.test(k)){var past=/past/.test(k0);var _a=Number(new URLSearchParams(location.search).get('at')),_l=function(m){var x=new Date(m+324e5),h=x.getUTCHours();return (x.getUTCMonth()+1)+'월 '+x.getUTCDate()+'일('+'일월화수목금토'.charAt(x.getUTCDay())+') '+(h<12?'오전 ':'오후 ')+(h%12||12)+'시';};if(!(_a>0))_a=Date.UTC(2026,11,29,6);d.vt=_l(_a);d.vtMs=Date.now()+(past?-3:/today/.test(k0)?.02:120)*36e5;d.vtMove=1;d.form=d.form.concat([['방문 견적',d.vt]]);d.created='12월 23일 오후 12:10';if(/^vtwait|^vtkeep|^vtstop/.test(k))d.companies=[];if(/^vtkeep/.test(k))d.vtKeep=true;else if(/^vt1/.test(k))d.companies=d.all.slice(0,1);d.companies.forEach(function(c,i){c.name=i?'다라청소':'가나청소';c.vt=_l(_a+i*36e5);c.vtMs=d.vtMs+i*36e5;if(past)c.quote=i?32:35;c.at='12월 23일 오후 5:00';});}
     if(k==='mixed'){d.companies[0].st='ok';}
     if(k==='okboth'){d.companies[0].st='ok';d.companies[1].st='ok';}
     if(k==='oneok'){d.companies=d.all.slice(0,1);d.companies[0].st='ok';}
