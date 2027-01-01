@@ -617,7 +617,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
     if(WS==='stop'){app.innerHTML=hero('smile','알려 주셔서<br>감사합니다','더 여쭤보지 않을게요','','full');stagger();return;}
   }
   function renderReg(){ // 정기청소 권하기: 업종·지역·평수·번호는 이미 아니까 횟수 하나만 물어요
-    if(NSTEP==='reg'){app.innerHTML=hero('smile','정기청소도<br>필요하세요?','번호는 다시 안 적어도 돼요','','full');stagger();
+    if(NSTEP==='reg'){app.innerHTML=hero('smile','정기청소도<br>필요하세요?','번호는 다시 안 적어도 돼요','소중한 별점 감사합니다','full');stagger();
       bottom('<div class="b2"><button type="button" class="btn sub" data-wr="no">괜찮아요</button><button type="button" class="btn" data-wr="go">견적 받아보기</button></div>');return;}
     app.innerHTML=hero('smile','얼마나 자주<br>청소할까요?')+'<div class="sc"><div class="card in-up"><div class="wfg">'+WFQ.map(function(f){return '<button type="button" class="chip'+(WF===f?' on':'')+'" data-wf="'+f+'">'+wfn(f)+'</button>';}).join('')+'</div></div></div>';stagger();
     if(WF)bottom('<button type="button" class="btn" data-wr="send">'+wfn(WF)+' 견적 받기</button>');
