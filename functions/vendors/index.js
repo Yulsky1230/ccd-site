@@ -9,8 +9,8 @@ const KEEP_SEC = 300, LAST_SEC = 86400;
 const day = t => { const d = new Date(t + 9 * 36e5); return `${d.getUTCFullYear()}년 ${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일`; };
 
 async function feed() {
-  const h = { 'Content-Type': 'application/json', apikey: PUB };
-  const r = await fetch(FEED, { method: 'POST', headers: h, body: '{}', signal: AbortSignal.timeout(8000) });
+  const h = { apikey: PUB };
+  const r = await fetch(FEED, { headers: h, signal: AbortSignal.timeout(8000) });
   const j = r.ok ? await r.json() : null;
   if (!j || j.ok !== true || !Array.isArray(j.vendors)) throw new Error('feed ' + r.status);
   return j.vendors;
