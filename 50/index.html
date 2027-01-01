@@ -233,40 +233,49 @@ var Q=[
   (pri||IND_TOP).forEach(function(n){w.appendChild(indBtn(n,'ch lf'+(pri?' big':'')));});B.appendChild(w);
   if(pri){var m=btnEl('morei','다른 업종이에요');m.onclick=function(){D.allInd=true;draw();};B.appendChild(m);return;}
   w.appendChild(indBtn('기타','ch lf'));}},
- {k:'sub',t:function(){return {'병원':'어떤 병원인가요?','뷰티':'어떤 매장인가요?','매장·쇼룸':'어떤 매장인가요?','운동·레슨':'어떤 시설인가요?'}[a.ind]||'조금 더 자세히 알려주세요';},c:askSub,ui:function(B,q){B.appendChild(pick1(SUBI[a.ind],a.sub,function(o){set(q,o,['etc','scope']);}));}},
+ {k:'sub',t:function(){return {'병원':'어떤 병원인가요?','뷰티':'어떤 매장인가요?','매장·쇼룸':'어떤 매장인가요?','운동·레슨':'어떤 시설인가요?'}[a.ind]||'조금 더 자세히 알려주세요';},c:askSub,ui:function(B,q){B.appendChild(pick1(SUBI[a.ind],a.sub,function(o){set(q,o,a.ind==='운동·레슨'?['etc']:['etc','scope']);}));}},
  {k:'etc',t:function(){return a.ind==='기타'?'어떤 곳인가요?':'어떤 곳인지 적어주세요';},h:function(){return a.ind==='기타'?'':'예) 교회, 공방, 매장 창고';},c:needEtc,ui:etcUI},
  {k:'pv',t:'어느 지역인가요?',ui:function(B,q){B.appendChild(pick1(['서울','경기','인천','그 외 지역'],a.pv,function(o){set(q,o,['city','gu','dg','dn']);},'g2'));}},
  {k:'city',t:function(){return a.pv==='경기'?'경기 어디인가요?':a.pv==='그 외 지역'?'어느 지역인가요?':a.pv+' 어느 구인가요?';},c:function(){return a.pv;},ui:cityUI},
  {k:'gu',t:function(){return a.pv==='그 외 지역'?a.city+(OUTM[a.city]?' 어느 구인가요?':' 어디인가요?'):a.city+' 어느 구인가요?';},c:function(){return a.pv==='그 외 지역'?!!(a.city&&OUT[a.city]):a.pv==='경기'&&a.city&&GG[a.city]&&GG[a.city].length;},ui:function(B,q){if(a.pv==='그 외 지역'){B.appendChild(pick1(OUT[a.city].split('|'),a.gu,function(o){set(q,o,['dg','dn']);}));return;}B.appendChild(pick1(GG[a.city],a.gu,function(o){set(q,o);}));}},
  {k:'dg',t:function(){return askBd()?'어느 동인가요?':a.pv==='그 외 지역'?a.gu+' 어느 구인가요?':'동네까지 알려주세요';},h:function(){return a.pv==='그 외 지역'||askBd()?'':'구가 없는 지역은 동네까지 알아야 가까운 업체를 찾을 수 있어요.';},c:function(){return askBd()||(a.pv==='그 외 지역'?!!(a.gu&&OUTGU[a.gu]):a.pv==='경기'&&a.city&&DONG[a.city]);},ui:function(B,q){if(askBd()){dongUI(B,q);return;}B.appendChild(pick1((a.pv==='그 외 지역'?OUTGU[a.gu]:DONG[a.city]).split('|'),a.dg,function(o){set(q,o,['dn']);}));}},
  {k:'dn',t:outAsk,c:function(){return dongOn()&&!!outKey();},ui:dongUI},
- {k:'area',t:function(){return isB()?'몇 층 건물인가요?':'몇 평인가요?';},h:function(){return isB()?'층수만 적어 주세요.':'대략이면 돼요. 정확할수록 가견적이 정확해져요.';},ui:function(B,q){(isB()?floorUI:areaUI)(B,q);}},
+ /* 헬스장은 청소할 곳부터 고르고 그곳 평수를 물어요 (SKY 1/1): 샤워실만 맡기면서 전체 평수를 적는 문의가 있어서. 화장실·거울 같은 추가는 뒤의 요청사항에서 */
+ {k:'scope',t:'어디를 청소할까요?',c:scFirst,ui:gymUI},
+ {k:'area',t:function(){return isB()?'몇 층 건물인가요?':shOnly()?'샤워실은 몇 평인가요?':'몇 평인가요?';},h:function(){return isB()?'층수만 적어 주세요.':shOnly()?'탈의실도 청소하면 합쳐서 적어 주세요.':'대략이면 돼요. 정확할수록 가견적이 정확해져요.';},ui:function(B,q){(isB()?floorUI:areaUI)(B,q);}},
   {k:'freq',t:'얼마나 자주 청소할까요?',ui:freqUI},
  {k:'days',t:'어느 요일에 청소할까요?',c:function(){return has('freq')&&dayMax()<7;},ui:daysStepUI},
- {k:'scope',t:'어디까지 청소할까요?',h:'기본 청소는 골라뒀어요. 더 필요한 곳만 추가해 주세요.',ui:scopeUI},
+ {k:'scope',t:'어디까지 청소할까요?',h:'기본 청소는 골라뒀어요. 더 필요한 곳만 추가해 주세요.',c:function(){return !scFirst();},ui:scopeUI},
  {k:'extra',t:function(){return D.blow?budTitle():'더 알려줄 게 있나요?';},h:function(){return D.blow?budTip():'없으면 그냥 다음을 눌러주세요.';},ui:extraUI},
  {k:'contact',t:'견적 받을 번호를\n알려주세요',h:'업체 2곳이 연락드려요. 광고 문자는 없어요.',ui:contactUI}
 ];
 var ROWS=[
  {keys:['ind','sub','etc'],edit:'ind',text:typeText,ready:function(){return has('ind')&&(!askSub()||has('sub'))&&(!needEtc()||has('etc'));}},
  {keys:['pv','city','gu','dg','dn'],edit:'pv',text:function(){return [a.pv==='그 외 지역'?'':a.pv,a.city,a.gu,a.dg,a.dn].filter(Boolean).join(' ');},ready:function(){return has('city');}},
+ {keys:['scope'],edit:'scope',text:function(){if(shOnly())return '샤워실만';var pre=gymPre(),x=a.scope.filter(function(v){return pre.indexOf(v)<0;});return gymAll()+(x.length?' + '+x.join(', '):'');},ready:function(){return scFirst()&&has('scope');}},
  {keys:['area'],edit:'area',text:function(){return isB()?a.area+'층':a.area+'평'+(a.co?' · '+a.co:'');},ready:function(){return has('area');}},
  {keys:['freq'],edit:'freq',text:function(){return freqName(a.freq)+' 청소';},ready:function(){return has('freq');}},
  {keys:['days'],edit:'days',text:function(){return a.days==='협의'?'요일 협의':a.days+'요일';},ready:function(){return has('days');}},
- {keys:['scope'],edit:'scope',text:function(){return scopeText(a.scope);},ready:function(){return has('scope');}},
+ {keys:['scope'],edit:'scope',text:function(){return scopeText(a.scope);},ready:function(){return !scFirst()&&has('scope');}},
  {keys:['extra'],edit:'extra',text:function(){return a.extra;},ready:function(){return has('extra');}}
 ];
 /* 병원 광고로 온 고객에게는 병원 종류를 묻지 않고 병원 이름으로 채워요 (SKY 12/25). 이름으로 모르면 '종류 확인 필요' */
 function noSub(){return a.ind==='병원'&&/^clinic/.test(ADK);}
 /* 매장·쇼룸 광고로 온 고객에게는 어떤 매장인지 첫 화면에서 묻지 않고 평수 다음에 물어요 (SKY 12/26) */
 function lateSub(){return (a.ind==='매장·쇼룸'&&/^showroom/.test(ADK)||a.ind==='뷰티'&&/^nail/.test(ADK)||a.ind==='운동·레슨'&&/^gym/.test(ADK))&&!has('area');}
+function scFirst(){return a.ind==='운동·레슨'&&!/^(필라테스·요가|골프|댄스·발레)$/.test(a.sub||'');}
+function shOnly(){return has('scope')&&a.scope[0]==='샤워실만';}
+function gymPre(){return BASE.map(function(x){return x[0];}).concat(a.sub==='PT샵'?[]:['샤워실']);}
+function gymAll(){return (/^(헬스장|PT샵)$/.test(a.sub||'')?a.sub+' ':'')+'전체';}
+function gymUI(B,q){var w=el('div','grid');w.style.gridTemplateColumns='1fr';[[gymAll(),'바닥·쓰레기·표면 닦기'+(a.sub==='PT샵'?'':'·샤워실')+' 포함',gymPre()],['샤워실만','',['샤워실만']]].forEach(function(x,i){var b=btnEl('ch'+(has('scope')&&shOnly()===!!i?' s':''),'<b style="display:block;font-size:17px">'+x[0]+'</b>'+(x[1]?'<small style="display:block;font-size:14px;font-weight:500;opacity:.75;margin-top:4px">'+x[1]+'</small>':''));b.style.cssText='width:100%;min-height:80px;height:auto;padding:16px 8px;flex-direction:column';
+  b.onclick=function(){b.className+=' s';var ch=has('scope')&&shOnly()!==!!i;setTimeout(function(){set(q,x[2],ch?['area']:[]);},150);};w.appendChild(b);});B.appendChild(w);}
 function askSub(){return !lateSub()&&!!SUBI[a.ind]&&!noSub();}
 function hospKind(n,c){var t=String(n||'')+' '+String(c||''),k=[];if(/기공/.test(t))return '';if(/동물\s*(병원|의료|메디컬|의원|클리닉|치과|한의원|안과)/.test(t))return '동물병원';if(/치과(?!학)/.test(t))k.push('치과');if(/한의원|한방\s*(병원|의원|클리닉)/.test(t))k.push('한의원');if(k.length)return k.length===1?k[0]:'';return /의원|내과|외과|소아과|소아청소년과|이비인후과|피부과|산부인과|안과|비뇨|의학과|신경과|통증/.test(t)?'의원':'';}
 function needEtc(){return a.ind==='기타'||a.sub==='기타';}
 function storeText(){return a.sub==='기타'?(a.etc||'매장·쇼룸'):a.sub?(/(점|매장)$/.test(a.sub)?a.sub:a.sub+' 매장'):'매장·쇼룸';}
 function typeText(){if(a.ind==='매장·쇼룸')return storeText();if(needEtc()&&a.etc)return a.sub==='기타'?a.ind+' · '+a.etc:a.etc;return a.sub&&a.sub!=='기타'?a.sub:isB()?'상가 건물':a.ind;}
 /* 업종 고르기: 버튼을 누르든 '기타'에 적든 같은 길로 저장해요 */
-function setInd(n,sub,etc){if(isB()!==(n==='건물')){['area','co'].concat(bdKey()&&!DG?['dg']:[]).forEach(function(k){delete a[k];});D.company='';D.scope=null;}['sub','etc','scope'].forEach(function(k){delete a[k];});if(sub)a.sub=sub;if(etc)a.etc=etc;set({k:'ind'},n);}
+function setInd(n,sub,etc){if(shOnly())delete a.area;if(isB()!==(n==='건물')){['area','co'].concat(bdKey()&&!DG?['dg']:[]).forEach(function(k){delete a[k];});D.company='';D.scope=null;}['sub','etc','scope'].forEach(function(k){delete a[k];});if(sub)a.sub=sub;if(etc)a.etc=etc;set({k:'ind'},n);}
 function indBtn(n,cls){var ic='';IND.forEach(function(x){if(x[0]===n)ic=x[1];});var on=a.ind===n||(n==='기타'&&IND_ETC.indexOf(a.ind)>-1),b=btnEl(cls+(on?' s':''),(cls==='ch'?'':svg(ic))+'<span>'+n+'</span>');b.onclick=function(){b.className+=' s';setTimeout(function(){setInd(n);},150);};return b;}
 /* '기타' 화면: 적는 칸 하나와 버튼 넷. 적기 시작하면 버튼 대신 확인만 보여요 */
 function etcPick(B){var f=el('div','fld'),i=el('input'),er=el('p','er'),ok=btnEl('btn','확인'),c=el('div','grid g2');
@@ -289,7 +298,7 @@ function cityUI(B,q){
   var tg=['하남시','구리시','남양주시'].concat(AD&&(AD.ind==='병원'||(AD.pri&&AD.pri[0]==='음식점'))?['수원시','성남시','용인시','부천시','고양시']:[]),ord=tg.concat(GG_RANK.filter(function(c){return tg.indexOf(c)<0;})),rest=Object.keys(GG).sort().filter(function(c){return ord.indexOf(c)<0;});res.appendChild(pick1(ggAll?ord.concat(rest):ord.slice(0,9),a.city,function(o){go(o);}));
   var l=btnEl('lk',(ggAll?'접기':'전체 지역 보기')+svg(ggAll?'up':'down'));l.querySelector('svg').style.cssText='width:16px;height:16px;stroke:currentColor';l.onclick=function(){ggAll=!ggAll;paint();};res.appendChild(l);}
  si.oninput=paint;paint();}
-function areaUI(B,q){var f=el('div','fld'),i=el('input');i.inputMode='decimal';i.placeholder='70';i.value=a.area||'';f.appendChild(i);f.appendChild(el('b','','평'));B.appendChild(f);
+function areaUI(B,q){var f=el('div','fld'),i=el('input');i.inputMode='decimal';i.placeholder=shOnly()?'20':'70';i.value=a.area||'';f.appendChild(i);f.appendChild(el('b','','평'));B.appendChild(f);
  var cw=el('div','cowrap');var cl=el('p','lb');cl.innerHTML='<b style="color:#191F28;font-size:16px">사업장 이름</b>';cl.style.marginTop='18px';cw.appendChild(cl);var c=el('div','fld'),ci=el('input');ci.autocomplete='organization';ci.maxLength=60;ci.placeholder='예) 크크디카페 강남점';ci.value=a.co||D.company||'';c.appendChild(ci);cw.appendChild(c);B.appendChild(cw);function showCo(){if(parseFloat(i.value)>0)cw.classList.add('on');}showCo();var er=el('p','er');B.appendChild(er);
  var b=btnEl('btn');b.textContent='확인';i.oninput=function(){i.value=i.value.replace(/[^\d.]/g,'');er.textContent='';showCo();};ci.oninput=function(){er.textContent='';};i.onkeydown=function(e){if(e.key==='Enter')ci.focus();};ci.onkeydown=function(e){if(e.key==='Enter')b.click();};
  var ck=el('div','');ck.style.display='none';B.appendChild(ck);
@@ -373,8 +382,9 @@ function budLowUI(B,q){[['월 '+man(D.fl.min)+'만원으로 접수하기',functi
 function extraDone(q,b){var n=budNow();if(n)D.und=false;if(!n||!budKey())return extraEnd(q);if(b){if(b.disabled)return;b.disabled=true;}var on=true;function go(v){if(!on)return;on=false;if(b)b.disabled=false;if(v&&n<v.min){D.fl=v;D.blow=n;draw();}else extraEnd(q);}setTimeout(function(){go(null);},1500);budAsk().then(go);}
 function extraEnd(q){var p=[];if(D.budget)p.push('월 '+man(D.budget)+'만원');else if(D.und)p.push('금액은 상담 후 결정');if(limitText())p.push(limitText());if(D.park)p.push(D.park);if(D.req.trim())p.push('요청 있음');if(curV())p.push('지금 업체 빼기');set(q,p.length?p.join(' · '):'추가 조건 없음');}
 function extraUI(B,q){if(D.blow)return budLowUI(B,q);budAsk();B.appendChild(el('p','lb first','월 예산'));var f=el('div','fld'),bi=el('input');bi.inputMode='numeric';bi.placeholder='모르면 비워두세요';bi.value=D.budget;bi.oninput=function(){bi.value=bi.value.replace(/\D/g,'');D.budget=bi.value;};f.appendChild(bi);f.appendChild(el('b','','만원'));B.appendChild(f);
- var mb=btnEl('ch'+(D.more?' s':''),'<b style="display:block;font-size:16px">요청사항 추가</b><small style="display:block;font-size:13px;font-weight:500;opacity:.75;margin-top:2px">시간 · 주차 · 지금 업체 빼기</small>');mb.style.cssText='width:100%;margin-top:20px;padding:16px 8px';mb.onclick=function(){D.more=true;draw();};if(!D.more)B.appendChild(mb);
+ var gx=scFirst()&&!shOnly();var mb=btnEl('ch'+(D.more?' s':''),'<b style="display:block;font-size:16px">요청사항 추가</b><small style="display:block;font-size:13px;font-weight:500;opacity:.75;margin-top:2px">'+(gx?'화장실·거울 · ':'')+'시간 · 주차 · 지금 업체 빼기</small>');mb.style.cssText='width:100%;margin-top:20px;padding:16px 8px'+(gx?';height:auto;flex-direction:column':'');mb.onclick=function(){D.more=true;draw();};if(!D.more)B.appendChild(mb);
  if(D.more){
+  if(gx){B.appendChild(el('p','lb','추가로 청소할 곳'));var cs=el('div','chips'),pre=gymPre();extraList().forEach(function(x){if(pre.indexOf(x[0])>=0)return;var c=btnEl('chip'+(a.scope.indexOf(x[0])>=0?' s':''));c.textContent=x[0];c.onclick=function(){var i=a.scope.indexOf(x[0]);if(i>=0)a.scope.splice(i,1);else a.scope.push(x[0]);c.classList.toggle('s',i<0);};cs.appendChild(c);});B.appendChild(cs);}
   B.appendChild(el('p','lb','시간 제한'));limitUI(B);
   B.appendChild(el('p','lb','주차'));B.appendChild(pick1(['무료주차 가능','주차 어려워요'],D.park,function(o){D.park=o;draw();},'g2'));
   B.appendChild(el('p','lb','요청사항'));var r=el('div','fld'),ri=el('input');ri.maxLength=300;ri.placeholder=reqEx();ri.value=D.req;ri.oninput=function(){D.req=ri.value;};r.appendChild(ri);B.appendChild(r);
