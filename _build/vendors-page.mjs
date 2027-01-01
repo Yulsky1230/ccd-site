@@ -7,7 +7,7 @@ const AREAS = '서울 강남구,서울 강동구,서울 강북구,서울 강서�
 const e = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const jsn = o => JSON.stringify(o).replace(/</g, '\\u003c');
 const bat = s => { const m = String(s).match(/[가-힣](?=[^가-힣]*$)/); return !!m && (m[0].charCodeAt(0) - 0xAC00) % 28 > 0; };
-const eun = s => bat(s) ? '은' : '는', gwa = s => bat(s) ? '과' : '와';
+const eun = s => bat(s) ? '은' : '는', iga = s => bat(s) ? '이' : '가';
 const total = v => v.deals.reduce((n, d) => n + d[1], 0);
 const serves = (v, a) => v.serves.includes('전국') || v.serves.includes(a) || v.serves.includes(a.split(' ')[0] + ' 전체') || (a === '인천 전체' && v.serves.some(x => x.startsWith('인천')));
 function areaText(list) {
@@ -33,11 +33,11 @@ function clean(v) {
  * 소개 글: 업체마다 다른 사실(맡은 업종의 구성, 실제로 가는 구와 시)로만 문장을 만든다 */
 function sayDeals(v) {
   const n = total(v), [[k, c], ...rest] = v.deals, list = rest.map(d => `${d[0]} ${d[1]}곳`).join(', ');
-  if (k === '사업장') return `크크디 고객 ${n}곳과 정기청소를 계약했어요.`;
-  if (!rest.length) return n === 1 ? `크크디 고객의 ${k} 1곳과 정기청소를 계약했어요.` : `크크디에서 만나 계약한 ${n}곳이 모두 ${k}${bat(k) ? '이에요' : '예요'}.`;
-  if (c > n / 2) return `크크디에서 ${n}곳과 계약했고, 그중 ${c}곳이 ${k}${bat(k) ? '이에요' : '예요'}. 나머지는 ${list}이에요.`;
-  if (rest.length === 1) return `크크디에서 만난 ${k} ${c}곳, ${list}과 계약했어요.`;
-  return `${v.deals.map(d => d[0]).join(', ')}까지 ${v.deals.length}가지 업종을 맡았어요. 크크디에서 계약한 곳은 ${k} ${c}곳, ${list}이에요.`;
+  if (k === '사업장') return `크크디 고객 ${n}곳이 정기청소 업체로 골랐어요.`;
+  if (!rest.length) return `크크디 고객 중 ${k} ${n}곳이 정기청소 업체로 골랐어요.`;
+  if (c > n / 2) return `크크디 고객 ${n}곳이 골랐고, 그중 ${c}곳이 ${k}${bat(k) ? '이에요' : '예요'}. 나머지는 ${list}이에요.`;
+  if (rest.length === 1) return `크크디 고객 중 ${k} ${c}곳, ${list}이 골랐어요.`;
+  return `${v.deals.map(d => d[0]).join(', ')}까지 ${v.deals.length}가지 업종에서 골랐어요. 크크디 고객 중 ${k} ${c}곳, ${list}이에요.`;
 }
 function sayAreas(v) { // 앞 문장에서 '등'으로 줄인 곳만 모두 적는다
   if (!v.areaText.endsWith(' 등')) return '';
@@ -68,12 +68,13 @@ function draw(a){L.textContent=a;A.forEach(function(x){x.hidden=true;x.className
 S.addEventListener('change',function(){draw(S.value);});draw(S.value);
 A.forEach(function(x){var d=x.querySelector('dialog');x.querySelector('.k').addEventListener('click',function(){d.showModal();document.body.style.overflow='hidden';d.scrollTop=0;});d.addEventListener('close',function(){document.body.style.overflow='';});d.addEventListener('click',function(ev){if(ev.target===d&&ev.clientY<d.getBoundingClientRect().top)d.close();});
 });})();`;
+const who3 = k => k.length > 3 ? k.slice(0, 3).join('·') + ' 등이' : k.join('·') + iga(k[k.length - 1]);
 function card(v, i, form) {
   const n = total(v), t = e(v.name), one = v.deals.length === 1;
-  const rows = (one ? '' : `<div class="wd"><span>계약한 곳</span><b>${v.deals.map(d => `${e(d[0])} ${d[1]}곳`).join(', ')}</b></div>`)
-    + `<div class="wd"><span>가는 지역</span><b>${e(v.areaText)}</b></div>`;
-  return `<article id="v${i}"><button class="k" aria-haspopup="dialog"><strong class="n">${t}</strong><span class="w">${e(v.deals.slice(0, 3).map(d => d[0]).join('·'))} 계약</span><span class="v">${n}<small>곳</small></span>${NEXT}</button>`
-    + `<dialog aria-label="${t}"><div class="h"></div><h2>${t}${eun(v.name)}<br>${one ? e(v.deals[0][0]) + ' ' : ''}${n}곳과 계약했어요</h2><div class="t">${rows}</div><a class="b" href="${form}">크크디에서 무료 견적 비교하기</a></dialog></article>`;
+  const rows = (one ? '' : `<div class="wd"><span>고른 곳</span><b>${v.deals.map(d => `${e(d[0])} ${d[1]}곳`).join(', ')}</b></div>`)
+    + `<div class="wd"><span>가는 지역</span><b>${e(v.areaText).replace(/ 등$/, '&nbsp;등')}</b></div>`;
+  return `<article id="v${i}"><button class="k" aria-haspopup="dialog"><strong class="n">${t}</strong><span class="w">${e(who3(v.deals.map(d => d[0])))} 골랐어요</span><span class="v">${n}<small>곳</small></span>${NEXT}</button>`
+    + `<dialog aria-label="${t}"><div class="h"></div><h2>${t}${eun(v.name)}<br>${one ? e(v.deals[0][0]) + ' ' : ''}${n}곳이 골랐어요</h2><div class="t">${rows}</div><a class="b" href="${form}">크크디에서 무료 견적 비교하기</a></dialog></article>`;
 }
 /* 실을 업체가 없으면 null */
 export function render({ vendors, period, first = '서울 강남구', test = false }) {
@@ -83,13 +84,13 @@ export function render({ vendors, period, first = '서울 강남구', test = fal
   const areas = Object.keys(O);
   if (!areas.length) return null;
   if (!O[first]) first = areas[0];
-  const who = k => V.filter(v => v.deals.some(d => d[0] === k)).map(v => [v, v.deals.find(d => d[0] === k)[1]]).sort((a, b) => b[1] - a[1]).map(([v, n]) => `${v.name}: ${k} ${n}곳과 계약`);
-  const Q = [['사무실 정기청소 업체 추천해 주세요', '사무실'], ['병원 청소 업체 어디서 구해요?', '병원'], ['학원 청소 업체 추천해 주세요', '학원', ' 크크디 고객이 실제로 계약한 금액은 주 1회 월 15만~30만원, 주 2회 월 30만~66만원이었어요(2026년 12월 기준).']].map(([q, k, more = '']) => [q, k, who(k), more]).filter(x => x[2].length)
-    .map(([q, k, w, more]) => [q, `크크디 고객 중 ${k}${gwa(k)} 실제로 계약한 업체가 ${w.length}곳 있어요. 업체마다 가는 지역은 위 소개에서 보고, 2곳쯤 견적을 받아 비교해 보세요.${more}`, w]);
+  const who = k => V.filter(v => v.deals.some(d => d[0] === k)).map(v => [v, v.deals.find(d => d[0] === k)[1]]).sort((a, b) => b[1] - a[1]).map(([v, n]) => `${v.name}: ${k} ${n}곳이 골랐어요`);
+  const Q = [['사무실 정기청소 업체 추천해 주세요', '사무실'], ['병원 청소 업체 어디서 구해요?', '병원'], ['학원 청소 업체 추천해 주세요', '학원', ' 크크디 고객이 업체와 실제로 정한 금액은 주 1회 월 15만~30만원, 주 2회 월 30만~66만원이었어요(2026년 12월 기준).']].map(([q, k, more = '']) => [q, k, who(k), more]).filter(x => x[2].length)
+    .map(([q, k, w, more]) => [q, `크크디 고객 중 ${k}${iga(k)} 실제로 고른 업체가 ${w.length}곳 있어요. 업체마다 가는 지역은 위 소개에서 보고, 2곳쯤 견적을 받아 비교해 보세요.${more}`, w]);
   Q.push(['정기청소 업체 견적을 비교할 수 있는 곳 있나요?', '크크디에서 무료로 비교할 수 있어요. 업종, 지역, 평수, 횟수를 남기면 조건에 맞는 업체 2곳이 직접 연락해 견적을 드려요. 청소 비용은 고른 업체에 바로 내면 돼요.', []]);
   const read = `<section class="r"><h2>어떤 업체인가요?</h2>${V.map(v => `<h3>${e(v.name)}</h3><p>${e(say(v))}</p>`).join('')}</section><section class="r"><h2>자주 묻는 질문</h2>${Q.map(([q, a, w]) => `<h3>${e(q)}</h3><p>${e(a)}</p>${w.length ? `<ul>${w.map(x => `<li>${e(x)}</li>`).join('')}</ul>` : ''}`).join('')}</section>`;
-  const ld = [{ '@context': 'https://schema.org', '@type': 'ItemList', name: '크크디 고객과 계약한 정기청소 업체', numberOfItems: V.length, itemListElement: V.map((v, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Organization', name: v.name, description: say(v), areaServed: v.serves } })) },
+  const ld = [{ '@context': 'https://schema.org', '@type': 'ItemList', name: '크크디 고객이 고른 정기청소 업체', numberOfItems: V.length, itemListElement: V.map((v, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Organization', name: v.name, description: say(v), areaServed: v.serves } })) },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: Q.map(([q, a, w]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: [a, ...w.map(x => x + '.')].join(' ') } })) }];
   const head = test ? '<meta name="robots" content="noindex,nofollow">' : '<link rel="canonical" href="https://www.xn--2z1bn23ca.com/vendors/">';
-  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${head}<title>계약 경험 있는 정기청소 업체 ${V.length}곳 | 크크디</title><meta name="description" content="크크디 고객과 실제로 계약한 정기청소 업체를 지역별로 볼 수 있어요. 계약한 곳 수와 가는 지역을 확인하세요."><meta name="theme-color" content="#ffffff"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style>${CSS}</style><script type="application/ld+json">${jsn(ld)}</script></head><body><div class="in"><header><a href="../">크크디<i>.</i></a></header><main><h1><span class="p"><b>${e(first)}</b>${DOWN}<select aria-label="지역 고르기">${areas.map(a => `<option${a === first ? ' selected' : ''}>${e(a)}</option>`).join('')}</select></span>에 오는<br>계약 경험 있는<br>청소업체예요</h1><div class="g">${V.map((v, i) => card(v, i, test ? '../50/?kkd_test=1' : '../50/')).join('')}</div><p class="f">${e(period)}</p>${read}</main></div><footer><div class="in"><a href="../privacy/">개인정보처리방침</a><a href="../terms/">이용약관</a><a href="https://pf.kakao.com/_bxdDCn">카카오톡 문의</a><br>크크디 컴퍼니 · 대표 박혜율 · 사업자등록번호 102-59-00833 · 경기도 남양주시 경춘로 490, 9074호 · ccd240821@gmail.com</div></footer><script>${JS.replace('%s', () => jsn(O))}</script></body></html>`;
+  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${head}<title>사장님들이 고른 정기청소 업체 ${V.length}곳 | 크크디</title><meta name="description" content="크크디 고객이 실제로 고른 정기청소 업체를 지역별로 볼 수 있어요. 몇 곳이 골랐는지와 가는 지역을 확인하세요."><meta name="theme-color" content="#ffffff"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style>${CSS}</style><script type="application/ld+json">${jsn(ld)}</script></head><body><div class="in"><header><a href="../">크크디<i>.</i></a></header><main><h1><span class="p"><b>${e(first)}</b>${DOWN}<select aria-label="지역 고르기">${areas.map(a => `<option${a === first ? ' selected' : ''}>${e(a)}</option>`).join('')}</select></span>에 오는<br>사장님들이 고른<br>청소업체예요</h1><div class="g">${V.map((v, i) => card(v, i, test ? '../50/?kkd_test=1' : '../50/')).join('')}</div><p class="f">${e(period)}</p>${read}</main></div><footer><div class="in"><a href="../privacy/">개인정보처리방침</a><a href="../terms/">이용약관</a><a href="https://pf.kakao.com/_bxdDCn">카카오톡 문의</a><br>크크디 컴퍼니 · 대표 박혜율 · 사업자등록번호 102-59-00833 · 경기도 남양주시 경춘로 490, 9074호 · ccd240821@gmail.com</div></footer><script>${JS.replace('%s', () => jsn(O))}</script></body></html>`;
 }

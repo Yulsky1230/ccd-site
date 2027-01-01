@@ -30,7 +30,7 @@ export async function onRequestGet(ctx) {
     if (old) return new Response(old.body, { headers: { 'Content-Type': 'text/html;charset=utf-8', 'Cache-Control': 'no-store' } });
     return new Response('잠시 뒤 다시 열어 주세요.', { status: 503, headers: { 'Content-Type': 'text/plain;charset=utf-8', 'Retry-After': '300', 'Cache-Control': 'no-store' } });
   }
-  const html = render({ vendors: list, period: `${day(Date.now())}까지 업체가 크크디 고객과 계약했다고 알려 준 정기청소 기준이에요.` });
+  const html = render({ vendors: list, period: `${day(Date.now())}까지 업체가 알려 준 실제 정기청소 계약만 세었어요.` });
   if (!html) { if (cache) await cache.delete(last); return ctx.next(); }
   const res = new Response(html, { headers: { 'Content-Type': 'text/html;charset=utf-8', 'Cache-Control': `public, max-age=0, s-maxage=${KEEP_SEC}` } });
   if (cache) ctx.waitUntil(Promise.all([cache.put(key, res.clone()), cache.put(last, new Response(html, { headers: { 'Content-Type': 'text/html;charset=utf-8', 'Cache-Control': `public, s-maxage=${LAST_SEC}` } }))]));
