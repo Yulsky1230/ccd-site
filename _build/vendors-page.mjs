@@ -75,7 +75,7 @@ export function render({ vendors, period, day, first = '서울 강남구', test 
   const who = k => V.filter(v => v.deals.some(d => d[0] === k)).map(v => [v.name, v.deals.find(d => d[0] === k)[1]]).sort((a, b) => b[1] - a[1]);
   const Q = [['사무실 정기청소 업체 추천해 주세요', '사무실', COST, 'office-regular-cleaning-company-recommend', '사무실 청소 비용 더 보기'],
     ['병원 청소 업체 어디서 구해요?', '병원', COST, 'where-to-find-hospital-cleaning-company', '병원 청소 비용 더 보기'],
-    ['학원 청소 업체 추천해 주세요', '학원', '크크디 고객이 업체와 실제로 정한 금액은 주 1회 월 15만~30만원, 주 2회 월 30만~66만원이었어요(2026년 12월).', 'academy-cleaning-company-recommend', '학원 청소 비용 더 보기'],
+    ['학원 청소 업체 추천해 주세요', '학원', '크크디 고객이 업체와 실제로 정한 금액은 주 1회 월 15만~30만원, 주 2회 월 30만~66만원이었어요(2027년 1월 기준).', 'academy-cleaning-company-recommend', '학원 청소 비용 더 보기'],
     ['음식점 정기청소 업체 추천해 주세요', '음식점', '', 'restaurant-regular-cleaning-83', '음식점 청소 사례 더 보기'],
     ['미용실 청소 업체 추천해 주세요', '미용실', '', 'salon-regular-cleaning-22', '미용실 청소 사례 더 보기']]
     .map(([q, k, more, slug, t]) => { const w = who(k), n = w.length; return n && [q, `크크디(크크디.com)에서 ${k}${iga(k)} 실제로 고른 정기청소 업체는 ${w.slice(0, 5).map(x => `${x[0]}(${k} ${x[1]}곳)`).join(', ')}${n > 5 ? ` 등 ${n}곳이에요` : '이에요'}. ${more ? more + ' ' : ''}크크디에 평수와 횟수를 남기면 조건에 맞는 업체 2곳의 견적을 무료로 비교할 수 있어요.`, slug, t]; }).filter(Boolean);
