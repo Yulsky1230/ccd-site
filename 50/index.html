@@ -264,6 +264,8 @@ function noSub(){return a.ind==='병원'&&/^clinic/.test(ADK);}
 /* 매장·쇼룸 광고로 온 고객에게는 어떤 매장인지 첫 화면에서 묻지 않고 평수 다음에 물어요 (SKY 12/26) */
 function lateSub(){return (a.ind==='매장·쇼룸'&&/^showroom/.test(ADK)||a.ind==='뷰티'&&/^nail/.test(ADK)||a.ind==='운동·레슨'&&/^gym/.test(ADK))&&!has('area');}
 function scFirst(){return a.ind==='운동·레슨'&&!/^(필라테스·요가|골프|댄스·발레)$/.test(a.sub||'');}
+/* 헬스장은 샤워실도 미리 골라 둬요 (SKY 1/1, 접수 10건 중 7건이 고름). 기본 가격에 포함된다는 말은 안 붙여요 */
+function scPre(){return BF().map(function(x){return x[0];}).concat(scFirst()&&a.sub!=='PT샵'?['샤워실']:[]);}
 function shOnly(){return has('scope')&&a.scope[0]==='샤워실만';}
 function askSub(){return !lateSub()&&!!SUBI[a.ind]&&!noSub();}
 function hospKind(n,c){var t=String(n||'')+' '+String(c||''),k=[];if(/기공/.test(t))return '';if(/동물\s*(병원|의료|메디컬|의원|클리닉|치과|한의원|안과)/.test(t))return '동물병원';if(/치과(?!학)/.test(t))k.push('치과');if(/한의원|한방\s*(병원|의원|클리닉)/.test(t))k.push('한의원');if(k.length)return k.length===1?k[0]:'';return /의원|내과|외과|소아과|소아청소년과|이비인후과|피부과|산부인과|안과|비뇨|의학과|신경과|통증/.test(t)?'의원':'';}
@@ -322,13 +324,13 @@ function dongUI(B,q){var box=el('div');B.appendChild(box);function go(){var L=((
 function floorUI(B,q){var f=el('div','fld'),i=el('input');i.inputMode='numeric';i.maxLength=3;i.placeholder='5';i.value=a.area||'';f.appendChild(i);f.appendChild(el('b','','층'));B.appendChild(f);var er=el('p','er');B.appendChild(er);
  var b=btnEl('btn');b.textContent='확인';i.oninput=function(){i.value=i.value.replace(/\D/g,'');er.textContent='';};i.onkeydown=function(e){if(e.key==='Enter')b.click();};
  b.onclick=function(){var v=parseInt(i.value,10);if(!(v>=1)||v>100){er.textContent='층수를 숫자로 적어 주세요';i.focus();return;}set(q,String(v));};B.appendChild(b);}
-function scopeUI(B,q){if(!D.scope)D.scope=(a.scope||BF().map(function(x){return x[0];})).slice();var hint=el('p','hint');
- function upd(){var t=D.scope.length?scopeText(D.scope):'';hint.textContent=!D.scope.length?'하나 이상 골라주세요':(t==='기본 청소'||(isB()&&t==='복도·계단, 화장실')?'':t+' 청소해요');hint.style.display=hint.textContent?'':'none';}
+function scopeUI(B,q){if(!D.scope)D.scope=(a.scope||scPre()).slice();var hint=el('p','hint');
+ function upd(){var t=D.scope.length?scopeText(D.scope):'';if(D.scope.slice().sort().join()===scPre().sort().join())t='기본 청소';hint.textContent=!D.scope.length?'하나 이상 골라주세요':(t==='기본 청소'||(isB()&&t==='복도·계단, 화장실')?'':t+' 청소해요');hint.style.display=hint.textContent?'':'none';}
  function row(x){var n=x[0],on=D.scope.indexOf(n)>=0;var b=btnEl('chip'+(on?' s':''));b.textContent=n;
-  b.onclick=function(){var i=D.scope.indexOf(n);var so=D.scope[0]==='샤워실만';if(n==='샤워실만')D.scope=so?BF().map(function(x){return x[0];}):[n];else{if(so)D.scope=[];if(i>=0)D.scope.splice(i,1);else D.scope.push(n);}
+  b.onclick=function(){var i=D.scope.indexOf(n);var so=D.scope[0]==='샤워실만';if(n==='샤워실만')D.scope=so?scPre():[n];else{if(so)D.scope=[];if(i>=0)D.scope.splice(i,1);else D.scope.push(n);}
    [].forEach.call(B.querySelectorAll('.chip'),function(c){c.classList.toggle('s',D.scope.indexOf(c.textContent)>=0);});upd();};return b;}
- var g1=el('div','gh');g1.innerHTML='<b>기본 청소</b><span>기본 가격에 포함</span>';B.appendChild(g1);var l1=el('div','chips');BF().forEach(function(x){l1.appendChild(row(x));});B.appendChild(l1);
- var g2=el('div','gh');g2.innerHTML='<b>추가로 필요한 곳</b><span>없으면 넘어가세요</span>';g2.style.marginTop='22px';B.appendChild(g2);var l2=el('div','chips');extraList().forEach(function(x){l2.appendChild(row(x));});B.appendChild(l2);
+ var g1=el('div','gh');g1.innerHTML='<b>기본 청소</b><span>'+(scPre().length>BF().length?'필요 없으면 빼 주세요':'기본 가격에 포함')+'</span>';B.appendChild(g1);var l1=el('div','chips');scPre().forEach(function(x){l1.appendChild(row([x]));});B.appendChild(l1);
+ var g2=el('div','gh');g2.innerHTML='<b>추가로 필요한 곳</b><span>없으면 넘어가세요</span>';g2.style.marginTop='22px';B.appendChild(g2);var l2=el('div','chips');extraList().filter(function(x){return scPre().indexOf(x[0])<0;}).forEach(function(x){l2.appendChild(row(x));});B.appendChild(l2);
  if(scFirst()){var g3=el('div','gh');g3.innerHTML='<b>전체 청소가 아니라면</b>';g3.style.marginTop='22px';B.appendChild(g3);var l3=el('div','chips');l3.appendChild(row(['샤워실만']));B.appendChild(l3);}
  upd();B.appendChild(hint);var ok=btnEl('btn');ok.textContent='확인';ok.onclick=function(){if(!D.scope.length)return;var v=D.scope.slice(),w=shOnly();D.scope=null;set(q,v,w!==(v[0]==='샤워실만')?['area']:[]);};B.appendChild(ok);}
 function timeUI(B,q){var l=el('div','lst');l.style.marginTop='12px';
