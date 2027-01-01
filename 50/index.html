@@ -162,6 +162,10 @@ var params=new URLSearchParams(location.search);
 /* 지역은 모두 동까지 물어요 (SKY 12/26, 50% 시험 끝). 되돌리기 = KKD_DONG_RATIO 0. 확인용 ?dong=0 (저장 안 함) */
 var KKD_DONG_RATIO=1;
 var DG=(function(){var q=params.get('dong');if(q==='1'||q==='0')return q==='1';if(KKD_DONG_RATIO<=0||KKD_DONG_RATIO>=1)return KKD_DONG_RATIO>=1;try{var K='kkd_ab_dong',v=localStorage.getItem(K);if(v!=='1'&&v!=='0'){v=Math.random()<KKD_DONG_RATIO?'1':'0';localStorage.setItem(K,v);}return v==='1';}catch(e){return false;}})();
+/* 첫 화면 시험(1/1): 광고 손님 절반에게 첫 질문을 사진 바로 아래 한 칸에 보여요. 끄기 = KKD_TOP_RATIO 0, 모두 켜기 = 1. 확인용 ?top=1 / ?top=0 (저장 안 함) */
+var KKD_TOP_RATIO=0;
+var TOPQ=(function(){var q=params.get('top');if(q==='1'||q==='0')return q==='1';if(KKD_TOP_RATIO<=0||KKD_TOP_RATIO>=1)return KKD_TOP_RATIO>=1;try{var K='kkd_ab_top',v=localStorage.getItem(K);if(v!=='1'&&v!=='0'){v=Math.random()<KKD_TOP_RATIO?'1':'0';localStorage.setItem(K,v);}return v==='1';}catch(e){return false;}})();
+function topOn(){return TOPQ&&!!AD&&ADK!=='home'&&!userAct&&!editing;}
 /* ===== 광고 유입 전용 첫 화면 (utm_content로 판별, 그 외 유입은 기존 화면) ===== */
 var ADS={
  restaurant_wide_v1:{pri:['음식점','카페'],ey:'음식점·카페 사장님',h:'40평 넘는 식당,\n혼자 닦지 마세요',s:'매일 하는 홀 청소는 맡기세요. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'restaurant_wide',staff:1,k:'메가커피·명륜진사갈비',t:['','']},
@@ -220,7 +224,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&am
 function has(k){var v=a[k];return v!=null&&v!==''&&!(Array.isArray(v)&&!v.length);}
 function F(v){return typeof v==='function'?v():v;}
 function vis(q){return !q.c||!!q.c();}
-function set(q,v,reset){a[q.k]=v;(reset||[]).forEach(function(k){delete a[k];});if((q.k==='freq'||q.k==='area')&&budNow()&&a.extra)delete a.extra;editing=null;userAct=true;var nx=Q.filter(vis).filter(function(x){return !has(x.k);})[0];if(!nx||STAGE[nx.k]!==STAGE[q.k])complete(STAGE[q.k]);draw();}
+function set(q,v,reset){a[q.k]=v;if((q.k==='pv'||q.k==='city')&&!sentStage['t'+q.k]){sentStage['t'+q.k]=1;boLog('view','tap_'+q.k);}(reset||[]).forEach(function(k){delete a[k];});if((q.k==='freq'||q.k==='area')&&budNow()&&a.extra)delete a.extra;editing=null;userAct=true;var nx=Q.filter(vis).filter(function(x){return !has(x.k);})[0];if(!nx||STAGE[nx.k]!==STAGE[q.k])complete(STAGE[q.k]);draw();}
 function grid(list,isOn,cb,cls){var w=el('div','grid'+(cls?' '+cls:''));list.forEach(function(o){var b=btnEl('ch'+(isOn(o)?' s':''));b.textContent=o;b.onclick=function(){b.className+=' s';setTimeout(function(){cb(o);},150);};w.appendChild(b);});return w;}
 function pick1(list,cur,cb,cls){return grid(list,function(o){return o===cur;},cb,cls);}
 function baseSet(){var o={};BF().forEach(function(x){o[x[0]]=1;});return o;}
@@ -504,18 +508,18 @@ function doneScreen(){root.innerHTML='';if(!document.getElementById('kkdfd')){va
 function draw(){if(done){if(TMV)doneScreen();else timeAsk();return;}if(dongOn())bdLoad();if(isB()){a.co=D.company=(a.dn||a.dg||a.gu||a.city||'')+' 상가·건물';}root.innerHTML='';root.style.paddingBottom='';var qs=Q.filter(vis),answered=qs.filter(function(q){return has(q.k);}).length;
  var top=el('div','cd');if(AD){var ar=el('div','adrow');ar.appendChild(el('span','adfree','무료 견적 비교'));top.appendChild(ar);top.appendChild(el('h3','h adh',AD.h));
   if(!userAct&&!editing){if(AD.full)top.className='cd adf';if(AD.img){var ba=el('div',AD.staff?'adba tall adst':AD.full?'adba tall':'adba'),im=el('img');im.src='../img/hero/'+AD.img+'.webp';if(/^(restaurant|clinic)$/.test(AD.img))im.style.objectPosition='50% 100%';im.alt='';im.width=AD.full?960:720;im.height=AD.full?384:392;if(AD.staff){im.width=960;im.height=457;}ba.appendChild(im);if(AD.n)ba.appendChild(el('span','adbs',AD.n));top.appendChild(ba);}
-   var ok=el('p','adok');ok.innerHTML=(AD.k?'<b class="adrot">'+(AD.rot?rotPair(ROTI):AD.k)+'</b>'+(/사무실$|0/.test(AD.k)?'':' 지점')+'도 크크디로 찾았어요'+(AD.cum?'<br>누적 10만 건 · 정기청소 전문 매칭':''):'누적 10만 건 · 정기청소 전문 매칭');top.appendChild(ok);if(AD.rot&&!ROTT){ROTT=setInterval(function(){var r=document.querySelector('#kkdrf .adrot');if(!r)return;r.classList.add('out');setTimeout(function(){ROTI++;r.textContent=rotPair(ROTI);r.classList.remove('out');},250);},2200);}}}
+   var ok=el('p','adok');ok.innerHTML=(AD.k?'<b class="adrot">'+(AD.rot?rotPair(ROTI):AD.k)+'</b>'+(/사무실$|0/.test(AD.k)?'':' 지점')+'도 크크디로 찾았어요'+(AD.cum?'<br>누적 10만 건 · 정기청소 전문 매칭':''):'누적 10만 건 · 정기청소 전문 매칭');if(topOn())top._ok=ok;else top.appendChild(ok);if(AD.rot&&!ROTT){ROTT=setInterval(function(){var r=document.querySelector('#kkdrf .adrot');if(!r)return;r.classList.add('out');setTimeout(function(){ROTI++;r.textContent=rotPair(ROTI);r.classList.remove('out');},250);},2200);}}}
  else{top.appendChild(el('p','ey','정기청소 무료 견적 비교'));top.appendChild(el('h3','h','우리 사업장에 맞는\n업체 2곳을 찾아드려요'));}
  var bar=el('div','bar'),bi=el('i');if(!userAct&&!editing&&AD)bar.style.display='none';bi.style.width=Math.max(4,Math.round(answered/qs.length*100))+'%';bar.appendChild(bi);top.appendChild(bar);
  var rows=ROWS.filter(function(r){return r.ready();});
- if(rows.length){var rw=el('div','rws');rows.forEach(function(r){var on=editing&&r.keys.indexOf(editing)>=0;var w=el('div','rw');w.appendChild(el('span','v',r.text()));
+ if(rows.length&&!topOn()){var rw=el('div','rws');rows.forEach(function(r){var on=editing&&r.keys.indexOf(editing)>=0;var w=el('div','rw');w.appendChild(el('span','v',r.text()));
   var b=btnEl('sb'+(on?' on':''));b.textContent=on?'닫기':'변경';b.onclick=function(){editing=on?null:r.edit;if(r.edit==='scope')D.scope=a.scope.slice();draw();};w.appendChild(b);rw.appendChild(w);});top.appendChild(rw);}
  var _ar=parseFloat(a.area),_sm=(a.ind==='음식점'||a.ind==='카페')&&has('area')&&has('freq')&&(_ar<=15||/^(월 1회|월 2회|주 1회)$/.test(a.freq));if(_sm)top.appendChild(el('p','smnote','작은 매장은 연결까지 하루 정도 걸릴 수 있어요'));
  var cur=editing?qs.filter(function(q){return q.k===editing;})[0]:qs.filter(function(q){return !has(q.k);})[0],one=cur&&cur.k==='etc'&&a.ind==='기타';/* '기타' 화면은 질문 하나만 */
  root.style.minHeight=one?'calc(100vh - 60px)':'';if(!one)root.appendChild(top);
- if(cur){var C=el('div','cd');if(one){var bk=btnEl('bk1','‹');bk.setAttribute('aria-label','뒤로');bk.onclick=function(){delete a.ind;draw();};C.appendChild(bk);}C.appendChild(el('h3','h',F(cur.t)));var hh=F(cur.h);if(hh)C.appendChild(el('p','sub',hh));cur.ui(C,cur);if(!userAct&&!editing){C.appendChild(el('p','trust','무료 · 계약 의무 없음 · 1분이면 끝나요'));}root.appendChild(C);reach(STAGE[cur.k]);if(STAGE[cur.k]==='contact')reach('consent');
+ if(cur){var mg=topOn()&&!one,C=mg?top:el('div','cd');if(one){var bk=btnEl('bk1','‹');bk.setAttribute('aria-label','뒤로');bk.onclick=function(){delete a.ind;draw();};C.appendChild(bk);}var qh=el('h3','h',F(cur.t));if(mg)qh.style.cssText='font-size:19px;margin-top:22px';C.appendChild(qh);var hh=F(cur.h);if(hh)C.appendChild(el('p','sub',hh));cur.ui(C,cur);if(mg){if(a.ind&&cur.k!=='ind'){var ot=btnEl('morei','다른 업종이에요');ot.onclick=function(){editing='ind';draw();};C.appendChild(ot);}if(top._ok){top._ok.style.textAlign='center';C.appendChild(top._ok);}}else if(!userAct&&!editing){C.appendChild(el('p','trust','무료 · 계약 의무 없음 · 1분이면 끝나요'));}if(!mg)root.appendChild(C);reach(STAGE[cur.k]);if(STAGE[cur.k]==='contact')reach('consent');
   if(userAct||editing){var _r=C.getBoundingClientRect();if(_r.top>window.innerHeight*0.4||_r.top<70){window.scrollTo({top:window.scrollY+_r.top-84,behavior:'smooth'});}}}}
-reach('form');/* 갈래 기록: 관리자센터 통계(version)는 그대로 두고 단계 이름으로 한 번만 남겨요. 상가 광고 손님은 시험이 아니라 뺌 */if(!(AD&&AD.ind==='건물'))boLog('view',DG?'arm_dong':'arm_base');if(AD&&AD.ind){reach('type');var _n=Q.filter(vis).filter(function(x){return !has(x.k);})[0];if(!_n||STAGE[_n.k]!=='type')complete('type');}draw();
+reach('form');if(KKD_TOP_RATIO>0&&KKD_TOP_RATIO<1&&AD&&ADK!=='home')boLog('view',TOPQ?'arm_top':'arm_topbase');/* 갈래 기록: 관리자센터 통계(version)는 그대로 두고 단계 이름으로 한 번만 남겨요. 상가 광고 손님은 시험이 아니라 뺌 */if(!(AD&&AD.ind==='건물'))boLog('view',DG?'arm_dong':'arm_base');if(AD&&AD.ind){reach('type');var _n=Q.filter(vis).filter(function(x){return !has(x.k);})[0];if(!_n||STAGE[_n.k]!=='type')complete('type');}draw();
 /* 첫 화면을 실제로 본 손님: 화면이 보이는 시간이 모두 3초가 되거나, 그 전에 버튼을 누르거나 글자를 적으면 한 번만 기록(seen). /50·/50f 같은 조건 */
 (function(){var ms=0,done=false,last=Date.now(),R=document.getElementById('kkdrf'),t;function hit(){if(done)return;done=true;clearInterval(t);boLog('view','seen');}
 t=setInterval(function(){var n=Date.now(),d=n-last;last=n;if(document.visibilityState==='visible')ms+=Math.min(d,400);if(ms>=3000)hit();},200);
