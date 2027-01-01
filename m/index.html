@@ -311,10 +311,10 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   // 전화 받기 편한 시간: 바른오더의 저장 함수(kkd_customer_time_v1)가 생기고 업체 채팅에 실제로 전해지는 것을 확인한 뒤에만 켜요
   // 값은 'noon' · 'pm,ev' · 'any'(언제든). 하나만 골라요: 한 번 누르면 바로 저장하고 닫혀요. 문의폼 /50·/56과 같은 방식 (SKY 12/28). 'pm,ev'처럼 여러 칸은 예전 값을 보여 줄 때만 읽어요
   var TM_ON=true, TMS=[['noon','낮','12~3시',12,'u2600'],['pm','오후','3~6시',3,'u1F324'],['ev','저녁','6~9시',6,'u1F319']], TMC='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  // 이사 고객: 고른 시간이 업체에 전해지는 길이 아직 없어서 묻지 않아요(이어지면 이 조건만 빼기)
+  // 이사·준공 고객: 문의폼에서 안 고른 고객에게만 보여요(SKY 1/1). TQ = 안 고른 것이 확인되고 오더와 이어졌다는 표시(바른오더 DB 복사본의 tmq). 고르면 줄이 사라져요
   // 고른 시간은 바른오더 DB(kkd_status_get_v1)만 알고 구글 서버 응답에는 없어요. 구글 응답이 덮어써서 고른 고객에게 '안 고르셨어요'가 뜨던 것(12/28)을 막으려고 따로 들고 있어요
   // CT: undefined = 아직 모름(줄도 안 보이고 묻지도 않음) · '' = 안 고름 · 그 밖 = 고른 값. CTX = 끝내 못 읽음
-  var CT, CTX=false;
+  var CT, CTX=false, TQ=false;
   // ── 상담 시간 바꾸기(SKY 12/28 시안): 연결된 날 한 번, '내일'로만. 바꿀 수 있는지(call_next)와 바꾼 날(call_day)은 바른오더 DB만 알아요 ──
   // CN_ON: 바른오더 저장 함수(kkd_call_tomorrow_v1)와 업체 채팅까지 끝까지 확인한 뒤 SKY에게 묻고 켜요. 꺼져 있으면 시험 화면(&ct=1)에서만 보여요
   var CN_ON=false, CX=null, CNS=false;
@@ -352,7 +352,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
     app.innerHTML=hero('smile',''+esc(cnWho(n))+'에 바로 전했어요','내일 '+tmText(v)+'에 전화 상담 드려요','','full cen');stagger();bottom('<button type="button" class="btn sub" style="background:#E5E8EB" data-cn="list">진행 상황 보기</button>');try{window.scrollTo(0,0);}catch(z){}}
   document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('[data-cn]');if(!el||!D||el.closest('.sheet'))return;var k=el.getAttribute('data-cn');if(k==='open')cnOpen();else if(k==='list'){CNS=false;again();}});
   function ctKeep(d){d=cxKeep(d);if(DEM||!d||CT===undefined||String(d.call_time||'')===CT)return d;d=JSON.parse(JSON.stringify(d));if(CT)d.call_time=CT;else delete d.call_time;return d;}
-  function tmOn(){return TM_ON&&(DEM||CT!==undefined)&&!(D&&mvc(D))||DEM&&q.get('tm')==='1';}
+  function tmOn(){return TM_ON&&(DEM||CT!==undefined)&&!(D&&mvc(D)&&(!TQ||tmNow()))||DEM&&q.get('tm')==='1';}
   function tmNow(){var v=String((D&&D.call_time)||'');if(v==='any')return 'any';return TMS.filter(function(x){return v.split(',').indexOf(x[0])>=0;}).map(function(x){return x[0];}).join(',');}
   function tmSel(){return tmNow().split(',');}
   // '오후 3~6시' · 이어진 칸은 '낮 12시~저녁 6시' · 떨어진 칸은 '낮 12~3시, 저녁 6~9시'
@@ -393,7 +393,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
       sh.querySelector('.tph span').textContent=c[0];sh.querySelector('.tph span').style.visibility=c[0]?'':'hidden';sh.querySelector('.tpb').innerHTML=c[4]==='time'&&last&&tmNow()?'':c[4]==='time'&&!tmNow()?'<button type="button" class="btn sub" data-tp="'+(last?'x':'n')+'">나중에 고를게요</button>':'<button type="button" class="btn" data-tp="'+(last?'x':'n')+'">'+(last?'확인':'다음')+'</button>';}
     // 고른 시간 저장: 되면 다음 장으로(하나뿐이면 닫기), 안 되면 고르기 전으로.
     var busy=false;function save(v){if(busy||!v)return;if(v===tmNow()){if(C.length===1)close();return;}busy=true;var was=D.call_time,q=sh.querySelector('.tpq');D.call_time=v;q.innerHTML=tmHtml();draw();
-      tmSave(v).then(function(ok){busy=false;if(ok&&!DEM){CT=v;D=ctKeep(D);SIG=strip(D);if(!V)try{localStorage.setItem(CK,SIG);}catch(e){}}if(!ok){D.call_time=was;q.innerHTML=tmHtml();draw();toast('저장하지 못했어요. 한 번 더 눌러 주세요');return;}tpPut('tmat',String(Date.now()));var el=document.querySelector('.tmr');if(el)el.innerHTML=tmRow();
+      tmSave(v).then(function(ok){busy=false;if(ok&&!DEM){CT=v;D=ctKeep(D);SIG=strip(D);if(!V)try{localStorage.setItem(CK,SIG);}catch(e){}}if(!ok){D.call_time=was;q.innerHTML=tmHtml();draw();toast('저장하지 못했어요. 한 번 더 눌러 주세요');return;}tpPut('tmat',String(Date.now()));var el=document.querySelector('.tmr');if(el){if(mvc(D))el.remove();else el.innerHTML=tmRow();}
         setTimeout(function(){if(!sh.isConnected||!C[k]||C[k][4]!=='time')return;var ty='알려 주셔서 감사합니다\n업체에 이 시간을 전해 드릴게요',th=sh.querySelector('.tpk');if(k===C.length-1){close();toast(was?'감사합니다\n바꾼 시간을 업체에 전해 드릴게요':ty);}else{if(th)th.textContent='감사합니다. 업체에 전해 드릴게요';rw.scrollTo({left:rw.clientWidth*(k+1),behavior:'smooth'});}},500);});}
     rw.addEventListener('scroll',function(){var j=Math.round(rw.scrollLeft/(rw.clientWidth||1));if(j!==k&&C[j]){k=j;draw();}});
     dm.onclick=close;sh.addEventListener('click',function(e){if(e.target.closest('a.call')){setTimeout(close,0);return;}var m=e.target.closest('[data-tm]');if(m){if(busy)return;save(m.getAttribute('data-tm'));return;}
@@ -464,9 +464,9 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   var A0=a;
   function dbGet(n){fetch(SB+'/rest/v1/rpc/kkd_status_get_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t.replace(/-adm$/,'')})})
     .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
-      var had=CT,hx=JSON.stringify(CX);if(d&&d.ok&&!TPS.tmat){CT=String(d.call_time||'');CX=cxOf(d);}else if(CT===undefined)CTX=true; // 방금 이 화면에서 고른 값은 늦게 온 답이 못 덮어요
-      if(FRESH||A0){if(!D)return;var u=JSON.parse(JSON.stringify(D)),np=!A0&&d&&d.pick&&!D.pick;if(np){u.pick=d.pick;show(u,true);}else if(CT!==had||CTX||cnOn()&&JSON.stringify(CX)!==hx)redo(u);return;}
-      if(!d||!d.ok)return;d=ctKeep(d);if(D&&CT===had&&JSON.stringify(CX)===hx&&strip(d)===SIG)return;show(d,!!D);})
+      var had=CT,hx=JSON.stringify(CX),hq=TQ;if(d&&d.ok){TQ=!!d.tmq;delete d.tmq;}if(d&&d.ok&&!TPS.tmat){CT=String(d.call_time||'');CX=cxOf(d);}else if(CT===undefined)CTX=true; // 방금 이 화면에서 고른 값은 늦게 온 답이 못 덮어요
+      if(FRESH||A0){if(!D)return;var u=JSON.parse(JSON.stringify(D)),np=!A0&&d&&d.pick&&!D.pick;if(np){u.pick=d.pick;show(u,true);}else if(CT!==had||TQ!==hq||CTX||cnOn()&&JSON.stringify(CX)!==hx)redo(u);return;}
+      if(!d||!d.ok)return;d=ctKeep(d);if(D&&CT===had&&TQ===hq&&JSON.stringify(CX)===hx&&strip(d)===SIG)return;show(d,!!D);})
     .catch(function(){if(n<3){setTimeout(function(){dbGet(n+1);},1000*n);return;}if(CT===undefined){CTX=true;if(D&&FRESH)redo(D);}});}
   // 답을 고르는 중이거나 창이 떠 있으면 다시 그리지 않고 값만 맞춰요
   function redo(d){if(!document.querySelector('.sheet')&&app.querySelector('.fab')&&!(D&&D.acted)){show(d,true);return;}D=ctKeep(d);SIG=strip(D);}
