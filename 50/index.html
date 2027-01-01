@@ -242,7 +242,7 @@ var Q=[
  {k:'dn',t:outAsk,c:function(){return dongOn()&&!!outKey();},ui:dongUI},
  /* 헬스장은 청소할 곳부터 고르고 그곳 평수를 물어요 (SKY 1/1): 샤워실만 맡기면서 전체 평수를 적는 문의가 있어서. 화장실·거울 같은 추가는 뒤의 요청사항에서 */
  {k:'scope',t:'어디를 청소할까요?',c:scFirst,ui:gymUI},
- {k:'area',t:function(){return isB()?'몇 층 건물인가요?':shOnly()?'샤워실은 몇 평인가요?':'몇 평인가요?';},h:function(){return isB()?'층수만 적어 주세요.':shOnly()?'탈의실도 청소하면 합쳐서 적어 주세요.':'대략이면 돼요. 정확할수록 가견적이 정확해져요.';},ui:function(B,q){(isB()?floorUI:areaUI)(B,q);}},
+ {k:'area',t:function(){return isB()?'몇 층 건물인가요?':shOnly()?'샤워실은 몇 평인가요?':'몇 평인가요?';},h:function(){return isB()?'층수만 적어 주세요.':shOnly()?'탈의실도 하면 합쳐서, 대략이면 돼요.':'대략이면 돼요. 정확할수록 가견적이 정확해져요.';},ui:function(B,q){(isB()?floorUI:areaUI)(B,q);}},
   {k:'freq',t:'얼마나 자주 청소할까요?',ui:freqUI},
  {k:'days',t:'어느 요일에 청소할까요?',c:function(){return has('freq')&&dayMax()<7;},ui:daysStepUI},
  {k:'scope',t:'어디까지 청소할까요?',h:'기본 청소는 골라뒀어요. 더 필요한 곳만 추가해 주세요.',c:function(){return !scFirst();},ui:scopeUI},
