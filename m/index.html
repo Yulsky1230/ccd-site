@@ -94,6 +94,7 @@ html,body{margin:0;padding:0;background:#F2F4F6;color:#191F28;font-family:Preten
 .nps.c{text-align:center;padding-top:72px}.nps.c h1{margin:0}.nps.c p{color:#4E5968;font-size:16px;line-height:1.6;margin:10px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:26px}
 .chip{border:0;border-radius:12px;background:#F2F4F6;color:#4E5968;font-size:15px;font-weight:600;padding:12px 16px;font-family:inherit;cursor:pointer;transition:transform .1s}.chip.on{background:#FFF1E8;color:#FF5C00}
+.wfg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.wfg .chip{padding:16px 4px;font-size:16px}.wfg .chip:nth-last-child(-n+2){grid-column:auto}
 .nps.c .nq{font-size:17px;margin-top:40px}.nps.c .ng{margin-top:32px}
 .lnk{display:block;width:100%;background:none;border:0;margin-top:14px;padding:14px;font-size:16px;font-weight:600;color:#4E5968;font-family:inherit;cursor:pointer}
 .cen{text-align:center;padding:60px 18px 0}
@@ -431,6 +432,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   function demoData(){var k=s||'match2',d=JSON.parse(JSON.stringify(DEMO));d.ok=true;
     d.companies=k==='wait'||k==='closed'?[]:k==='match1'||k==='late'?d.all.slice(0,1):d.all;if(k==='late')d.slow=true;
     if(k==='academy'||k==='food'){d.companies=[];d.name=k==='food'?'테스트식당':'테스트학원';d.industry=k==='food'?'음식점':'학원';d.form=[['사업장',d.industry],['지역','서울 마포구'],['평수','40평'],['주기','주 3회'],['청소 범위','바닥 청소, 일반쓰레기·재활용 배출, 기본 표면 청소, '+(k==='food'?'주방, 후드·덕트':'화장실 청소')]];}if(k==='one'){d.companies=d.all.slice(0,1);d.ended=true;}if(k==='closed')d.state='closed';
+    if(k==='shop'){d.industry='준공청소';d.companies=d.all;}
     if(k==='again')d.companies.forEach(function(c){c.due=true;});if(k==='vok'){d.companies[0].vok=true;}if(k==='vok2'){d.companies.forEach(function(c){c.vok=true;});}
     if(q.get('ct')==='1'&&d.companies.length){d.call_time='pm';d.call_next={day:kDay(1),n:d.companies.length};}
     if(q.get('ct')==='2'&&d.companies.length){d.call_time='ev';d.companies.forEach(function(c){var n=new Date();c.at=(n.getMonth()+1)+'월 '+n.getDate()+'일 오전 9:56';});}
@@ -591,12 +593,51 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   /*ADD-END*/
   var NR=[['price','가격'],['contact','업체 연락·응대'],['quality','청소 품질'],['slow','연결이 늦었어요'],['etc','기타']];
   function npsSave(x,v){if(V||DEM)return;var u=API+'?t='+encodeURIComponent(t)+'&a='+x;for(var k in v)u+='&'+k+'='+encodeURIComponent(v[k]);
-    fetch(u,{redirect:'follow'}).then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw 0;}).catch(function(){toast('저장이 안 됐어요. 다시 눌러 주세요');});}
-  function npsCo(d){var x=d.nps||{};return x.co||(d.pick&&d.pick.choice==='picked'&&d.pick.name)||(DEM&&d.companies&&d.companies[0]&&d.companies[0].name)||'';}
+    var go=function(){return fetch(u,{redirect:'follow'}).then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw 0;}).catch(function(){toast('저장이 안 됐어요. 다시 눌러 주세요');});};if(P==='work')WQ=WQ.then(go);else go();}
+  function npsCo(d){var x=d.nps||{};if(P==='work')return WC;return x.co||(d.pick&&d.pick.choice==='picked'&&d.pick.name)||(DEM&&d.companies&&d.companies[0]&&d.companies[0].name)||'';}
+  // ── 1/1 SKY: 매장 오픈 전 청소(준공)는 계약이 아니라 청소가 끝났는지 묻고, 별 5개면 정기청소를 권해요 → ?t=토큰&p=work&r=done|yet ──
+  // 끝났어요 → 어느 업체(두 곳일 때만) → 별 → 5개: 정기청소 → 횟수 → 접수 / 4개 이하: 아쉬운 점 → 끝. 아직이에요 → 언제쯤(그때 다시 물어요)
+  var WS='', WC='', WF='', WQ=Promise.resolve(); // WQ = 답을 누른 차례대로 하나씩 저장(빨리 눌러도 앞의 답이 지워지지 않게)
+  var WN=[['w1','일주일 안에 해요'],['w2','2주 안에 해요'],['un','아직 몰라요'],['no','안 하기로 했어요']];
+  var WFQ=['주 1회','주 2회','주 3회','주 4회','주 5회','주 6회','주 7일','월 1회','월 2회'];
+  function wfn(f){var m=/^월 (\d)회$/.exec(f);return m?'한 달에 '+m[1]+'번':f==='주 7일'?'주 7회':f;}
+  function wpk(at,v,l){return '<button type="button" class="pkc in-up" '+at+'="'+v+'"><span><b>'+l+'</b></span><i>›</i></button>';}
+  function workGo(x){WS=x;app.classList.remove('na');renderWork(D);try{window.scrollTo(0,0);}catch(z){}}
+  function renderWork(d){
+    [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
+    var cs=(d.companies||[]).slice(0,2);
+    if(!WS)WS=q.get('r')==='yet'?'when':q.get('r')==='done'?'who':'ask';
+    if(WS==='who'&&d.nps&&d.nps.s!=null){WC=d.nps.co||'';WS='star';} // 다시 열면 전에 고른 별부터
+    if(WS==='who'&&cs.length===1){WC=cs[0].name;WS='star';npsSave('npswk',{r:'done',c:0});}
+    if(WS==='star'){renderNps(d);return;}
+    if(WS==='ask'){app.innerHTML=hero('smile','청소는<br>끝나셨나요?','','','full');stagger();bottom('<div class="b2"><button type="button" class="btn sub" data-wk="yet">아직이에요</button><button type="button" class="btn" data-wk="done">끝났어요</button></div>');return;}
+    if(WS==='who'){app.innerHTML=hero('smile','어느 업체가<br>청소했나요?')+'<div class="sc">'+cs.map(function(c,i){return wpk('data-wc',i,esc(c.name));}).join('')+wpk('data-wc','other','다른 업체예요')+'</div>';stagger();return;}
+    if(WS==='when'){app.innerHTML=hero('smile','청소는<br>언제쯤 하세요?')+'<div class="sc">'+WN.map(function(w){return wpk('data-ww',w[0],w[1]);}).join('')+'</div>';stagger();return;}
+    if(WS==='later'){app.innerHTML=hero('smile','청소가 끝날 때쯤<br>다시 여쭤볼게요','이 화면은 닫으셔도 돼요','','full');stagger();return;}
+    if(WS==='stop'){app.innerHTML=hero('smile','알려 주셔서<br>감사합니다','더 여쭤보지 않을게요','','full');stagger();return;}
+  }
+  function renderReg(){ // 정기청소 권하기: 업종·지역·평수·번호는 이미 아니까 횟수 하나만 물어요
+    if(NSTEP==='reg'){app.innerHTML=hero('smile','정기청소도<br>필요하세요?','번호는 다시 안 적어도 돼요','','full');stagger();
+      bottom('<div class="b2"><button type="button" class="btn sub" data-wr="no">괜찮아요</button><button type="button" class="btn" data-wr="go">견적 받아보기</button></div>');return;}
+    app.innerHTML=hero('smile','얼마나 자주<br>청소할까요?')+'<div class="sc"><div class="card in-up"><div class="wfg">'+WFQ.map(function(f){return '<button type="button" class="chip'+(WF===f?' on':'')+'" data-wf="'+f+'">'+wfn(f)+'</button>';}).join('')+'</div></div></div>';stagger();
+    if(WF)bottom('<button type="button" class="btn" data-wr="send">'+wfn(WF)+' 견적 받기</button>');
+  }
+  document.addEventListener('click',function(e){
+    if(P!=='work'||!D||!e.target.closest)return;var el,v;
+    if(el=e.target.closest('[data-wk]')){v=el.getAttribute('data-wk');workGo(v==='done'?'who':'when');return;}
+    if(el=e.target.closest('[data-wc]')){v=el.getAttribute('data-wc');WC=v==='other'?'':D.companies[+v].name;npsSave('npswk',{r:'done',c:v});workGo('star');return;}
+    if(el=e.target.closest('[data-ww]')){v=el.getAttribute('data-ww');npsSave('npswk',{r:v});workGo(v==='no'?'stop':'later');return;}
+    if(el=e.target.closest('[data-wf]')){WF=el.getAttribute('data-wf');app.classList.add('na');renderNps(D);return;}
+    if(el=e.target.closest('[data-wr]')){v=el.getAttribute('data-wr');if(v==='no'){npsSave('npsregn',{});NSTEP='end';renderNps(D);return;}if(v==='go'){NSTEP='freq';app.classList.remove('na');renderNps(D);return;}
+      el.disabled=true;el.textContent='접수하는 중…';workSend(WF).then(function(ok){if(!ok){el.disabled=false;el.textContent=wfn(WF)+' 견적 받기';toast('접수가 안 됐어요. 다시 눌러 주세요');return;}NADD=['정기청소 '+wfn(WF).replace(/ /g,'\u00a0')];NSTEP='added';app.classList.remove('na');renderNps(D);});return;}
+  });
+  function workSend(f){if(DEM||V)return new Promise(function(ok){setTimeout(function(){ok(true);},300);});
+    return WQ.then(function(){return fetch(API+'?t='+encodeURIComponent(t)+'&a=npsreg&f='+encodeURIComponent(f),{redirect:'follow'}).then(function(r){return r.json();}).then(function(r){return !!(r&&r.ok&&r.acted&&r.acted.a==='npsreg');});}).catch(function(){return false;});}
   function renderNps(d){
     [].forEach.call(document.querySelectorAll('.bt'),function(x){x.remove();});
     var co=npsCo(d), h;
     if(!NS){var x=d.nps||{};NS={s:x.s==null?null:+x.s,k:x.k||'',r:x.r||''};}  // 링크를 다시 열면 전에 고른 별이 켜진 채로 보이고 바로 다시 고를 수 있어요
+    if(NSTEP==='reg'||NSTEP==='freq'){renderReg();return;}
     /*ADD*/
     if(NSTEP==='add'){addView();
       app.innerHTML=hero('smile','에어컨·가전 청소도<br>필요하세요?','번호는 다시 안 적어도 돼요','소중한 별점 감사합니다','full');
@@ -617,7 +658,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
         +(NS.r&&co&&!mvc(D)?'<div class="nq in-up">지금도 이 업체와 청소하고 계세요?</div><div class="nb in-up"><button type="button" data-nk="n"'+(NS.k==='n'?' class="on"':'')+'>아니요</button><button type="button" data-nk="y"'+(NS.k==='y'?' class="on"':'')+'>네</button></div>':'')+'</div></div>';
     }else{
       var st=NS.s==null?0:Math.ceil(NS.s/2);
-      h=hero('smile',(co?esc(co)+' 업체 청소,':(reg(d).trim()||d.industry)+',')+'<br>마음에 드세요?')+'<div class="sc"><div class="card in-up"><div class="ng">';
+      h=hero('smile',(co?esc(co)+' 업체 청소,':P==='work'?'청소는':(reg(d).trim()||d.industry)+',')+'<br>마음에 드세요?')+'<div class="sc"><div class="card in-up"><div class="ng">';
       for(var i=1;i<=5;i++)h+='<button type="button" data-ns="'+i*2+'" aria-label="별 '+i+'개" aria-pressed="'+(i===st)+'"'+(i<=st?' class="on"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4-5.8-3-5.8 3 1.1-6.4L2.6 9.4l6.5-.9z"/></svg></button>';
       h+='</div></div></div>';
     }
@@ -627,7 +668,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   function npsGo(step){clearTimeout(NTM);NTM=setTimeout(function(){NSTEP=step;app.classList.remove('na');renderNps(D);try{window.scrollTo(0,0);}catch(x){}},500);}
   function npsPut(k,v){NS[k]=v;app.classList.add('na');renderNps(D);}
   document.addEventListener('click',function(e){
-    if(!D||!e.target.closest||!(P==='nps'&&NS||e.target.closest('[data-add]')))return;
+    if(!D||!e.target.closest||!((P==='nps'||P==='work')&&NS||e.target.closest('[data-add]')))return;
     var el;
     /*ADD*/
     if(el=e.target.closest('[data-add]')){
@@ -636,7 +677,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
     /*ADD-END*/
     if(e.target.closest('[data-nw]')){npsSave('npswait',{});NSTEP='wait';renderNps(D);return;}
     if(el=e.target.closest('[data-ns]')){NS.r=NS.k='';npsPut('s',+el.getAttribute('data-ns'));npsSave('nps',{s:NS.s});
-      npsGo(NS.s<9?'why':addOk()?'add':'end');return;}
+      npsGo(NS.s<9?'why':P==='work'?(D.nps&&D.nps.wreg?'end':'reg'):addOk()?'add':'end');return;}
     if(el=e.target.closest('[data-nr]')){npsPut('r',el.getAttribute('data-nr'));npsSave('npsr',{r:NS.r});if(!npsCo(D)||NS.k||mvc(D))npsGo('end');return;}
     if(el=e.target.closest('[data-nk]')){npsPut('k',el.getAttribute('data-nk'));npsSave('npsk',{k:NS.k});npsGo('end');return;}
   });
@@ -770,6 +811,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
     if(a&&history.replaceState)history.replaceState(null,'',self());
     if(D===d)D=JSON.parse(JSON.stringify(d)),delete D.acted;
     if(P==='nps'){renderNps(d);return;}
+    if(P==='work'&&(d.companies||[]).length){renderWork(d);return;}
     if(P==='reach'&&reachL(d).length&&d.state!=='done'){renderReach(d);return;}
     if(P==='pick'&&n&&!closed&&d.state!=='done'){renderPick(d);if(R)setTimeout(direct,0);return;}
     // 이미 정했다고 답한 고객은 진행 상황에서도 그 결과를 보여요
