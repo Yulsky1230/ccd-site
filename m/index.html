@@ -187,6 +187,9 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
 .nh .eb,.eyebrow,.note2,.lnk,.pkn,.bt .lnk,.tmr small{font-size:15px}.pkc span.s{font-size:16px}.nh.cmp .sb{font-size:16px}details.card summary{font-size:16px}.tpn em{font-size:16px}
 .ask span,.ask a{font-size:15px}
 .nh.aq{position:relative}.aqx{position:absolute;right:8px;top:8px;width:48px;height:48px;border:0;background:none;color:#6B7684;font-size:28px;line-height:1;font-family:inherit;cursor:pointer}
+/* 두 업체 금액 나란히(1/2): 업체 줄은 늘 두 줄 */
+.co b.nm{margin-right:4px}.co .l2{font-size:16px;line-height:1.5;color:#6B7684;margin-top:3px;white-space:nowrap}.co .l2 .am{font-size:16px;font-weight:700;color:#191F28;margin:0}.co .l2 .sm{font-size:15px;letter-spacing:-.3px}.co .cv{vertical-align:-1px}.cv{transition:transform .15s}[aria-expanded=true] .cv{transform:rotate(180deg)}.co button.cn{border:0;background:none;padding:6px 0;font-family:inherit;cursor:pointer}
+.mo{display:none;margin-top:16px;padding-top:12px;border-top:1px solid #F2F4F6}[aria-expanded=true] .mo{display:block}.mo div{display:flex;justify-content:space-between;padding:5px 0;font-size:16px}.mo span{color:#6B7684}.mo em{font-style:normal;font-weight:600;color:#333D4B}
 </style>
 </head>
 <body>
@@ -216,7 +219,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   // 진행 화면 공통 머리: 연한 주황 바탕에 가장 중요한 말 하나를 크게, 그림은 휴대폰 하나만(SKY 12/29). f = smile | look(찾는 중) | soft(늦어질 때, 살짝 웃음) | sorry(미안한 얼굴)
   function face(f){var c='#FF5C00';return '<svg class="fc '+f+'" viewBox="0 0 84 112" aria-hidden="true"><rect x="10" y="6" width="64" height="100" rx="16" fill="'+c+'"/><rect x="16" y="12" width="52" height="88" rx="11" fill="#fff"/><g><circle cx="33" cy="50" r="3.6" fill="'+c+'"/><circle cx="51" cy="50" r="3.6" fill="'+c+'"/><path d="'+(f==='sorry'?'M35 67q7 -5 14 0':f==='soft'?'M34 63q8 5 16 0':'M31 62q11 9 22 0')+'" fill="none" stroke="'+c+'" stroke-width="4" stroke-linecap="round"/>'+(f==='sorry'?'<path d="M29 42l6.5-3M55 42l-6.5-3" fill="none" stroke="'+c+'" stroke-width="3" stroke-linecap="round"/>':'')+'</g></svg>';}
   function hero(f,h,p,eb,cls,x){return '<div class="nh hr'+(cls?' '+cls:'')+'">'+(x||'')+(f==='look'?'<div class="lkr" aria-hidden="true"><i></i><i></i></div>':'')+face(f)+(eb?'<div class="eb in-up">'+eb+'</div>':'')+'<h1 class="in-up">'+h+'</h1>'+(p?'<div class="sb in-up">'+p+'</div>':'')+'</div>';}
-  function stagger(){var els=app.querySelectorAll('.in-up');for(var i=0;i<els.length;i++)els[i].style.animationDelay=(i*0.08)+'s';}
+  function stagger(){setTimeout(psFit,0);var els=app.querySelectorAll('.in-up');for(var i=0;i<els.length;i++)els[i].style.animationDelay=(i*0.08)+'s';}
   function ctToast(m,bad){toast(m);var x=document.querySelector('.toast');x.classList.add('top');x.innerHTML='<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="#191F28"/><path d="'+(bad?'M11 6v6M11 15.6v.1':'M6.5 11.3l3 3 6-6.2')+'" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';x.lastChild.textContent=m;}
   function bottom(html){var d=document.createElement('div');d.className='bt';d.innerHTML='<div class="in">'+html+'</div>';document.body.appendChild(d);}
   function toast(msg){[].forEach.call(document.querySelectorAll('.toast'),function(x){x.remove();});var d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=msg;var bt=document.querySelector('.bt');if(bt&&!document.querySelector('.sheet'))d.style.bottom=bt.offsetHeight+4+'px';document.body.appendChild(d);setTimeout(function(){d.classList.add('out');},msg.indexOf('\n')>0?4500:2600);}
@@ -239,10 +242,46 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   function company(c,i,lite){
     var st=c.st||'';
     if(st==='swap') return '<div class="co off"><div><b>'+esc(c.name)+'</b></div></div><div class="state sw">이 업체 대신 다른 업체를 찾고 있어요</div>';
+    if(!lite&&psUi())return psCard(c,i);
     var ln=st||lite?'':cnLine(c), tx=st==='no'&&!lite?'업체에 전했어요 ›':!st&&!lite&&!ln&&!V&&seenOld(c,seenMap())?'통화하셨나요 ›':'', inf=[];
     var say=expSay(c);if(c.career&&(!say||say!==yrs(c)))inf.push('업력 '+c.career);if(c.tax===true)inf.push('세금계산서 발행');
     return '<div class="co"><div><b>'+esc(c.name)+'</b>'+(tx?'<span class="cn">'+tx+'</span>':'')+'<div class="mu">'+esc(fmt(c.phone))+'</div>'+(say&&!lite&&st!=='no'?'<div class="say">'+esc(say)+'</div>':'')+(inf.length&&!lite&&st!=='no'?'<div class="mu3">'+inf.map(function(x){return '<span>'+esc(x)+'</span>';}).join(' · ')+'</div>':'')+'</div><a class="call" data-ci="'+i+'" aria-label="'+esc(c.name)+'에 전화하기" href="'+tel(c.phone)+'">전화</a></div>';
   }
+  // ── 연결된 두 업체 금액 나란히(SKY 1/2 시안 price-pick-v5). 꺼져 있으면 시험 화면(&ps=1)에서만 보여요 ──
+  // 금액은 열 때마다 바른오더 함수(kkd_price_show_v1)에서 지금 값만 읽고 어디에도 저장하지 않아요. 업체가 내 정보에서 끄면 다음에 열 때 사라져야 하니까 D·localStorage·kkd_status_snap에 넣지 말 것
+  // 정기청소이고, 보는 절반(half = 오더 id 21번째 글자가 짝수)이고, 금액을 보여 주는 업체가 한 곳이라도 있을 때만 새 카드. 아니면 지금 화면 그대로
+  var PS_ON=false, PSV=null, PSO={}, PSM=false;
+  function psUse(){return !V&&(PS_ON||DEM&&q.get('ps')==='1');}
+  function psAmt(i){var x=PSV&&PSV.items&&PSV.items[i],c=D&&D.companies&&D.companies[i];return x&&c&&x.name===c.name&&+x.amount>=10000?+x.amount:0;} // 순서가 바뀐 업체에 남의 금액이 붙지 않게 이름까지 맞춰요
+  function psUi(){return psUse()&&!!PSV&&PSV.half===true&&!!D&&!mvc(D)&&D.industry!=='에어컨·가전'&&(D.companies||[]).some(function(c,i){return c.st!=='swap'&&psAmt(i)>0;});}
+  function psWon(n){n=Math.round(n/1000);var m=Math.floor(n/10),k=n%10;return '월 '+m+'만'+(k?' '+k+'천':'')+'원';}
+  function psCareer(c){return c.career&&!/처음/.test(c.career)?'경력 '+c.career:'';}
+  // 업체가 고른 경험 그대로. 자리가 모자라면 뒤엣것으로(psFit). 처음이거나 안 골랐으면 경력
+  function psExp(c){var e=String(c.exp||''),k=c.industry&&c.industry!=='기타'?c.industry.split(' · ')[0]:'정기';
+    if(/정기관리/.test(e))return ['지금도 '+k+' 청소 중',k+' 청소 중','같은 업종 청소 중'];
+    if(e&&!/없|처음/.test(e)){var w=/다수|많/.test(e)?'많음':'있음';return [k+' 경험 '+w,'경험 '+w];}
+    return [];}
+  function psRows(c,i){var R=[];if(psAmt(i)){if(psCareer(c)&&psExp(c).length)R.push(['경력',c.career]);if(c.tax===true)R.push(['세금계산서','발행해요']);}return R;}
+  function psCard(c,i){var am=psAmt(i),E=psExp(c),cr=psCareer(c),L=[],R=psRows(c,i);
+    if(am)L=E.length?E:cr?[cr]:[];
+    else if(E.length){if(c.tax===true&&cr)L.push(E[0]+' · '+cr+' · 세금계산서','~'+E[0]+' · '+cr+' · 세금계산서');else if(c.tax===true)L.push(E[0]+' · 세금계산서');if(cr)E.forEach(function(x){L.push(x+' · '+cr);});L=L.concat(E);}
+    else L=[cr&&c.tax===true?cr+' · 세금계산서':'',cr,c.tax===true?'세금계산서 발행':''].filter(Boolean);
+    var ask=V||c.st==='ok'||c.st==='swap'||D.state==='closed'?'':c.st==='no'?'업체에 전했어요 ›':!cnLine(c)&&seenOld(c,seenMap())?'통화하셨나요 ›':'';
+    return '<div class="co"><div><b class="nm">'+esc(c.name)+'</b>'+(R.length?'<svg class="cv" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="#8B95A1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>':'')+(ask?'<button type="button" class="cn" data-do="ask" data-i="'+i+'">'+ask+'</button>':'')
+      +(am||L.length?'<div class="l2">'+(am?'<b class="am">예상 '+psWon(am)+'</b>':'')+(L.length?'<span class="ex" data-pre="'+(am?' · ':'')+'" data-l="'+esc(L.join('|'))+'">'+(am?' · ':'')+esc(L[0])+'</span>':'')+'</div>':'')
+      +'</div><a class="call" data-ci="'+i+'" aria-label="'+esc(c.name)+'에 전화하기" href="'+tel(c.phone)+'">전화</a></div>'+(R.length?'<div class="mo">'+R.map(function(x){return '<div><span>'+x[0]+'</span><em>'+esc(x[1])+'</em></div>';}).join('')+'</div>':'');}
+  // 두 줄을 꼭 지켜요: 넘치면 짧은 말로, 그래도 넘치면 경험을 빼고 금액만
+  function psFit(){[].forEach.call(document.querySelectorAll('.co .ex'),function(x){var L=x.getAttribute('data-l').split('|'),p=x.getAttribute('data-pre'),b=x.parentNode,i=0;
+    function put(w){x.className=w.charAt(0)==='~'?'ex sm':'ex';x.textContent=w?p+w.replace(/^~/,''):'';}
+    put(L[0]);while(b.scrollWidth>b.clientWidth&&i<L.length)put(L[++i]||'');});}
+  window.addEventListener('resize',psFit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(psFit);
+  function psCall(ev){return fetch(SB+'/rest/v1/rpc/kkd_price_show_v1',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p_token:t,p_event:ev})}).then(function(r){return r.ok?r.json():null;});}
+  // 못 읽으면 지금 화면 그대로
+  function psLoad(){if(!psUse())return;if(DEM){PSV=psDemo();return;}psCall('open').then(function(j){if(!j||!j.ok)return;PSV=j;if(D&&psUi())redo(D);}).catch(function(){});}
+  function psDemo(){var x=(q.get('am')||'280000,310000').split(',');return {ok:true,half:q.get('half')!=='0',items:DEMO.all.map(function(c,i){return {name:c.name,amount:+x[i]||null};})};}
+  document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('[data-ps]');if(!el||e.target.closest('a.call,[data-do]'))return;var i=el.getAttribute('data-ps');PSO[i]=!PSO[i];el.setAttribute('aria-expanded',!!PSO[i]);fabPlace();
+    if(PSO[i]&&!PSM){PSM=true;if(!DEM)psCall('more').catch(function(){});}});
+  document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-ps]')){e.preventDefault();e.target.click();}});
   // 12/24 SKY: 전화를 누르게 했으면 결과까지 받아요. 통화하고 화면으로 돌아오면 한 번 물어요
   var CALL=null;
   document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('a.call[data-ci]');if(!el||!D)return;var c=(D.companies||[])[+el.getAttribute('data-ci')];if(DEM){e.preventDefault();toast('시험 화면이라 전화는 걸리지 않아요');}if(!c||c.st==='ok')return;CALL=+el.getAttribute('data-ci');if(DEM)setTimeout(callBack,700);});
@@ -436,6 +475,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
     if(k==='again')d.companies.forEach(function(c){c.due=true;});if(k==='vok'){d.companies[0].vok=true;}if(k==='vok2'){d.companies.forEach(function(c){c.vok=true;});}
     if(q.get('ct')==='1'&&d.companies.length){d.call_time='pm';d.call_next={day:kDay(1),n:d.companies.length};}
     if(q.get('ct')==='2'&&d.companies.length){d.call_time='ev';d.companies.forEach(function(c){var n=new Date();c.at=(n.getMonth()+1)+'월 '+n.getDate()+'일 오전 9:56';});}
+    if(DEM&&q.get('k'))d.all.forEach(function(c){c.industry=q.get('k');});if(DEM&&q.get('e'))d.all[1].exp=q.get('e')==='none'?'':q.get('e');
     if(k==='mixed'){d.companies[0].st='ok';}
     if(k==='noold'){d.companies=d.all.slice(0,1);d.companies[0].st='no';d.companies[0].noAt='오후 4:30';d.companies[0].canSwap=true;}
     if(k==='swapping'){d.companies=d.all.slice(0,1);d.companies[0].st='swap';}
@@ -473,6 +513,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   // 답을 고르는 중이거나 창이 떠 있으면 다시 그리지 않고 값만 맞춰요
   function redo(d){if(!document.querySelector('.sheet')&&app.querySelector('.fab')&&!(D&&D.acted)){show(d,true);return;}D=ctKeep(d);SIG=strip(D);}
   if(!DEM)dbGet(1);
+  psLoad();
   (DEM?new Promise(function(r){setTimeout(function(){r(demoData());},150);}):api(a,ci))
   .then(function(d){FRESH=true;d=ctKeep(d);if(D&&d&&d.ok&&strip(d)===SIG&&!d.acted)return;show(d,!!D);})
   .catch(function(){if(!D)fail('잠시 후 다시 열어주세요');});
@@ -875,7 +916,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
       app.innerHTML=hero('smile','업체에<br>바로 전했어요','','','full cen');
       stagger();a='';ci=null;bottom('<button type="button" class="btn sub" data-do="list">진행 상황 보기</button>');return;}
     var h=hero(mark,head,sub,eb)+'<div class="sc">';
-    cs.forEach(function(c,i){h+='<div class="card in-up"'+(closed||deciding||c.st==='ok'||c.st==='swap'?'':' role="button" tabindex="0" data-do="ask" data-i="'+i+'"')+'>'+company(c,i)+'</div>';});
+    var ps=psUi();cs.forEach(function(c,i){h+='<div class="card in-up"'+(ps?c.st!=='swap'&&psRows(c,i).length?' role="button" tabindex="0" data-ps="'+i+'" aria-expanded="'+!!PSO[i]+'"':'':closed||deciding||c.st==='ok'||c.st==='swap'?'':' role="button" tabindex="0" data-do="ask" data-i="'+i+'"')+'>'+company(c,i)+'</div>';});
     if(n===1&&!closed&&!swC&&MORE!=='enough')h+=one?'<div class="note2 in-up">이번에는 한 곳만 연결됐어요</div>':'<div class="note2 in-up"><i></i>두 번째 업체를 찾고 있어요</div>';
     // 업체가 연결된 뒤에는 시간을 묻지 않고, 고른 시간만 cnRow로 보여요 (SKY 12/26 1:28, 12/29)
     if(tmOn()&&!closed&&!cs.length)h+='<div class="card in-up tmr">'+tmRow()+'</div>';
