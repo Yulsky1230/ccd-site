@@ -427,9 +427,9 @@ function submitLead(){if(IS_TEST)return new Promise(function(r){setTimeout(funct
   return {ok:false,msg:(r&&r.message)||''};});}
 /* ===== 접수 바로 뒤: 전화받을 시간 → 완료 (정기청소 /50과 같은 화면) ===== */
 /* 약속 시각은 늘 오후 6시(SKY 12/29). /50 byWhen·Apps Script kkdDelayDue_와 같은 규칙이라 함께 고칠 것 */
-/* 청소가 내일이면 전날 오후 6시까지, 그때 2시간이 안 남았으면 문의 2시간 뒤(밤이면 아침 9시). Apps Script kkdMoveEnd_와 같은 규칙이라 함께 고칠 것 (SKY 12/30) */
+/* 청소가 내일이면 전날 오후 6시까지, 그때 2시간이 안 남았으면 문의 2시간 뒤(밤이면 9시에 보내니 오전 10시까지, 1/2). Apps Script kkdMoveEnd_와 같은 규칙이라 함께 고칠 것 (SKY 12/30) */
 function byWhenSoon(ms,date){var H=36e5,c=Date.parse(date+'T00:00:00+09:00'),t=Math.max(c-6*H,ms+13e4*60),k=new Date(Math.ceil(t/H)*H+9*H),q=new Date(t+9*H),m=q.getUTCHours()*60+q.getUTCMinutes(),D=24*H,g=function(x){return Math.floor((x+9*H)/D);};
- if(m>=1260||m<510)return (m>=1260||g(t)>g(ms)?'내일 ':'오늘 ')+'오전 9시';var h=k.getUTCHours();return (g(t)>g(ms)?'내일 ':'오늘 ')+(h<12?'오전 ':'오후 ')+(h%12||12)+'시';}
+ if(m>=1260||m<540)return (m>=1260||g(t)>g(ms)?'내일 ':'오늘 ')+'오전 10시';var h=k.getUTCHours();return (g(t)>g(ms)?'내일 ':'오늘 ')+(h<12?'오전 ':'오후 ')+(h%12||12)+'시';}
 function byWhen(ms,date){if(date&&Date.parse(date+'T00:00:00+09:00')<=ms+(24-(ms/36e5+9)%24)*36e5+6e4&&(ms/36e5+9)%24>=8.9)return byWhenSoon(ms,date);if(date&&Date.parse(date+'T00:00:00+09:00')<=ms)return byWhenSoon(ms,date);var H=36e5,D=24*H,f=function(t){var k=t+9*H,day=Math.floor(k/D)*D;return day+(k-day<9*H?0:D)+18*H;},d=Math.max(f(ms),f(ms+36e4));return (Math.floor(d/D)>Math.floor((ms+9*H)/D)?'내일 ':'오늘 ')+'오후 6시';}
 var RID='',TMV='',TM_URL='https://script.google.com/macros/s/AKfycbxQ7xeRzypNo7gcA0xXA4ysa6FCntOoFsR8ITRdLDLzwHqPuexzOMLFRqQWwz6PY8zsDQ/exec',TMA=[['noon','낮 12~3시','u2600'],['pm','오후 3~6시','u1F324'],['ev','저녁 6~9시','u1F319'],['any','언제든 괜찮아요','u1F44C']];
 function timeSend(v){boLog('complete','calltime');boLog('complete','calltime_'+v);if(IS_TEST)return;var n=0;(function go(){fetch(TM_URL+'?vt=ocall&rid='+encodeURIComponent(RID)+'&v='+v,{keepalive:true}).then(function(r){return r.json();}).then(function(j){if(!j||!j.ok)throw 0;}).catch(function(){if(++n<5)setTimeout(go,2000*n);});})();}
