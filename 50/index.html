@@ -172,6 +172,10 @@ var DG=(function(){var q=params.get('dong');if(q==='1'||q==='0')return q==='1';i
 var KKD_TOP_RATIO=0.5;
 /* 1/1 SKY 승인 둘. 0이면 예전 그대로. ?next=1은 확인용. NOTIND는 1/4 첫 화면 시험 판정 뒤에 1로. NOTIND: 이름 칸 옆 '학원이 아니에요' / CMP: 완료 화면 비교 안내 */
 var KKD_NOTIND=0,KKD_CMP=1;if(params.get('next')==='1')KKD_NOTIND=KKD_CMP=1;
+/* 번호 화면에 전화 상담이라고 분명히 적는 시험(1/2 SKY). 절반에게만. 끄기 = KKD_CALL_RATIO 0, 모두 켜기 = 1. 확인용 ?call=1 / ?call=0 (저장 안 함). 접수번호 끝자리가 짝수면 새 글, 홀수면 지금 글이라 연결된 오더(lab_source_links)까지 이어서 세요 */
+var KKD_CALL_RATIO=0.5,CALL_AB=KKD_CALL_RATIO>0&&KKD_CALL_RATIO<1;
+var CALLQ=(function(){var q=params.get('call');if(q==='1'||q==='0')return q==='1';if(!CALL_AB)return KKD_CALL_RATIO>=1;try{var K='kkd_ab_call',v=localStorage.getItem(K);if(v!=='1'&&v!=='0'){v=Math.random()<KKD_CALL_RATIO?'1':'0';localStorage.setItem(K,v);}return v==='1';}catch(e){CALL_AB=false;return false;}})();
+function callId(id){return CALL_AB?id.slice(0,-1)+(CALLQ?'02468ace':'13579bdf').charAt(Math.floor(Math.random()*8)):id;}
 var TOPQ=(function(){var q=params.get('top');if(q==='1'||q==='0')return q==='1';if(KKD_TOP_RATIO<=0||KKD_TOP_RATIO>=1)return KKD_TOP_RATIO>=1;try{var K='kkd_ab_top',v=localStorage.getItem(K);if(v!=='1'&&v!=='0'){v=Math.random()<KKD_TOP_RATIO?'1':'0';localStorage.setItem(K,v);}return v==='1';}catch(e){return false;}})();
 var TOPN={academy:'학원',office:'사무실',salon:'미용실',clinic:'병원',nail:'네일샵',gym:'헬스장',pilates:'필라테스',building:'건물',showroom:'매장'};
 function topQ(){return TOPQ&&!!AD&&ADK!=='home';}
@@ -416,6 +420,8 @@ function subWhy(m){m=String(m||'');return 'err_'+(!m?'none':/timeout|늦어지�
 /* ===== 연락처 + 인증 ===== */
 var otpTimer=null,otpLeft=0,otpAbort=null;
 function contactUI(B,q){
+ if(CALLQ){var hs=B.querySelector('.sub');if(hs)hs.innerHTML='<b style="color:#191F28">청소업체가 이 번호로 전화 상담을 드려요.</b><br>광고 문자는 없어요.';}
+ if(CALL_AB&&!sentStage.call){sentStage.call=1;boLog('view',CALLQ?'arm_call':'arm_callbase');}
  var p=el('div','fld');p.style.marginTop='6px';var pi=el('input');pi.type='tel';pi.inputMode='tel';pi.autocomplete='tel';pi.placeholder='휴대폰 번호';pi.value=D.phone;p.appendChild(pi);
  var sendB=btnEl('otpbtn');sendB.textContent=D.otpState?'다시 받기':'1초 인증';p.appendChild(sendB);B.appendChild(p);
  var o=el('div','fld');o.style.marginTop='10px';o.style.display=D.otpState?'flex':'none';var oi=el('input');oi.inputMode='numeric';oi.autocomplete='one-time-code';oi.maxLength=6;oi.placeholder='인증번호 6자리';oi.value=D.otp;o.appendChild(oi);var st=el('span','ok');o.appendChild(st);B.appendChild(o);
@@ -490,7 +496,7 @@ function payload(reqId,token){var lg=legacy();var sc=[],other=[];a.scope.forEach
   parkingSupport:D.park==='무료주차 가능'?'무료주차 가능':(D.park?'주차 지원 불가':''),additionalRequest:req.join('\n'),
   currentProviderStatus:curV()?'업체명 알고 있음':'',currentProviderName:curV(),company:D.company.trim(),phone:D.phone,otpToken:D.otpToken,website:''};}
 function originOk(o){return o==='https://script.google.com'||o==='https://script.googleusercontent.com'||/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(o);}
-function submitLead(){if(DEMO)return new Promise(function(res){setTimeout(function(){res(true);},600);});var reqId=uuid(),token=uuid(),body=payload(reqId,token);RID=reqId;
+function submitLead(){if(DEMO)return new Promise(function(res){setTimeout(function(){res(true);},600);});var reqId=callId(uuid()),token=uuid(),body=payload(reqId,token);RID=reqId;
  return new Promise(function(res){var fr=document.createElement('iframe');fr.name='ccdf'+Date.now();fr.style.display='none';document.body.appendChild(fr);
   var f=document.createElement('form');f.method='post';f.action=CFG.SUBMIT_URL;f.target=fr.name;f.acceptCharset='UTF-8';f.style.display='none';
   Object.keys(body).forEach(function(k){var i=document.createElement('input');i.type='hidden';i.name=k;i.value=body[k]==null?'':String(body[k]);f.appendChild(i);});
