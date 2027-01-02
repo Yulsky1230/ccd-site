@@ -574,6 +574,7 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   // 12/26 SKY '토스처럼': 별 하나만 누르면 저장되고 끝. 모든 답은 마지막 말로 끝나요
   // 별 5개 → 감사합니다 / 4개 이하 → 아쉬운 점 하나 → 지금도 청소하는지 → 감사합니다. 크크디는 전화하지 않아요 (SKY 12/26)
   // 서버에는 별 × 2(2~10점)로 저장해서 관리자 문자 기준(6점 이하 = 별 3개 이하)이 그대로 맞아요. 별 5개는 '지금도 청소'를 묻지 않아서 유지로 셀 때는 추정이에요
+  var UN=P==='nps'&&q.get('un')==='1', UW=null; // 1/2 업체가 계약 답을 안 한 고객(&un=1): 별점 전에 업체 하나 고르기
   var NS=NS||null, NSTEP='', NTM=0; // 저장해 둔 화면을 먼저 그렸으면 그때 만든 값을 지우지 않아요 (지우면 별이 안 눌려요)
   /*ADD 시안: 에어컨·가전은 별 5개를 준 고객에게만 한 번. 시험 주소 &add=1에서만 보여요*/
   var NADD=[];
@@ -593,8 +594,8 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
   /*ADD-END*/
   var NR=[['price','가격'],['contact','업체 연락·응대'],['quality','청소 품질'],['slow','연결이 늦었어요'],['etc','기타']];
   function npsSave(x,v){if(V||DEM)return;var u=API+'?t='+encodeURIComponent(t)+'&a='+x;for(var k in v)u+='&'+k+'='+encodeURIComponent(v[k]);
-    var go=function(){return fetch(u,{redirect:'follow'}).then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw 0;}).catch(function(){toast('저장이 안 됐어요. 다시 눌러 주세요');});};if(P==='work')WQ=WQ.then(go);else go();}
-  function npsCo(d){var x=d.nps||{};if(P==='work')return WC;return x.co||(d.pick&&d.pick.choice==='picked'&&d.pick.name)||(DEM&&d.companies&&d.companies[0]&&d.companies[0].name)||'';}
+    var go=function(){return fetch(u,{redirect:'follow'}).then(function(r){return r.json();}).then(function(r){if(!r||!r.ok)throw 0;}).catch(function(){toast('저장이 안 됐어요. 다시 눌러 주세요');});};if(P==='work'||UN)WQ=WQ.then(go);else go();}
+  function npsCo(d){var x=d.nps||{};if(P==='work')return WC;if(UW!==null)return UW;return x.co||(d.pick&&d.pick.choice==='picked'&&d.pick.name)||(DEM&&d.companies&&d.companies[0]&&d.companies[0].name)||'';}
   // ── 1/1 SKY: 매장 오픈 전 청소(준공)는 계약이 아니라 청소가 끝났는지 묻고, 별 5개면 정기청소를 권해요 → ?t=토큰&p=work&r=done|yet ──
   // 끝났어요 → 어느 업체(두 곳일 때만) → 별 → 5개: 정기청소 → 횟수 → 접수 / 4개 이하: 아쉬운 점 → 끝. 아직이에요 → 언제쯤(그때 다시 물어요)
   var WS='', WC='', WF='', WQ=Promise.resolve(); // WQ = 답을 누른 차례대로 하나씩 저장(빨리 눌러도 앞의 답이 지워지지 않게)
@@ -648,21 +649,24 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
         +'<div class="adn"><div class="fdo" aria-hidden="true"><div class="rp"></div><div class="rp"></div><div class="rp"></div><div class="core"><svg width="38" height="38" viewBox="0 0 44 44" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><circle cx="20" cy="20" r="11"/><path d="M29 29l9 9"/></svg></div></div>'
         +'<h1 class="in-up">접수됐어요</h1><dl class="in-up">'+NADD.map(function(x){var k=x.lastIndexOf(' ');return '<div><dt>'+esc(x.slice(0,k))+'</dt><dd>'+esc(x.slice(k+1))+'</dd></div>';}).join('')+'</dl><p class="in-up">업체가 정해지면 업체 정보와<br>번호를 알림톡으로 보내 드려요.</p></div>';stagger();return;}
     /*ADD-END*/
+    if(UN&&!NSTEP&&!(d.nps&&(d.nps.co||d.nps.s!=null))&&(d.companies||[]).length){
+      app.innerHTML=hero('smile','어느 업체로<br>정하셨나요?')+'<div class="sc">'+d.companies.slice(0,2).map(function(c,i){return '<button type="button" class="pkc in-up" data-uw="'+i+'"><span><b>'+esc(c.name)+'</b><span class="s">'+esc(day(c.at))+'에 안내드렸어요</span></span><i>›</i></button>';}).join('')+'<button type="button" class="pkc in-up" data-uw="other"><span><b>다른 업체예요</b></span><i>›</i></button><button type="button" class="pkw in-up" data-uw="no">아직 안 정했어요</button></div>';stagger();return;}
+    if(NSTEP==='other'||NSTEP==='undecided'){app.innerHTML=hero('smile',NSTEP==='other'?'알려 주셔서<br>감사합니다':'천천히<br>정하세요','이 화면은 닫으셔도 돼요','','full');stagger();return;}
     if(NSTEP==='wait'){app.innerHTML=hero('smile','청소를 받아 보신 뒤에<br>다시 여쭤볼게요','이 화면은 닫으셔도 돼요','','full');stagger();return;}
     if(NSTEP==='end'){
       var top=NS.s>=9;
-      h=hero('smile',top?'감사합니다':'알려 주셔서<br>감사합니다',(top?'소중한 별점 잘 받았어요':'더 좋은 업체를 찾는 데 쓸게요')+'<br>이 화면은 닫으셔도 돼요','','full');
+      h=hero('smile',top?'감사합니다':'알려 주셔서<br>감사합니다',(UN?'좋은 업체를 추천하는 데 쓸게요':top?'소중한 별점 잘 받았어요':'더 좋은 업체를 찾는 데 쓸게요')+'<br>이 화면은 닫으셔도 돼요','','full');
     }else if(NSTEP==='why'){
       h=hero('sorry','어떤 점이<br>아쉬우셨나요?')+'<div class="sc"><div class="card in-up"><div class="chips">'
         +NR.map(function(r){return '<button type="button" class="chip'+(NS.r===r[0]?' on':'')+'" data-nr="'+r[0]+'">'+r[1]+'</button>';}).join('')+'</div>'
-        +(NS.r&&co&&!mvc(D)?'<div class="nq in-up">지금도 이 업체와 청소하고 계세요?</div><div class="nb in-up"><button type="button" data-nk="n"'+(NS.k==='n'?' class="on"':'')+'>아니요</button><button type="button" data-nk="y"'+(NS.k==='y'?' class="on"':'')+'>네</button></div>':'')+'</div></div>';
+        +(NS.r&&co&&!UN&&!mvc(D)?'<div class="nq in-up">지금도 이 업체와 청소하고 계세요?</div><div class="nb in-up"><button type="button" data-nk="n"'+(NS.k==='n'?' class="on"':'')+'>아니요</button><button type="button" data-nk="y"'+(NS.k==='y'?' class="on"':'')+'>네</button></div>':'')+'</div></div>';
     }else{
       var st=NS.s==null?0:Math.ceil(NS.s/2);
       h=hero('smile',(co?esc(co)+' 업체 청소,':P==='work'?'청소는':(reg(d).trim()||d.industry)+',')+'<br>마음에 드세요?')+'<div class="sc"><div class="card in-up"><div class="ng">';
       for(var i=1;i<=5;i++)h+='<button type="button" data-ns="'+i*2+'" aria-label="별 '+i+'개" aria-pressed="'+(i===st)+'"'+(i<=st?' class="on"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4-5.8-3-5.8 3 1.1-6.4L2.6 9.4l6.5-.9z"/></svg></button>';
       h+='</div></div></div>';
     }
-    app.innerHTML=h;stagger();if(!NSTEP&&!V&&W2()&&!nf('wait')&&NS.s==null)bottom('<button type="button" class="btn sub" data-nw="1">아직 청소 전이에요</button>');
+    app.innerHTML=h;stagger();if(!NSTEP&&!UN&&!V&&W2()&&!nf('wait')&&NS.s==null)bottom('<button type="button" class="btn sub" data-nw="1">아직 청소 전이에요</button>');
   }
   // 누른 것이 보이고 나서 다음 화면으로. 그 사이 다른 별을 누르면 마지막 것만
   function npsGo(step){clearTimeout(NTM);NTM=setTimeout(function(){NSTEP=step;app.classList.remove('na');renderNps(D);try{window.scrollTo(0,0);}catch(x){}},500);}
@@ -675,10 +679,11 @@ body:has(.hr.full),body:has(.hr.half){background:#FFF1E8}body:has(.hr.full) .bt{
       if(el.getAttribute('data-add')==='no'){addSeen();npsSave('npsaddn',{});if(P==='pick'){renderPick(D);return;}NSTEP='end';renderNps(D);return;}
       window.KKDAdd(addSend,function(l){addSeen();NADD=l;NSTEP='added';renderNps(D);try{window.scrollTo(0,0);}catch(x){}});return;}
     /*ADD-END*/
+    if(el=e.target.closest('[data-uw]')){var uw=el.getAttribute('data-uw');npsSave('npsuw',{c:uw});if(uw!=='other'&&uw!=='no')UW=D.companies[+uw].name;NSTEP=uw==='no'?'undecided':uw==='other'?'other':'star';app.classList.remove('na');renderNps(D);try{window.scrollTo(0,0);}catch(x){}return;}
     if(e.target.closest('[data-nw]')){npsSave('npswait',{});NSTEP='wait';renderNps(D);return;}
     if(el=e.target.closest('[data-ns]')){NS.r=NS.k='';npsPut('s',+el.getAttribute('data-ns'));npsSave('nps',{s:NS.s});
       npsGo(NS.s<9?'why':P==='work'?(D.nps&&D.nps.wreg?'end':'reg'):addOk()?'add':'end');return;}
-    if(el=e.target.closest('[data-nr]')){npsPut('r',el.getAttribute('data-nr'));npsSave('npsr',{r:NS.r});if(!npsCo(D)||NS.k||mvc(D))npsGo('end');return;}
+    if(el=e.target.closest('[data-nr]')){npsPut('r',el.getAttribute('data-nr'));npsSave('npsr',{r:NS.r});if(!npsCo(D)||NS.k||UN||mvc(D))npsGo('end');return;}
     if(el=e.target.closest('[data-nk]')){npsPut('k',el.getAttribute('data-nk'));npsSave('npsk',{k:NS.k});npsGo('end');return;}
   });
   // ── 12/25 SKY 월 예산 다시 묻기: 예산이 너무 낮은 고객에게 문자 링크로 → ?t=토큰&p=bud ──
