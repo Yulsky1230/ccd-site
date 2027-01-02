@@ -60,7 +60,7 @@ DOCK = """<style>/* 홈 화면과 같은 견적 버튼 두 개 */
 .kkd-dock div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .kkd-dock a{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:54px;padding:12px 8px;border-radius:12px;background:#FF5A1F;color:#fff!important;font-size:16px!important;font-weight:800!important;line-height:1.4;text-align:center;text-decoration:none!important}
 .ccd-foot{padding-bottom:150px!important}
-@media(max-width:600px){.kkd-dock{bottom:calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);padding:10px;border-radius:17px}.kkd-dock div{gap:8px}.kkd-dock a{font-size:14px!important;min-height:52px}}</style><nav class="kkd-dock" aria-label="무료 견적 비교 신청"><p>무료 견적 비교</p><div><a href="../57/">매장 오픈 전 청소</a><a href="../50/">사업장 정기청소</a></div></nav>"""
+@media(max-width:600px){.kkd-dock{bottom:calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 20px);padding:10px;border-radius:17px}.kkd-dock div{gap:8px}.kkd-dock a{font-size:14px!important;min-height:52px}}</style><nav class="kkd-dock" aria-label="무료 견적 비교 신청"><p>무료 견적 비교</p><div><a href="../57/">사업장 오픈 전 청소</a><a href="../50/">사업장 정기청소</a></div></nav>"""
 
 def body():
     cats = ['전체'] + sorted({g[1] for g in GUIDES}, key=['관리 기준','비용·견적','업체 선택'].index)
