@@ -172,6 +172,10 @@ var DG=(function(){var q=params.get('dong');if(q==='1'||q==='0')return q==='1';i
 var KKD_TOP_RATIO=0.5;
 /* 1/1 SKY 승인 둘. 0이면 예전 그대로. ?next=1은 확인용. NOTIND는 1/4 첫 화면 시험 판정 뒤에 1로. NOTIND: 이름 칸 옆 '학원이 아니에요' / CMP: 완료 화면 비교 안내 */
 var KKD_NOTIND=0,KKD_CMP=1;if(params.get('next')==='1')KKD_NOTIND=KKD_CMP=1;
+/* 번호 화면에 전화 상담이라고 분명히 적는 시험(1/2 SKY). 절반에게만. 끄기 = KKD_CALL_RATIO 0, 모두 켜기 = 1. 확인용 ?call=1 / ?call=0 (저장 안 함). 접수번호 끝자리가 짝수면 새 글, 홀수면 지금 글이라 연결된 오더(lab_source_links)까지 이어서 세요 */
+var KKD_CALL_RATIO=0.5,CALL_AB=KKD_CALL_RATIO>0&&KKD_CALL_RATIO<1;
+var CALLQ=(function(){var q=params.get('call');if(q==='1'||q==='0')return q==='1';if(!CALL_AB)return KKD_CALL_RATIO>=1;try{var K='kkd_ab_call',v=localStorage.getItem(K);if(v!=='1'&&v!=='0'){v=Math.random()<KKD_CALL_RATIO?'1':'0';localStorage.setItem(K,v);}return v==='1';}catch(e){CALL_AB=false;return false;}})();
+function callId(id){return CALL_AB?id.slice(0,-1)+(CALLQ?'02468ace':'13579bdf').charAt(Math.floor(Math.random()*8)):id;}
 var TOPQ=(function(){var q=params.get('top');if(q==='1'||q==='0')return q==='1';if(KKD_TOP_RATIO<=0||KKD_TOP_RATIO>=1)return KKD_TOP_RATIO>=1;try{var K='kkd_ab_top',v=localStorage.getItem(K);if(v!=='1'&&v!=='0'){v=Math.random()<KKD_TOP_RATIO?'1':'0';localStorage.setItem(K,v);}return v==='1';}catch(e){return false;}})();
 var TOPN={academy:'학원',office:'사무실',salon:'미용실',clinic:'병원',nail:'네일샵',gym:'헬스장',pilates:'필라테스',building:'건물',showroom:'매장'};
 function topQ(){return TOPQ&&!!AD&&ADK!=='home';}
@@ -190,7 +194,7 @@ var ADS={
  showroom_v1:{ey:'매장·쇼룸 사장님',h:'영업 끝난 뒤 청소,\n전문 업체에 맡기세요',s:'손님이 먼저 보는 매장 바닥. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'showroom_ba',t:['영업 끝난 뒤','다음 날 오픈 전'],ind:'매장·쇼룸'},
  academy_trash_v1:{ey:'학원 정기청소',h:'원장님, 이 쓰레기통\n누가 비우고 있나요?',s:'수업 끝난 뒤 청소 업체가 비워 드려요. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'academy_trash',staff:1,t:['',''],ind:'학원',k:'청담어학원·작심'},
  office_nomore_v1:{ey:'사무실 정기청소',h:'이 쓰레기통,\n이제 비우지 마세요',s:'퇴근한 사이 청소 업체가 비워 드려요. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'office_trash',staff:1,t:['',''],ind:'사무실',k:'한화투자증권·DB손해보험 사무실'},office_trash_v1:{ey:'사무실 정기청소',h:'대표님, 이 쓰레기통\n누가 비우고 있나요?',s:'퇴근한 사이 청소 업체가 비워 드려요. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'office_trash',staff:1,t:['',''],ind:'사무실',k:'한화투자증권·DB손해보험 사무실'},office_price_v1:{ey:'사무실 정기청소',h:'하루 커피 2잔 값이면\n사무실 청소가 달라져요',n:'월 15만 원부터 · 30평 이하 · 주 1회 (1회당 금액 아님)',s:'30평 이하 · 주 1회 기준이에요. 정확한 금액은 방문 견적 후 확정돼요.',img:'office_price',t:['퇴근 후','출근 전'],ind:'사무실',k:'한화투자증권·DB손해보험 사무실'},office_monday_v1:{ey:'사무실 정기청소',h:'월요일 아침 청소,\n이제 업체에 맡기세요',s:'월 1회부터 맡길 수 있어요. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'office',t:['금요일 퇴근 후','월요일 출근 전'],ind:'사무실',k:'현0로보틱스·삼0증권'},
- all_staff_v1:{ey:'매장·사무실 정기청소',h:'직원이 하던 청소,\n전문 업체에 맡기세요',s:'근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'all_staff',staff:1,t:['',''],k:'명륜진사갈비·BBQ',rot:['명륜진사갈비·BBQ','준오헤어·더부띠끄','청담어학원·작심','블리비의원·유앤아이의원','메가커피·백소정'],cum:1},
+ all_staff_v1:{ey:'매장·사무실 정기청소',h:'직원이 하던 청소,\n전문 업체에 맡기세요',s:'근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'all_staff',staff:1,t:['',''],k:'명륜진사갈비·BBQ',rot:['명륜진사갈비·BBQ','준오헤어·더부띠끄','청담어학원·작심','블리비의원·유앤아이의원','메가커피·백소정'],cum:1}, all_ask_v1:{ey:'매장·사무실 정기청소',h:'직원들이 퇴근 전\n청소까지 하고 있나요?',s:'근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'all_staff',staff:1,t:['',''],k:'명륜진사갈비·BBQ',rot:['명륜진사갈비·BBQ','준오헤어·더부띠끄','청담어학원·작심','블리비의원·유앤아이의원','메가커피·백소정'],cum:1},
  home_v2:{h:'우리 사업장 정기청소,\n전문 업체에 맡기세요',k:'메가커피',rot:['명륜진사갈비·BBQ','준오헤어·더부띠끄','청담어학원·작심','블리비의원·유앤아이의원','에이블짐·짐박스','메가커피·백소정']},
  salon_price_v1:{ey:'미용실 정기청소',h:'미용실 정기청소,\n하루 1만 원이면 돼요',s:'30평 미용실 · 주 1회 기준이에요. 정확한 금액은 방문 견적 후 확정돼요.',n:'월 30만 원 · 30평 · 주 1회 (1회당 금액 아님)',img:'salon_ad',k:'준오헤어·더부띠끄',t:['영업 끝난 뒤','다음 날 오픈 전'],ind:'뷰티',sub:'미용실'},salon_owner_v1:{ey:'미용실 원장님',h:'영업 끝난 뒤 청소,\n전문 업체에 맡기세요',s:'손님이 먼저 보는 바닥과 거울. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'salon_ad',k:'준오헤어·더부띠끄',t:['영업 끝난 뒤','다음 날 오픈 전'],ind:'뷰티',sub:'미용실'},
  academy_price_v1:{ey:'학원 정기청소',h:'학원 정기청소,\n하루 1만 4천 원이면 돼요',n:'월 43만 원 · 40평 · 주 3회 (1회당 금액 아님)',s:'40평 학원 · 주 3회 기준이에요. 정확한 금액은 방문 견적 후 확정돼요.',img:'academy',k:'청담어학원·작심',t:['수업 끝난 뒤','다음 날 수업 전'],ind:'학원'},building_ask_v1:{ey:'상가 건물 정기청소',h:'건물주님, 이 계단\n누가 닦고 있나요?',s:'계단·복도·화장실을 청소 업체가 닦아 드려요. 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'building_stairs',staff:1,t:['',''],ind:'건물'},building_v1:{ey:'상가 건물 정기청소',h:'계단만 깨끗해도\n건물이 달라 보여요',s:'근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'building_ba',t:['',''],ind:'건물'},academy_parent_v1:{ey:'학원 정기청소',h:'상담 온 학부모는\n학원 바닥부터 봐요',s:'수업 끝난 뒤 청소, 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'academy',k:'청담어학원·작심',t:['수업 끝난 뒤','다음 날 수업 전'],ind:'학원'},clinic_patient_v1:{ey:'병원 정기청소',h:'진료 온 환자는\n대기실 바닥부터 봐요',s:'진료 끝난 뒤 청소, 근처 정기청소 업체 2곳의 견적을 비교해 드려요.',img:'clinic',k:'블리비의원·유앤아이의원',t:['진료 후','다음 날 진료 전'],ind:'병원'},clinic_pro_v1:{ey:'병원 정기청소',h:'마지막 환자가 나가면\n청소 전문가가 시작해요',s:'진료 끝난 뒤나 다음 날 진료 전. 병원 청소 경험 있는 업체 2곳의 견적을 비교해 드려요.',img:'clinic_pro',full:1,k:'블리비의원·유앤아이의원',t:['',''],ind:'병원'},clinic_price_v1:{ey:'병원 정기청소',h:'병원 정기청소,\n하루 2만 원이면 돼요',s:'70평 의원 · 주 3회 기준이에요. 정확한 금액은 방문 견적 후 확정돼요.',n:'월 60만 원 · 70평 · 주 3회 (1회당 금액 아님)',img:'clinic-nv',k:'블리비의원·유앤아이의원',t:['진료 후','다음 날 진료 전'],ind:'병원'},clinic_owner_v1:{ey:'병원·의원 원장님',h:'진료 끝난 뒤 청소,\n전문 업체에 맡기세요',s:'환자가 먼저 느끼는 위생. 병원 청소 경험 있는 업체 2곳의 견적을 비교해 드려요.',img:'clinic-nv',k:'블리비의원·유앤아이의원',t:['진료 후','다음 날 진료 전'],ind:'병원'}
@@ -416,6 +420,8 @@ function subWhy(m){m=String(m||'');return 'err_'+(!m?'none':/timeout|늦어지�
 /* ===== 연락처 + 인증 ===== */
 var otpTimer=null,otpLeft=0,otpAbort=null;
 function contactUI(B,q){
+ if(CALLQ){var hs=B.querySelector('.sub');if(hs)hs.innerHTML='<b style="color:#191F28">청소업체가 이 번호로 전화 상담을 드려요.</b><br>광고 문자는 없어요.';}
+ if(CALL_AB&&!sentStage.call){sentStage.call=1;boLog('view',CALLQ?'arm_call':'arm_callbase');}
  var p=el('div','fld');p.style.marginTop='6px';var pi=el('input');pi.type='tel';pi.inputMode='tel';pi.autocomplete='tel';pi.placeholder='휴대폰 번호';pi.value=D.phone;p.appendChild(pi);
  var sendB=btnEl('otpbtn');sendB.textContent=D.otpState?'다시 받기':'1초 인증';p.appendChild(sendB);B.appendChild(p);
  var o=el('div','fld');o.style.marginTop='10px';o.style.display=D.otpState?'flex':'none';var oi=el('input');oi.inputMode='numeric';oi.autocomplete='one-time-code';oi.maxLength=6;oi.placeholder='인증번호 6자리';oi.value=D.otp;o.appendChild(oi);var st=el('span','ok');o.appendChild(st);B.appendChild(o);
@@ -490,7 +496,7 @@ function payload(reqId,token){var lg=legacy();var sc=[],other=[];a.scope.forEach
   parkingSupport:D.park==='무료주차 가능'?'무료주차 가능':(D.park?'주차 지원 불가':''),additionalRequest:req.join('\n'),
   currentProviderStatus:curV()?'업체명 알고 있음':'',currentProviderName:curV(),company:D.company.trim(),phone:D.phone,otpToken:D.otpToken,website:''};}
 function originOk(o){return o==='https://script.google.com'||o==='https://script.googleusercontent.com'||/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(o);}
-function submitLead(){if(DEMO)return new Promise(function(res){setTimeout(function(){res(true);},600);});var reqId=uuid(),token=uuid(),body=payload(reqId,token);RID=reqId;
+function submitLead(){if(DEMO)return new Promise(function(res){setTimeout(function(){res(true);},600);});var reqId=callId(uuid()),token=uuid(),body=payload(reqId,token);RID=reqId;
  return new Promise(function(res){var fr=document.createElement('iframe');fr.name='ccdf'+Date.now();fr.style.display='none';document.body.appendChild(fr);
   var f=document.createElement('form');f.method='post';f.action=CFG.SUBMIT_URL;f.target=fr.name;f.acceptCharset='UTF-8';f.style.display='none';
   Object.keys(body).forEach(function(k){var i=document.createElement('input');i.type='hidden';i.name=k;i.value=body[k]==null?'':String(body[k]);f.appendChild(i);});
