@@ -22,6 +22,11 @@
 #kkdrf button{transition:transform .12s ease,background-color .15s ease,border-color .15s ease;}
 #kkdrf button:active{transform:scale(.98)}
 #kkdrf button{cursor:pointer;-webkit-tap-highlight-color:transparent;line-height:1.3;text-align:inherit}
+/* 첫 화면: 정기청소 폼(/50f) 첫 화면처럼 흰 바탕 한 장에 사진은 낮게, 고르는 버튼이 바로 보이게 (SKY 1/2 20:01) */
+body.kkdf1,body.kkdf1>div[style*="F2F4F6"]{background:#fff!important}body.kkdf1 .ccd-top{display:none}
+.kkdf1 #kkdrf{background:#fff;padding:10px 24px 40px}.kkdf1 #kkdrf .cd{padding:0;margin:0;border-radius:0}.kkdf1 #kkdrf .cd+.cd{margin-top:22px}
+.kkdf1 #kkdrf .cd+.cd .h{font-size:20px}.kkdf1 #kkdrf .adba{aspect-ratio:960/384;height:auto}.kkdf1 #kkdrf .grid{gap:8px;margin-top:12px}
+.kkdf1 #kkdrf .grid .ch{height:54px;border-radius:16px;font-size:17px;font-weight:600}.kkdf1 #kkdrf .ch.big{height:64px}.kkdf1 #kkdrf .trust{text-align:center}
 #kkdrf .cd{background:#fff;border-radius:24px;padding:26px 22px;margin-bottom:12px;animation:kkdrfUp .35s cubic-bezier(.2,.8,.2,1)}
 #kkdrf .ey{font-size:14px;color:var(--t3);margin:0 0 8px}
 #kkdrf .h{font-size:22px;font-weight:700;margin:0;letter-spacing:-.5px;line-height:1.4;white-space:pre-line}
@@ -518,13 +523,14 @@ function doneScreen(){root.innerHTML='';if(!document.getElementById('kkdfd')){va
  +'<p class="fdu" style="font-size:15px;font-weight:700;color:#FF5A1F;margin:0 0 8px">접수됐어요</p><h2 class="fdu" style="margin:0 0 14px;animation-delay:.12s"></h2><p class="fdu" style="font-size:16px;line-height:1.6;color:#6B7684;margin:0;animation-delay:.24s"></p>';
  root.appendChild(d);callDoneText(d);window.scrollTo(0,0);}
 function draw(){if(done){if(TMV)doneScreen();else timeAsk();return;}if(dongOn())bdLoad();if(isB()){a.co=D.company=(a.dn||a.dg||a.gu||a.city||'')+' 상가·건물';}root.innerHTML='';root.style.paddingBottom='';var qs=Q.filter(vis),answered=qs.filter(function(q){return has(q.k);}).length;
+ var F1=!!AD&&!userAct&&!editing;document.body.classList.toggle('kkdf1',F1);
  var top=el('div','cd');if(AD){var ar=el('div','adrow');ar.appendChild(el('span','adfree','준공청소 무료 견적 비교'));top.appendChild(ar);top.appendChild(el('h3','h adh',AD.h));
   if(!userAct&&!editing){if(AD.full)top.className='cd adf';if(AD.img){var ba=el('div',AD.staff?'adba tall adst':AD.full?'adba tall':'adba'),im=el('img');im.src='../img/hero/'+AD.img+'.webp';if(/^(restaurant|clinic)$/.test(AD.img))im.style.objectPosition='50% 100%';im.alt='매장 오픈 전 청소 전과 후';im.width=AD.full?960:720;im.height=AD.full?384:392;if(AD.staff){im.width=960;im.height=457;}ba.appendChild(im);if(AD.n)ba.appendChild(el('span','adbs',AD.n));top.appendChild(ba);}
    var ok=el('p','adok');ok.innerHTML=(AD.k?'<b class="adrot">'+(AD.rot?rotPair(ROTI):AD.k)+'</b>'+(/사무실$|0/.test(AD.k)?'':' 지점')+'도 크크디로 찾았어요'+(AD.cum?'<br>누적 10만 건 · 전문청소 매칭':''):'누적 10만 건 · 전문청소 매칭');top.appendChild(ok);if(AD.rot&&!ROTT){ROTT=setInterval(function(){var r=document.querySelector('#kkdrf .adrot');if(!r)return;r.classList.add('out');setTimeout(function(){ROTI++;r.textContent=rotPair(ROTI);r.classList.remove('out');},250);},2200);}}}
  else{top.appendChild(el('p','ey','매장 오픈 전 청소 무료 견적 비교'));top.appendChild(el('h3','h','우리 사업장에 맞는\n업체 2곳을 찾아드려요'));}
  var bar=el('div','bar'),bi=el('i');if(!userAct&&!editing&&AD)bar.style.display='none';bi.style.width=Math.max(4,Math.round(answered/qs.length*100))+'%';bar.appendChild(bi);top.appendChild(bar);
  var rows=ROWS.filter(function(r){return r.ready();});
- if(rows.length){var rw=el('div','rws');rows.forEach(function(r){var on=editing&&r.keys.indexOf(editing)>=0;var w=el('div','rw');w.appendChild(el('span','v',r.text()));
+ if(rows.length&&!F1){var rw=el('div','rws');rows.forEach(function(r){var on=editing&&r.keys.indexOf(editing)>=0;var w=el('div','rw');w.appendChild(el('span','v',r.text()));
   var b=btnEl('sb'+(on?' on':''));b.textContent=on?'닫기':'변경';b.onclick=function(){editing=on?null:r.edit;if(r.edit==='scope')D.scope=a.scope.slice();draw();};w.appendChild(b);rw.appendChild(w);});top.appendChild(rw);}
  var _ar=parseFloat(a.area),_sm=(a.ind==='음식점'||a.ind==='카페')&&has('area')&&has('freq')&&(_ar<=15||/^(월 1회|월 2회|주 1회)$/.test(a.freq));if(_sm)top.appendChild(el('p','smnote','작은 매장은 연결까지 하루 정도 걸릴 수 있어요'));
  var cur=editing?qs.filter(function(q){return q.k===editing;})[0]:qs.filter(function(q){return !has(q.k);})[0],one=cur&&cur.k==='etc'&&a.ind==='기타';/* '기타' 화면은 질문 하나만 */
